@@ -213,8 +213,9 @@ def fetch_moon_textures() -> None:
     _write_sources(src)
 
 
-def fetch_stars(exposure: float = 2.5) -> None:
-    """8K-Sternkarte (OpenEXR, linear, Halbgenauigkeit) → sRGB-JPG mit Belichtung ``exposure``."""
+def fetch_stars(exposure: float = 2.5, saturation: float = 3.0) -> None:
+    """8K-Sternkarte (OpenEXR, linear, Halbgenauigkeit) → sRGB-JPG mit Belichtung ``exposure`` und
+    um ``saturation`` verstärkten Sternfarben (siehe ``skymap.enhance_colors``)."""
     import OpenEXR
     from PIL import Image
 
@@ -229,18 +230,20 @@ def fetch_stars(exposure: float = 2.5) -> None:
                 rgb = np.asarray(ch["RGB"].pixels, dtype=np.float32)
             else:
                 rgb = np.stack([np.asarray(ch[c].pixels, dtype=np.float32) for c in ("R", "G", "B")], axis=-1)
-    lin = np.clip(rgb * exposure, 0.0, 1.0)
+    lin = np.clip(rgb * exposure, 0.0, None)
+    lin /= np.maximum(lin.max(axis=-1, keepdims=True), 1.0)       # übersteuert: Farbton erhalten, nicht weiß
     srgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
     sys.path.insert(0, str(ROOT / "src"))
-    from sonnensystem_app.skymap import to_skybox
+    from sonnensystem_app.skymap import enhance_colors, to_skybox
 
     print("  Umrechnung RA/Dec → Ekliptik (vtkSkybox) …")
-    img = Image.fromarray(to_skybox((srgb * 255 + 0.5).astype(np.uint8)), "RGB")
+    sky = to_skybox((srgb * 255 + 0.5).astype(np.uint8))
+    img = Image.fromarray(enhance_colors(sky, saturation=saturation), "RGB")
     out = TEX / STARS[0]
-    img.save(out, quality=88)
+    img.save(out, quality=90, subsampling=0)                     # 4:4:4 – sonst verwischen Sternfarben
     src = _sources()
     src[STARS[0]] = {"credit": STARS[1], "license": STARS[2], "info": STARS[3], "download": STARS_URL,
-                     "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB; aus der Plattkarte in ICRF/J2000 "
+                     "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB, Sternfarben ×{saturation}; aus der Plattkarte in ICRF/J2000 "
                                                      "ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"}
     _write_sources(src)
     print(f"  {img.size[0]}×{img.size[1]}, {out.stat().st_size / 1e6:.1f} MB")

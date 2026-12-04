@@ -377,10 +377,47 @@ class SceneView(QtInteractor):
             self._sky = vtkSkybox()
             self._sky.SetProjectionToSphere()           # Abbildung: siehe skymap.py
             self._sky.PickableOff()
-            self.renderer.AddActor(self._sky)
+            self._sky_layer().AddActor(self._sky)
         self._sky.SetTexture(tex)
         self._sky.SetVisibility(True)
         return True
+
+    def _sky_layer(self):
+        """Eigene Hintergrundebene für den Sternhimmel.
+
+        vtkSkybox rechnet die Blickrichtung je Pixel aus der inversen Projektionsmatrix zurück. Die
+        Hauptkamera umfasst wegen der kleinen Körper und der weiten Bahnen ein Tiefenverhältnis von
+        1 : 100 000 – dann wird diese Rückrechnung in einfacher Genauigkeit so ungenau, dass der Himmel
+        mit jeder Änderung des Tiefenbereichs (in jedem Bild) leicht verrutscht, er „wackelt“. Die
+        Hintergrundebene hat eine eigene Kamera am Ursprung mit festem, kleinem Tiefenbereich; sie
+        übernimmt vor jedem Bild nur Blickrichtung, Oben und Öffnungswinkel der Hauptkamera."""
+        if getattr(self, "_sky_renderer", None) is None:
+            from vtkmodules.vtkRenderingCore import vtkRenderer
+
+            sky = vtkRenderer()
+            sky.SetBackground(*pv.Color(BACKGROUND).float_rgb)
+            sky.SetLayer(0)
+            sky.InteractiveOff()
+            self.ren_win.SetNumberOfLayers(max(2, self.ren_win.GetNumberOfLayers()))
+            self.renderer.SetLayer(1)                    # zeichnet darüber, löscht nur die Tiefe
+            self.ren_win.AddRenderer(sky)
+            sky.AddObserver("StartEvent", self._sync_sky_camera)
+            self._sky_renderer = sky
+        return self._sky_renderer
+
+    def _sync_sky_camera(self, *_args) -> None:
+        main = self.renderer.GetActiveCamera()
+        cam = self._sky_renderer.GetActiveCamera()
+        d = np.subtract(main.GetFocalPoint(), main.GetPosition())
+        n = float(np.linalg.norm(d))
+        if n == 0.0:
+            return
+        cam.SetPosition(0.0, 0.0, 0.0)
+        cam.SetFocalPoint(*(d / n))
+        cam.SetViewUp(*main.GetViewUp())
+        cam.SetViewAngle(main.GetViewAngle())
+        cam.SetClippingRange(0.1, 10.0)
+        self._sky_renderer.SetViewport(*self.renderer.GetViewport())
 
     def set_small_bodies(self, key: str, on: bool) -> bool:
         """Punktwolke einer Kleinkörpergruppe (GROUPS) bzw. ``"oort"`` ein-/ausblenden."""

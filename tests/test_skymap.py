@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 from sonnensystem_app.orientation import _EQ_TO_ECL
-from sonnensystem_app.skymap import radec_to_map, skybox_direction, skybox_uv, to_skybox
+from sonnensystem_app.skymap import enhance_colors, radec_to_map, skybox_direction, skybox_uv, to_skybox
 
 
 def test_uv_roundtrip():
@@ -40,3 +40,17 @@ def test_ecliptic_pole_and_equinox():
 def pytest_approx(x, abs_=1e-6):
     import pytest
     return pytest.approx(x, abs=abs_)
+
+
+def test_saturated_star_core_takes_the_colour_of_its_halo():
+    """Übersteuerter weißer Kern mit orangem Lichthof (wie Beteigeuze) wird orange, Hintergrund bleibt."""
+    img = np.full((41, 41, 3), 4, dtype=np.uint8)
+    yy, xx = np.mgrid[:41, :41]
+    r = np.hypot(yy - 20, xx - 20)
+    halo = (r < 6) & (r >= 2)
+    img[halo] = (220, 150, 90)
+    img[r < 2] = 255
+    out = enhance_colors(img, saturation=3.0)
+    core = out[20, 20].astype(int)
+    assert core[0] == 255 and core[0] - core[2] > 80          # rot deutlich über blau
+    assert np.array_equal(out[0, 0], img[0, 0])               # dunkler Hintergrund unverändert

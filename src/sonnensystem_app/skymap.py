@@ -63,3 +63,33 @@ def to_skybox(img: np.ndarray, out_shape: tuple[int, int] | None = None, chunk: 
         for c in range(img.shape[2]):
             out[r0:r0 + len(rows), :, c] = map_coordinates(img[..., c], [y, x], order=1, mode="grid-wrap")
     return out
+
+
+def enhance_colors(img: np.ndarray, saturation: float = 2.5, core_sigma: float = 2.5,
+                   core_level: float = 0.75) -> np.ndarray:
+    """Sternfarben deutlicher machen (sRGB-Bild 0 … 255 oder 0 … 1, Zeile 0 oben).
+
+    In der Sternkarte sind helle Sterne im Kern übersteuert, also weiß; ihre Farbe steckt nur im
+    Lichthof. Daher: Farbanteil (Bild − Helligkeit) helligkeitsgewichtet weichzeichnen und in den
+    übersteuerten Kernen einsetzen, dann den Farbanteil um ``saturation`` verstärken. Wo ein Kanal
+    über 1 hinausginge, wird der Bildpunkt als Ganzes skaliert, sodass der Farbton erhalten bleibt
+    (Beteigeuze rot-orange, Rigel blau-weiß)."""
+    from scipy.ndimage import gaussian_filter
+
+    scale = 255.0 if img.dtype == np.uint8 or img.max() > 1.0 else 1.0
+    rgb = img.astype(np.float32) / scale
+    lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    chroma = rgb - lum[..., None]
+    w = np.where(rgb.max(axis=-1) < 0.98, lum, 0.0).astype(np.float32)     # nur ungesättigte Punkte zählen
+    den = gaussian_filter(w, core_sigma) + 1e-6
+    halo = np.stack([gaussian_filter(chroma[..., c] * w, core_sigma) for c in range(3)], axis=-1) / den[..., None]
+    core = np.clip((lum - core_level) / (1.0 - core_level), 0.0, 1.0)[..., None]
+    chroma = (1.0 - core) * chroma + core * halo
+    gain = 1.0 + (saturation - 1.0) * np.clip((lum - 0.06) / 0.2, 0.0, 1.0)   # Hintergrund: kein JPEG-Farbrauschen
+    out = lum[..., None] + gain[..., None] * chroma
+    out = np.clip(out, 0.0, None)
+    peak = out.max(axis=-1, keepdims=True)
+    out = np.where(peak > 1.0, out / np.maximum(peak, 1e-6), out)
+    if scale == 255.0:
+        return (out * 255.0 + 0.5).astype(np.uint8)
+    return out

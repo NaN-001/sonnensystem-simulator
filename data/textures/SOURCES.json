@@ -135,7 +135,7 @@
       8192,
       4096
     ],
-    "note": "Belichtung ×2.5, sRGB; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
+    "note": "Belichtung ×2.5, sRGB, Sternfarben ×3.0; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
   },
   "satellites.json": {
     "credit": "NASA/JPL Solar System Dynamics: mittlere Bahnelemente und physikalische Parameter der Planetenmonde (R. A. Jacobson u. a.)",
