@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+.DS_Store
+
+# von Notebooks erzeugte Szenarien
+notebooks/*.json
+
+# LaTeX-Hilfsdateien des Handbuchs
+docs/handbuch/*.aux
+docs/handbuch/*.bbl
+docs/handbuch/*.bcf
+docs/handbuch/*.blg
+docs/handbuch/*.fdb_latexmk
+docs/handbuch/*.fls
+docs/handbuch/*.log
+docs/handbuch/*.out
+docs/handbuch/*.run.xml
+docs/handbuch/*.toc
+docs/handbuch/*-SAVE-ERROR

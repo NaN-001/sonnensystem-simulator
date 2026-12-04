@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nbody-core"
+version = "0.5.1"
+description = "Physik-Kern eines interaktiven N-Körper-Simulators für das Sonnensystem"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "COPYRIGHT"]
+dependencies = ["rebound>=5", "numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+notebook = ["jupyterlab", "matplotlib"]
+gui = ["PySide6", "pyvista", "pyvistaqt", "pyqtgraph"]
+assets = ["pillow", "OpenEXR"]          # nur für tools/fetch_assets.py und tools/make_icon.py
+bundle = ["pyinstaller>=6"]             # nur für tools/build_macos.sh
+
+[project.gui-scripts]
+sonnensystem = "sonnensystem_app.__main__:main"
+
+[tool.setuptools]
+# data/ und scenarios/ bleiben im Projekt oben, werden aber als Unterpakete von nbody_core
+# installiert – so findet der Kern Ephemeriden und Beispiele auch nach „pip install“
+# (z. B. auf einem JupyterHub). Siehe nbody_core/resources.py.
+package-dir = { "" = "src", "nbody_core.data" = "data", "nbody_core.scenarios" = "scenarios" }
+packages = ["nbody_core", "nbody_core.data", "nbody_core.data.textures", "nbody_core.data.textures.moons",
+            "nbody_core.scenarios", "sonnensystem_app"]
+
+[tool.setuptools.package-data]
+"nbody_core.data" = ["ephemerides.json", "satellites.json", "small_bodies.npz"]
+"nbody_core.data.textures" = ["*.jpg", "*.png", "*.json"]
+"nbody_core.data.textures.moons" = ["*.jpg"]
+"nbody_core.scenarios" = ["*.json"]
+"sonnensystem_app" = ["locale/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: länger laufende Tests (Jahrzehnte Integrationszeit)"]

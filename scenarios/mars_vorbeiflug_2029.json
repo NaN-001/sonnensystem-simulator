@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Mars-Vorbeiflug 2029: Start 2028-12-12, 520 km Höhe",
+  "description": "Erde–Mars-Transfer im Startfenster: Ares-1 startet am 12. 12. 2028 aus 300 km Höhe mit 3,68 km/s (Zündpunkt und Δv mit dem Schießverfahren aus Notebook 03 im vollen N-Körper-Modell bestimmt) und fliegt am 28. 6. 2029 in 520 km Höhe mit 7,8 km/s Relativgeschwindigkeit am Mars vorbei.\n\nBeobachten: Fokus auf Mars legen, wenn sich das Schiff nähert. Die Bahn knickt beim Vorbeiflug ab – Mars lenkt das Schiff um gut 25° ab (Swing-by). Ohne zweites Manöver fliegt es danach auf einer neuen Sonnenbahn weiter.\n\nAusprobieren: Ein zweites Manöver kurz vor dem Vorbeiflug planen (Bezugskörper Mars, Δv entgegen der Flugrichtung), um in eine Marsumlaufbahn einzuschwenken. Wie viel Δv ist nötig?",
+  "translations": {
+    "en": {
+      "name": "Mars flyby 2029: launch 2028-12-12, 520 km altitude",
+      "description": "Earth–Mars transfer within the launch window: Ares-1 launches on 12 Dec 2028 from an altitude of 300 km with 3.68 km/s (burn point and Δv determined with the shooting method from Notebook 03 in the full N-body model) and flies past Mars on 28 Jun 2029 at an altitude of 520 km with a relative velocity of 7.8 km/s.\n\nObserve: Set the focus on Mars as the spacecraft approaches. The trajectory bends during the flyby – Mars deflects the spacecraft by a little over 25° (swing-by). Without a second maneuver, it then continues on a new orbit around the Sun.\n\nTry it: Plan a second maneuver shortly before the flyby (reference body Mars, Δv against the direction of flight) to enter an orbit around Mars. How much Δv is needed?"
+    },
+    "fr": {
+      "name": "Survol de Mars 2029 : départ le 2028-12-12, altitude 520 km",
+      "description": "Transfert Terre–Mars dans la fenêtre de lancement : Ares-1 part le 12 décembre 2028 d’une altitude de 300 km avec 3,68 km/s (point de poussée et Δv déterminés par la méthode de tir du notebook 03 dans le modèle complet à N corps) et survole Mars le 28 juin 2029 à 520 km d’altitude, avec une vitesse relative de 7,8 km/s.\n\nÀ observer : centrer sur Mars à l’approche du vaisseau. La trajectoire s’infléchit lors du survol – Mars dévie le vaisseau d’un peu plus de 25° (assistance gravitationnelle). Sans seconde manœuvre, il poursuit ensuite sa route sur une nouvelle orbite autour du Soleil.\n\nÀ essayer : planifier une seconde manœuvre peu avant le survol (corps de référence Mars, Δv opposé au sens du mouvement) pour se placer en orbite autour de Mars. Quel Δv faut-il ?"
+    }
+  },
+  "epoch": "2028-12-12T19:49:58Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "ship",
+      "name": "Ares-1",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "circularOrbit",
+        "center": "Earth",
+        "altitudeKm": 300.0,
+        "inclinationDeg": 0.0,
+        "longitudeDeg": 21.500281337281667
+      },
+      "dryMassKg": 5000,
+      "fuelKg": 15000,
+      "ispS": 450
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "ship",
+      "time": "2028-12-12T19:49:58Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        3.6753300969533074,
+        0.0,
+        -1.0596287862822389e-08
+      ],
+      "center": "Earth"
+    }
+  ],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 7.0,
+    "forecastDays": 400,
+    "forecastBody": "ship"
+  }
+}

@@ -1,0 +1,986 @@
+"""3D-Szene mit PyVista/VTK: Körper, Spuren, Beschriftungen, Skalierung, Floating Origin."""
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+import pyvista as pv
+from vtkmodules.vtkCommonMath import vtkMatrix4x4
+from vtkmodules.vtkRenderingCore import vtkSkybox, vtkTextActor
+from PySide6.QtCore import QEvent, Qt, Signal
+from pyvistaqt import QtInteractor
+
+
+from .geometry import (TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
+                       scale_distances, smooth_polyline, smoothstep)
+from .orientation import body_rotation, synchronous_rotation
+from . import satellites as satmod
+from .smallbodies import GROUPS, load_groups, oort_cloud
+from nbody_core.resources import DATA_DIR
+from .i18n import num, tr
+
+BACKGROUND = "#0b0d12"
+BODY_COLORS = {
+    "Sun": "#ffcc33", "Mercury": "#a8a29e", "Venus": "#e8d3a2", "Earth": "#3b82f6",
+    "Moon": "#cbd5e1", "Mars": "#e2603a", "Jupiter": "#d6b48c", "Saturn": "#e9cf8a",
+    "Uranus": "#7dd3fc", "Neptune": "#4f6ff0", "Pluto": "#bfa58a",
+}
+# Große Planetenmonde (kinematisch, satellites.py): ungefähre Farbe der Oberfläche
+BODY_COLORS.update({
+    "Phobos": "#8c8178", "Deimos": "#a39585",
+    "Io": "#e3cf63", "Europa": "#d8cbb2", "Ganymede": "#a1978a", "Callisto": "#6f665c",
+    "Mimas": "#c9c6c1", "Enceladus": "#f1f5f9", "Tethys": "#dedbd5", "Dione": "#cfccc6",
+    "Rhea": "#bdb8b0", "Titan": "#d9a441", "Iapetus": "#8f8578",
+    "Miranda": "#bfbcb8", "Ariel": "#c7c4be", "Umbriel": "#7c7873", "Titania": "#b5ada3", "Oberon": "#9c9085",
+    "Triton": "#d8c7c0", "Charon": "#9c948c",
+})
+CUSTOM_COLORS = ["#ee7fac", "#00b894", "#f2a600", "#9887ef", "#eb6263"]
+GERMAN = {"Sun": "Sonne", "Mercury": "Merkur", "Venus": "Venus", "Earth": "Erde", "Moon": "Mond",
+          "Mars": "Mars", "Jupiter": "Jupiter", "Saturn": "Saturn", "Uranus": "Uranus",
+          "Neptune": "Neptun", "Pluto": "Pluto", **satmod.GERMAN_NAMES}
+MOON_MIN_RATIO = 4.0          # innerster Mond mindestens so viele Planetenradien entfernt (sofern echt mehr)
+MOON_MIN_FRACTION = 0.06      # Monde mindestens so groß (Anteil ihres Bildabstands zum Planeten)
+MOON_RESOLVE_PX = (8.0, 32.0)  # ab diesem Bildabstand Mond–Planet werden Planeten verkleinert / Bahnen gezeigt
+TRAIL_PERIOD_S = 0.5          # so oft werden die Umlaufzeiten (= Spurlängen) neu bestimmt
+LABEL_PX = 13                 # Schriftgröße in logischen Pixeln
+LABEL_PRIORITY = {"star": 0, "spacecraft": 1, "planet": 2, "dwarf": 3, "asteroid": 4, "comet": 4, "moon": 5}
+MIN_PIXELS = 3.0
+TRANSITION_S = 0.9            # Dauer von Kamerafahrten
+FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
+PICK_PX = 18                  # Fangradius für Mausklicks (logische Pixel)
+PICK_PENALTY_PX = {"moon": 6, "spacecraft": 10}   # bei Überlappung gewinnen Sonne/Planeten
+TOP_DIR = np.array([0.0, -0.35, 3.2]) / np.linalg.norm([0.0, -0.35, 3.2])
+SIDE_DIR = np.array([0.0, -1.0, 0.06]) / np.linalg.norm([0.0, -1.0, 0.06])
+SYSTEM_DISTANCE = {"komprimiert": 7.1, "logarithmisch": 10.3, "linear": 6.4}   # Sonne im Fokus
+
+
+def display_name(name: str, custom_names: dict[str, str] | None = None) -> str:
+    if custom_names and name in custom_names:
+        return custom_names[name]
+    return tr(GERMAN.get(name, name))
+
+
+TEXTURE_DIR = DATA_DIR / "textures"
+TEXTURE_FILES = {"Sun": "sun.jpg", "Mercury": "mercury.jpg", "Venus": "venus.jpg", "Earth": "earth.jpg",
+                 "Moon": "moon.jpg", "Mars": "mars.jpg", "Jupiter": "jupiter.jpg", "Saturn": "saturn.jpg",
+                 "Uranus": "uranus.jpg", "Neptune": "neptune.jpg", "Pluto": "pluto.jpg",
+                 # große Monde (NASA 3D Resources, tools/fetch_assets.py --only moontextures)
+                 **{n: f"moons/{n.lower()}.jpg" for n in (
+                     "Phobos", "Deimos", "Io", "Europa", "Ganymede", "Callisto", "Mimas", "Enceladus",
+                     "Tethys", "Dione", "Rhea", "Titan", "Iapetus", "Miranda", "Ariel", "Umbriel",
+                     "Titania", "Oberon", "Triton", "Charon")}}
+FORECAST_COLOR = "#67e8f9"     # Vorhersagebahn eines Raumschiffs (gestrichelt)
+BURN_COLOR = "#fb923c"         # geplante Manöver auf der Vorhersagebahn
+FORECAST_DASH_PX = 14          # Strichlänge + Lücke in Bildpunkten
+APPROACH_MARK_AU = 0.05        # nächste Annäherungen unter diesem Abstand markieren
+RUN_COLORS = ("#257de0", "#f47230")   # Integratorvergleich: Lauf A, Lauf B (farbenblind-geprüft)
+NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläche (Radius-Faktor)
+NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
+SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
+SATURN_RADIUS_KM = 60_268.0
+
+
+def textured_sphere(n_lat: int = 64, n_lon: int = 128) -> pv.PolyData:
+    """Einheitskugel im körperfesten System mit Kartenkoordinaten.
+
+    x zeigt zum Nullmeridian, z zum Nordpol. Texturkoordinate u = (λ + 180°)/360°
+    (Karte mit 0° in der Mitte, Osten rechts), v = (φ + 90°)/180° (Süden unten).
+    Die Naht bei λ = ±180° hat doppelte Punkte, damit die Textur nicht verschmiert."""
+    lon = np.linspace(-np.pi, np.pi, n_lon + 1)
+    lat = np.linspace(-np.pi / 2, np.pi / 2, n_lat + 1)
+    lo, la = np.meshgrid(lon, lat)                      # (n_lat+1, n_lon+1)
+    pts = np.column_stack([(np.cos(la) * np.cos(lo)).ravel(), (np.cos(la) * np.sin(lo)).ravel(),
+                           np.sin(la).ravel()])
+    tc = np.column_stack([((lo + np.pi) / (2 * np.pi)).ravel(), ((la + np.pi / 2) / np.pi).ravel()])
+    w = n_lon + 1
+    faces = []
+    for i in range(n_lat):
+        for j in range(n_lon):
+            a, b = i * w + j, i * w + j + 1
+            c, d = (i + 1) * w + j + 1, (i + 1) * w + j
+            faces.append([4, a, b, c, d])
+    mesh = pv.PolyData(pts, np.array(faces).ravel())
+    mesh.active_texture_coordinates = tc
+    mesh.point_data["Normals"] = pts                   # exakte Kugelnormalen
+    mesh.GetPointData().SetActiveNormals("Normals")
+    return mesh
+
+
+def ring_mesh(r_in: float, r_out: float, n: int = 180) -> pv.PolyData:
+    """Ringscheibe in der Äquatorebene (z = 0), Radien in Einheiten des Planetenradius.
+    u läuft radial von innen (0) nach außen (1) – passend zur Ringtextur."""
+    phi = np.linspace(0, 2 * np.pi, n + 1)
+    pts, tc, faces = [], [], []
+    for k, r in enumerate((r_in, r_out)):
+        pts += [[r * np.cos(p), r * np.sin(p), 0.0] for p in phi]
+        tc += [[float(k), 0.5]] * (n + 1)
+    for j in range(n):
+        faces.append([4, j, j + 1, n + 1 + j + 1, n + 1 + j])
+    mesh = pv.PolyData(np.array(pts), np.array(faces).ravel())
+    mesh.active_texture_coordinates = np.array(tc)
+    return mesh
+
+
+def _load_texture(filename: str) -> pv.Texture | None:
+    path = TEXTURE_DIR / filename
+    if not path.exists():
+        return None
+    tex = pv.read_texture(str(path))
+    tex.mipmap = True
+    tex.interpolate = True
+    return tex
+
+
+def _place(actor, pos, scale: float, rot: np.ndarray | None) -> None:
+    """Körper platzieren: x_welt = pos + scale · rot · x_körper.
+
+    Alles steckt in einer einzigen UserMatrix (Position/Skalierung des Actors bleiben neutral).
+    Grund: VTK wendet die UserMatrix NACH Position/Skalierung an – eine reine Drehmatrix
+    würde sonst die Position um den Ursprung mitdrehen."""
+    r = np.eye(3) if rot is None else rot
+    m = vtkMatrix4x4()
+    for i in range(3):
+        for j in range(3):
+            m.SetElement(i, j, float(scale * r[i, j]))
+        m.SetElement(i, 3, float(pos[i]))
+    actor.SetPosition(0.0, 0.0, 0.0)
+    actor.SetScale(1.0)
+    actor.SetUserMatrix(m)
+
+
+def _set_points(poly: pv.PolyData, pts: np.ndarray) -> None:
+    """Punktwolke ersetzen; die Vertex-Zellen müssen zur neuen Punktzahl passen."""
+    poly.points = np.asarray(pts, dtype=np.float32)
+    poly.verts = np.column_stack([np.ones(len(pts), dtype=int), np.arange(len(pts))]).ravel()
+
+
+def _unit(v) -> np.ndarray:
+    v = np.asarray(v, dtype=float)
+    n = np.linalg.norm(v)
+    return v / n if n > 0 else v
+
+
+class SceneView(QtInteractor):
+    """3D-Ansicht. Der Fokus-Körper liegt immer im Ursprung (Floating Origin, die Kamera
+    „verfolgt“ ihn). Fokuswechsel und Ansichtswechsel laufen als weiche Kamerafahrten."""
+
+    bodyClicked = Signal(str)          # einfacher Klick auf einen Körper/Namen
+    bodyDoubleClicked = Signal(str)    # Doppelklick
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.set_background(BACKGROUND)
+        self.distance_mode = "komprimiert"
+        self.size_factor = 300.0
+        self.focus = "Sun"
+        self.show_trails = True
+        self.show_city_lights = True
+        self.show_labels = True
+        self.hidden: set[str] = set()
+        self._names: list[str] = []
+        self._actors: dict[str, dict] = {}
+        self._trail: TrailHistory | None = None     # absolute Positionen, ältere ausgedünnt
+        self._trail_spans: list[float | None] = []   # Spurlänge je Körper = eine Umlaufzeit (Tage)
+        self._trail_spans_at = -1.0
+        self._generation = -1
+        self._sphere = textured_sphere()
+        self._ring = ring_mesh(SATURN_RING_KM[0] / SATURN_RADIUS_KM, SATURN_RING_KM[1] / SATURN_RADIUS_KM)
+        self._textures: dict[str, pv.Texture | None] = {}
+        self.show_textures = True
+        self._sky: vtkSkybox | None = None
+        self._sky_base: np.ndarray | None = None
+        self.sky_brightness = 0.6
+        # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
+        self._small: dict[str, dict] = {}
+        self._small_cache: tuple[float, dict[str, np.ndarray]] | None = None
+        self.show_small = {key: False for key in GROUPS}
+        self.show_oort = False
+        self._oort: dict | None = None
+        # weite Punktwolken (Oortsche Wolke) dürfen die vordere Schnittebene nicht nach außen schieben
+        self.renderer.SetNearClippingPlaneTolerance(1e-5)
+        self.add_axes(color="#9c9c9c", line_width=1)
+        self._camera_initialized = False
+        self._origin_anim: dict | None = None      # Fokuswechsel: Ursprung gleitet zum neuen Körper
+        self._cam_anim: dict | None = None         # Richtung/Entfernung/Brennpunkt der Kamera
+        self._want_zoom = False                    # Entfernung beim nächsten Schnappschuss an Fokus anpassen
+        self._want_dir: np.ndarray | None = None
+        self._want_up: np.ndarray | None = None
+        self._screen: dict[str, tuple] = {}       # Name -> (x, y, Namensfeld oder None) in Display-Pixeln
+        self._press_pos: tuple[int, int] | None = None
+        self._no_pick: set[str] = set()            # z. B. Raumschiffe vor dem Start
+        self._kinds: dict[str, str] = {}
+        self._parents: dict[str, str] = {}         # Mond -> Planet
+        self._moon_weight: dict[str, float] = {}
+        self._satellites = {sat.name: sat for sat in satmod.load()}
+
+    # ---------------------------------------------------------------- Aufbau
+    def set_bodies(self, names: list[str], custom_names: dict[str, str], kinds: list[str] | None = None) -> None:
+        for parts in self._actors.values():
+            for key in ("actor", "trail_actor", "ring_actor", "night_actor"):
+                if parts.get(key) is not None:
+                    self.remove_actor(parts[key], render=False)
+            self.renderer.RemoveViewProp(parts["label"])
+        self._actors.clear()
+        self._label_shift: dict[str, int] = {}
+        self._names = list(names)
+        custom_index = 0
+        for name in names:
+            if name in BODY_COLORS:
+                color = BODY_COLORS[name]
+            else:
+                color = CUSTOM_COLORS[custom_index % len(CUSTOM_COLORS)]
+                custom_index += 1
+            is_sun = name == "Sun" or (kinds is not None and kinds[names.index(name)] == "star")
+            if name in TEXTURE_FILES and name not in self._textures:
+                self._textures[name] = _load_texture(TEXTURE_FILES[name])
+            tex = self._textures.get(name)
+            actor = self.add_mesh(self._sphere, color=color, smooth_shading=True, reset_camera=False,
+                                  ambient=1.0 if is_sun else 0.06, diffuse=0.0 if is_sun else 1.0,
+                                  specular=0.0, name=f"body:{name}", render=False)
+            ring_actor = None
+            if name == "Saturn":
+                if "ring" not in self._textures:
+                    self._textures["ring"] = _load_texture("saturn_ring_alpha.png")
+                ring_actor = self.add_mesh(self._ring, color="#e9cf8a", reset_camera=False, ambient=0.25,
+                                           diffuse=0.8, specular=0.0, name="ring:Saturn", render=False,
+                                           texture=self._textures["ring"], opacity=0.9 if self._textures["ring"] is None else 1.0)
+                ring_actor.GetProperty().BackfaceCullingOff()
+            trail = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+            trail_actor = self.add_mesh(trail, color=color, line_width=1.5, opacity=0.55,
+                                        reset_camera=False, name=f"trail:{name}", render=False,
+                                        lighting=False)
+            # 2D-Text über dem Bild: unabhängig von Beleuchtung und Blickrichtung
+            label = vtkTextActor()
+            label.SetInput(display_name(name, custom_names))
+            prop = label.GetTextProperty()
+            prop.SetFontSize(LABEL_PX)          # VTK skaliert selbst für Retina
+            prop.SetBold(True)
+            prop.SetColor(0.88, 0.90, 0.93)        # Textfarbe neutral, Identität trägt die Kugel
+            prop.ShadowOn()
+            prop.SetShadowOffset(1, -1)
+            prop.SetVerticalJustificationToCentered()
+            label.PickableOff()
+            self.renderer.AddViewProp(label)
+            self._actors[name] = {"actor": actor, "trail": trail, "trail_actor": trail_actor,
+                                  "label": label, "color": color, "texture": tex, "ring_actor": ring_actor,
+                                  "night_actor": self._make_night_actor() if name == "Earth" else None}
+            self._apply_texture(name)
+        self.reset_trails()
+        # Sonne als Lichtquelle in der Bildmitte des Sonnensystems
+        self.remove_all_lights()
+        self._sun_light = pv.Light(light_type="scene light", intensity=1.0)
+        self._sun_light.positional = True
+        self._sun_light.cone_angle = 180
+        self.add_light(self._sun_light)
+        self.add_light(pv.Light(light_type="headlight", intensity=0.15))
+
+    def _make_night_actor(self):
+        """Stadtlichter (Black Marble) als selbstleuchtende Schale über der Erde.
+
+        Die Deckkraft steckt je Punkt in RGBA-Farben, die die Textur modulieren; sie wird in
+        jedem Bild aus dem Sonnenstand berechnet (nur Nachtseite, weicher Übergang)."""
+        if "night" not in self._textures:
+            self._textures["night"] = _load_texture("earth_night.png")
+        tex = self._textures["night"]
+        if tex is None:
+            return None
+        mesh = textured_sphere()
+        mesh.point_data["night"] = np.zeros((mesh.n_points, 4), dtype=np.uint8)
+        mesh.point_data["night"][:, :3] = 255
+        self._night_mesh = mesh
+        actor = self.add_mesh(mesh, scalars="night", rgba=True, texture=tex, lighting=False,
+                              reset_camera=False, name="night:Earth", render=False, show_scalar_bar=False)
+        actor.PickableOff()
+        return actor
+
+    def _update_night(self, actor, rot: np.ndarray | None, sun_dir: np.ndarray | None) -> bool:
+        """Deckkraft der Stadtlichter je Punkt; False, wenn nichts zu zeigen ist."""
+        if rot is None or sun_dir is None or not self.show_textures or not self.show_city_lights:
+            return False
+        d = rot.T @ sun_dir                                  # Sonnenrichtung im körperfesten System
+        cos = self._night_mesh.points @ d
+        hi, lo = NIGHT_TWILIGHT
+        alpha = np.clip((hi - cos) / (hi - lo), 0.0, 1.0)
+        arr = self._night_mesh.point_data["night"]
+        arr[:, 3] = (alpha * 255).astype(np.uint8)
+        self._night_mesh.point_data["night"] = arr
+        return bool(alpha.any())
+
+    def _apply_texture(self, name: str) -> None:
+        parts = self._actors[name]
+        actor, tex = parts["actor"], parts["texture"]
+        if self.show_textures and tex is not None:
+            actor.texture = tex
+            actor.GetProperty().SetColor(1.0, 1.0, 1.0)      # Textur nicht einfärben
+        else:
+            actor.texture = None
+            actor.GetProperty().SetColor(*pv.Color(parts["color"]).float_rgb)
+
+    def set_textures(self, on: bool) -> None:
+        self.show_textures = bool(on)
+        for name in self._actors:
+            self._apply_texture(name)
+
+    def set_hud(self, text: str | None) -> None:
+        """Einblendung oben links (im Vollbild: Datum, Zeitraffer, Tasten); ``None`` blendet aus."""
+        hud = getattr(self, "_hud", None)
+        if text is None:
+            if hud is not None:
+                hud.SetVisibility(False)
+            return
+        if hud is None:
+            hud = self._hud = vtkTextActor()
+            prop = hud.GetTextProperty()
+            prop.SetFontFamilyToCourier()           # feste Breite: Datum springt nicht
+            prop.SetFontSize(LABEL_PX + 7)          # aus der Ferne lesbar (Beamer)
+            prop.SetColor(0.80, 0.83, 0.88)
+            prop.ShadowOn()
+            prop.SetVerticalJustificationToTop()
+            hud.PickableOff()
+            self.renderer.AddViewProp(hud)
+        h = max(self.renderer.GetSize()[1], 1)
+        dpr = self.devicePixelRatioF()              # Renderer rechnet in Gerätepixeln
+        hud.SetPosition(24 * dpr, h - 20 * dpr)
+        if hud.GetInput() != text:
+            hud.SetInput(text)
+        hud.SetVisibility(True)
+
+    def set_sky(self, on: bool, brightness: float | None = None) -> bool:
+        """Sternhimmel (NASA Deep Star Maps, ins Ekliptiksystem umgerechnet) ein/aus.
+
+        Gibt False zurück, wenn die Sternkarte fehlt (tools/fetch_assets.py)."""
+        if brightness is not None:
+            self.sky_brightness = float(brightness)
+        if not on:
+            if self._sky is not None:
+                self._sky.SetVisibility(False)
+            return True
+        if self._sky_base is None:
+            path = TEXTURE_DIR / "stars_8k.jpg"
+            if not path.exists():
+                return False
+            from PIL import Image
+            Image.MAX_IMAGE_PIXELS = None
+            self._sky_base = np.asarray(Image.open(path).convert("RGB"))
+        img = self._sky_base if self.sky_brightness >= 0.999 else \
+            (self._sky_base.astype(np.float32) * self.sky_brightness).astype(np.uint8)
+        tex = pv.Texture(img)
+        tex.interpolate = True
+        tex.mipmap = True
+        if self._sky is None:
+            self._sky = vtkSkybox()
+            self._sky.SetProjectionToSphere()           # Abbildung: siehe skymap.py
+            self._sky.PickableOff()
+            self.renderer.AddActor(self._sky)
+        self._sky.SetTexture(tex)
+        self._sky.SetVisibility(True)
+        return True
+
+    def set_small_bodies(self, key: str, on: bool) -> bool:
+        """Punktwolke einer Kleinkörpergruppe (GROUPS) bzw. ``"oort"`` ein-/ausblenden."""
+        if key == "oort":
+            self.show_oort = bool(on)
+            if on and self._oort is None:
+                pts = oort_cloud()
+                poly = pv.PolyData(pts.astype(np.float32))
+                actor = self.add_mesh(poly, color="#c9cdd3", style="points", point_size=2, opacity=0.55,
+                                      lighting=False, reset_camera=False, render=False, name="small:oort")
+                self._oort = {"helio": pts, "poly": poly, "actor": actor}
+            if self._oort is not None:
+                self._oort["actor"].SetVisibility(bool(on))
+            return True
+        self.show_small[key] = bool(on)
+        if on and key not in self._small:
+            groups = load_groups()
+            if key not in groups:
+                return False
+            orbits = groups[key]
+            poly = pv.PolyData(np.zeros((len(orbits), 3), np.float32))
+            actor = self.add_mesh(poly, color=GROUPS[key][2], style="points", point_size=2, opacity=0.8,
+                                  lighting=False, reset_camera=False, render=False, name=f"small:{key}")
+            self._small[key] = {"orbits": orbits, "poly": poly, "actor": actor}
+            self._small_cache = None
+        if key in self._small:
+            self._small[key]["actor"].SetVisibility(bool(on))
+        return True
+
+    def _update_small_bodies(self, jd: float, sun: np.ndarray, origin: np.ndarray) -> None:
+        active = [k for k, v in self.show_small.items() if v and k in self._small]
+        if active:
+            if self._small_cache is None or self._small_cache[0] != jd:
+                self._small_cache = (jd, {})
+            cache = self._small_cache[1]
+            for key in active:
+                if key not in cache:                    # Keplerbahnen nur bei neuem Datum rechnen
+                    cache[key] = self._small[key]["orbits"].positions(jd)
+                rel = cache[key] + (sun - origin)
+                self._small[key]["poly"].points = scale_distances(rel, self.distance_mode).astype(np.float32)
+        if self.show_oort and self._oort is not None:
+            rel = self._oort["helio"] + (sun - origin)
+            self._oort["poly"].points = scale_distances(rel, self.distance_mode).astype(np.float32)
+
+    def reset_trails(self) -> None:
+        self._trail = None
+        self._trail_spans_at = -1.0
+
+    # --------------------------------------------------------------- Kamera
+    def set_focus(self, name: str, animate: bool = True) -> None:
+        """Fokus wechseln: Ursprung gleitet zum neuen Körper, Entfernung passt sich an."""
+        if name != self.focus and animate and self._names:
+            self._origin_anim = {"t0": time.perf_counter(), "from": self.focus}
+        self.focus = name
+        self._want_zoom = True
+
+    def refocus(self) -> None:
+        """Entfernung neu an den Fokus anpassen (z. B. nach Wechsel des Abstandsmodus)."""
+        self._want_zoom = True
+
+    def view_top(self) -> None:
+        """Draufsicht auf die Ekliptik (Entfernung passend zum Fokus)."""
+        self._want_dir, self._want_up = TOP_DIR, np.array([0.0, 1.0, 0.0])
+        self._want_zoom = True
+
+    def view_side(self) -> None:
+        """Seitenansicht: Blick fast in der Ekliptikebene (Bahnneigungen sichtbar)."""
+        self._want_dir, self._want_up = SIDE_DIR, np.array([0.0, 0.0, 1.0])
+        self._want_zoom = True
+
+    def _focus_distance(self, snap, f: int) -> float:
+        r = neighbourhood_radius(self._names, snap.state, snap.gm, f, self.hidden)
+        if r is None:
+            return SYSTEM_DISTANCE[self.distance_mode]
+        extent = float(np.linalg.norm(scale_distances(np.array([r, 0.0, 0.0]), self.distance_mode)))
+        return extent / (FILL * math.tan(math.radians(self.camera.view_angle) / 2.0))
+
+    def _camera_state(self):
+        cam = self.camera
+        fp = np.array(cam.focal_point, dtype=float)
+        off = np.array(cam.position, dtype=float) - fp
+        return fp, _unit(off), _unit(cam.up), float(np.linalg.norm(off))
+
+    def _start_camera_move(self, snap, f: int, instant: bool) -> None:
+        fp, d0, up0, dist0 = self._camera_state()
+        d1 = self._want_dir if self._want_dir is not None else d0
+        up1 = self._want_up if self._want_up is not None else up0
+        dist1 = self._focus_distance(snap, f)
+        self._want_zoom, self._want_dir, self._want_up = False, None, None
+        self._cam_anim = {"t0": time.perf_counter() - (TRANSITION_S if instant else 0.0),
+                          "fp0": fp, "d0": d0, "d1": _unit(d1), "up0": up0, "up1": _unit(up1),
+                          "dist0": max(dist0, 1e-9), "dist1": dist1}
+
+    def _apply_camera(self, now: float) -> None:
+        a = self._cam_anim
+        if a is None:
+            return
+        s = smoothstep((now - a["t0"]) / TRANSITION_S)
+        d = _unit(a["d0"] * (1 - s) + a["d1"] * s)
+        if np.linalg.norm(d) == 0:                 # entgegengesetzte Richtungen: direkt springen
+            d = a["d1"]
+        up = _unit(a["up0"] * (1 - s) + a["up1"] * s)
+        up = _unit(up - np.dot(up, d) * d) if abs(np.dot(up, d)) < 0.999 else a["up1"]
+        dist = math.exp(math.log(a["dist0"]) * (1 - s) + math.log(a["dist1"]) * s)
+        fp = a["fp0"] * (1 - s)                    # Brennpunkt zurück auf den Fokus (Ursprung)
+        cam = self.camera
+        cam.focal_point = tuple(fp)
+        cam.position = tuple(fp + d * dist)
+        cam.up = tuple(up)
+        if s >= 1.0:
+            self._cam_anim = None
+
+    # ------------------------------------------------------------- Maus
+    # Klicks werden auf Qt-Ebene ausgewertet: die VTK-Kamerasteuerung verschluckt das
+    # Loslassen der Maustaste, ein VTK-Beobachter sähe einfache Klicks nicht.
+    def _display_xy(self, ev) -> tuple[float, float]:
+        p = ev.position()
+        dpr = self._dpr()
+        return p.x() * dpr, (self.height() - p.y() - 1) * dpr
+
+    def mousePressEvent(self, ev) -> None:
+        if ev.button() == Qt.LeftButton:
+            self._press_pos = self._display_xy(ev)
+            if ev.type() == QEvent.Type.MouseButtonDblClick:
+                name = self.pick(*self._press_pos)
+                if name:
+                    self.bodyDoubleClicked.emit(name)
+        super().mousePressEvent(ev)
+
+    def mouseDoubleClickEvent(self, ev) -> None:
+        self.mousePressEvent(ev)
+
+    def mouseReleaseEvent(self, ev) -> None:
+        if ev.button() == Qt.LeftButton and self._press_pos is not None:
+            x, y = self._display_xy(ev)
+            if math.hypot(x - self._press_pos[0], y - self._press_pos[1]) < 5 * self._dpr():
+                name = self.pick(x, y)
+                if name:
+                    self.bodyClicked.emit(name)
+            self._press_pos = None
+        super().mouseReleaseEvent(ev)
+
+    def pick(self, x: float, y: float) -> str | None:
+        """Körper unter dem Display-Punkt (x, y).
+
+        Ein Treffer auf ein Namensfeld gewinnt. Sonst zählt der Abstand zur Kugel
+        (Fangradius PICK_PX); liegen Körper fast übereinander (Erde, Mond, Raumschiff
+        im Erdorbit), gewinnt der wichtigere: Stern/Planet vor Mond vor Raumschiff.
+        """
+        dpr = self._dpr()
+        for name, (bx, by, box) in self._screen.items():
+            if box and box[0] <= x <= box[2] and box[1] <= y <= box[3] and name not in self._no_pick:
+                return name
+        best, best_score = None, math.inf
+        for name, (bx, by, _box) in self._screen.items():
+            if name in self._no_pick:
+                continue
+            d = math.hypot(x - bx, y - by)
+            if d > PICK_PX * dpr:
+                continue
+            score = d + PICK_PENALTY_PX.get(self._kinds.get(name, "planet"), 0) * dpr
+            if score < best_score:
+                best, best_score = name, score
+        return best
+
+    def screen_position(self, name: str) -> tuple[float, float] | None:
+        """Display-Position eines Körpers (für Tests und Werkzeuge)."""
+        v = self._screen.get(name)
+        return (v[0], v[1]) if v else None
+
+    def keyPressEvent(self, ev) -> None:
+        """VTK-Standardtasten (w = Drahtgitter, e/q = Beenden, …) abschalten; die
+        Tastenkürzel der App laufen über das Hauptfenster."""
+        ev.ignore()
+
+    def keyReleaseEvent(self, ev) -> None:
+        ev.ignore()
+
+    # ------------------------------------------------------------ Aktualisieren
+    def update_snapshot(self, snap, size_factor_sun_cap: float = 20.0) -> None:
+        if snap.names != self._names:
+            return
+        if snap.generation != self._generation:
+            self._generation = snap.generation
+            self.reset_trails()
+        now = time.perf_counter()
+        pos = snap.state[:, :3]
+        f = self._names.index(self.focus) if self.focus in self._names else 0
+        g, s_origin = f, 1.0
+        if self._origin_anim is not None:
+            src = self._origin_anim["from"]
+            s_origin = smoothstep((now - self._origin_anim["t0"]) / TRANSITION_S)
+            if s_origin >= 1.0 or src not in self._names:
+                self._origin_anim, s_origin = None, 1.0
+            else:
+                g = self._names.index(src)
+        origin = pos[g] + (pos[f] - pos[g]) * s_origin
+        rel = pos - origin                                  # Floating Origin in float64
+        disp = scale_distances(rel, self.distance_mode)
+
+        if not self._camera_initialized:
+            self._camera_initialized = True
+            self._want_dir, self._want_up = TOP_DIR, np.array([0.0, 1.0, 0.0])
+            self._start_camera_move(snap, f, instant=True)
+        elif self._want_zoom:
+            self._start_camera_move(snap, f, instant=False)
+        self._apply_camera(now)
+
+        # Mindestgröße: MIN_PIXELS Bildpunkte bei der aktuellen Kameraentfernung
+        cam = self.camera
+        dist = float(np.linalg.norm(np.array(cam.position) - np.array(cam.focal_point)))
+        height_px = max(self.renderer.GetSize()[1], 1)
+        world_per_px = 2.0 * dist * math.tan(math.radians(cam.view_angle) / 2.0) / height_px
+        min_world = MIN_PIXELS * world_per_px
+
+        factors = np.full(len(self._names), self.size_factor)
+        if "Sun" in self._names:
+            factors[self._names.index("Sun")] = min(self.size_factor, size_factor_sun_cap)
+        radii = np.array([display_radius(r, fac, self.distance_mode, min_world)
+                          for r, fac in zip(snap.radius, factors)])
+        radii[snap.radius <= 0] = min_world * 1.5           # Raumschiffe ohne Radius
+        parents = getattr(snap, "parents", {}) or {}
+        self._parents = parents
+        self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world)
+
+        jd = getattr(snap, "jd", None)
+        for i, name in enumerate(self._names):
+            parts = self._actors[name]
+            visible = name not in self.hidden
+            actor = parts["actor"]
+            actor.SetVisibility(visible)
+            parent = parents.get(name)
+            if parent in self._names:                    # Mond: gebundene Rotation
+                rot = synchronous_rotation(snap.state[i] - snap.state[self._names.index(parent)], parent)
+            else:
+                rot = body_rotation(name, jd) if jd is not None else None
+            _place(actor, disp[i], radii[i], rot)
+            night = parts.get("night_actor")
+            if night is not None:
+                sun_dir = None
+                if "Sun" in self._names:
+                    v = pos[self._names.index("Sun")] - pos[i]
+                    sun_dir = v / np.linalg.norm(v)
+                show = visible and self._update_night(night, rot, sun_dir)
+                night.SetVisibility(show)
+                if show:
+                    _place(night, disp[i], radii[i] * NIGHT_SHELL, rot)
+            ring = parts.get("ring_actor")
+            if ring is not None:
+                ring.SetVisibility(visible)
+                _place(ring, disp[i], radii[i], rot)
+        if "Sun" in self._names:
+            self._sun_light.position = tuple(disp[self._names.index("Sun")])
+
+        if jd is not None and "Sun" in self._names:
+            self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
+        self._kinds = dict(zip(self._names, snap.kinds))
+        self._no_pick = set(getattr(snap, "not_launched", set()))
+        self._place_labels(disp, snap.kinds, self._no_pick, snap.radius, radii)
+        if now - self._trail_spans_at > TRAIL_PERIOD_S or len(self._trail_spans) != len(self._names):
+            self._trail_spans_at = now
+            self._trail_spans = self._orbit_spans(snap)
+        self._update_trails(pos, f, g, s_origin, snap.t)
+        self._update_moon_orbits(pos, origin, jd)
+        self._update_preview(pos, origin, min_world)
+        self._update_forecast(pos, f, origin, world_per_px, snap.t)
+        self._update_comparison(getattr(snap, "comparison", None), pos, origin)
+        self.renderer.ResetCameraClippingRange()
+        self.render()
+
+    def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world) -> dict[str, float]:
+        """Planeten mit Monden so weit verkleinern, dass der innerste sichtbare Mond außerhalb
+        liegt: mindestens MOON_MIN_RATIO Planetenradien, bei Phobos/Mimas der echte Abstand.
+
+        Die Monde werden im selben Verhältnis verkleinert. Wirkt erst, wenn die Monde im Bild
+        vom Planeten getrennt sind (weicher Übergang). Damit die Monde dabei nicht zu Punkten
+        schrumpfen, bleiben sie mindestens MOON_MIN_FRACTION ihres Bildabstands zum Planeten groß. Ändert ``radii`` an Ort und Stelle und
+        gibt je Planet das Übergangsgewicht 0 … 1 zurück."""
+        idx = {n: i for i, n in enumerate(self._names)}
+        weights: dict[str, float] = {}
+        groups: dict[str, list[int]] = {}
+        for moon, planet in parents.items():
+            if moon in idx and planet in idx and moon not in self.hidden:
+                groups.setdefault(planet, []).append(idx[moon])
+        for planet, moons in groups.items():
+            p = idx[planet]
+            dd = np.linalg.norm(disp[moons] - disp[p], axis=1)
+            j = int(np.argmin(dd))
+            px = dd[j] / max(world_per_px, 1e-30)
+            lo, hi = MOON_RESOLVE_PX
+            w = smoothstep((px - lo) / (hi - lo))
+            weights[planet] = w
+            if w <= 0.0 or radius_au[p] <= 0:
+                continue
+            true_ratio = float(np.linalg.norm(pos[moons[j]] - pos[p])) / radius_au[p]
+            cap = dd[j] / min(true_ratio, MOON_MIN_RATIO)
+            new = radii[p] * (1 - w) + min(radii[p], cap) * w
+            scale = new / radii[p]
+            radii[p] = max(new, min_world)
+            for m, d in zip(moons, dd):
+                floor = min(radii[m], MOON_MIN_FRACTION * d) * w
+                radii[m] = max(radii[m] * scale, floor, min_world)
+        return weights
+
+    # ------------------------------------------------------------ Bahnvorschau
+    def set_preview(self, preview) -> None:
+        """Gestrichelte Kepler-Bahn eines Körpers, der gerade im Dialog bearbeitet wird.
+
+        ``preview``: (Zentralkörper oder None für das Baryzentrum, Bahnpunkte (k, 3),
+        Startort (3,)) relativ zum Zentralkörper in AE; None blendet die Vorschau aus."""
+        self._preview = preview
+        if preview is None:
+            for key in ("_preview_actor", "_preview_marker"):
+                actor = getattr(self, key, None)
+                if actor is not None:
+                    actor.SetVisibility(False)
+            self.render()
+
+    def _update_preview(self, pos: np.ndarray, origin: np.ndarray, min_world: float) -> None:
+        preview = getattr(self, "_preview", None)
+        if preview is None:
+            return
+        center, pts, start = preview
+        c = pos[self._names.index(center)] if center in self._names else np.zeros(3)
+        if getattr(self, "_preview_actor", None) is None:
+            self._preview_mesh = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+            self._preview_actor = self.add_mesh(self._preview_mesh, color="#fde68a", line_width=2.0,
+                                                lighting=False, reset_camera=False, name="preview:orbit",
+                                                render=False)
+            self._preview_actor.PickableOff()
+            self._preview_marker = self.add_mesh(pv.Sphere(radius=1.0, theta_resolution=16, phi_resolution=16),
+                                                 color="#fde68a", lighting=False, reset_camera=False,
+                                                 name="preview:start", render=False)
+            self._preview_marker.PickableOff()
+        if len(pts) >= 2:
+            d = scale_distances(c + pts - origin, self.distance_mode)
+            dpts, lines = dash_polyline(d, FORECAST_DASH_PX * min_world / MIN_PIXELS)
+            self._preview_mesh.points = dpts.astype(np.float32)
+            self._preview_mesh.lines = lines
+            self._preview_actor.SetVisibility(len(lines) > 0)
+        else:
+            self._preview_actor.SetVisibility(False)
+        m = scale_distances((c + start - origin)[None, :], self.distance_mode)[0]
+        _place(self._preview_marker, m, 4.0 * min_world, None)
+        self._preview_marker.SetVisibility(True)
+
+    # ------------------------------------------------------------ Integratorvergleich
+    def set_show_comparison(self, on: bool) -> None:
+        self.show_comparison = on
+
+    def _update_comparison(self, cv, pos: np.ndarray, origin: np.ndarray) -> None:
+        """Körper der Vergleichsläufe als farbige Punkte, mit einer Linie zur Hauptsimulation."""
+        actors = getattr(self, "_cmp_actors", None)
+        if actors is None:
+            actors = self._cmp_actors = []
+            for k, color in enumerate(RUN_COLORS):
+                pts = pv.PolyData(np.zeros((1, 3)))
+                lines = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+                a_pts = self.add_mesh(pts, color=color, point_size=10.0, render_points_as_spheres=True,
+                                      lighting=False, reset_camera=False, name=f"compare:pts{k}", render=False)
+                a_lines = self.add_mesh(lines, color=color, line_width=1.5, opacity=0.8, lighting=False,
+                                        reset_camera=False, name=f"compare:lines{k}", render=False)
+                for a in (a_pts, a_lines):
+                    a.PickableOff()
+                actors.append((pts, a_pts, lines, a_lines))
+        show = cv is not None and getattr(self, "show_comparison", True)
+        for k, (pts, a_pts, lines, a_lines) in enumerate(actors):
+            if not show or k >= len(cv.positions):
+                a_pts.SetVisibility(False)
+                a_lines.SetVisibility(False)
+                continue
+            idx = [(j, self._names.index(n)) for j, n in enumerate(cv.names)
+                   if n in self._names and n not in self.hidden]
+            run = cv.positions[k]
+            ok = [(j, i) for j, i in idx if np.all(np.isfinite(run[j]))]
+            if not ok:
+                a_pts.SetVisibility(False)
+                a_lines.SetVisibility(False)
+                continue
+            ghost = scale_distances(np.array([run[j] for j, _ in ok]) - origin, self.distance_mode)
+            true = scale_distances(np.array([pos[i] for _, i in ok]) - origin, self.distance_mode)
+            _set_points(pts, ghost.astype(np.float32))
+            n = len(ok)
+            lines.points = np.vstack([true, ghost]).astype(np.float32)
+            lines.lines = np.column_stack([np.full(n, 2), np.arange(n), np.arange(n) + n]).ravel()
+            a_pts.SetVisibility(True)
+            a_lines.SetVisibility(True)
+
+    def set_forecast(self, fc, whole: bool = False) -> None:
+        """Vorhersagebahn (``nbody_core.forecast.Forecast``) gestrichelt zeigen; None blendet aus.
+
+        ``whole``: ganze Vorhersage ab ihrem Beginn zeigen (Entwurf im Startassistenten mit
+        eigenem Startdatum; das Schiff muss dafür noch nicht in der Szene sein)."""
+        self._forecast = fc
+        self._forecast_whole = whole
+        if fc is None:
+            for key in ("_fc_actor", "_fc_burns", "_fc_near"):
+                actor = getattr(self, key, None)
+                if actor is not None:
+                    actor.SetVisibility(False)
+
+    def _update_forecast(self, pos: np.ndarray, f: int, origin: np.ndarray, world_per_px: float, t: float) -> None:
+        """Vorhersage ab jetzt, wie die Spuren relativ zum Fokus (zeitgleiche Orte)."""
+        fc = getattr(self, "_forecast", None)
+        if fc is None:
+            return
+        if getattr(self, "_fc_actor", None) is None:
+            self._fc_mesh = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+            self._fc_actor = self.add_mesh(self._fc_mesh, color=FORECAST_COLOR, line_width=2.0, lighting=False,
+                                           reset_camera=False, name="forecast:path", render=False)
+            self._fc_burn_pts = pv.PolyData(np.zeros((1, 3)))
+            self._fc_burns = self.add_mesh(self._fc_burn_pts, color=BURN_COLOR, point_size=11.0,
+                                           render_points_as_spheres=True, lighting=False, reset_camera=False,
+                                           name="forecast:burns", render=False)
+            self._fc_near_pts = pv.PolyData(np.zeros((1, 3)))
+            self._fc_near = self.add_mesh(self._fc_near_pts, color="#ffffff", point_size=8.0,
+                                          render_points_as_spheres=True, lighting=False, reset_camera=False,
+                                          name="forecast:near", render=False)
+            for a in (self._fc_actor, self._fc_burns, self._fc_near):
+                a.PickableOff()
+        focus = self._names[f] if f < len(self._names) else None
+        ref_name = focus if focus in fc.names else self._parents.get(focus)
+        whole = getattr(self, "_forecast_whole", False)
+        k0 = 0 if whole else int(np.searchsorted(fc.t, t, side="right"))
+        ship = fc.names.index(fc.body)
+        if whole:
+            t = fc.t[0]
+        if k0 >= len(fc.t) or (not whole and (fc.body not in self._names or fc.body in self.hidden)):
+            for a in (self._fc_actor, self._fc_burns, self._fc_near):
+                a.SetVisibility(False)
+            return
+
+        def rel(idx) -> np.ndarray:
+            p = fc.pos[idx, ship, :]
+            if ref_name in fc.names:
+                return p - fc.pos[idx, fc.names.index(ref_name), :]
+            return p - origin                       # Fokus nicht in der Vorhersage: baryzentrisch
+
+        path = rel(slice(k0, None))
+        if not whole:
+            path = np.vstack([(pos[self._names.index(fc.body)] - origin)[None, :], path])
+        d = scale_distances(path, self.distance_mode)
+        pts, lines = dash_polyline(d, FORECAST_DASH_PX * world_per_px)
+        if len(lines):
+            self._fc_mesh.points = pts.astype(np.float32)
+            self._fc_mesh.lines = lines
+            self._fc_actor.SetVisibility(True)
+        else:
+            self._fc_actor.SetVisibility(False)
+        burns = [i for tb, i in fc.burns if tb >= t]
+        self._fc_burns.SetVisibility(bool(burns))
+        if burns:
+            _set_points(self._fc_burn_pts, scale_distances(rel(burns), self.distance_mode))
+        near = [a for a in fc.approaches.values()
+                if a is not None and a.distance < APPROACH_MARK_AU and a.t >= t and a.distance > 0]
+        idx = [min(int(np.searchsorted(fc.t, a.t)), len(fc.t) - 1) for a in near]
+        self._fc_near.SetVisibility(bool(idx))
+        if idx:
+            _set_points(self._fc_near_pts, scale_distances(rel(idx), self.distance_mode))
+
+    def _update_moon_orbits(self, pos: np.ndarray, origin: np.ndarray, jd: float | None) -> None:
+        """Statt Spuren: aktuelle Bahnellipse jedes Mondes um seinen Planeten (bei hohen
+        Zeitraffern würden Spuren schneller Monde nur Zickzack zeigen)."""
+        idx = {n: i for i, n in enumerate(self._names)}
+        for moon, planet in self._parents.items():
+            parts = self._actors.get(moon)
+            sat = self._satellites.get(moon)
+            if parts is None or sat is None or planet not in idx:
+                continue
+            w = self._moon_weight.get(planet, 0.0)
+            visible = (self.show_trails and jd is not None and w > 0.0
+                       and moon not in self.hidden and planet not in self.hidden)
+            parts["trail_actor"].SetVisibility(visible)
+            if not visible:
+                continue
+            pts = pos[idx[planet]] + sat.orbit_points(jd) - origin
+            trail = parts["trail"]
+            trail.points = scale_distances(pts, self.distance_mode).astype(np.float32)
+            trail.lines = np.concatenate([[len(pts) + 1], np.arange(len(pts)), [0]])
+            parts["trail_actor"].GetProperty().SetOpacity(0.45 * w)
+
+    def _dpr(self) -> float:
+        try:
+            return float(self.devicePixelRatioF())
+        except Exception:
+            return 1.0
+
+    def _place_labels(self, disp: np.ndarray, kinds: list[str], no_label: set[str] = frozenset(),
+                      radius: np.ndarray | None = None, shown_radius: np.ndarray | None = None) -> None:
+        """Namen neben die Körper setzen; bei Überlappung ausweichen, notfalls weglassen.
+
+        Wichtigere Körper (Sonne, Raumschiffe, Planeten) werden zuerst platziert.
+        Jeder Name behält seine letzte Position, solange sie frei ist (kein Flattern).
+        ``no_label``: Körper ohne Namen, z. B. Raumschiffe vor ihrem Start.
+        """
+        shifts_prev = getattr(self, "_label_shift", {})
+        self._label_shift = shifts_prev
+        self._screen = {}
+        ren = self.renderer
+        dpr = self._dpr()
+        view_w = ren.GetSize()[0]
+        line = (LABEL_PX + 4) * dpr
+        dx = 9 * dpr
+        boxes: list[tuple[float, float, float, float]] = []
+        size = radius if radius is not None else np.zeros(len(self._names))
+        # bei gleicher Art zuerst die größeren Körper (Titan vor Mimas)
+        order = sorted(range(len(self._names)), key=lambda i: (LABEL_PRIORITY.get(kinds[i], 3), -size[i], i))
+        names_idx = {n: i for i, n in enumerate(self._names)}
+        # Abstand des Namens vom Körpermittelpunkt: sichtbarer Kugelradius + 9 px
+        cam = self.camera
+        cam_pos = np.array(cam.position)
+        px_per_world = ren.GetSize()[1] / (2.0 * math.tan(math.radians(cam.view_angle) / 2.0))
+        for i in order:
+            name = self._names[i]
+            label = self._actors[name]["label"]
+            if name in self.hidden:
+                label.SetVisibility(False)
+                continue
+            ren.SetWorldPoint(*disp[i], 1.0)
+            ren.WorldToDisplay()
+            x, y, z = ren.GetDisplayPoint()
+            if not (0.0 <= z <= 1.0):                   # hinter der Kamera
+                label.SetVisibility(False)
+                continue
+            self._screen[name] = (x, y, None)           # für Mausklicks
+            parent = self._parents.get(name)
+            if parent in names_idx and parent not in self.hidden and parent in self._screen:
+                px_, py_ = self._screen[parent][:2]       # Mond noch nicht vom Planeten getrennt
+                too_close = math.hypot(x - px_, y - py_) < MOON_RESOLVE_PX[1] * dpr
+            else:
+                too_close = False
+            if not self.show_labels or name in no_label or too_close:
+                label.SetVisibility(False)
+                shifts_prev.pop(name, None)
+                continue
+            bbox = [0.0, 0.0, 0.0, 0.0]
+            label.GetBoundingBox(ren, bbox)
+            width = (bbox[1] - bbox[0]) or len(label.GetInput()) * 0.62 * LABEL_PX * dpr
+            line = max(line, (bbox[3] - bbox[2]) + 3 * dpr)
+            dx = 9 * dpr
+            if shown_radius is not None:
+                dist = float(np.linalg.norm(disp[i] - cam_pos))
+                if dist > 0:
+                    dx += min(shown_radius[i] * px_per_world / dist, 0.25 * view_w)
+            left = x + dx + width > view_w                   # am rechten Rand: links vom Körper
+            placed = False
+            shifts = (0,) if kinds[i] == "moon" else (0, -1, 1, -2, 2)   # Monde nicht wegrücken
+            prev = shifts_prev.get(name)
+            if prev in shifts:                               # bisherige Position zuerst versuchen
+                shifts = (prev,) + tuple(x for x in shifts if x != prev)
+            for shift in shifts:
+                bx = x - dx - width if left else x + dx
+                bx = min(max(bx, 2 * dpr), max(view_w - width - 2 * dpr, 2 * dpr))   # nie über den Rand
+                by = y + shift * line
+                box = (bx, by - line / 2, bx + width, by + line / 2)
+                if all(box[2] < o[0] or box[0] > o[2] or box[3] < o[1] or box[1] > o[3] for o in boxes):
+                    boxes.append(box)
+                    label.SetDisplayPosition(int(bx), int(by))
+                    placed = True
+                    shifts_prev[name] = shift
+                    self._screen[name] = (x, y, box)
+                    break
+            if not placed:
+                shifts_prev.pop(name, None)
+            label.SetVisibility(placed)
+
+    def _orbit_spans(self, snap) -> list[float | None]:
+        """Spurlänge je Körper: eine Umlaufzeit um seinen Zentralkörper (None = ganzer Verlauf,
+        z. B. Sonne oder Raumschiff auf Fluchtbahn)."""
+        spans = []
+        rh = hill_radii(snap.state, snap.gm)
+        for i in range(len(self._names)):
+            c = natural_center(snap.names, snap.state, snap.gm, i, rh)
+            spans.append(orbital_period(snap.state, snap.gm, i, c))
+        return spans
+
+    def _update_trails(self, pos: np.ndarray, focus_index: int, from_index: int, s: float, t: float) -> None:
+        """Spuren relativ zum (ggf. gerade gleitenden) Fokus, je Körper eine Umlaufzeit lang.
+        Gespeichert werden absolute Positionen, daher bleiben die Spuren bei einem
+        Fokuswechsel erhalten."""
+        n = len(self._names)
+        if self._trail is None or self._trail.pos.shape[1] != n:
+            self._trail = TrailHistory(n)
+        self._trail.append(t, pos)
+        k = len(self._trail)
+        if k < 2 or not self.show_trails:
+            for name, parts in self._actors.items():
+                if name not in self._parents:
+                    parts["trail_actor"].SetVisibility(False)
+            return
+        visible = [i for i, name in enumerate(self._names)
+                   if name not in self._parents and name not in self.hidden and not (i == focus_index and s >= 1.0)]
+        starts = {i: self._trail.window(self._trail_spans[i] if i < len(self._trail_spans) else None) for i in visible}
+        first = min(starts.values(), default=k)
+        hist = self._trail.pos[first:k]                     # nur der benötigte Teil, älteste zuerst
+        ref = hist[:, from_index:from_index + 1, :] * (1 - s) + hist[:, focus_index:focus_index + 1, :] * s
+        for i, name in enumerate(self._names):
+            if name in self._parents:                       # Monde: Bahnellipse, siehe _update_moon_orbits
+                continue
+            parts = self._actors[name]
+            show = i in starts and k - starts[i] >= 2
+            parts["trail_actor"].SetVisibility(show)
+            if show:
+                j = starts[i] - first
+                pts = smooth_polyline(scale_distances(hist[j:, i, :] - ref[j:, 0, :], self.distance_mode))
+                trail = parts["trail"]
+                trail.points = pts.astype(np.float32)
+                trail.lines = np.concatenate([[len(pts)], np.arange(len(pts))])

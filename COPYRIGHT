@@ -1,0 +1,18 @@
+Sonnensystem – interaktiver N-Körper-Simulator für die Lehre
+Copyright (C) 2026  J. Michael Fried
+
+Dieses Programm ist freie Software: Sie können es unter den Bedingungen der GNU General Public
+License, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder verändern,
+entweder gemäß Version 3 der Lizenz oder (nach Ihrer Wahl) jeder späteren Version.
+
+Dieses Programm wird in der Hoffnung verbreitet, dass es nützlich sein wird, aber OHNE JEDE
+GEWÄHRLEISTUNG – sogar ohne die implizite Gewährleistung der MARKTFÄHIGKEIT oder EIGNUNG FÜR EINEN
+BESTIMMTEN ZWECK. Einzelheiten stehen in der GNU General Public License (Datei LICENSE).
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Fremde Bestandteile behalten ihre eigenen Lizenzen:
+- Bibliotheken (REBOUND GPL-3.0, PySide6/Qt LGPL-3.0, NumPy, SciPy, VTK BSD-3-Clause, PyVista,
+  pyvistaqt, pyqtgraph MIT u. a.): siehe Handbuch, Kapitel „Quellen und Lizenzen“.
+- Bilder und Daten (NASA gemeinfrei; Solar System Scope CC BY 4.0; Gaia-Sterndaten CC BY-SA 3.0 IGO):
+  siehe data/textures/SOURCES.json und in der App „Darstellung“ → „Bildquellen …“.

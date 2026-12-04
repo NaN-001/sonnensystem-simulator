@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sonnensystem
+GenericName=N-Körper-Simulator
+Comment=Das Sonnensystem als N-Körper-Problem simulieren
+Exec=Sonnensystem %f
+Icon=sonnensystem
+Terminal=false
+Categories=Education;Science;Astronomy;
+MimeType=application/json;
+StartupWMClass=Sonnensystem
+Keywords=Planeten;Raumfahrt;Hohmann;Integrator;Physik;

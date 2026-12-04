@@ -1,0 +1,746 @@
+{
+ "meta": {
+  "source": "JPL Solar System Dynamics: Planetary Satellite Mean Elements / Physical Parameters",
+  "elements": "https://ssd.jpl.nasa.gov/sats/elem/",
+  "physical": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+  "retrieved": "2026-12-03"
+ },
+ "satellites": {
+  "Phobos": {
+   "name_de": "Phobos",
+   "planet": "Mars",
+   "code": 401,
+   "ephemeris": "MAR099",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 9375.0,
+   "e": 0.015,
+   "omega_deg": 216.3,
+   "M_deg": 191.239452,
+   "i_deg": 1.1,
+   "node_deg": 169.2,
+   "P_days": 0.31904218206070367,
+   "P_apsis_yr": 1.1,
+   "P_node_yr": 2.3,
+   "pole_ra_deg": 317.7,
+   "pole_dec_deg": 52.9,
+   "gm_km3_s2": 0.0007087,
+   "radius_km": 11.08,
+   "M_deg_table": 189.7,
+   "P_days_table": 0.3187,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 2.936,
+    "max_deg": 8.127
+   }
+  },
+  "Deimos": {
+   "name_de": "Deimos",
+   "planet": "Mars",
+   "code": 402,
+   "ephemeris": "MAR099",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 23457.0,
+   "e": 0.0,
+   "omega_deg": 0.0,
+   "M_deg": 205.182133,
+   "i_deg": 1.8,
+   "node_deg": 54.3,
+   "P_days": 1.2623631692962989,
+   "P_apsis_yr": 0.0,
+   "P_node_yr": 56.2,
+   "pole_ra_deg": 316.6,
+   "pole_dec_deg": 53.5,
+   "gm_km3_s2": 9.62e-05,
+   "radius_km": 6.2,
+   "M_deg_table": 205.0,
+   "P_days_table": 1.2625,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.29,
+    "max_deg": 0.679
+   }
+  },
+  "Io": {
+   "name_de": "Io",
+   "planet": "Jupiter",
+   "code": 501,
+   "ephemeris": "JUP365",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 421800.0,
+   "e": 0.004,
+   "omega_deg": 49.1,
+   "M_deg": 330.808075,
+   "i_deg": 0.0,
+   "node_deg": 0.0,
+   "P_days": 1.7755896049455535,
+   "P_apsis_yr": 1.333,
+   "P_node_yr": 0.0,
+   "pole_ra_deg": 268.1,
+   "pole_dec_deg": 64.5,
+   "gm_km3_s2": 5959.91547,
+   "radius_km": 1821.49,
+   "M_deg_table": 330.9,
+   "P_days_table": 1.762732,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.467,
+    "max_deg": 0.946
+   }
+  },
+  "Europa": {
+   "name_de": "Europa",
+   "planet": "Jupiter",
+   "code": 502,
+   "ephemeris": "JUP365",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 671100.0,
+   "e": 0.009,
+   "omega_deg": 45.0,
+   "M_deg": 345.466903,
+   "i_deg": 0.5,
+   "node_deg": 184.0,
+   "P_days": 3.5749641747553187,
+   "P_apsis_yr": 1.394,
+   "P_node_yr": 30.202,
+   "pole_ra_deg": 268.1,
+   "pole_dec_deg": 64.5,
+   "gm_km3_s2": 3202.7121,
+   "radius_km": 1560.8,
+   "M_deg_table": 345.4,
+   "P_days_table": 3.525463,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 1.05,
+    "max_deg": 2.198
+   }
+  },
+  "Ganymede": {
+   "name_de": "Ganymed",
+   "planet": "Jupiter",
+   "code": 503,
+   "ephemeris": "JUP365",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 1070400.0,
+   "e": 0.001,
+   "omega_deg": 198.3,
+   "M_deg": 324.856058,
+   "i_deg": 0.2,
+   "node_deg": 58.5,
+   "P_days": 7.155588316466154,
+   "P_apsis_yr": 68.301,
+   "P_node_yr": 137.812,
+   "pole_ra_deg": 268.2,
+   "pole_dec_deg": 64.6,
+   "gm_km3_s2": 9887.83275,
+   "radius_km": 2631.2,
+   "M_deg_table": 324.8,
+   "P_days_table": 7.155588,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.1,
+    "max_deg": 0.241
+   }
+  },
+  "Callisto": {
+   "name_de": "Kallisto",
+   "planet": "Jupiter",
+   "code": 504,
+   "ephemeris": "JUP365",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 1882700.0,
+   "e": 0.007,
+   "omega_deg": 43.8,
+   "M_deg": 87.487205,
+   "i_deg": 0.3,
+   "node_deg": 309.1,
+   "P_days": 16.690439996401693,
+   "P_apsis_yr": 277.921,
+   "P_node_yr": 577.264,
+   "pole_ra_deg": 268.7,
+   "pole_dec_deg": 64.8,
+   "gm_km3_s2": 7179.2834,
+   "radius_km": 2410.3,
+   "M_deg_table": 87.4,
+   "P_days_table": 16.69044,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.067,
+    "max_deg": 0.11
+   }
+  },
+  "Mimas": {
+   "name_de": "Mimas",
+   "planet": "Saturn",
+   "code": 601,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 186000.0,
+   "e": 0.02,
+   "omega_deg": 160.4,
+   "M_deg": 293.802881,
+   "i_deg": 1.6,
+   "node_deg": 66.2,
+   "P_days": 0.9448946061480473,
+   "P_apsis_yr": 0.493,
+   "P_node_yr": 0.986,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 2.50349,
+   "radius_km": 198.2,
+   "M_deg_table": 275.3,
+   "P_days_table": 0.942422,
+   "libration": {
+    "amp_deg": 43.3738,
+    "period_yr": 70.6,
+    "phase_deg": 140.6365
+   },
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P",
+     "libration"
+    ],
+    "rms_deg": 2.646,
+    "max_deg": 5.017
+   }
+  },
+  "Enceladus": {
+   "name_de": "Enceladus",
+   "planet": "Saturn",
+   "code": 602,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 238400.0,
+   "e": 0.005,
+   "omega_deg": 119.5,
+   "M_deg": 62.753654,
+   "i_deg": 0.0,
+   "node_deg": 0.0,
+   "P_days": 1.371983157246148,
+   "P_apsis_yr": 2.916,
+   "P_node_yr": 0.0,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 7.21037,
+   "radius_km": 252.1,
+   "M_deg_table": 57.0,
+   "P_days_table": 1.370218,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.414,
+    "max_deg": 0.942
+   }
+  },
+  "Tethys": {
+   "name_de": "Tethys",
+   "planet": "Saturn",
+   "code": 603,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 295000.0,
+   "e": 0.001,
+   "omega_deg": 335.3,
+   "M_deg": 30.211214,
+   "i_deg": 1.1,
+   "node_deg": 273.0,
+   "P_days": 2.0716981289693157,
+   "P_apsis_yr": 0.005,
+   "P_node_yr": 4.982,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 41.21353,
+   "radius_km": 531.1,
+   "M_deg_table": 0.0,
+   "P_days_table": 1.887802,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 1.521,
+    "max_deg": 2.327
+   }
+  },
+  "Dione": {
+   "name_de": "Dione",
+   "planet": "Saturn",
+   "code": 604,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 377700.0,
+   "e": 0.002,
+   "omega_deg": 116.0,
+   "M_deg": 60.903164,
+   "i_deg": 0.0,
+   "node_deg": 0.0,
+   "P_days": 2.7386698584962956,
+   "P_apsis_yr": 11.698,
+   "P_node_yr": 0.0,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 73.11607,
+   "radius_km": 561.4,
+   "M_deg_table": 212.0,
+   "P_days_table": 2.736916,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.261,
+    "max_deg": 0.413
+   }
+  },
+  "Rhea": {
+   "name_de": "Rhea",
+   "planet": "Saturn",
+   "code": 605,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 527200.0,
+   "e": 0.001,
+   "omega_deg": 44.3,
+   "M_deg": 234.164246,
+   "i_deg": 0.3,
+   "node_deg": 133.7,
+   "P_days": 4.517587234000438,
+   "P_apsis_yr": 33.939,
+   "P_node_yr": 35.775,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 153.94175,
+   "radius_km": 763.5,
+   "M_deg_table": 31.5,
+   "P_days_table": 4.517503,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.426,
+    "max_deg": 0.665
+   }
+  },
+  "Titan": {
+   "name_de": "Titan",
+   "planet": "Saturn",
+   "code": 606,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 1221900.0,
+   "e": 0.029,
+   "omega_deg": 78.3,
+   "M_deg": 214.824743,
+   "i_deg": 0.3,
+   "node_deg": 78.6,
+   "P_days": 15.946443300054577,
+   "P_apsis_yr": 346.68,
+   "P_node_yr": 687.37,
+   "pole_ra_deg": 36.4,
+   "pole_dec_deg": 84.0,
+   "gm_km3_s2": 8978.1371,
+   "radius_km": 2574.76,
+   "M_deg_table": 11.7,
+   "P_days_table": 15.945448,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 2.039,
+    "max_deg": 3.009
+   }
+  },
+  "Iapetus": {
+   "name_de": "Iapetus",
+   "planet": "Saturn",
+   "code": 608,
+   "ephemeris": "SAT441",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 3561700.0,
+   "e": 0.028,
+   "omega_deg": 254.5,
+   "M_deg": 230.934867,
+   "i_deg": 7.583684,
+   "node_deg": 74.78935,
+   "P_days": 79.33593253496494,
+   "P_apsis_yr": 1662.9,
+   "P_node_yr": 3150.4781922455404,
+   "pole_ra_deg": 288.7,
+   "pole_dec_deg": 78.9,
+   "gm_km3_s2": 120.51511,
+   "radius_km": 734.3,
+   "M_deg_table": 74.8,
+   "P_days_table": 79.331002,
+   "node_deg_table": 86.5,
+   "i_deg_table": 7.6,
+   "P_node_yr_table": 3130.302,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P",
+     "node",
+     "i"
+    ],
+    "rms_deg": 0.876,
+    "max_deg": 1.465
+   }
+  },
+  "Miranda": {
+   "name_de": "Miranda",
+   "planet": "Uranus",
+   "code": 705,
+   "ephemeris": "URA182",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 129846.0,
+   "e": 0.001,
+   "omega_deg": 154.8,
+   "M_deg": 72.988322,
+   "i_deg": 4.4,
+   "node_deg": 100.9,
+   "P_days": 1.413783882039626,
+   "P_apsis_yr": 8.939,
+   "P_node_yr": 17.787,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 4.3,
+   "radius_km": 235.8,
+   "M_deg_table": 73.0,
+   "P_days_table": 1.413479,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 1.023,
+    "max_deg": 1.675
+   }
+  },
+  "Ariel": {
+   "name_de": "Ariel",
+   "planet": "Uranus",
+   "code": 701,
+   "ephemeris": "URA182",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 190929.0,
+   "e": 0.001,
+   "omega_deg": 9.6,
+   "M_deg": 193.47953,
+   "i_deg": 0.0,
+   "node_deg": 0.0,
+   "P_days": 2.520981130264438,
+   "P_apsis_yr": 28.901,
+   "P_node_yr": 0.0,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 83.5,
+   "radius_km": 578.9,
+   "M_deg_table": 193.5,
+   "P_days_table": 2.520379,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.18,
+    "max_deg": 0.526
+   }
+  },
+  "Umbriel": {
+   "name_de": "Umbriel",
+   "planet": "Uranus",
+   "code": 702,
+   "ephemeris": "URA182",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 265986.0,
+   "e": 0.004,
+   "omega_deg": 183.4,
+   "M_deg": 253.048429,
+   "i_deg": 0.1,
+   "node_deg": 174.8,
+   "P_days": 4.144548572082425,
+   "P_apsis_yr": 64.126,
+   "P_node_yr": 129.945,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 85.1,
+   "radius_km": 584.7,
+   "M_deg_table": 253.0,
+   "P_days_table": 4.144177,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.076,
+    "max_deg": 0.207
+   }
+  },
+  "Titania": {
+   "name_de": "Titania",
+   "planet": "Uranus",
+   "code": 703,
+   "ephemeris": "URA182",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 436298.0,
+   "e": 0.002,
+   "omega_deg": 184.0,
+   "M_deg": 68.065293,
+   "i_deg": 0.1,
+   "node_deg": 29.5,
+   "P_days": 8.706100638459967,
+   "P_apsis_yr": 579.928,
+   "P_node_yr": 1644.649,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 226.9,
+   "radius_km": 788.9,
+   "M_deg_table": 68.1,
+   "P_days_table": 8.705869,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.142,
+    "max_deg": 0.367
+   }
+  },
+  "Oberon": {
+   "name_de": "Oberon",
+   "planet": "Uranus",
+   "code": 704,
+   "ephemeris": "URA182",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 583511.0,
+   "e": 0.002,
+   "omega_deg": 132.2,
+   "M_deg": 143.562357,
+   "i_deg": 0.1,
+   "node_deg": 76.8,
+   "P_days": 13.463792431244366,
+   "P_apsis_yr": 158.604,
+   "P_node_yr": 192.798,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 205.3,
+   "radius_km": 761.4,
+   "M_deg_table": 143.6,
+   "P_days_table": 13.463237,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.142,
+    "max_deg": 0.321
+   }
+  },
+  "Triton": {
+   "name_de": "Triton",
+   "planet": "Neptune",
+   "code": 801,
+   "ephemeris": "NEP098",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 354800.0,
+   "e": 0.0,
+   "omega_deg": 0.0,
+   "M_deg": 58.586025,
+   "i_deg": 157.288402,
+   "node_deg": 177.875774,
+   "P_days": 5.8768539090991085,
+   "P_apsis_yr": 675.2,
+   "P_node_yr": -673.9805758239104,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 1428.49546,
+   "radius_km": 1352.6,
+   "M_deg_table": 63.0,
+   "P_days_table": 5.8792,
+   "node_deg_table": 177.7,
+   "i_deg_table": 157.3,
+   "P_node_yr_table": 299.4,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P",
+     "node",
+     "i"
+    ],
+    "rms_deg": 0.043,
+    "max_deg": 0.151
+   }
+  },
+  "Charon": {
+   "name_de": "Charon",
+   "planet": "Pluto",
+   "code": 901,
+   "ephemeris": "PLU060",
+   "frame": "equatorial",
+   "epoch_jd": 2451545.0,
+   "a_km": 19600.0,
+   "e": 0.0,
+   "omega_deg": 0.0,
+   "M_deg": 304.124039,
+   "i_deg": 0.0,
+   "node_deg": 0.0,
+   "P_days": 6.387222108621028,
+   "P_apsis_yr": null,
+   "P_node_yr": null,
+   "pole_ra_deg": null,
+   "pole_dec_deg": null,
+   "gm_km3_s2": 106.1,
+   "radius_km": 606.0,
+   "M_deg_table": 304.1,
+   "P_days_table": 6.387222,
+   "fit": {
+    "range": [
+     2433282.5,
+     2488066.5
+    ],
+    "samples": 13697,
+    "fitted": [
+     "M",
+     "P"
+    ],
+    "rms_deg": 0.06,
+    "max_deg": 0.087
+   }
+  }
+ }
+}

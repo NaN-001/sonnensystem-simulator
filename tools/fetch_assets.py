@@ -1,0 +1,462 @@
+"""Lädt Texturen, Sternkarte und Kleinkörper-Bahnelemente und bereitet sie für die App auf.
+
+Ergebnis (im Projekt, damit die App offline läuft):
+  data/textures/<körper>.jpg, saturn_ring_alpha.png, stars_8k.jpg, moons/<mond>.jpg
+  data/textures/SOURCES.json   Herkunft, Urheber, Lizenz je Datei (für das Fenster „Bildquellen“)
+  data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
+  data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
+
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites]
+Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+TEX = ROOT / "data" / "textures"
+UA = {"User-Agent": "sonnensystem-lehre/0.3 (python urllib)"}
+
+BMNG = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/"
+BMNG_INFO = "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/"
+BLACK_MARBLE = ("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/"
+                "BlackMarble_2016_3km.jpg")
+BLACK_MARBLE_INFO = "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"
+EARTH_GAMMA = 0.85            # Tageskarte etwas aufhellen (Exponent < 1)
+PYVISTA_DATA = "https://github.com/pyvista/data/raw/master/Data/solar_textures/"
+SSS = {"credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten",
+       "license": "CC BY 4.0", "url": "https://www.solarsystemscope.com/textures/"}
+
+# Datei -> (Download-URL, Quelle/Urheber, Lizenz, Info-URL, maximale Breite)
+TEXTURES = {
+    "sun.jpg": (PYVISTA_DATA + "sun.jpg", SSS["credit"], SSS["license"], SSS["url"], 2048),
+    "mercury.jpg": (PYVISTA_DATA + "mercury.jpg", SSS["credit"] + " (MESSENGER)", SSS["license"], SSS["url"], 2048),
+    "venus.jpg": (PYVISTA_DATA + "venus_atmosphere.jpg", SSS["credit"] + " (Wolkendecke)", SSS["license"], SSS["url"], 2048),
+    "earth.jpg": (BMNG + "july/world.topo.bathy.200407.3x5400x2700.jpg",
+                  "NASA Earth Observatory – Blue Marble: Next Generation, Juli 2004, mit Relief und "
+                  "Meeresboden (R. Stöckli, NASA GSFC)", "gemeinfrei (NASA)", BMNG_INFO, 4096),
+    "moon.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_2k.tif",
+                 "NASA Goddard SVS – CGI Moon Kit, Lunar Reconnaissance Orbiter (LROC WAC)",
+                 "gemeinfrei (NASA)", "https://svs.gsfc.nasa.gov/4720", 2048),
+    "mars.jpg": (PYVISTA_DATA + "mars.jpg", SSS["credit"] + " (Viking, MOLA)", SSS["license"], SSS["url"], 2048),
+    "jupiter.jpg": ("https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg",
+                    "NASA/JPL/Space Science Institute – Cassini, PIA07782", "gemeinfrei (NASA)",
+                    "https://photojournal.jpl.nasa.gov/catalog/PIA07782", 4096),
+    "saturn.jpg": (PYVISTA_DATA + "saturn.jpg", SSS["credit"] + " (Cassini)", SSS["license"], SSS["url"], 2048),
+    "saturn_ring_alpha.png": (PYVISTA_DATA + "saturn_ring_alpha.png", SSS["credit"] + " (Cassini)",
+                              SSS["license"], SSS["url"], 2048),
+    "uranus.jpg": (PYVISTA_DATA + "uranus.jpg", SSS["credit"] + " (Voyager 2)", SSS["license"], SSS["url"], 2048),
+    "neptune.jpg": (PYVISTA_DATA + "neptune.jpg", SSS["credit"] + " (Voyager 2)", SSS["license"], SSS["url"], 2048),
+    "pluto.jpg": (PYVISTA_DATA + "pluto.jpg", SSS["credit"] + " (New Horizons)", SSS["license"], SSS["url"], 2048),
+}
+NASA3D = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/"
+NASA3D_INFO = "https://github.com/nasa/NASA-3D-Resources"
+# Mond (JPL-Name) -> Ordner in NASA-3D-Resources, Kartengrundlage
+MOON_TEXTURES = {
+    "Phobos": ("Mars - Phobos", "Viking, Mars Global Surveyor"), "Deimos": ("Mars - Deimos", "Viking"),
+    "Io": ("Jupiter - Io (A)", "Voyager, Galileo"), "Europa": ("Jupiter - Europa", "Voyager, Galileo"),
+    "Ganymede": ("Jupiter - Ganymede", "Voyager, Galileo"), "Callisto": ("Jupiter - Callisto", "Voyager, Galileo"),
+    "Mimas": ("Saturn - Mimas", "Voyager, Cassini"), "Enceladus": ("Saturn - Enceladus", "Voyager, Cassini"),
+    "Tethys": ("Saturn - Tethys", "Voyager, Cassini"), "Dione": ("Saturn - Dione", "Voyager, Cassini"),
+    "Rhea": ("Saturn - Rhea", "Voyager, Cassini"), "Titan": ("Saturn - Titan", "Cassini (Dunsthülle)"),
+    "Iapetus": ("Saturn - Iapetus", "Voyager, Cassini"),
+    "Miranda": ("Uranus - Miranda", "Voyager 2"), "Ariel": ("Uranus - Ariel", "Voyager 2"),
+    "Umbriel": ("Uranus - Umbriel", "Voyager 2"), "Titania": ("Uranus - Titania", "Voyager 2"),
+    "Oberon": ("Uranus - Oberon", "Voyager 2"), "Triton": ("Neptune - Triton", "Voyager 2"),
+    "Charon": ("Pluto - Charon", "New Horizons"),
+}
+# Voyager 2 sah bei Uranus und Neptun nur die Südhalbkugeln: schwarze, nie fotografierte Flächen
+MOON_GAPS = {"Miranda", "Ariel", "Umbriel", "Titania", "Oberon", "Triton"}
+STARS_URL = "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+STARS = ("stars_8k.jpg", "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 "
+         "(Gaia DR2: ESA/Gaia/DPAC; Hipparcos-2, Tycho-2)", "gemeinfrei (NASA), Gaia-Daten: CC BY-SA 3.0 IGO",
+         "https://svs.gsfc.nasa.gov/4851")
+SBDB = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
+SB_FIELDS = ["full_name", "a", "e", "i", "om", "w", "ma", "epoch", "H", "class"]
+HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
+SAT_ELEM = "https://ssd.jpl.nasa.gov/sats/elem/"
+SAT_PHYS = "https://ssd.jpl.nasa.gov/sats/phys_par/"
+# Monde, die die App zeigt (JPL-Name -> deutscher Name)
+SATELLITES = {
+    "Phobos": "Phobos", "Deimos": "Deimos",
+    "Io": "Io", "Europa": "Europa", "Ganymede": "Ganymed", "Callisto": "Kallisto",
+    "Mimas": "Mimas", "Enceladus": "Enceladus", "Tethys": "Tethys", "Dione": "Dione",
+    "Rhea": "Rhea", "Titan": "Titan", "Iapetus": "Iapetus",
+    "Miranda": "Miranda", "Ariel": "Ariel", "Umbriel": "Umbriel", "Titania": "Titania", "Oberon": "Oberon",
+    "Triton": "Triton", "Charon": "Charon",
+}
+
+
+def _get(url: str, timeout: float = 300) -> bytes:
+    req = urllib.request.Request(url, headers=UA)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+            if data[:15].lower().startswith((b"<!doctype", b"<html")):
+                raise RuntimeError(f"{url} lieferte eine HTML-Seite statt einer Datei")
+            return data
+        except Exception as e:                      # noqa: BLE001 – Netzwerkfehler wiederholen
+            if attempt == 2:
+                raise
+            print(f"  Fehler ({e}), neuer Versuch …", file=sys.stderr)
+            time.sleep(3)
+    raise AssertionError
+
+
+def _sources() -> dict:
+    p = TEX / "SOURCES.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def _write_sources(src: dict) -> None:
+    (TEX / "SOURCES.json").write_text(json.dumps(src, ensure_ascii=False, indent=2) + "\n")
+
+
+def fetch_textures() -> None:
+    from PIL import Image
+
+    TEX.mkdir(parents=True, exist_ok=True)
+    src = _sources()
+    for name, (url, credit, lic, info, max_w) in TEXTURES.items():
+        print(f"{name:24s} ← {url}")
+        im = Image.open(io.BytesIO(_get(url)))
+        im.load()
+        if im.width > max_w:
+            im = im.resize((max_w, max_w * im.height // im.width), Image.LANCZOS)
+        out = TEX / name
+        if name == "earth.jpg":
+            lin = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+            im = Image.fromarray((np.power(lin, EARTH_GAMMA) * 255 + 0.5).astype(np.uint8))
+        if name.endswith(".png"):
+            im.save(out, optimize=True)
+        else:
+            im.convert("RGB").save(out, quality=90)
+        src[name] = {"credit": credit, "license": lic, "info": info, "download": url,
+                     "size": list(im.size)}
+        print(f"  {im.size[0]}×{im.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
+    _write_sources(src)
+    fetch_earth_night()
+
+
+def fetch_earth_night(width: int = 4096) -> None:
+    """Stadtlichter aus der Black Marble 2016: Die Karte zeigt auch mondbeschienenes Land
+    (bläulich, B > R); übrig bleiben nur die gelblichen Lichter (R deutlich über B).
+    Ergebnis: RGBA-PNG, warmes Licht, Alpha = Helligkeit."""
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = 2e8                     # 13 500 × 6 750, bekannte NASA-Datei
+    print(f"earth_night.png          ← {BLACK_MARBLE}")
+    im = Image.open(io.BytesIO(_get(BLACK_MARBLE, timeout=900))).convert("RGB")
+    im = im.resize((width, width // 2), Image.LANCZOS)
+    a = np.asarray(im, dtype=np.float32)
+    light = np.clip((a[..., 0] - 0.75 * a[..., 2] - 5.0) / 120.0, 0.0, 1.0) ** 0.7
+    warm = np.array([255, 214, 150], dtype=np.float32)
+    rgba = np.dstack([np.broadcast_to(warm, a.shape), light * 255]).astype(np.uint8)
+    out = TEX / "earth_night.png"
+    Image.fromarray(rgba, "RGBA").save(out, optimize=True)
+    src = _sources()
+    src["earth_night.png"] = {"credit": "NASA Earth Observatory – Black Marble 2016 (Suomi NPP VIIRS, M. Román u. a.)",
+                              "license": "gemeinfrei (NASA)", "info": BLACK_MARBLE_INFO, "download": BLACK_MARBLE,
+                              "size": [width, width // 2],
+                              "note": "nur die Lichter (mondbeschienene Flächen entfernt), warm eingefärbt"}
+    _write_sources(src)
+    print(f"  {out.stat().st_size / 1e6:.1f} MB")
+
+
+def _fill_gaps(rgb: np.ndarray) -> np.ndarray:
+    """Nie fotografierte (schwarze) Gebiete mit einem gedämpften Mittelton der Karte füllen,
+    weich überblendet – so bleibt sichtbar, dass dort keine Bilder existieren."""
+    from PIL import Image, ImageFilter
+
+    a = rgb.astype(np.float32)
+    gap = a.max(axis=2) < 8
+    if not gap.any() or gap.all():
+        return rgb
+    fill = a[~gap].mean(axis=0) * 0.6
+    mask = Image.fromarray((gap * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
+    w = np.asarray(mask, dtype=np.float32)[..., None] / 255.0
+    return (a * (1 - w) + fill * w).clip(0, 255).astype(np.uint8)
+
+
+def fetch_moon_textures() -> None:
+    from PIL import Image
+
+    out_dir = TEX / "moons"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = _sources()
+    for name, (folder, basis) in MOON_TEXTURES.items():
+        url = NASA3D + urllib.parse.quote(f"{folder}/{folder}.jpg")
+        print(f"moons/{name.lower()}.jpg ← {folder}")
+        im = Image.open(io.BytesIO(_get(url))).convert("RGB")
+        rgb = np.asarray(im)
+        note = None
+        if name in MOON_GAPS:
+            rgb = _fill_gaps(rgb)
+            note = "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+        out = out_dir / f"{name.lower()}.jpg"
+        Image.fromarray(rgb).save(out, quality=90)
+        key = f"moons/{name.lower()}.jpg"
+        src[key] = {"credit": f"NASA 3D Resources – Kartengrundlage {basis} (NASA/JPL, USGS)",
+                    "license": "gemeinfrei (NASA)", "info": NASA3D_INFO, "download": url,
+                    "size": [im.width, im.height], **({"note": note} if note else {})}
+    _write_sources(src)
+
+
+def fetch_stars(exposure: float = 2.5) -> None:
+    """8K-Sternkarte (OpenEXR, linear, Halbgenauigkeit) → sRGB-JPG mit Belichtung ``exposure``."""
+    import OpenEXR
+    from PIL import Image
+
+    TEX.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "stars.exr"
+        print(f"Sternkarte ← {STARS_URL} (≈ 125 MB)")
+        path.write_bytes(_get(STARS_URL, timeout=1800))
+        with OpenEXR.File(str(path)) as f:
+            ch = f.channels()
+            if "RGB" in ch:
+                rgb = np.asarray(ch["RGB"].pixels, dtype=np.float32)
+            else:
+                rgb = np.stack([np.asarray(ch[c].pixels, dtype=np.float32) for c in ("R", "G", "B")], axis=-1)
+    lin = np.clip(rgb * exposure, 0.0, 1.0)
+    srgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+    sys.path.insert(0, str(ROOT / "src"))
+    from sonnensystem_app.skymap import to_skybox
+
+    print("  Umrechnung RA/Dec → Ekliptik (vtkSkybox) …")
+    img = Image.fromarray(to_skybox((srgb * 255 + 0.5).astype(np.uint8)), "RGB")
+    out = TEX / STARS[0]
+    img.save(out, quality=88)
+    src = _sources()
+    src[STARS[0]] = {"credit": STARS[1], "license": STARS[2], "info": STARS[3], "download": STARS_URL,
+                     "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB; aus der Plattkarte in ICRF/J2000 "
+                                                     "ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"}
+    _write_sources(src)
+    print(f"  {img.size[0]}×{img.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
+
+
+def _sbdb(params: dict) -> list[list[str]]:
+    q = {"fields": ",".join(SB_FIELDS), **params}
+    data = json.loads(_get(SBDB + "?" + urllib.parse.urlencode(q), timeout=600))
+    print(f"  {data['count']} Objekte")
+    return data["data"]
+
+
+def fetch_small_bodies() -> None:
+    print("Asteroiden mit H < 14 (JPL SBDB) …")
+    rows = _sbdb({"sb-kind": "a", "sb-cdata": json.dumps({"AND": ["H|LT|14"]})})
+    print("Transneptunische Objekte (alle) …")
+    rows += _sbdb({"sb-class": "TNO"})
+    seen, keep = set(), []
+    for r in rows:
+        if r[0] in seen or any(v is None for v in r[1:8]):
+            continue
+        seen.add(r[0])
+        keep.append(r)
+    num = np.array([[float(v) for v in r[1:8]] for r in keep])
+    classes = np.array([r[9] or "" for r in keep])
+    out = ROOT / "data" / "small_bodies.npz"
+    np.savez_compressed(out, a=num[:, 0], e=num[:, 1], inc=num[:, 2], Omega=num[:, 3], omega=num[:, 4],
+                        M=num[:, 5], epoch_jd=num[:, 6],
+                        H=np.array([float(r[8]) if r[8] else np.nan for r in keep]),
+                        cls=classes, names=np.array([r[0].strip() for r in keep]),
+                        retrieved=np.array(time.strftime("%Y-%m-%d")))
+    print(f"→ {out} ({len(keep)} Objekte, {out.stat().st_size / 1e6:.1f} MB)")
+    src = _sources()
+    src["small_bodies.npz"] = {"credit": "NASA/JPL Small-Body Database (SBDB Query API): oskulierende "
+                                         "heliozentrische Bahnelemente, Ekliptik J2000",
+                               "license": "gemeinfrei (NASA/JPL)", "info": "https://ssd.jpl.nasa.gov/tools/sbdb_query.html",
+                               "download": SBDB, "note": "Asteroiden mit absoluter Helligkeit H < 14 und alle TNOs"}
+    TEX.mkdir(parents=True, exist_ok=True)
+    _write_sources(src)
+
+
+def _html_rows(url: str) -> list[list[str]]:
+    import html
+    import re
+
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=120) as r:
+        text = r.read().decode("utf-8", "replace")
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S):
+        cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)
+        rows.append([" ".join(html.unescape(re.sub(r"<[^>]+>", " ", c)).split()) for c in cells])
+    return rows
+
+
+def _num(text: str) -> float | None:
+    try:
+        return float(text.split()[0])
+    except (ValueError, IndexError):
+        return None
+
+
+PLANET_CODES = {"Mars": 499, "Jupiter": 599, "Saturn": 699, "Uranus": 799, "Neptune": 899, "Pluto": 999}
+
+
+def _horizons_vectors(code: int, center: int, start: str, stop: str, step: str) -> np.ndarray:
+    """Zeilen (JD, x, y, z, vx, vy, vz) in km und km/s, planetenzentrisch, Ekliptik J2000."""
+    q = {"format": "json", "COMMAND": f"'{code}'", "CENTER": f"'500@{center}'", "EPHEM_TYPE": "VECTORS",
+         "REF_PLANE": "ECLIPTIC", "START_TIME": f"'{start}'", "STOP_TIME": f"'{stop}'", "STEP_SIZE": f"'{step}'",
+         "OUT_UNITS": "KM-S", "VEC_TABLE": "2", "CSV_FORMAT": "YES", "OBJ_DATA": "NO"}
+    res = json.loads(_get(HORIZONS + "?" + urllib.parse.urlencode(q), timeout=300))["result"]
+    if "$$SOE" not in res:
+        raise RuntimeError(res[-400:])
+    rows = res.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()
+    return np.array([[float(x) for i, x in enumerate(r.split(",")) if i != 1 and x.strip()] for r in rows])
+
+
+def _fit_to_ephemeris(name: str, el: dict) -> None:
+    """Passt mittlere Anomalie und Umlaufperiode (bei geneigten Bahnen auch Knoten und
+    Neigung) an die JPL-Ephemeride an: Ausgleichsgeraden über 1950–2100.
+
+    Hintergrund: Die Tabellenwerte sind „mittlere“ Elemente eines älteren Fits; über
+    Jahrzehnte läuft die Bahnlänge damit um viele Grad davon (bei Saturn schon zur Epoche)."""
+    import dataclasses
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from nbody_core.constants import AU_KM
+    from sonnensystem_app.satellites import Satellite
+
+    for start, stop in (("1950-01-01", "2100-01-01"), ("1980-01-01", "2050-01-01")):
+        try:
+            hz = _horizons_vectors(el["code"], PLANET_CODES[el["planet"]], start, stop, "4d")
+            break
+        except RuntimeError as e:
+            print(f"  {name}: {start}–{stop} nicht abgedeckt ({str(e).strip()[-80:]})", file=sys.stderr)
+    else:
+        raise RuntimeError(f"Keine Horizons-Daten für {name}")
+    jd, r, v = hz[:, 0], hz[:, 1:4], hz[:, 4:7]
+    sat = Satellite.from_json(name, {**el, "gm_km3_s2": 1.0, "radius_km": 1.0})
+    t = jd - sat.epoch_jd
+    h = np.cross(r, v)
+
+    def plane_angles(s):
+        """Knoten und Neigung der Ephemeridenbahn in der Bezugsebene des Modells."""
+        hl = np.einsum("nij,nj->ni", np.array([s.reference_frame(x).T for x in jd]), h)
+        return np.unwrap(np.arctan2(hl[:, 0], -hl[:, 1])), np.arccos(hl[:, 2] / np.linalg.norm(hl, axis=1))
+
+    fitted = []
+    node, inc = plane_angles(sat)
+    if np.sin(np.median(inc)) > 0.1:                           # Knoten nur bei geneigten Bahnen definiert
+        c1, c0 = np.polyfit(t, node, 1)
+        sat = dataclasses.replace(sat, node0=c0, node_rate=c1, inc=float(np.mean(inc)))
+        fitted += ["node", "i"]
+    hn = h / np.linalg.norm(h, axis=1, keepdims=True)
+
+    def along_track(s):                                        # Abweichung längs der Bahn [rad]
+        m = np.array([s.state(x)[:3] for x in jd]) * AU_KM
+        return np.unwrap(np.arctan2(np.einsum("ij,ij->i", np.cross(m, r), hn), np.einsum("ij,ij->i", m, r)))
+
+    for _ in range(3):                                         # Bahnlänge: Ausgleichsgerade
+        c1, c0 = np.polyfit(t, along_track(sat), 1)
+        sat = dataclasses.replace(sat, M0=sat.M0 + c0, n=sat.n + c1)
+    d = along_track(sat)
+    rms = float(np.sqrt(np.mean(d ** 2)))
+    # Resonanz-Libration (Mimas–Tethys 4:2), nur wenn sie die Abweichung mindestens halbiert
+    if rms > np.radians(5):
+        best = None
+        for per_yr in np.arange(20.0, 150.0, 0.1):
+            w = 2 * np.pi / (per_yr * 365.25)
+            A = np.column_stack([np.ones_like(t), t, np.sin(w * t), np.cos(w * t)])
+            coef, *_ = np.linalg.lstsq(A, d, rcond=None)
+            res = float(np.sqrt(np.mean((d - A @ coef) ** 2)))
+            if best is None or res < best[0]:
+                best = (res, w, coef)
+        res, w, (k0, k1, ks, kc) = best
+        if res < rms / 2:
+            sat = dataclasses.replace(sat, M0=sat.M0 + k0, n=sat.n + k1, lib_amp=float(np.hypot(ks, kc)),
+                                      lib_freq=w, lib_phase=float(np.arctan2(kc, ks)))
+            fitted.append("libration")
+    m = np.array([sat.state(x) for x in jd]) * AU_KM
+    ang = np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", m[:, :3], r)
+                                       / np.linalg.norm(m[:, :3], axis=1) / np.linalg.norm(r, axis=1), -1, 1)))
+    el.update({"M_deg_table": el["M_deg"], "P_days_table": el["P_days"],
+               "M_deg": round(float(np.degrees(sat.M0)) % 360, 6), "P_days": float(2 * np.pi / sat.n)})
+    if "node" in fitted:
+        el.update({"node_deg_table": el["node_deg"], "i_deg_table": el["i_deg"], "P_node_yr_table": el["P_node_yr"],
+                   "node_deg": round(float(np.degrees(sat.node0)) % 360, 6), "i_deg": round(float(np.degrees(sat.inc)), 6),
+                   "P_node_yr": float(-2 * np.pi / sat.node_rate / 365.25) if sat.node_rate else 0.0})
+    if "libration" in fitted:
+        el["libration"] = {"amp_deg": round(float(np.degrees(sat.lib_amp)), 4),
+                           "period_yr": round(float(2 * np.pi / sat.lib_freq / 365.25), 3),
+                           "phase_deg": round(float(np.degrees(sat.lib_phase)), 4)}
+    el["fit"] = {"range": [hz[0, 0], hz[-1, 0]], "samples": len(jd), "fitted": ["M", "P"] + fitted,
+                 "rms_deg": round(float(np.sqrt(np.mean(ang ** 2))), 3), "max_deg": round(float(ang.max()), 3)}
+    print(f"  {name:10s} Abweichung zur Ephemeride: rms {el['fit']['rms_deg']:6.2f}°, max {el['fit']['max_deg']:6.2f}°"
+          f"  (P {el['P_days_table']} → {el['P_days']:.6f} d)")
+
+
+def fetch_satellites() -> None:
+    """Mittlere Bahnelemente (Laplace- bzw. Äquatorebene) und physikalische Daten von JPL SSD."""
+    from datetime import datetime
+
+    print(f"Bahnelemente ← {SAT_ELEM}")
+    elem = {}
+    for c in _html_rows(SAT_ELEM):
+        # ID Planet Satellit Code Ephemeride Bezugssystem Epoche a e ω M i Knoten P Papsis Pknoten RA Dec Tilt Ref
+        if len(c) < 19 or c[2] not in SATELLITES or c[5] not in ("Laplace", "equatorial") or c[2] in elem:
+            continue
+        epoch = datetime.strptime(c[6].split(".")[0], "%Y-%m-%d")
+        frac = float("0." + c[6].split(".")[1]) if "." in c[6] else 0.0
+        jd = (epoch - datetime(2000, 1, 1)).days + 2451544.5 + frac
+        elem[c[2]] = {"planet": c[1], "code": int(c[3]), "ephemeris": c[4], "frame": c[5], "epoch_jd": jd,
+                      "a_km": _num(c[7]), "e": _num(c[8]), "omega_deg": _num(c[9]), "M_deg": _num(c[10]),
+                      "i_deg": _num(c[11]), "node_deg": _num(c[12]), "P_days": _num(c[13]),
+                      "P_apsis_yr": _num(c[14]), "P_node_yr": _num(c[15]),
+                      "pole_ra_deg": _num(c[16]), "pole_dec_deg": _num(c[17])}
+    print(f"Physikalische Daten ← {SAT_PHYS}")
+    for c in _html_rows(SAT_PHYS):
+        if len(c) >= 5 and c[1] in elem:
+            elem[c[1]].update(gm_km3_s2=_num(c[3]), radius_km=_num(c[4]))
+    missing = [n for n in SATELLITES if n not in elem or "gm_km3_s2" not in elem[n]]
+    if missing:
+        raise RuntimeError(f"Keine Daten für {missing} – hat sich das Tabellenformat geändert?")
+    for name in SATELLITES:
+        _fit_to_ephemeris(name, elem[name])
+    out = ROOT / "data" / "satellites.json"
+    data = {"meta": {"source": "JPL Solar System Dynamics: Planetary Satellite Mean Elements / Physical Parameters",
+                     "elements": SAT_ELEM, "physical": SAT_PHYS, "retrieved": time.strftime("%Y-%m-%d")},
+            "satellites": {n: {"name_de": SATELLITES[n], **elem[n]} for n in SATELLITES}}
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    print(f"→ {out} ({len(SATELLITES)} Monde)")
+    src = _sources()
+    src["satellites.json"] = {"credit": "NASA/JPL Solar System Dynamics: mittlere Bahnelemente und physikalische "
+                                        "Parameter der Planetenmonde (R. A. Jacobson u. a.)",
+                              "license": "gemeinfrei (NASA/JPL)", "info": SAT_ELEM, "download": SAT_ELEM,
+                              "note": "Monde laufen in der App auf präzedierenden Keplerbahnen um ihren Planeten"}
+    TEX.mkdir(parents=True, exist_ok=True)
+    _write_sources(src)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites"])
+    args = ap.parse_args()
+    if args.only in (None, "textures"):
+        fetch_textures()
+    if args.only in (None, "moontextures"):
+        fetch_moon_textures()
+    if args.only in (None, "smallbodies"):
+        fetch_small_bodies()
+    if args.only in (None, "satellites"):
+        fetch_satellites()
+    if args.only in (None, "stars"):
+        fetch_stars()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

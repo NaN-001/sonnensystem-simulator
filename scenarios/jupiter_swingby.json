@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Jupiter-Swing-by 2027–2031",
+  "description": "Eine Sonde startet aus einer Erdumlaufbahn (300 km) im Startfenster Ende 2027 zum Jupiter. Sie erreicht ihn nach gut 3,8 Jahren nahe ihrem sonnenfernsten Punkt – langsamer als Jupiter selbst – und fliegt 200 000 km über seiner Wolkenobergrenze hinter ihm vorbei.\n\nBeobachten: Fokus auf Jupiter legen und den Vorbeiflug (27. 9. 2031) im Zeitraffer ansehen. Relativ zu Jupiter ist die Geschwindigkeit vorher und nachher gleich (v∞ ≈ 6,4 km/s), ihre Richtung dreht sich aber um rund 130°. Relativ zur Sonne steigt die Geschwindigkeit dadurch von 7,4 auf 17,9 km/s, die Bahnenergie von −138 auf etwa −10 km²/s²: Das Aphel wandert von 5,6 AE auf rund 70 AE, weit jenseits der Neptunbahn (im Inspektor: Bahnenergie, Apoapsis).\n\nFragen: Woher kommt die Energie? Was passiert, wenn die Sonde vor Jupiter vorbeifliegt (Manöver leicht ändern und die Vorhersage beobachten)? Wie viel Treibstoff hätte die gleiche Geschwindigkeit gekostet?",
+  "translations": {
+    "en": {
+      "name": "Jupiter swing-by 2027–2031",
+      "description": "A probe launches from Earth orbit (300 km) in the launch window at the end of 2027 toward Jupiter. It reaches the planet after a little over 3.8 years near its point farthest from the Sun – slower than Jupiter itself – and passes behind it, 200,000 km above its cloud tops.\n\nObserve: Set the focus on Jupiter and watch the flyby (27 Sep 2031) at high speed. Relative to Jupiter, the speed before and after is the same (v∞ ≈ 6.4 km/s), but its direction turns by about 130°. As a result, the speed relative to the Sun rises from 7.4 to 17.9 km/s and the orbital energy from −138 to about −10 km²/s²: the aphelion moves from 5.6 AU to about 70 AU, far beyond Neptune's orbit (in the Inspector: orbital energy, apoapsis).\n\nQuestions: Where does the energy come from? What happens if the probe passes in front of Jupiter (change the maneuver slightly and watch the forecast)? How much propellant would the same speed have cost?"
+    },
+    "fr": {
+      "name": "Assistance gravitationnelle de Jupiter 2027–2031",
+      "description": "Une sonde part d’une orbite terrestre (300 km) dans la fenêtre de lancement de fin 2027 vers Jupiter. Elle l’atteint après un peu plus de 3,8 ans, près de son point le plus éloigné du Soleil – plus lentement que Jupiter lui-même – et passe derrière lui à 200 000 km au-dessus du sommet de ses nuages.\n\nÀ observer : centrer sur Jupiter et suivre le survol (27 septembre 2031) en accéléré. Par rapport à Jupiter, la vitesse est la même avant et après (v∞ ≈ 6,4 km/s), mais sa direction tourne d’environ 130°. Par rapport au Soleil, la vitesse passe ainsi de 7,4 à 17,9 km/s, et l’énergie orbitale de −138 à environ −10 km²/s² : l’aphélie passe de 5,6 UA à environ 70 UA, bien au-delà de l’orbite de Neptune (dans l’inspecteur : énergie orbitale, apoapside).\n\nQuestions : d’où vient l’énergie ? Que se passe-t-il si la sonde passe devant Jupiter (modifier légèrement la manœuvre et observer la prévision) ? Combien de carburant aurait coûté le même gain de vitesse ?"
+    }
+  },
+  "epoch": "2027-12-10T20:59:11Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "Jupitersonde",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "circularOrbit",
+        "center": "Earth",
+        "altitudeKm": 300.0,
+        "inclinationDeg": 0.0,
+        "ascendingNodeDeg": 0.0,
+        "longitudeDeg": 55.26827123429676
+      },
+      "dryMassKg": 2000.0,
+      "fuelKg": 18000.0,
+      "ispS": 450.0
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "2027-12-10T20:59:11Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        6.37193722184877,
+        0.0,
+        -0.2218804526362494
+      ],
+      "center": "Earth"
+    }
+  ],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 30.0,
+    "forecastDays": 2000,
+    "forecastBody": "probe"
+  }
+}

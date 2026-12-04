@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Ein zweiter Jupiter bei 3,5 AE (Gedankenexperiment)",
+  "description": "Gedankenexperiment: ein zweiter Planet mit Jupitermasse auf einer Bahn bei 3,5 AE (Exzentrizität 0,05, Neigung 2°) – mitten im heutigen Asteroidengürtel.\n\nBeobachten: Über Jahrhunderte (Zeitraffer „1 Jahr/s“) schwanken die Bahnen von Jupiter und Saturn deutlich stärker als ohne den Störenfried: Jupiters große Halbachse pendelt zwischen 5,19 und 5,24 AE (sonst 5,21), seine Exzentrizität erreicht 0,07; auch die Marsbahn wird exzentrischer. Erde und Venus bleiben weitgehend unbeeinflusst.\n\nFragen: Warum spüren die äußeren Planeten mehr als die inneren? Was passiert, wenn man den zweiten Jupiter näher an Mars heranrückt oder seine Masse erhöht (Körper bearbeiten)? Das Szenario ist deterministisch: gleiche Datei, gleicher Integrator – gleiche Bahnen.",
+  "translations": {
+    "en": {
+      "name": "A second Jupiter at 3.5 AU (thought experiment)",
+      "description": "Thought experiment: a second planet with the mass of Jupiter on an orbit at 3.5 AU (eccentricity 0.05, inclination 2°) – in the middle of today's asteroid belt.\n\nObserve: Over centuries (speed “1 year/s”), the orbits of Jupiter and Saturn fluctuate much more strongly than without the intruder: Jupiter's semi-major axis oscillates between 5.19 and 5.24 AU (otherwise 5.21), and its eccentricity reaches 0.07; Mars's orbit also becomes more eccentric. Earth and Venus remain largely unaffected.\n\nQuestions: Why do the outer planets feel more than the inner ones? What happens if you move the second Jupiter closer to Mars or increase its mass (Edit body)? The scenario is deterministic: same file, same integrator – same orbits."
+    },
+    "fr": {
+      "name": "Un second Jupiter à 3,5 UA (expérience de pensée)",
+      "description": "Expérience de pensée : une seconde planète de la masse de Jupiter sur une orbite à 3,5 UA (excentricité 0,05, inclinaison 2°) – au beau milieu de l’actuelle ceinture d’astéroïdes.\n\nÀ observer : sur des siècles (vitesse « 1 an/s »), les orbites de Jupiter et de Saturne fluctuent nettement plus que sans l’intrus : le demi-grand axe de Jupiter oscille entre 5,19 et 5,24 UA (sinon 5,21), son excentricité atteint 0,07 ; l’orbite de Mars devient elle aussi plus excentrique. La Terre et Vénus restent largement épargnées.\n\nQuestions : pourquoi les planètes extérieures sont-elles plus affectées que les planètes intérieures ? Que se passe-t-il si l’on rapproche le second Jupiter de Mars ou si l’on augmente sa masse (Modifier le corps) ? Le scénario est déterministe : même fichier, même intégrateur – mêmes orbites."
+    }
+  },
+  "epoch": "2030-01-01T00:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "jupiter2",
+      "name": "Jupiter II",
+      "kind": "planet",
+      "massKg": 1.898e+27,
+      "radiusKm": 69911.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 3.5,
+        "e": 0.05,
+        "incDeg": 2.0,
+        "OmegaDeg": 0,
+        "omegaDeg": 0,
+        "MDeg": 120
+      }
+    }
+  ],
+  "maneuvers": [],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 365.25,
+    "forecastDays": 400
+  }
+}

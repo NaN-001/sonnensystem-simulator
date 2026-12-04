@@ -1,0 +1,176 @@
+"""Start: ``python -m sonnensystem_app [szenario.json]`` oder ``sonnensystem``.
+
+``--selftest BILD.png``: Fenster öffnen, mindestens 4 s rechnen (höchstens 60 s warten), Bildschirmfoto speichern, Kennwerte
+ausgeben und beenden (Rückgabewert 0 = in Ordnung) – zum Prüfen des App-Bundles.
+Unter macOS kommen Dateien aus dem Finder (Doppelklick, „Öffnen mit“, aufs Dock-Symbol
+ziehen) nicht als Argument, sondern als ``QFileOpenEvent``.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import time
+import traceback
+from datetime import datetime, timezone
+
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication
+from .i18n import num, tr
+
+
+class SonnensystemApp(QApplication):
+    def __init__(self, argv):
+        super().__init__(argv)
+        self.window = None
+        self.pending: list[str] = []          # Dateien, die vor dem Fenster ankamen
+
+    def event(self, ev) -> bool:
+        if ev.type() == QEvent.FileOpen and ev.file():
+            if self.window is None:
+                self.pending.append(ev.file())
+            else:
+                self.window.open_file(ev.file())
+            return True
+        return super().event(ev)
+
+
+def _parse(argv: list[str]) -> tuple[str | None, str | None]:
+    path, selftest = None, None
+    args = [a for a in argv if not a.startswith("-psn_")]      # alte Finder-Kennung
+    i = 0
+    while i < len(args):
+        if args[i] == "--selftest" and i + 1 < len(args):
+            selftest, i = args[i + 1], i + 2
+            continue
+        path, i = args[i], i + 1
+    return path, selftest
+
+
+def _selftest(app: SonnensystemApp, win, png: str) -> None:
+    from PySide6.QtCore import QTimer
+
+    def go():
+        # möglichst viel Darstellung einschalten, damit im Bundle fehlende Module auffallen
+        from .smallbodies import GROUPS
+
+        win.scene.set_sky(True)
+        for key in GROUPS:
+            win.scene.set_small_bodies(key, True)
+        win.compare_panel._toggle()                  # Integratorvergleich (pyqtgraph, Geister)
+        win._toggle_run()
+
+    started = [0.0]
+
+    def check():
+        snap = win.controller.latest()
+        cv = snap.comparison if snap is not None else None
+        ok = (snap is not None and snap.t > 0 and snap.energy_error < 1e-9
+              and cv is not None and len(cv.histories[0].t) > 1)
+        waited = time.monotonic() - started[0]
+        # mindestens 4 s rechnen; auf langsamen Rechnern (Software-OpenGL in CI) bis zu 60 s warten
+        if (ok and waited >= 4.0) or waited >= 60.0:
+            done(snap, cv, ok, waited)
+        else:
+            QTimer.singleShot(500, check)
+
+    def done(snap, cv, ok, waited):
+        textures = sum(1 for parts in win.scene._actors.values()
+                       if parts["actor"].GetTexture() is not None) if hasattr(win.scene, "_actors") else 0
+        try:
+            renderer = win.scene.ren_win.ReportCapabilities().split("OpenGL renderer string:")[1].split("\n")[0].strip()
+        except Exception:
+            renderer = "?"
+        win.grab().save(png)
+        print(f"selftest: {'ok' if ok else 'FEHLER'} · {snap.date if snap else '–'} · "
+              f"{len(snap.names) if snap else 0} Körper · {textures} Texturen · "
+              f"ΔE/E {snap.energy_error if snap else float('nan'):.1e} · Vergleich {'ja' if cv else 'nein'} · "
+              f"Vorhersage {'ja' if getattr(win, '_forecast', None) is not None else 'nein'} · "
+              f"{waited:.0f} s · OpenGL {renderer} · Bild {png}", flush=True)
+        win._dirty = False
+        win.close()
+        app.exit(0 if ok else 1)
+
+    def start():
+        try:
+            go()
+        except Exception:                            # Fehler zeigen, aber trotzdem Bild und Kennwerte liefern
+            traceback.print_exc()
+        started[0] = time.monotonic()
+        QTimer.singleShot(500, check)
+
+    QTimer.singleShot(1500, start)
+
+
+def _linux_setup() -> None:
+    """Vor dem Anlegen der QApplication: unter Wayland über XWayland (xcb) zeichnen.
+
+    VTKs OpenGL-Fenster in Qt funktioniert unter nativem Wayland nicht zuverlässig (schwarze
+    oder fehlende 3D-Ansicht). Wer es trotzdem will: ``QT_QPA_PLATFORM=wayland`` setzen.
+    """
+    if not sys.platform.startswith("linux"):
+        return
+    if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("DISPLAY"):
+        os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+    if _is_raspberry_pi():
+        # Der Mesa-Treiber des Pi (V3D) meldet nur OpenGL 3.1, VTK verlangt 3.2 – die benutzten
+        # Funktionen kann er aber. Ohne diese Angabe fiele VTK auf langsames Software-OpenGL zurück.
+        os.environ.setdefault("MESA_GL_VERSION_OVERRIDE", "3.3")
+        os.environ.setdefault("MESA_GLSL_VERSION_OVERRIDE", "330")
+
+
+def _is_raspberry_pi() -> bool:
+    try:
+        with open("/proc/device-tree/model", "rb") as f:
+            return b"Raspberry Pi" in f.read()
+    except OSError:
+        return False
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    _linux_setup()
+    from PySide6.QtGui import QIcon
+    from PySide6.QtWidgets import QMessageBox
+
+    from nbody_core.resources import ROOT
+
+    from nbody_core import Scenario, ScenarioError, load_scenario
+
+    from .main_window import MainWindow
+
+    app = QApplication.instance() or SonnensystemApp(sys.argv[:1])
+    app.setApplicationName("Sonnensystem")
+    from . import i18n
+    i18n.set_language(i18n.saved_language())
+    i18n.install_qt_translations(app)
+    if not sys.platform.startswith("darwin"):           # macOS: Symbol kommt aus dem Bundle
+        app.setDesktopFileName("sonnensystem")            # passt zu sonnensystem.desktop (Taskleiste)
+        icon = ROOT / "packaging" / "Sonnensystem.png"
+        if icon.is_file():
+            app.setWindowIcon(QIcon(str(icon)))
+    app.processEvents()                      # FileOpen-Ereignisse beim Start abholen
+    path, selftest = _parse(argv)
+    pending = getattr(app, "pending", [])
+    if path is None and pending:
+        path = pending.pop(0)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
+    scenario = Scenario(epoch=today, name=tr("Sonnensystem heute"))
+    if path:
+        try:
+            scenario = load_scenario(path)
+        except (ScenarioError, OSError, ValueError, KeyError) as e:
+            QMessageBox.warning(None, tr("Szenario fehlerhaft"), tr('{0}: {1}\n\nEs startet das Sonnensystem heute.').format(path, e))
+            path = None
+    win = MainWindow(scenario, path=path)
+    if isinstance(app, SonnensystemApp):
+        app.window = win
+    win.show()
+    for p in pending:
+        win.open_file(p)
+    if selftest:
+        _selftest(app, win, selftest)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

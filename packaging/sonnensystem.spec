@@ -1,0 +1,86 @@
+# PyInstaller-Spezifikation für die eigenständige App.
+# macOS: App-Bundle „Sonnensystem.app“ – bauen mit tools/build_macos.sh
+# Linux: Programmordner dist/Sonnensystem/ – bauen mit tools/build_linux.sh (auf Linux, z. B. in GitHub Actions)
+import sys
+import tomllib
+from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_all, collect_submodules
+
+ROOT = Path(SPECPATH).parent
+MACOS = sys.platform == "darwin"
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+
+datas = [(str(ROOT / "data"), "data"), (str(ROOT / "scenarios"), "scenarios"),
+         (str(ROOT / "packaging" / "Sonnensystem.png"), "packaging"),      # Symbol für „Über Sonnensystem“
+         (str(ROOT / "src" / "sonnensystem_app" / "locale"), "sonnensystem_app/locale"),   # Übersetzungen
+         (str(ROOT / "LICENSE"), "."), (str(ROOT / "COPYRIGHT"), ".")]                       # Lizenz (GPL-3.0+)
+binaries = []
+hiddenimports = collect_submodules("nbody_core") + collect_submodules("sonnensystem_app")
+# REBOUND lädt seine C-Bibliothek per ctypes; sie liegt als Top-Level-Modul „librebound“ neben dem
+# Paket und wird über importlib.util.find_spec gesucht – PyInstaller erkennt das nicht von selbst
+hiddenimports += ["librebound"]
+for pkg in ("rebound",):
+    d, b, h = collect_all(pkg)
+    datas += d
+    binaries += b
+    hiddenimports += h
+
+# VTK: PyInstaller sammelt statisch alle ≈ 150 VTK-Module ein (≈ 500 MB). pyvista greift auf VTK nur
+# über seine Tabelle in pyvista/_vtk.py zu (Modul → Klassen, per Name nachgeladen); die App selbst
+# importiert nur vtkCommonMath und vtkRenderingCore. Behalten: genau diese Module, alle übrigen
+# ausschließen. Zur Laufzeit gemessen (python -X importtime, Selbsttest) sind es gut 20.
+import vtkmodules
+import pyvista._vtk as _pv_vtk
+
+VTK_KEEP = {"CommonMath", "RenderingCore", "RenderingContextOpenGL2", "CommonSystem", "CommonMisc",
+            "FiltersPython", "ImagingMath", "RenderingHyperTreeGrid", "ViewsCore", "IOCore"}
+for _table in ("_CORE_MODULES", "_PLOTTING_MODULES", "_OPENGL_MODULES"):
+    VTK_KEEP |= {m[3:] for m in getattr(_pv_vtk, _table, {}) if m.startswith("vtk")}
+VTK_EXCLUDES = sorted(
+    f"vtkmodules.{f.name.split('.')[0]}" for f in Path(vtkmodules.__file__).parent.glob("vtk*.so")   # .so auch unter Linux
+    if f.name.split(".")[0][3:] not in VTK_KEEP)
+hiddenimports += [f"vtkmodules.vtk{m}" for m in sorted(VTK_KEEP)]   # pyvista lädt sie nur per Name
+
+a = Analysis(
+    [str(ROOT / "packaging" / "launch.py")],
+    pathex=[str(ROOT / "src")],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=hiddenimports,
+    excludes=["tkinter", "IPython", "jupyter", "jupyterlab", "notebook", "ipykernel", "pytest",
+              "PyQt5", "PyQt6", "PySide2", "astroquery", "sphinx", "vtk", "vtkmodules.all"] + VTK_EXCLUDES,
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+if MACOS:
+    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
+              argv_emulation=False, target_arch="arm64", codesign_identity=None)
+else:                                    # Linux: Programmordner, ohne Bundle
+    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False, strip=False)
+coll = COLLECT(exe, a.binaries, a.datas, name="Sonnensystem")
+if MACOS:
+    app = BUNDLE(
+        coll,
+        name="Sonnensystem.app",
+        icon=str(ROOT / "packaging" / "Sonnensystem.icns"),
+        bundle_identifier="local.sonnensystem.simulator",
+        version=VERSION,
+        info_plist={
+            "CFBundleName": "Sonnensystem",
+            "CFBundleDisplayName": "Sonnensystem",
+            "CFBundleShortVersionString": VERSION,
+            "CFBundleVersion": VERSION,
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "13.0",
+            "LSApplicationCategoryType": "public.app-category.education",
+            "NSHumanReadableCopyright": "N-Körper-Simulator für die Lehre",
+            # Szenarien (JSON) per „Öffnen mit“ oder aufs Dock-Symbol ziehen; nicht als Standard-App für JSON
+            "CFBundleDocumentTypes": [{
+                "CFBundleTypeName": "Sonnensystem-Szenario",
+                "CFBundleTypeRole": "Editor",
+                "LSItemContentTypes": ["public.json"],
+                "LSHandlerRank": "Alternate",
+            }],
+        },
+    )

@@ -1,0 +1,26 @@
+Sonnensystem – N-Körper-Simulator für die Lehre (Linux)
+=======================================================
+
+Starten ohne Installation:
+    ./Sonnensystem                     (im entpackten Ordner)
+    ./Sonnensystem szenario.json       (mit einem Szenario)
+
+Installieren für den eigenen Benutzer (Startmenü-Eintrag, kein root nötig):
+    ./install.sh
+Entfernen:
+    ~/.local/opt/sonnensystem/install.sh --entfernen
+
+Voraussetzungen: 64-Bit-Linux mit glibc 2.35 oder neuer (z. B. Ubuntu 22.04,
+Debian 12, Fedora 36 und neuer), Grafiktreiber mit OpenGL 3.2. Unter Wayland
+läuft die App über XWayland. Das Paket gibt es für x86_64 (PC) und aarch64.
+
+Raspberry Pi: Pi 4, 5, 400, 500 oder 500+ mit 64-Bit-Raspberry-Pi-OS (Bookworm
+oder neuer) und mindestens 4 GB Arbeitsspeicher; das aarch64-Paket nehmen. Prüfen mit
+„uname -m“ – es muss „aarch64“ anzeigen (bei „armv7l“ läuft ein 32-Bit-System,
+dafür gibt es kein Paket). Die App setzt auf dem Pi MESA_GL_VERSION_OVERRIDE=3.3,
+damit die 3D-Ansicht die Grafikhardware nutzt. Ruckelt sie trotzdem: unter
+„Darstellung“ Sternhimmel und Kleinkörper ausschalten.
+
+Falls die App nicht startet, im Terminal starten und die Meldung lesen. Fehlt
+eine Qt-Bibliothek („xcb“), unter Debian/Ubuntu nachinstallieren:
+    sudo apt install libxcb-cursor0 libxkbcommon-x11-0 libegl1

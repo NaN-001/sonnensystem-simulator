@@ -1,0 +1,364 @@
+{
+  "sun.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/sun.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "mercury.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (MESSENGER)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/mercury.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "venus.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Wolkendecke)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/venus_atmosphere.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "earth.jpg": {
+    "credit": "NASA Earth Observatory – Blue Marble: Next Generation, Juli 2004, mit Relief und Meeresboden (R. Stöckli, NASA GSFC)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/",
+    "download": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700.jpg",
+    "size": [
+      4096,
+      2048
+    ]
+  },
+  "moon.jpg": {
+    "credit": "NASA Goddard SVS – CGI Moon Kit, Lunar Reconnaissance Orbiter (LROC WAC)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://svs.gsfc.nasa.gov/4720",
+    "download": "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_2k.tif",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "mars.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Viking, MOLA)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/mars.jpg",
+    "size": [
+      2000,
+      1000
+    ]
+  },
+  "jupiter.jpg": {
+    "credit": "NASA/JPL/Space Science Institute – Cassini, PIA07782",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://photojournal.jpl.nasa.gov/catalog/PIA07782",
+    "download": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg",
+    "size": [
+      3601,
+      1801
+    ]
+  },
+  "saturn.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Cassini)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/saturn.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "saturn_ring_alpha.png": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Cassini)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/saturn_ring_alpha.png",
+    "size": [
+      2048,
+      125
+    ]
+  },
+  "uranus.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Voyager 2)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/uranus.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "neptune.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (Voyager 2)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/neptune.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "pluto.jpg": {
+    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (New Horizons)",
+    "license": "CC BY 4.0",
+    "info": "https://www.solarsystemscope.com/textures/",
+    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/pluto.jpg",
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  "small_bodies.npz": {
+    "credit": "NASA/JPL Small-Body Database (SBDB Query API): oskulierende heliozentrische Bahnelemente, Ekliptik J2000",
+    "license": "gemeinfrei (NASA/JPL)",
+    "info": "https://ssd.jpl.nasa.gov/tools/sbdb_query.html",
+    "download": "https://ssd-api.jpl.nasa.gov/sbdb_query.api",
+    "note": "Asteroiden mit absoluter Helligkeit H < 14 und alle TNOs"
+  },
+  "stars_8k.jpg": {
+    "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 (Gaia DR2: ESA/Gaia/DPAC; Hipparcos-2, Tycho-2)",
+    "license": "gemeinfrei (NASA), Gaia-Daten: CC BY-SA 3.0 IGO",
+    "info": "https://svs.gsfc.nasa.gov/4851",
+    "download": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr",
+    "size": [
+      8192,
+      4096
+    ],
+    "note": "Belichtung ×2.5, sRGB; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
+  },
+  "satellites.json": {
+    "credit": "NASA/JPL Solar System Dynamics: mittlere Bahnelemente und physikalische Parameter der Planetenmonde (R. A. Jacobson u. a.)",
+    "license": "gemeinfrei (NASA/JPL)",
+    "info": "https://ssd.jpl.nasa.gov/sats/elem/",
+    "download": "https://ssd.jpl.nasa.gov/sats/elem/",
+    "note": "Monde laufen in der App auf präzedierenden Keplerbahnen um ihren Planeten"
+  },
+  "moons/phobos.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Viking, Mars Global Surveyor (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Mars%20-%20Phobos/Mars%20-%20Phobos.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/deimos.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Viking (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Mars%20-%20Deimos/Mars%20-%20Deimos.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/io.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Io%20%28A%29/Jupiter%20-%20Io%20%28A%29.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/europa.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Europa/Jupiter%20-%20Europa.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/ganymede.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Ganymede/Jupiter%20-%20Ganymede.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/callisto.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Callisto/Jupiter%20-%20Callisto.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/mimas.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Mimas/Saturn%20-%20Mimas.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/enceladus.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Enceladus/Saturn%20-%20Enceladus.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/tethys.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Tethys/Saturn%20-%20Tethys.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/dione.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Dione/Saturn%20-%20Dione.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/rhea.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Rhea/Saturn%20-%20Rhea.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/titan.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Cassini (Dunsthülle) (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Titan/Saturn%20-%20Titan.jpg",
+    "size": [
+      720,
+      360
+    ]
+  },
+  "moons/iapetus.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Saturn%20-%20Iapetus/Saturn%20-%20Iapetus.jpg",
+    "size": [
+      1440,
+      720
+    ]
+  },
+  "moons/miranda.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Uranus%20-%20Miranda/Uranus%20-%20Miranda.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/ariel.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Uranus%20-%20Ariel/Uranus%20-%20Ariel.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/umbriel.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Uranus%20-%20Umbriel/Uranus%20-%20Umbriel.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/titania.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Uranus%20-%20Titania/Uranus%20-%20Titania.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/oberon.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Uranus%20-%20Oberon/Uranus%20-%20Oberon.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/triton.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage Voyager 2 (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Neptune%20-%20Triton/Neptune%20-%20Triton.jpg",
+    "size": [
+      1440,
+      720
+    ],
+    "note": "Nicht fotografierte Gebiete (Voyager 2 sah nur die Südhalbkugel) einheitlich gefüllt"
+  },
+  "moons/charon.jpg": {
+    "credit": "NASA 3D Resources – Kartengrundlage New Horizons (NASA/JPL, USGS)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://github.com/nasa/NASA-3D-Resources",
+    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Pluto%20-%20Charon/Pluto%20-%20Charon.jpg",
+    "size": [
+      720,
+      360
+    ]
+  },
+  "earth_night.png": {
+    "credit": "NASA Earth Observatory – Black Marble 2016 (Suomi NPP VIIRS, M. Román u. a.)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+    "download": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+    "size": [
+      4096,
+      2048
+    ],
+    "note": "nur die Lichter (mondbeschienene Flächen entfernt), warm eingefärbt"
+  }
+}

@@ -1,0 +1,235 @@
+"""Szenario-Format (JSON) laden, prüfen und speichern.
+
+Ein Szenario beschreibt eine Simulation vollständig: Epoche, Integrator,
+Standardkörper, bis zu fünf eigene Körper und Manöver. Dasselbe Format soll
+später die Web-App lesen.
+
+Optional: ``description`` (Lehrtext) und ``view`` (Ansicht beim Öffnen: Fokus,
+Abstandsmodus, Zeitraffer …; nur für die Oberfläche, der Kern reicht es durch),
+``translations`` (Name und Beschreibung in weiteren Sprachen, z. B.
+``{"en": {"name": "…", "description": "…"}}``; ``name``/``description`` sind die Grundfassung).
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .constants import MAX_CUSTOM_BODIES, iso_to_jd
+from .ephemeris import STANDARD_BODIES
+
+INIT_TYPES = ("circularOrbit", "keplerElements", "stateVector")
+BODY_KINDS = ("spacecraft", "asteroid", "planet", "star")
+MANEUVER_FRAMES = ("prograde-radial-normal",)
+
+
+class ScenarioError(ValueError):
+    """Szenario ist unvollständig oder widersprüchlich."""
+
+
+@dataclass
+class CustomBody:
+    id: str
+    name: str
+    kind: str
+    init: dict[str, Any]
+    mass_kg: float = 0.0
+    radius_km: float = 0.0
+    dry_mass_kg: float | None = None
+    fuel_kg: float | None = None
+    isp_s: float | None = None
+
+    @property
+    def massive(self) -> bool:
+        return self.mass_kg > 0.0
+
+    @property
+    def center(self) -> str:
+        default = "Barycenter" if self.init.get("type") == "stateVector" else "Sun"
+        return self.init.get("center", default)
+
+
+@dataclass
+class Maneuver:
+    body: str
+    time: str
+    delta_v_kms: tuple[float, float, float]
+    center: str | None = None              # None: Zentralkörper aus der Anfangsbedingung
+    frame: str = "prograde-radial-normal"
+
+
+@dataclass
+class Scenario:
+    epoch: str
+    standard_bodies: list[str] = field(default_factory=lambda: list(STANDARD_BODIES))
+    custom_bodies: list[CustomBody] = field(default_factory=list)
+    maneuvers: list[Maneuver] = field(default_factory=list)
+    integrator: dict[str, Any] = field(default_factory=lambda: {"type": "IAS15"})
+    name: str = ""
+    description: str = ""                  # Lehrtext (Was zeigt das Szenario? Worauf achten?)
+    view: dict[str, Any] = field(default_factory=dict)   # Ansicht der Oberfläche, für den Kern ohne Bedeutung
+    translations: dict[str, dict[str, str]] = field(default_factory=dict)   # Sprache -> {name, description}
+
+    def localized(self, key: str, lang: str) -> str:
+        """``name`` oder ``description`` in der Sprache ``lang``, sonst die Grundfassung."""
+        return self.translations.get(lang, {}).get(key) or getattr(self, key)
+
+    @property
+    def epoch_jd(self) -> float:
+        return iso_to_jd(self.epoch)
+
+    # ------------------------------------------------------------------ Prüfung
+    def validate(self) -> "Scenario":
+        unknown = [b for b in self.standard_bodies if b not in STANDARD_BODIES]
+        if unknown:
+            raise ScenarioError(f"Unbekannte Standardkörper: {unknown}")
+        if not isinstance(self.view, dict):
+            raise ScenarioError("view muss ein Objekt sein")
+        if not (isinstance(self.translations, dict) and all(
+                isinstance(v, dict) and all(k in ("name", "description") and isinstance(s, str) for k, s in v.items())
+                for v in self.translations.values())):
+            raise ScenarioError("translations muss {Sprache: {name, description}} sein")
+        if "Sun" not in self.standard_bodies:
+            raise ScenarioError("Die Sonne muss Teil der Simulation sein")
+        if len(self.custom_bodies) > MAX_CUSTOM_BODIES:
+            raise ScenarioError(
+                f"Höchstens {MAX_CUSTOM_BODIES} eigene Körper erlaubt, "
+                f"angegeben sind {len(self.custom_bodies)}"
+            )
+        ids = [b.id for b in self.custom_bodies]
+        if len(set(ids)) != len(ids):
+            raise ScenarioError("Die ids der eigenen Körper müssen eindeutig sein")
+        clash = set(ids) & set(STANDARD_BODIES)
+        if clash:
+            raise ScenarioError(f"ids dürfen nicht wie Standardkörper heißen: {sorted(clash)}")
+        allowed_centers = set(self.standard_bodies) | {"Barycenter"}
+        for b in self.custom_bodies:
+            if b.kind not in BODY_KINDS:
+                raise ScenarioError(f"{b.id}: unbekannter Typ {b.kind!r}")
+            t = b.init.get("type")
+            if t not in INIT_TYPES:
+                raise ScenarioError(f"{b.id}: init.type muss einer von {INIT_TYPES} sein")
+            if b.center not in allowed_centers:
+                raise ScenarioError(f"{b.id}: Zentralkörper {b.center!r} ist nicht in der Simulation")
+            if t != "stateVector" and b.center == "Barycenter":
+                raise ScenarioError(f"{b.id}: Bahnelemente brauchen einen Zentralkörper")
+            if b.mass_kg < 0 or b.radius_km < 0:
+                raise ScenarioError(f"{b.id}: Masse und Radius dürfen nicht negativ sein")
+            _check_init_fields(b)
+        epoch_jd = self.epoch_jd
+        for m in self.maneuvers:
+            if m.body not in ids:
+                raise ScenarioError(f"Manöver für unbekannten Körper {m.body!r}")
+            if m.frame not in MANEUVER_FRAMES:
+                raise ScenarioError(f"Manöver-Bezugssystem {m.frame!r} wird nicht unterstützt")
+            if iso_to_jd(m.time) < epoch_jd:
+                raise ScenarioError(f"Manöver um {m.time} liegt vor der Epoche {self.epoch}")
+            if m.center is not None and m.center not in self.standard_bodies:
+                raise ScenarioError(f"Manöver-Zentralkörper {m.center!r} ist nicht in der Simulation")
+            if len(m.delta_v_kms) != 3:
+                raise ScenarioError("deltaVKmS braucht genau drei Komponenten")
+        return self
+
+    # ---------------------------------------------------------- JSON <-> Objekt
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "Scenario":
+        try:
+            bodies = [
+                CustomBody(
+                    id=b["id"],
+                    name=b.get("name", b["id"]),
+                    kind=b.get("kind", "asteroid"),
+                    init=dict(b["init"]),
+                    mass_kg=float(b.get("massKg", 0.0)),
+                    radius_km=float(b.get("radiusKm", 0.0)),
+                    dry_mass_kg=b.get("dryMassKg"),
+                    fuel_kg=b.get("fuelKg"),
+                    isp_s=b.get("ispS"),
+                )
+                for b in d.get("customBodies", [])
+            ]
+            maneuvers = [
+                Maneuver(
+                    body=m["body"],
+                    time=m["time"],
+                    delta_v_kms=tuple(float(x) for x in m["deltaVKmS"]),
+                    center=m.get("center"),
+                    frame=m.get("frame", "prograde-radial-normal"),
+                )
+                for m in d.get("maneuvers", [])
+            ]
+            sc = cls(
+                epoch=d["epoch"],
+                standard_bodies=list(d.get("standardBodies", STANDARD_BODIES)),
+                custom_bodies=bodies,
+                maneuvers=maneuvers,
+                integrator=dict(d.get("integrator", {"type": "IAS15"})),
+                name=d.get("name", ""),
+                description=d.get("description", ""),
+                view=dict(d.get("view", {})),
+                translations={k: dict(v) for k, v in d.get("translations", {}).items()},
+            )
+        except KeyError as e:
+            raise ScenarioError(f"Pflichtfeld fehlt: {e}") from None
+        return sc.validate()
+
+    def to_dict(self) -> dict[str, Any]:
+        def body(b: CustomBody) -> dict[str, Any]:
+            out: dict[str, Any] = {"id": b.id, "name": b.name, "kind": b.kind,
+                                   "massKg": b.mass_kg, "radiusKm": b.radius_km, "init": b.init}
+            for key, val in (("dryMassKg", b.dry_mass_kg), ("fuelKg", b.fuel_kg), ("ispS", b.isp_s)):
+                if val is not None:
+                    out[key] = val
+            return out
+
+        def man(m: Maneuver) -> dict[str, Any]:
+            out: dict[str, Any] = {"body": m.body, "time": m.time, "frame": m.frame,
+                                   "deltaVKmS": list(m.delta_v_kms)}
+            if m.center is not None:
+                out["center"] = m.center
+            return out
+
+        out = {
+            "version": 1,
+            "name": self.name,
+        }
+        if self.description:
+            out["description"] = self.description
+        if self.translations:                         # direkt hinter Name und Beschreibung (lesbar)
+            out["translations"] = self.translations
+        out.update({
+            "epoch": self.epoch,
+            "frame": "ICRF-ecliptic-J2000-barycentric",
+            "units": {"length": "au", "time": "day"},
+            "integrator": self.integrator,
+            "standardBodies": self.standard_bodies,
+            "customBodies": [body(b) for b in self.custom_bodies],
+            "maneuvers": [man(m) for m in self.maneuvers],
+        })
+        if self.view:
+            out["view"] = self.view
+        return out
+
+
+def _check_init_fields(b: CustomBody) -> None:
+    need = {
+        "circularOrbit": ("altitudeKm",),
+        "keplerElements": ("aAu", "e"),
+        "stateVector": ("positionAu", "velocityAuPerDay"),
+    }[b.init["type"]]
+    missing = [k for k in need if k not in b.init]
+    if missing:
+        raise ScenarioError(f"{b.id}: in init fehlen {missing}")
+    if b.init["type"] == "stateVector":
+        for k in need:
+            if len(b.init[k]) != 3:
+                raise ScenarioError(f"{b.id}: {k} braucht drei Komponenten")
+
+
+def load_scenario(path: str | Path) -> Scenario:
+    return Scenario.from_dict(json.loads(Path(path).read_text()))
+
+
+def save_scenario(scenario: Scenario, path: str | Path) -> None:
+    Path(path).write_text(json.dumps(scenario.to_dict(), indent=2, ensure_ascii=False) + "\n")

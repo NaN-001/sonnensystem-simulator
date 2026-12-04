@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "1I/ʻOumuamua 2017: Vorbeiflug des ersten interstellaren Besuchers",
+  "description": "1I/ʻOumuamua, der erste beobachtete Besucher aus dem interstellaren Raum. Er kam mit etwa 26 km/s aus Richtung des Sternbilds Leier, flog am 9. 9. 2017 in 0,26 AE Abstand um die Sonne und am 14. 10. 2017 in 0,16 AE an der Erde vorbei; entdeckt wurde er erst danach (19. 10. 2017, Pan-STARRS). Bahnelemente aus der JPL Small-Body Database.\n\nBeobachten: Im Inspektor ist die Exzentrizität größer als 1 und die Bahnenergie positiv – eine Hyperbel, die Sonne kann ihn nicht festhalten. Wie stark ändert sich seine Geschwindigkeit zwischen Perihel und dem Rand des Planetensystems?",
+  "translations": {
+    "en": {
+      "name": "1I/ʻOumuamua 2017: flyby of the first interstellar visitor",
+      "description": "1I/ʻOumuamua, the first observed visitor from interstellar space. It arrived at about 26 km/s from the direction of the constellation Lyra, swung around the Sun at a distance of 0.26 AU on 9 Sep 2017 and passed Earth at 0.16 AU on 14 Oct 2017; it was only discovered afterward (19 Oct 2017, Pan-STARRS). Orbital elements from the JPL Small-Body Database.\n\nObserve: In the Inspector, the eccentricity is greater than 1 and the orbital energy is positive – a hyperbola; the Sun cannot hold on to it. How much does its speed change between perihelion and the edge of the planetary system?"
+    },
+    "fr": {
+      "name": "1I/ʻOumuamua 2017 : survol du premier visiteur interstellaire",
+      "description": "1I/ʻOumuamua, le premier visiteur observé venu de l’espace interstellaire. Il est arrivé à environ 26 km/s depuis la direction de la constellation de la Lyre, est passé le 9 septembre 2017 à 0,26 UA du Soleil puis le 14 octobre 2017 à 0,16 UA de la Terre ; il n’a été découvert qu’ensuite (19 octobre 2017, Pan-STARRS). Éléments orbitaux issus de la JPL Small-Body Database.\n\nÀ observer : dans l’inspecteur, l’excentricité est supérieure à 1 et l’énergie orbitale positive – une hyperbole, le Soleil ne peut pas le retenir. De combien sa vitesse varie-t-elle entre le périhélie et la limite du système planétaire ?"
+    }
+  },
+  "epoch": "2017-08-01T00:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "oumuamua",
+      "name": "1I/ʻOumuamua",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 0.1,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": -1.272345007,
+        "e": 1.201133796,
+        "incDeg": 122.7417063,
+        "OmegaDeg": 24.59690956,
+        "omegaDeg": 241.810536,
+        "MDeg": -27.131532444495846
+      }
+    }
+  ],
+  "maneuvers": [],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 7.0,
+    "forecastDays": 200,
+    "forecastBody": "oumuamua"
+  }
+}

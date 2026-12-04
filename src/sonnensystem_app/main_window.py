@@ -1,0 +1,1593 @@
+"""Hauptfenster: 3D-Szene in der Mitte, Docks für Zeit, Körper, Inspektor und Manöver."""
+from __future__ import annotations
+
+import dataclasses
+import time
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtCore import QDateTime, QEvent, Qt, QTimer, QTimeZone
+from PySide6.QtGui import QAction, QActionGroup, QFont, QFontMetrics, QKeySequence
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QDateTimeEdit, QDockWidget, QFileDialog, QFormLayout, QFrame, QGroupBox, QHBoxLayout,
+    QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QTableWidget,
+    QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+)
+
+from nbody_core import (AU_KM, Scenario, ScenarioError, elements_from_state, iso_to_jd, jd_to_iso, load_scenario,
+                        save_scenario)
+from nbody_core.constants import AU_PER_DAY_TO_KMS
+from nbody_core.forecast import Forecast
+from nbody_core.rocket import propellant_used
+from nbody_core.simulation import FIXED_STEP
+
+from .controller import DEFAULT_RATE_INDEX, RATE_PRESETS, SimulationController
+
+from .choices import INTEGRATOR_CHOICES, STEP_CHOICES
+from .geometry import DISTANCE_MODES, natural_center
+from .smallbodies import GROUPS
+from .scene import SceneView, display_name
+from . import custom_bodies as cb
+from .body_dialog import BodyDialog, replace_body
+from .launch_wizard import LaunchWizard
+from .maneuver_dialog import ManeuverDialog, fuel_text, replace_maneuver
+from .timeline import ManeuverTimeline
+from nbody_core.resources import ROOT, SCENARIO_DIR
+from .i18n import (LANGUAGES, install_qt_translations, language, num, save_language, set_language,
+                   thousands, tr)
+
+PROJECT_ROOT = ROOT
+FRAME_MS = 33                         # ≈ 30 Bilder pro Sekunde
+FORECAST_DAYS = 400                   # Standarddauer der Vorhersage
+FORECAST_NEAR_AU = 1.0                # Annäherungen nur bis zu diesem Abstand auflisten
+
+KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zwergplanet",
+               "spacecraft": "Raumschiff", "asteroid": "Asteroid", "comet": "Komet"}
+
+
+def _mono_font(size: int | None = None, bold: bool = False) -> QFont:
+    """Festbreitenschrift: alle Ziffern gleich breit, Zahlen springen nicht."""
+    f = QFont("Menlo")
+    f.setStyleHint(QFont.Monospace)
+    if size:
+        f.setPixelSize(size)
+    f.setBold(bold)
+    return f
+
+
+def _fixed_label(sample: str, font: QFont, align=Qt.AlignLeft) -> QLabel:
+    """Label mit fester Breite (nach Mustertext) – Inhaltsänderungen verschieben kein Layout."""
+    lab = QLabel("")
+    lab.setFont(font)
+    lab.setFixedWidth(QFontMetrics(font).horizontalAdvance(sample) + 8)
+    lab.setAlignment(align | Qt.AlignVCenter)
+    return lab
+
+
+def _fmt(x: float, unit: str = "", digits: int = 4) -> str:
+    if not np.isfinite(x):
+        return "∞"
+    return num(f"{x:.{digits}g}") + ((" " + unit) if unit else "")
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, scenario: Scenario, controller: SimulationController | None = None,
+                 path: str | Path | None = None, attach: bool = False):
+        """``attach``: an einen schon laufenden Controller anhängen (Neuaufbau beim Sprachwechsel)."""
+        super().__init__()
+        self._path: Path | None = None                 # Datei des Szenarios (None: neu oder Beispiel)
+        self._example = False
+        self._dirty = False
+        self.setWindowTitle(tr("Sonnensystem – N-Körper-Simulator"))
+        self.resize(1400, 860)
+        self.controller = controller or SimulationController()
+        self.scenario = scenario
+        self.selected: str | None = None
+        self._names: list[str] = []
+        self._custom_names: dict[str, str] = {}
+        self._parents: dict[str, str] = {}             # Mond -> Planet
+        self._items: dict = {}                         # Name -> Eintrag der Körperliste
+
+        self.scene = SceneView(self)
+        self.setCentralWidget(self.scene)
+        self.scene.bodyClicked.connect(self._select_body)
+        self.scene.bodyDoubleClicked.connect(lambda n: (self._select_body(n), self._set_focus(n)))
+        self._build_time_dock()
+        self._build_body_dock()
+        self._build_inspector_dock()
+        self._build_maneuver_dock()
+        self._build_comparison_dock()
+        self._build_menu()
+
+        if not attach:
+            self.controller.start(scenario)
+        self._apply_scenario(scenario)
+        snap = self.controller.latest() if attach else None
+        if snap is not None:                           # Zustand des laufenden Controllers übernehmen
+            self._running, self._direction = snap.running, snap.direction
+            self._update_run_buttons()
+        if path is not None:
+            p = Path(path).resolve()
+            self._example = p.parent == SCENARIO_DIR.resolve()
+            self._path = None if self._example else p
+        if not attach:
+            self._apply_view(scenario.view)
+        self._update_title()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._tick)
+        self.timer.start(FRAME_MS)
+
+    # ================================================================ Docks
+    def _dock(self, title: str, widget: QWidget, area) -> QDockWidget:
+        dock = QDockWidget(title, self)
+        dock.setObjectName(f"dock{len(self.findChildren(QDockWidget))}")   # sprachunabhängig (saveState)
+        dock.setWidget(widget)
+        dock.setFeatures(QDockWidget.DockWidgetMovable | QDockWidget.DockWidgetFloatable
+                         | QDockWidget.DockWidgetClosable)
+        self.addDockWidget(area, dock)
+        return dock
+
+    def _build_time_dock(self) -> None:
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(8, 4, 8, 4)
+        self.btn_back = QPushButton("◀◀")
+        self.btn_back.setToolTip(tr("Rückwärts laufen lassen"))
+        self.btn_play = QPushButton("▶")
+        self.btn_play.setToolTip(tr("Start/Pause (Leertaste)"))      # Taste: Fensteraktion (auch im Vollbild)
+        for b in (self.btn_back, self.btn_play):
+            b.setFixedWidth(48)
+        self.rate_combo = QComboBox()
+        for label, _ in RATE_PRESETS:
+            self.rate_combo.addItem(tr(label))
+        self.rate_combo.setCurrentIndex(DEFAULT_RATE_INDEX)
+        self.date_label = _fixed_label(tr("2028-12-12  19:13:27 TDB"), _mono_font(15, bold=True), Qt.AlignCenter)
+        self.jump_edit = QDateTimeEdit()
+        self.jump_edit.setDisplayFormat("yyyy-MM-dd HH:mm")
+        self.jump_edit.setTimeZone(QTimeZone.utc())
+        self.jump_edit.setCalendarPopup(True)
+        self.btn_jump = QPushButton(tr("Springen"))
+        self.btn_jump.setToolTip(
+            tr("Rechnet vom aktuellen Zustand mit dem eingestellten Integrator bis zu diesem Datum –\n"
+            "auch rückwärts. Das ist KEIN Zurücksetzen: Fehler eines ungenauen Verfahrens\n"
+            "bleiben erhalten (Euler ist nicht zeitumkehrbar). Zurücksetzen: „⟲ Neustart“.\n"
+            "Liegt das Ziel vor einem ausgeführten Manöver, wird ab Startdatum neu gerechnet."))
+        self.btn_reset = QPushButton(tr("⟲ Neustart"))
+        self.btn_reset.setToolTip(tr("Simulation am Startdatum neu aus den JPL-Daten aufbauen (⌘R).\n"
+                                  "Der gewählte Integrator bleibt eingestellt."))
+        self.btn_reset.clicked.connect(self._restart)
+        self.rate_label = _fixed_label(tr("erreicht: 365,25 Tage/s"), _mono_font(12), Qt.AlignRight)
+        self.rate_label.setStyleSheet("color: #8a8f98;")
+        self.energy_label = _fixed_label("ΔE/E = 1.0e-15", _mono_font(12), Qt.AlignRight)
+        self.energy_label.setToolTip(tr("Relativer Fehler der Gesamtenergie seit Start (Integratorgüte)"))
+
+        lay.addWidget(self.btn_back)
+        lay.addWidget(self.btn_play)
+        lay.addWidget(self.btn_reset)
+        lay.addWidget(QLabel(tr("Zeitraffer:")))
+        lay.addWidget(self.rate_combo)
+        lay.addSpacing(16)
+        lay.addWidget(self.date_label)
+        lay.addSpacing(16)
+        lay.addWidget(self.jump_edit)
+        lay.addWidget(self.btn_jump)
+        lay.addStretch(1)
+        lay.addWidget(self.rate_label)
+        lay.addSpacing(12)
+        lay.addWidget(self.energy_label)
+        self.time_dock = self._dock(tr("Zeitsteuerung"), w, Qt.TopDockWidgetArea)
+
+        self._running = False
+        self._direction = 1
+        self.btn_play.clicked.connect(self._toggle_run)
+        self.btn_back.clicked.connect(self._toggle_direction)
+        self.rate_combo.currentIndexChanged.connect(
+            lambda i: self.controller.set_rate(RATE_PRESETS[i][1]))
+        self.btn_jump.clicked.connect(self._jump)
+
+    def _build_body_dock(self) -> None:
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        self.body_tree = QTreeWidget()
+        self.body_tree.setHeaderLabels([tr("Körper"), tr("Art")])
+        self.body_tree.setRootIsDecorated(True)          # Monde als Unterpunkte ihres Planeten
+        self.body_tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.body_tree.itemChanged.connect(self._visibility_changed)
+        self.body_tree.currentItemChanged.connect(self._selection_changed)
+        self.body_tree.itemDoubleClicked.connect(lambda item, _c: self._set_focus(item.data(0, Qt.UserRole)))
+        self.body_tree.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.body_tree.customContextMenuRequested.connect(self._body_menu)
+        lay.addWidget(self.body_tree, 1)
+        brow = QHBoxLayout()
+        self.btn_add = QPushButton(tr("+ Körper …"))
+        self.btn_add.setToolTip(tr('Eigenen Körper hinzufügen (höchstens {0}): Asteroid, Komet, Planet, Stern oder Raumschiff').format(cb.MAX_CUSTOM_BODIES))
+        self.btn_add.clicked.connect(self._add_body)
+        self.btn_edit = QPushButton(tr("Bearbeiten …"))
+        self.btn_edit.clicked.connect(self._edit_body)
+        self.btn_remove = QPushButton(tr("Entfernen"))
+        self.btn_remove.clicked.connect(self._remove_body)
+        for b in (self.btn_add, self.btn_edit, self.btn_remove):
+            brow.addWidget(b)
+        lay.addLayout(brow)
+        self.btn_launch = QPushButton(tr("Raumschiff starten …"))
+        self.btn_launch.setToolTip(tr("Startassistent: Parkbahn um die Erde, Abflugmanöver, Hohmann-Hilfe für\n"
+                                   "einen Planeten mit Startfenster und Feinabstimmung, Vorhersage"))
+        self.btn_launch.clicked.connect(self._launch_wizard)
+        lay.addWidget(self.btn_launch)
+
+        form = QFormLayout()
+        self.focus_combo = QComboBox()
+        self.focus_combo.currentIndexChanged.connect(
+            lambda i: self._set_focus(self.focus_combo.itemData(i)) if i >= 0 else None)
+        form.addRow(tr("Fokus:"), self.focus_combo)
+        dform = QFormLayout()                       # → Reiter „Darstellung“
+        self._dform = dform
+        self.mode_combo = QComboBox()
+        self.mode_combo.addItems([m.capitalize() for m in DISTANCE_MODES])
+        self.mode_combo.currentIndexChanged.connect(self._mode_changed)
+        self.mode_combo.setToolTip(tr("Komprimiert: r^0,4 · Logarithmisch: log(1 + r/0,01 AE) · "
+                                   "Linear: maßstabsgetreu"))
+        dform.addRow(tr("Abstände:"), self.mode_combo)
+        self.size_slider = QSlider(Qt.Horizontal)
+        self.size_slider.setRange(0, 40)            # 10^(v/10): 1 … 10 000
+        self.size_slider.setValue(25)
+        self.size_label = QLabel()
+        self.size_slider.valueChanged.connect(self._size_changed)
+        size_row = QHBoxLayout()
+        size_row.addWidget(self.size_slider, 1)
+        size_row.addWidget(self.size_label)
+        dform.addRow(tr("Größe:"), size_row)
+        self.chk_trails = QCheckBox(tr("Spuren"))
+        self.chk_trails.setChecked(True)
+        self.chk_trails.toggled.connect(lambda v: setattr(self.scene, "show_trails", v))
+        self.chk_labels = QCheckBox(tr("Namen"))
+        self.chk_labels.setChecked(True)
+        self.chk_labels.toggled.connect(lambda v: setattr(self.scene, "show_labels", v))
+        chk_row = QHBoxLayout()
+        chk_row.addWidget(self.chk_trails)
+        chk_row.addWidget(self.chk_labels)
+        dform.addRow(chk_row)
+        self.integrator_combo = QComboBox()
+        for i, (key, label, tip) in enumerate(INTEGRATOR_CHOICES):
+            self.integrator_combo.addItem(tr(label), key)
+            self.integrator_combo.setItemData(i, tr(tip), Qt.ToolTipRole)
+        self.step_combo = QComboBox()
+        for label, dt in STEP_CHOICES:
+            self.step_combo.addItem(tr(label), dt)
+        self.step_combo.setCurrentIndex(2)
+        self.step_combo.setToolTip(tr("Schrittweite (nur bei Verfahren mit fester Schrittweite)"))
+        self.integrator_combo.currentIndexChanged.connect(self._integrator_changed)
+        self.step_combo.currentIndexChanged.connect(self._integrator_changed)
+        form.addRow(tr("Integrator:"), self.integrator_combo)
+        form.addRow(tr("Schritt:"), self.step_combo)
+        self.btn_top = QPushButton(tr("Draufsicht"))
+        self.btn_top.setToolTip(tr("Blick senkrecht auf die Ekliptik (T)"))
+        self.btn_top.clicked.connect(self.scene.view_top)
+        self.btn_side = QPushButton(tr("Seitenansicht"))
+        self.btn_side.setToolTip(tr("Blick in der Ekliptikebene – Bahnneigungen werden sichtbar (S)"))
+        self.btn_side.clicked.connect(self.scene.view_side)
+        view_row = QHBoxLayout()
+        view_row.addWidget(self.btn_top)
+        view_row.addWidget(self.btn_side)
+        form.addRow(view_row)
+        hint = QLabel(tr("Klick: auswählen · Doppelklick: Fokus\nZiehen: drehen · Scrollen: zoomen"))
+        hint.setStyleSheet("color: #8a8f98; font-size: 11px;")
+        form.addRow(hint)
+        lay.addLayout(form)
+        self._size_changed(self.size_slider.value())
+        self.body_dock = self._dock(tr("Körper"), w, Qt.LeftDockWidgetArea)
+        self._build_display_dock()
+
+    def _build_display_dock(self) -> None:
+        """Reiter „Darstellung“: Abstände, Größen, Texturen, Sternhimmel, Kleinkörper."""
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        form = self._dform
+        self.chk_textures = QCheckBox(tr("Oberflächen (Texturen)"))
+        self.chk_textures.setChecked(True)
+        self.chk_textures.setToolTip(tr("Karten aus Missionsdaten, mit Achsneigung und Eigendrehung nach IAU.\n"
+                                     "Ausgeschaltet: einfarbige Kugeln."))
+        self.chk_textures.toggled.connect(self.scene.set_textures)
+        self.chk_lights = QCheckBox(tr("Stadtlichter auf der Nachtseite der Erde"))
+        self.chk_lights.setChecked(True)
+        self.chk_lights.setToolTip(tr("NASA Black Marble 2016 (Satellit Suomi NPP): nächtliche Beleuchtung,\n"
+                                   "nur auf der Nachtseite eingeblendet, mit weichem Übergang in der Dämmerung."))
+        self.chk_lights.toggled.connect(lambda v: setattr(self.scene, "show_city_lights", v))
+        form.addRow(self.chk_textures)
+        form.addRow(self.chk_lights)
+        self.chk_sky = QCheckBox(tr("Sternhimmel"))
+        self.chk_sky.setToolTip(tr("NASA Deep Star Maps 2020 (Hipparcos, Tycho, Gaia), richtig orientiert:\n"
+                                "Planeten stehen vor den Sternbildern, in denen man sie am Himmel sieht."))
+        self.sky_slider = QSlider(Qt.Horizontal)
+        self.sky_slider.setRange(10, 100)
+        self.sky_slider.setValue(int(self.scene.sky_brightness * 100))
+        self.sky_slider.setToolTip(tr("Helligkeit des Sternhimmels"))
+        self.sky_slider.setEnabled(False)
+        self.chk_sky.toggled.connect(self._sky_toggled)
+        self.sky_slider.sliderReleased.connect(lambda: self._sky_toggled(self.chk_sky.isChecked()))
+        sky_row = QHBoxLayout()
+        sky_row.addWidget(self.chk_sky)
+        sky_row.addWidget(self.sky_slider, 1)
+        form.addRow(sky_row)
+        self.chk_moons = QCheckBox(tr("Große Monde der Planeten"))
+        self.chk_moons.setChecked(True)
+        self.chk_moons.setToolTip(
+            tr("20 Monde von Mars bis Pluto auf präzedierenden Keplerbahnen (JPL-Bahnelemente,\n"
+            "an die JPL-Ephemeriden angepasst). Sie sind nicht Teil der N-Körper-Rechnung:\n"
+            "Ihre Masse steckt im Schwerpunkt des Planetensystems, ein Raumschiff spürt sie\n"
+            "nicht einzeln. Einzelne Monde lassen sich in der Körperliste ausblenden."))
+        self.chk_moons.toggled.connect(self._moons_toggled)
+        form.addRow(self.chk_moons)
+        lay.addLayout(form)
+
+        title = QLabel(tr("Kleinkörper (Keplerbahnen, JPL-Daten)"))
+        title.setStyleSheet("font-weight: 600; margin-top: 8px;")
+        lay.addWidget(title)
+        self.chk_small: dict[str, QCheckBox] = {}
+        tips = {"belt": tr("≈ 20 000 Asteroiden mit H < 14 – Kirkwood-Lücken (Resonanzen mit Jupiter)"),
+                "trojans": tr("≈ 4 500 Trojaner in Jupiters Lagrange-Punkten L4 (60° voraus) und L5 (60° hinterher)"),
+                "centaurs": tr("Zentauren: instabile Bahnen zwischen Jupiter und Neptun"),
+                "kuiper": tr("≈ 8 400 transneptunische Objekte (Kuipergürtel, gestreute Scheibe)")}
+        for key, (label, _cls, color) in GROUPS.items():
+            row = QHBoxLayout()
+            dot = QLabel("●")
+            dot.setStyleSheet(f"color: {color}; font-size: 14px;")
+            dot.setFixedWidth(16)
+            chk = QCheckBox(tr(label))
+            chk.setToolTip(tips[key])
+            chk.toggled.connect(lambda on, k=key: self._small_toggled(k, on))
+            row.addWidget(dot)
+            row.addWidget(chk, 1)
+            lay.addLayout(row)
+            self.chk_small[key] = chk
+        row = QHBoxLayout()
+        dot = QLabel("●")
+        dot.setStyleSheet("color: #c9cdd3; font-size: 14px;")
+        dot.setFixedWidth(16)
+        self.chk_oort = QCheckBox(tr("Oortsche Wolke (schematisch)"))
+        self.chk_oort.setToolTip(tr("Nie beobachtet – Modellvorstellung: 2 000–100 000 AE.\n"
+                                 "Am besten im logarithmischen Abstandsmodus und herausgezoomt betrachten;\n"
+                                 "im linearen Modus liegt sie ≈ 3 000-mal weiter draußen als Neptun."))
+        self.chk_oort.toggled.connect(lambda on: self._small_toggled("oort", on))
+        row.addWidget(dot)
+        row.addWidget(self.chk_oort, 1)
+        lay.addLayout(row)
+        lay.addStretch(1)
+        btn_src = QPushButton(tr("Bildquellen …"))
+        btn_src.clicked.connect(self._show_sources)
+        lay.addWidget(btn_src)
+        self.display_dock = self._dock(tr("Darstellung"), w, Qt.LeftDockWidgetArea)
+        self.tabifyDockWidget(self.body_dock, self.display_dock)
+        self.body_dock.raise_()
+
+    def _sky_toggled(self, on: bool) -> None:
+        self.sky_slider.setEnabled(on)
+        if not self.scene.set_sky(on, self.sky_slider.value() / 100):
+            self.chk_sky.setChecked(False)
+            QMessageBox.information(self, tr("Sternhimmel"), tr("Die Sternkarte fehlt. Bitte einmal\n"
+                                    "  .venv/bin/python tools/fetch_assets.py --only stars\nausführen."))
+
+    def _small_toggled(self, key: str, on: bool) -> None:
+        if not self.scene.set_small_bodies(key, on):
+            self.chk_small[key].setChecked(False)
+            QMessageBox.information(self, tr("Kleinkörper"), tr("Die Bahndaten fehlen. Bitte einmal\n"
+                                    "  .venv/bin/python tools/fetch_assets.py --only smallbodies\nausführen."))
+
+    def _show_sources(self) -> None:
+        import json
+        from .scene import TEXTURE_DIR
+        path = TEXTURE_DIR / "SOURCES.json"
+        if not path.exists():
+            QMessageBox.information(self, tr("Bildquellen"), tr("Keine Quellenangaben gefunden."))
+            return
+        src = json.loads(path.read_text())
+        names = {"sun.jpg": tr("Sonne"), "mercury.jpg": tr("Merkur"), "venus.jpg": tr("Venus (Wolkendecke)"),
+                 "earth.jpg": tr("Erde"), "earth_night.png": tr("Erde (Stadtlichter)"), "moon.jpg": tr("Mond"), "mars.jpg": "Mars", "jupiter.jpg": "Jupiter",
+                 "saturn.jpg": "Saturn", "saturn_ring_alpha.png": tr("Saturnringe"), "uranus.jpg": "Uranus",
+                 "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"),
+                 "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)")}
+        from .scene import display_name as _dn
+        names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith("moons/")})
+        rows = "".join(
+            "<tr><td style='padding:4px 14px 4px 0; vertical-align:top'><b>{0}</b></td><td style='padding:4px 14px 4px 0; vertical-align:top'>{1}</td><td style='padding:4px 0; vertical-align:top'>{2}<br><a href='{3}'>{4}</a></td></tr>".format(names.get(k, k), v['credit'], v['license'], v['info'], v['info']) for k, v in src.items())
+        text = (tr('<p>Die Oberflächen, der Sternhimmel und die Kleinkörperdaten stammen aus diesen Quellen. Für Inhalte unter CC BY ist bei Weitergabe die Quelle zu nennen.</p><table>{0}</table><p>Oortsche Wolke: schematisches Modell (nicht beobachtet).<br>Rotationsmodelle: IAU WGCCRE 2015 (Archinal et al. 2018); große Monde rotieren gebunden (Nullmeridian zum Planeten). Graue Flächen auf Uranus- und Neptunmonden: nie fotografiert.</p>').format(rows))
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Bildquellen"))
+        dlg.resize(940, 640)
+        view = QTextBrowser(dlg)
+        view.setOpenExternalLinks(True)
+        view.setHtml("<div style='font-size:13px'>{0}</div>".format(text))
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok, parent=dlg)
+        buttons.accepted.connect(dlg.accept)
+        v = QVBoxLayout(dlg)
+        v.addWidget(view)
+        v.addWidget(buttons)
+        dlg.exec()
+
+    def _build_inspector_dock(self) -> None:
+        w = QWidget()
+        self.insp_form = QFormLayout(w)
+        self.insp_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        self.insp_labels: dict[str, QLabel] = {}
+        rows = [("name", tr("Körper")), ("kind", tr("Art")), ("center", tr("Zentralkörper")),
+                ("dist", tr("Abstand")), ("speed", tr("Geschwindigkeit")), ("a", tr("Große Halbachse a")),
+                ("e", tr("Exzentrizität e")), ("inc", tr("Inklination i")), ("period", tr("Umlaufzeit")),
+                ("peri", tr("Periapsis")), ("apo", tr("Apoapsis")), ("energy", tr("Bahnenergie")),
+                ("dv", tr("Verbrauchtes Δv")), ("fuel", tr("Treibstoff"))]
+        for key, title in rows:
+            lab = QLabel("–")
+            lab.setFont(_mono_font(12))
+            # Breite nicht vom Inhalt abhängig machen (sonst wackelt die 3D-Ansicht)
+            lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            lab.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.insp_labels[key] = lab
+            self.insp_form.addRow(title + ":", lab)
+        w.setMinimumWidth(400)
+        outer = QWidget()
+        v = QVBoxLayout(outer)
+        v.setContentsMargins(0, 0, 0, 0)
+        w.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        v.addWidget(w)
+        box = QGroupBox(tr("Szenario"))
+        bl = QVBoxLayout(box)
+        self.info_name = QLabel()
+        self.info_name.setWordWrap(True)
+        f = self.info_name.font()
+        f.setBold(True)
+        self.info_name.setFont(f)
+        self.info_text = QLabel()
+        self.info_text.setWordWrap(True)
+        self.info_text.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self.info_text.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        for lab in (self.info_name, self.info_text):
+            lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        bl.addWidget(self.info_name)
+        scroll = QScrollArea()                     # lange Lehrtexte scrollen, statt das Formular zu quetschen
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setWidget(self.info_text)
+        bl.addWidget(scroll, 1)
+        v.addWidget(box, 1)
+        self.inspector_dock = self._dock(tr("Inspektor"), outer, Qt.RightDockWidgetArea)
+
+    def _build_maneuver_dock(self) -> None:
+        w = QWidget()
+        vbox = QVBoxLayout(w)
+        vbox.setContentsMargins(6, 4, 6, 4)
+        self.timeline = ManeuverTimeline()
+        self.timeline.selected.connect(lambda row: self.man_table.selectRow(row))
+        self.timeline.activated.connect(lambda row: (self.man_table.selectRow(row), self._edit_maneuver()))
+        self.timeline.dragging.connect(self._timeline_dragging)
+        self.timeline.moved.connect(self._timeline_moved)
+        vbox.addWidget(self.timeline)
+        outer = QHBoxLayout()
+        outer.setContentsMargins(0, 0, 0, 0)
+        vbox.addLayout(outer, 1)
+
+        left = QVBoxLayout()
+        self.man_table = QTableWidget(0, 6)
+        self.man_table.setHorizontalHeaderLabels(
+            [tr("Zeitpunkt (TDB)"), tr("Körper"), tr("Bezug"), tr("Δv prograd / radial / normal (km/s)"), tr("|Δv| (km/s)"), tr("Status")])
+        self.man_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.man_table.horizontalHeader().setStretchLastSection(True)
+        self.man_table.verticalHeader().setVisible(False)
+        self.man_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.man_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.man_table.setSelectionMode(QTableWidget.SingleSelection)
+        self.man_table.itemSelectionChanged.connect(self._update_maneuver_buttons)
+        self.man_table.cellDoubleClicked.connect(lambda *_: self._edit_maneuver())
+        left.addWidget(self.man_table, 1)
+        row = QHBoxLayout()
+        self.btn_man_add = QPushButton(tr("+ Manöver …"))
+        self.btn_man_edit = QPushButton(tr("Bearbeiten …"))
+        self.btn_man_del = QPushButton(tr("Löschen"))
+        self.btn_man_add.clicked.connect(self._add_maneuver)
+        self.btn_man_edit.clicked.connect(self._edit_maneuver)
+        self.btn_man_del.clicked.connect(self._delete_maneuver)
+        for b in (self.btn_man_add, self.btn_man_edit, self.btn_man_del):
+            row.addWidget(b)
+        row.addStretch(1)
+        left.addLayout(row)
+        outer.addLayout(left, 3)
+
+        right = QVBoxLayout()
+        row = QHBoxLayout()
+        self.chk_forecast = QCheckBox(tr("Vorhersage für"))
+        self.chk_forecast.setChecked(True)
+        self.chk_forecast.setToolTip(tr("Bahn mit allen geplanten Manövern vorausrechnen (IAS15, unabhängig vom\n"
+                                     "eingestellten Integrator) und gestrichelt zeigen"))
+        self.fc_body = QComboBox()
+        self.fc_days = QSpinBox()
+        self.fc_days.setRange(10, 20 * 365)
+        self.fc_days.setValue(FORECAST_DAYS)
+        self.fc_days.setSuffix(tr(" Tage"))
+        self.fc_days.setKeyboardTracking(False)
+        row.addWidget(self.chk_forecast)
+        row.addWidget(self.fc_body, 1)
+        row.addWidget(QLabel(tr("über")))
+        row.addWidget(self.fc_days)
+        right.addLayout(row)
+        self.fc_table = QTableWidget(0, 3)
+        self.fc_table.setHorizontalHeaderLabels([tr("Nächste Annäherung an"), tr("Zeitpunkt (TDB)"), tr("Abstand · Relativgeschw.")])
+        self.fc_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.fc_table.horizontalHeader().setStretchLastSection(True)
+        self.fc_table.verticalHeader().setVisible(False)
+        self.fc_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.fc_table.setSelectionMode(QTableWidget.NoSelection)
+        right.addWidget(self.fc_table, 1)
+        self.fc_status = QLabel("")
+        self.fc_status.setWordWrap(True)
+        self.fc_status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        right.addWidget(self.fc_status)
+        outer.addLayout(right, 2)
+        self.chk_forecast.toggled.connect(lambda _on: self._request_forecast())
+        self.fc_body.currentIndexChanged.connect(lambda _i: self._request_forecast())
+        self.fc_days.valueChanged.connect(lambda _v: self._request_forecast())
+
+        w.setMinimumHeight(210)
+        self.maneuver_dock = self._dock(tr("Manöver und Vorhersage"), w, Qt.BottomDockWidgetArea)
+        self.resizeDocks([self.maneuver_dock], [270], Qt.Vertical)
+        self._man_rows: list = []
+        self._fc_shown = 0                 # Kennung der angezeigten Vorhersage
+        self._fc_pending = 0               # zuletzt angeforderte Vorhersage
+        self._fc_requested_at = 0.0
+        self._fc_generation = -1
+        self._fc_drafts = None             # Manöverentwurf aus dem Dialog
+        self._forecast = None
+        self._update_maneuver_buttons()
+
+    def _build_comparison_dock(self) -> None:
+        from .comparison_panel import ComparisonPanel
+
+        self.compare_panel = ComparisonPanel()
+        self.compare_panel.configChanged.connect(self._comparison_changed)
+        self.compare_panel.showInSceneChanged.connect(self.scene.set_show_comparison)
+        self.compare_dock = self._dock(tr("Integratorvergleich"), self.compare_panel, Qt.BottomDockWidgetArea)
+        self.tabifyDockWidget(self.maneuver_dock, self.compare_dock)
+        self.maneuver_dock.raise_()
+
+    def _comparison_changed(self, configs) -> None:
+        self.controller.set_comparison(configs)
+        if configs:
+            self.compare_dock.raise_()
+            self.statusBar().showMessage(
+                tr("Integratorvergleich: ") + tr(" gegen ").join(self.compare_panel.run_label(k) for k in range(len(configs)))
+                + tr(" – ab dem jetzigen Zustand, Referenz IAS15"), 8000)
+
+    def _build_menu(self) -> None:
+        m_file = self.menuBar().addMenu(tr("Datei"))
+
+        def action(text, slot, key=None, menu=m_file):
+            act = QAction(text, self)
+            if key is not None:
+                act.setShortcut(QKeySequence(key))
+            act.triggered.connect(slot)
+            menu.addAction(act)
+            return act
+
+        action(tr("Neu (Sonnensystem heute)"), self._new_scenario, QKeySequence.New)
+        action(tr("Öffnen …"), self._open_scenario, QKeySequence.Open)
+        self.examples_menu = m_file.addMenu(tr("Beispiele"))
+        self.examples_menu.setToolTipsVisible(True)
+        self.examples_menu.aboutToShow.connect(self._fill_examples_menu)
+        m_file.addSeparator()
+        action(tr("Speichern"), self._save, QKeySequence.Save)
+        action(tr("Speichern unter …"), self._save_as, QKeySequence("Shift+Ctrl+S"))
+        action(tr("Aktuellen Zustand als Szenario speichern …"), self._save_snapshot)
+        m_file.addSeparator()
+        action(tr("Szenario-Eigenschaften …"), self._edit_properties)
+        action(tr("Szenario neu starten"), self._restart, QKeySequence("Ctrl+R"))
+        m_view = self.menuBar().addMenu(tr("Ansicht"))
+        for dock in (self.time_dock, self.body_dock, self.display_dock, self.inspector_dock, self.maneuver_dock,
+                     self.compare_dock):
+            m_view.addAction(dock.toggleViewAction())
+        m_view.addSeparator()
+        self.fullscreen_action = QAction(tr("Vollbild (nur 3D-Ansicht)"), self)
+        self.fullscreen_action.setCheckable(True)
+        keys = [QKeySequence(QKeySequence.FullScreen), QKeySequence("F11")]   # macOS: ⌃⌘F
+        self.fullscreen_action.setShortcuts([k for i, k in enumerate(keys) if k not in keys[:i] and not k.isEmpty()])
+        self.fullscreen_action.toggled.connect(self._set_fullscreen)
+        m_view.addAction(self.fullscreen_action)
+        m_view.addSeparator()
+        for text, key, slot in ((tr("Draufsicht"), "T", self.scene.view_top),
+                                (tr("Seitenansicht"), "S", self.scene.view_side),
+                                (tr("Fokus auf ausgewählten Körper"), "F", self._focus_selected),
+                                (tr("Fokus auf die Sonne"), "H", lambda: self._set_focus("Sun"))):
+            act = QAction(text, self)
+            act.setShortcut(QKeySequence(key))
+            act.triggered.connect(slot)
+            m_view.addAction(act)
+        # Tasten, die auch bei ausgeblendeten Bedienelementen (Vollbild) wirken: am Fenster selbst
+        for text, keys, slot in (("Start/Pause", ["Space"], self._toggle_run),
+                                 (tr("Zeitraffer schneller"), ["+", "="], lambda: self._step_rate(+1)),
+                                 (tr("Zeitraffer langsamer"), ["-"], lambda: self._step_rate(-1)),
+                                 (tr("Vollbild beenden"), ["Esc"], lambda: self.fullscreen_action.setChecked(False))):
+            act = QAction(text, self)
+            act.setShortcuts([QKeySequence(k) for k in keys])
+            act.triggered.connect(slot)
+            self.addAction(act)
+        self.addAction(self.fullscreen_action)        # Tastenkürzel auch bei ausgeblendeter Menüleiste
+        m_lang = self.menuBar().addMenu(tr("Sprache"))
+        group = QActionGroup(self)
+        for code, label in LANGUAGES.items():
+            act = QAction(label, self, checkable=True)
+            act.setChecked(code == language())
+            act.triggered.connect(lambda _on, c=code: self._switch_language(c))
+            group.addAction(act)
+            m_lang.addAction(act)
+        m_help = self.menuBar().addMenu(tr("Hilfe"))
+        about = QAction(tr("Über Sonnensystem"), self)
+        about.setMenuRole(QAction.AboutRole)              # macOS: im App-Menü „Sonnensystem“
+        about.triggered.connect(self._about)
+        m_help.addAction(about)
+
+    def _about(self) -> None:
+        import rebound
+
+        from . import __version__
+
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("Über Sonnensystem"))
+        icon = PROJECT_ROOT / "packaging" / "Sonnensystem.png"
+        if icon.is_file():
+            from PySide6.QtGui import QPixmap
+            box.setIconPixmap(QPixmap(str(icon)).scaled(96, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        box.setText(tr('Sonnensystem {0}').format(__version__))
+        box.setInformativeText(
+            tr('Interaktiver N-Körper-Simulator für die Lehre: Sonne, Planeten, Mond und Pluto, eigene Körper, Raumschiffe mit Manövern und ein Integratorvergleich.\n\nRechnung mit REBOUND {0} (IAS15 u.\xa0a.), Anfangsdaten aus den JPL-Ephemeriden DE440. Bildquellen: Reiter „Darstellung“ → „Bildquellen …“.').format(rebound.__version__)
+            + "\n\n" + tr("Freie Software unter der GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later) – ohne jede Gewährleistung."))
+        box.exec()
+
+    # ============================================================ Szenario
+    def load(self, scenario: Scenario) -> None:
+        self.scenario = scenario
+        self.controller.load(scenario)
+        self._apply_scenario(scenario)
+
+    def _apply_scenario(self, scenario: Scenario) -> None:
+        self._running, self._direction = False, 1
+        self._update_run_buttons()
+        self._custom_names = {b.id: b.name for b in scenario.custom_bodies}
+        self._sync_integrator_widgets(scenario)
+        self._names = []                              # wird beim ersten Schnappschuss gesetzt
+        self._update_title()
+        self._show_scenario_info()
+        jd = iso_to_jd(scenario.epoch)
+        ms = int(round((jd - 2440587.5) * 86400_000))
+        self.jump_edit.setDateTime(QDateTime.fromMSecsSinceEpoch(ms, QTimeZone.utc()))
+
+        self._fill_maneuvers()
+        self._fill_forecast_bodies()
+        self._forecast = None
+        self.scene.set_forecast(None)
+        self._fc_generation = -1           # neue Vorhersage beim ersten Schnappschuss
+
+    # ------------------------------------------------------------ Dateien
+    def _text(self, key: str) -> str:
+        """Name/Beschreibung des Szenarios in der eingestellten Sprache (sonst Grundfassung)."""
+        return self.scenario.localized(key, language())
+
+    def _update_title(self) -> None:
+        name = self._text("name") or tr("ohne Namen")
+        where = tr(" (Beispiel)") if self._example else (f" – {self._path.name}" if self._path else "")
+        self.setWindowTitle(tr('Sonnensystem – {0}{1}[*]').format(name, where))
+        self.setWindowModified(self._dirty)
+
+    def _set_dirty(self, dirty: bool = True) -> None:
+        self._dirty = dirty
+        self._update_title()
+
+    def _show_scenario_info(self) -> None:
+        self.info_name.setText(self._text("name") or tr("ohne Namen"))
+        self.info_text.setText(self._text("description") or tr("Keine Beschreibung – siehe „Datei → Szenario-Eigenschaften“."))
+        self.info_text.setStyleSheet("" if self._text("description") else "color: #8a8f98;")
+
+    def _maybe_save(self) -> bool:
+        """Bei ungespeicherten Änderungen nachfragen. False: abbrechen."""
+        if not self._dirty:
+            return True
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Warning)
+        box.setWindowTitle(tr("Ungespeicherte Änderungen"))
+        box.setText(tr('Änderungen an „{0}“ speichern?').format(self._text("name") or tr("ohne Namen")))
+        box.setInformativeText(tr("Eigene Körper, Manöver oder Eigenschaften wurden geändert."))
+        save = box.addButton(tr("Speichern …"), QMessageBox.AcceptRole)
+        box.addButton(tr("Verwerfen"), QMessageBox.DestructiveRole)
+        cancel = box.addButton(tr("Abbrechen"), QMessageBox.RejectRole)
+        box.setDefaultButton(save)
+        box.exec()
+        if box.clickedButton() is cancel:
+            return False
+        if box.clickedButton() is save:
+            return self._save()
+        return True
+
+    def _open_path(self, path: str | Path) -> bool:
+        try:
+            scenario = load_scenario(path)
+        except (ScenarioError, OSError, ValueError, KeyError) as e:
+            QMessageBox.warning(self, tr("Szenario fehlerhaft"), f"{Path(path).name}: {e}")
+            return False
+        p = Path(path).resolve()
+        self._example = p.parent == SCENARIO_DIR.resolve()
+        self._path = None if self._example else p       # Beispiele nicht überschreiben
+        self._dirty = False
+        self.scene.set_focus("Sun", animate=False)
+        self.load(scenario)
+        self._apply_view(scenario.view)
+        self.statusBar().showMessage(tr('Geöffnet: {0}').format(scenario.name or p.name), 8000)
+        return True
+
+    def open_file(self, path: str | Path) -> None:
+        """Szenario öffnen, das von außen kommt (Finder, Dock-Symbol); fragt bei ungespeicherten Änderungen."""
+        self.raise_()
+        self.activateWindow()
+        if self._maybe_save():
+            self._open_path(path)
+
+    def _open_scenario(self) -> None:
+        if not self._maybe_save():
+            return
+        start = str(self._path.parent if self._path else self._documents())
+        path, _ = QFileDialog.getOpenFileName(self, tr("Szenario öffnen"), start, tr("Szenario (*.json)"))
+        if path:
+            self._open_path(path)
+
+    def _open_example(self, path: Path) -> None:
+        if self._maybe_save():
+            self._open_path(path)
+
+    def _fill_examples_menu(self) -> None:
+        import html
+
+        self.examples_menu.clear()
+        items = []
+        for f in sorted(SCENARIO_DIR.glob("*.json")):
+            try:
+                sc = load_scenario(f)
+            except (ScenarioError, OSError, ValueError, KeyError):
+                continue
+            items.append((sc.localized("name", language()) or f.stem, sc.localized("description", language()), f))
+        for name, desc, f in sorted(items, key=lambda x: x[0].lower()):
+            act = self.examples_menu.addAction(name)
+            act.setToolTip(f"<p>{html.escape(desc)}</p>" if desc else f.name)
+            act.triggered.connect(lambda _c=False, f=f: self._open_example(f))
+        if not items:
+            self.examples_menu.addAction(tr("(keine Beispiele gefunden)")).setEnabled(False)
+
+    def _new_scenario(self) -> None:
+        if not self._maybe_save():
+            return
+        from datetime import datetime, timezone
+
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
+        self._path, self._example, self._dirty = None, False, False
+        self.scene.set_focus("Sun", animate=False)
+        self.load(Scenario(epoch=today, name=tr("Sonnensystem heute")))
+
+    @staticmethod
+    def _documents() -> Path:
+        from PySide6.QtCore import QStandardPaths
+
+        return Path(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation) or Path.home())
+
+    def _current_view(self) -> dict:
+        view = {"focus": self.scene.focus, "distanceMode": self.scene.distance_mode,
+                "daysPerSecond": RATE_PRESETS[self.rate_combo.currentIndex()][1],
+                "forecastDays": self.fc_days.value()}
+        if self.fc_body.currentData():
+            view["forecastBody"] = self.fc_body.currentData()
+        return view
+
+    def _apply_view(self, view: dict) -> None:
+        if not view:
+            return
+        mode = view.get("distanceMode")
+        if mode in DISTANCE_MODES:
+            self.mode_combo.setCurrentIndex(DISTANCE_MODES.index(mode))
+        rate = view.get("daysPerSecond")
+        if isinstance(rate, (int, float)) and rate > 0:
+            import math
+            i = min(range(len(RATE_PRESETS)), key=lambda k: abs(math.log(RATE_PRESETS[k][1] / rate)))
+            self.rate_combo.setCurrentIndex(i)
+        days = view.get("forecastDays")
+        if isinstance(days, (int, float)):
+            self.fc_days.setValue(int(days))
+        self._pending_view = {k: view[k] for k in ("focus", "forecastBody") if k in view}
+
+    def _write(self, scenario: Scenario, path: Path) -> bool:
+        try:
+            save_scenario(scenario, path)
+        except OSError as e:
+            QMessageBox.warning(self, tr("Speichern fehlgeschlagen"), f"{path}: {e}")
+            return False
+        return True
+
+    def _ask_path(self, title: str, suggestion: str) -> Path | None:
+        import re
+
+        stem = re.sub(r"[^\w\-]+", "_", suggestion.lower()).strip("_") or "szenario"
+        start = (self._path.parent if self._path else self._documents()) / f"{stem}.json"
+        path, _ = QFileDialog.getSaveFileName(self, title, str(start), tr("Szenario (*.json)"))
+        if not path:
+            return None
+        p = Path(path)
+        return p if p.suffix == ".json" else p.with_suffix(".json")
+
+    def _save(self) -> bool:
+        if self._path is None:
+            return self._save_as()
+        scenario = dataclasses.replace(self.scenario, view=self._current_view())
+        if not self._write(scenario, self._path):
+            return False
+        self.scenario = scenario
+        self._set_dirty(False)
+        self.statusBar().showMessage(tr('Gespeichert: {0}').format(self._path), 8000)
+        return True
+
+    def _save_as(self) -> bool:
+        path = self._ask_path(tr("Szenario speichern unter"), self.scenario.name)
+        if path is None:
+            return False
+        if path.resolve().parent == SCENARIO_DIR.resolve():
+            QMessageBox.information(self, tr("Speichern"), tr("Der Ordner „scenarios“ enthält die mitgelieferten Beispiele – "
+                                    "bitte einen anderen Ort wählen (z. B. Dokumente)."))
+            return False
+        self._path, self._example = path.resolve(), False
+        return self._save()
+
+    def _save_snapshot(self) -> None:
+        snap = self.controller.latest()
+        when = snap.date[:16].replace("T", " ") if snap else ""
+        result = self.controller.snapshot_scenario(tr('{0} – Stand {1}').format(self._text("name") or tr('Szenario'), when))
+        if isinstance(result, str):
+            QMessageBox.warning(self, tr("Zustand speichern"), result)
+            return
+        # Beschreibungen übernehmen; der Name ist neu („– Stand …“), übersetzte Namen passen nicht mehr
+        desc_tr = {lang: {"description": d["description"]} for lang, d in self.scenario.translations.items()
+                   if d.get("description")}
+        scenario = dataclasses.replace(result, description=self.scenario.description, view=self._current_view(),
+                                       translations=desc_tr)
+        path = self._ask_path(tr("Aktuellen Zustand als Szenario speichern"), scenario.name)
+        if path is None or not self._write(scenario, path):
+            return
+        if QMessageBox.question(
+                self, tr("Zustand gespeichert"),
+                tr('Gespeichert: {0}\n\nStartdatum {1}; eigene Körper als Zustandsvektoren, {2} ausstehende(s) Manöver.\n\nDas neue Szenario jetzt öffnen?').format(path.name, scenario.epoch.replace('T', ' ').replace('Z', ' TDB'), len(scenario.maneuvers))) == QMessageBox.Yes and self._maybe_save():
+            self._open_path(path)
+
+    def _edit_properties(self) -> None:
+        from .scenario_dialog import ScenarioDialog
+
+        # bearbeitet wird die Fassung, die gerade angezeigt wird: Übersetzung, falls vorhanden, sonst Grundfassung
+        lang = language()
+        has_tr = lang in self.scenario.translations
+        old = (self._text("name"), self._text("description"))
+        dlg = ScenarioDialog(self, *old, self.scenario.epoch)
+        if dlg.exec() != ScenarioDialog.Accepted:
+            return
+        name, desc = dlg.values()
+        if (name, desc) != old:
+            if has_tr:
+                trs = {k: dict(v) for k, v in self.scenario.translations.items()}
+                trs[lang].update(name=name, description=desc)
+                self.scenario = dataclasses.replace(self.scenario, translations=trs)
+            else:
+                self.scenario = dataclasses.replace(self.scenario, name=name, description=desc)
+            self._show_scenario_info()
+            self._set_dirty()
+
+    def _populate_bodies(self, names: list[str], kinds: list[str], parents: dict[str, str] | None = None) -> None:
+        self._names = list(names)
+        self._parents = dict(parents or {})
+        self.scene.set_bodies(names, self._custom_names, kinds)
+        self.compare_panel.set_bodies([n for n, k in zip(names, kinds) if n not in (parents or {})], self._custom_names)
+        self.body_tree.blockSignals(True)
+        self.body_tree.clear()
+        self._items: dict[str, QTreeWidgetItem] = {}
+        for name, kind in zip(names, kinds):
+            item = QTreeWidgetItem([display_name(name, self._custom_names), tr(KIND_LABELS.get(kind, kind))])
+            item.setData(0, Qt.UserRole, name)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            if name in self._parents and not self.chk_moons.isChecked():
+                self.scene.hidden.add(name)
+            item.setCheckState(0, Qt.Unchecked if name in self.scene.hidden else Qt.Checked)
+            parent = self._items.get(self._parents.get(name, ""))
+            if parent is not None:
+                parent.addChild(item)
+            else:
+                self.body_tree.addTopLevelItem(item)
+            self._items[name] = item
+        self.body_tree.blockSignals(False)
+        self.focus_combo.blockSignals(True)
+        self.focus_combo.clear()
+        for name in names:                        # Monde direkt hinter ihrem Planeten, eingerückt
+            if name in self._parents:
+                continue
+            self.focus_combo.addItem(display_name(name, self._custom_names), name)
+            for moon in (m for m in names if self._parents.get(m) == name):
+                self.focus_combo.addItem("    " + display_name(moon, self._custom_names), moon)
+        self.focus_combo.setCurrentIndex(max(self.focus_combo.findData(self.scene.focus), 0))
+        self.focus_combo.blockSignals(False)
+        if self.scene.focus not in names:
+            self.scene.focus = names[0]
+        # Raumschiff vorauswählen, sonst Erde
+        pick = next((n for n, k in zip(names, kinds) if k == "spacecraft"), "Earth" if "Earth" in names else names[0])
+        pending = getattr(self, "_pending_select", None)
+        if pending in self._items:
+            pick, self._pending_select = pending, None
+        self.body_tree.setCurrentItem(self._items[pick])
+        self._update_body_buttons()
+        view, self._pending_view = getattr(self, "_pending_view", None) or {}, None
+        if view.get("forecastBody") and self.fc_body.findData(view["forecastBody"]) >= 0:
+            self.fc_body.setCurrentIndex(self.fc_body.findData(view["forecastBody"]))
+        if view.get("focus") in names:
+            self._set_focus(view["focus"])
+
+    # ======================================================== Bedienelemente
+    # ================================================================ Vollbild
+    def _step_rate(self, step: int) -> None:
+        i = min(max(self.rate_combo.currentIndex() + step, 0), self.rate_combo.count() - 1)
+        self.rate_combo.setCurrentIndex(i)              # im Vollbild zeigt die Einblendung das Tempo
+
+    def _set_fullscreen(self, on: bool) -> None:
+        """Nur die 3D-Ansicht bildschirmfüllend; Bedienung über Tasten (Einblendung oben links)."""
+        if on == getattr(self, "_fullscreen", False):
+            return
+        self._fullscreen = on
+        if on:
+            self._normal_state = self.saveState()
+            self._was_maximized = self.isMaximized()
+            for dock in self.findChildren(QDockWidget):
+                dock.hide()
+            self.menuBar().hide()
+            self.statusBar().hide()
+            self.showFullScreen()
+        else:
+            self.scene.set_hud(None)
+            self.restoreState(self._normal_state)
+            self.menuBar().show()
+            self.statusBar().show()
+            if self.isFullScreen():
+                self.showMaximized() if self._was_maximized else self.showNormal()
+        if self.fullscreen_action.isChecked() != on:
+            self.fullscreen_action.setChecked(on)
+
+    def changeEvent(self, ev) -> None:
+        # macOS: Vollbild auch über den grünen Knopf beendet → Bedienelemente zurückholen
+        if ev.type() == QEvent.WindowStateChange and getattr(self, "_fullscreen", False) and not self.isFullScreen():
+            self._set_fullscreen(False)
+        super().changeEvent(ev)
+
+    def _hud_text(self, snap) -> str:
+        rate = self.rate_combo.currentText() if snap.running else tr("angehalten")
+        return (tr('{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück').format(snap.date.replace('T', '  ').replace('Z', ' TDB'), rate))
+
+    def _toggle_run(self) -> None:
+        self._running = not self._running
+        self.controller.set_running(self._running)
+        self._update_run_buttons()
+
+    def _toggle_direction(self) -> None:
+        self._direction = -self._direction
+        self.controller.set_direction(self._direction)
+        if not self._running:
+            self._toggle_run()
+        self._update_run_buttons()
+
+    def _update_run_buttons(self) -> None:
+        self.btn_play.setText("❚❚" if self._running else "▶")
+        self.btn_back.setText("▶▶" if self._direction < 0 else "◀◀")
+        self.btn_back.setToolTip(tr("Vorwärts laufen lassen") if self._direction < 0 else tr("Rückwärts laufen lassen"))
+
+    def _jump(self) -> None:
+        ms = self.jump_edit.dateTime().toMSecsSinceEpoch()
+        jd = ms / 86400_000 + 2440587.5
+        self.controller.jump_to(jd - iso_to_jd(self.scenario.epoch))
+
+    def _set_focus(self, name: str | None) -> None:
+        """Fokus setzen: Kamera gleitet zum Körper und verfolgt ihn (erneut: neu zoomen)."""
+        if not name:
+            return
+        if name == self.scene.focus:
+            self.scene.refocus()
+        else:
+            self.scene.set_focus(name)
+        i = self.focus_combo.findData(name)
+        if i >= 0 and self.focus_combo.currentIndex() != i:
+            self.focus_combo.blockSignals(True)
+            self.focus_combo.setCurrentIndex(i)
+            self.focus_combo.blockSignals(False)
+
+    def _restart(self) -> None:
+        """Simulation am Startdatum neu aufbauen (gewählter Integrator bleibt)."""
+        self.load(self.scenario)
+        self.statusBar().showMessage(tr("Neu gestartet am Startdatum"), 6000)
+
+    def _ask_integrator_mode(self, label: str) -> str | None:
+        """Fragt, ob neu ab Startdatum oder ab jetzt gerechnet wird. None = abgebrochen."""
+        remembered = getattr(self, "_integrator_mode", None)
+        if remembered:
+            return remembered
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Question)
+        box.setWindowTitle(tr("Integrator wechseln"))
+        box.setText(tr('Wechsel zu {0}').format(label))
+        box.setInformativeText(
+            tr("„Neu ab Startdatum“ rechnet die Simulation mit dem neuen Verfahren von vorn – "
+            "Ergebnisse verschiedener Verfahren sind dann vergleichbar.\n\n"
+            "„Ab jetzt weiterrechnen“ übernimmt den aktuellen Zustand, auch Fehler, die das "
+            "bisherige Verfahren schon gemacht hat."))
+        b_restart = box.addButton(tr("Neu ab Startdatum"), QMessageBox.AcceptRole)
+        b_continue = box.addButton(tr("Ab jetzt weiterrechnen"), QMessageBox.ActionRole)
+        box.addButton(tr("Abbrechen"), QMessageBox.RejectRole)
+        box.setDefaultButton(b_restart)
+        chk = QCheckBox(tr("Nicht mehr fragen (bis zum Programmende)"))
+        box.setCheckBox(chk)
+        box.exec()
+        clicked = box.clickedButton()
+        mode = "restart" if clicked is b_restart else "continue" if clicked is b_continue else None
+        if mode and chk.isChecked():
+            self._integrator_mode = mode
+        return mode
+
+    def _integrator_changed(self, _i: int = 0) -> None:
+        key = self.integrator_combo.currentData()
+        fixed = key in FIXED_STEP
+        dt = self.step_combo.currentData() if fixed else None
+        cfg = {"type": key, **({"dtDays": dt} if fixed else {})}
+        if cfg == self.scenario.integrator:
+            return
+        label = self.integrator_combo.currentText() + (tr(', Schritt {0}').format(self.step_combo.currentText()) if fixed else "")
+        mode = self._ask_integrator_mode(label)
+        if mode is None:                                   # Abbrechen: Auswahl zurücksetzen
+            self._sync_integrator_widgets(self.scenario)
+            return
+        self.step_combo.setEnabled(fixed)
+        self.integrator_combo.setToolTip(tr(INTEGRATOR_CHOICES[self.integrator_combo.currentIndex()][2]))
+        if mode == "restart":
+            # Kopie: der Rechen-Thread arbeitet bis zum Neuaufbau noch mit dem alten Szenario-Objekt
+            self.scenario = dataclasses.replace(self.scenario, integrator=cfg)
+            self._restart()
+        else:
+            self.controller.set_integrator(key, dt)        # der Rechen-Thread ändert sein Szenario …
+            self.scenario = dataclasses.replace(self.scenario, integrator=cfg)   # … das Fenster seine Kopie
+        self._set_dirty()
+
+    def _sync_integrator_widgets(self, scenario: Scenario) -> None:
+        cfg = scenario.integrator
+        key = cfg.get("type", "IAS15").upper()
+        dt = float(cfg.get("dtDays", 1.0))
+        for w in (self.integrator_combo, self.step_combo):
+            w.blockSignals(True)
+        i = self.integrator_combo.findData(key)
+        self.integrator_combo.setCurrentIndex(max(i, 0))
+        j = min(range(len(STEP_CHOICES)), key=lambda k: abs(STEP_CHOICES[k][1] - dt))
+        self.step_combo.setCurrentIndex(j)
+        self.step_combo.setEnabled(key in FIXED_STEP)
+        self.integrator_combo.setToolTip(tr(INTEGRATOR_CHOICES[max(i, 0)][2]))
+        for w in (self.integrator_combo, self.step_combo):
+            w.blockSignals(False)
+
+    def _mode_changed(self, i: int) -> None:
+        self.scene.distance_mode = DISTANCE_MODES[i]
+        self.scene.refocus()
+
+    def _select_body(self, name: str) -> None:
+        """Körper in der Liste (und damit im Inspektor) auswählen."""
+        item = getattr(self, "_items", {}).get(name)
+        if item is not None:
+            if item.parent() is not None:
+                item.parent().setExpanded(True)
+            self.body_tree.setCurrentItem(item)
+            self.body_tree.scrollToItem(item)
+
+    def _focus_selected(self) -> None:
+        if self.selected:
+            self._set_focus(self.selected)
+
+    def _size_changed(self, v: int) -> None:
+        self.scene.size_factor = 10 ** (v / 10)
+        self.size_label.setText("×" + thousands(self.scene.size_factor))
+
+    def _moons_toggled(self, on: bool) -> None:
+        """Alle großen Monde ein-/ausblenden (über die Häkchen der Körperliste)."""
+        for moon in getattr(self, "_parents", {}):
+            item = self._items.get(moon)
+            if item is not None:
+                item.setCheckState(0, Qt.Checked if on else Qt.Unchecked)
+
+    def _visibility_changed(self, item: QTreeWidgetItem, column: int) -> None:
+        name = item.data(0, Qt.UserRole)
+        if item.checkState(0) == Qt.Checked:
+            self.scene.hidden.discard(name)
+        else:
+            self.scene.hidden.add(name)
+
+    def _selection_changed(self, current: QTreeWidgetItem | None, _previous) -> None:
+        self.selected = current.data(0, Qt.UserRole) if current else None
+        self._update_body_buttons()
+        i = self.fc_body.findData(self.selected) if self.selected else -1
+        if i >= 0 and i != self.fc_body.currentIndex():
+            self.fc_body.setCurrentIndex(i)               # Vorhersage folgt dem gewählten eigenen Körper
+
+    # ======================================================== eigene Körper
+    def _custom_ids(self) -> list[str]:
+        return [b.id for b in self.scenario.custom_bodies]
+
+    def _update_body_buttons(self) -> None:
+        own = self.selected in self._custom_ids()
+        self.btn_edit.setEnabled(own)
+        self.btn_remove.setEnabled(own)
+        self.btn_add.setEnabled(cb.can_add(len(self.scenario.custom_bodies)))
+        self.btn_launch.setEnabled(cb.can_add(len(self.scenario.custom_bodies)) and "Earth" in self.scenario.standard_bodies)
+        tip = tr("Eigene Körper lassen sich bearbeiten und entfernen; Standardkörper über das Häkchen ausblenden.")
+        self.btn_edit.setToolTip(tip if not own else tr("Anfangsbedingung, Masse und Name ändern"))
+        self.btn_remove.setToolTip(tip if not own else tr("Körper und seine Manöver entfernen"))
+
+    def _body_menu(self, point) -> None:
+        from PySide6.QtWidgets import QMenu
+
+        item = self.body_tree.itemAt(point)
+        name = item.data(0, Qt.UserRole) if item else None
+        menu = QMenu(self)
+        if name:
+            menu.addAction(tr("Fokus"), lambda: self._set_focus(name))
+        if name in self._custom_ids():
+            menu.addAction(tr("Bearbeiten …"), self._edit_body)
+            menu.addAction(tr("Entfernen"), self._remove_body)
+        menu.addSeparator()
+        act = menu.addAction(tr("Körper hinzufügen …"), self._add_body)
+        act.setEnabled(cb.can_add(len(self.scenario.custom_bodies)))
+        act = menu.addAction(tr("Raumschiff starten …"), self._launch_wizard)
+        act.setEnabled(self.btn_launch.isEnabled())
+        menu.exec(self.body_tree.viewport().mapToGlobal(point))
+
+    def _body_dialog(self, body=None):
+        dlg = BodyDialog(self, self.controller.ephemeris, list(self.scenario.standard_bodies), self.scenario.epoch,
+                         body=body, existing_ids=self._custom_ids())
+        dlg.previewChanged.connect(self.scene.set_preview)
+        try:
+            accepted = dlg.exec() == BodyDialog.Accepted
+        finally:
+            self.scene.set_preview(None)
+        return dlg.body() if accepted else None
+
+    def _apply_custom_bodies(self, bodies, maneuvers=None, message: str = "") -> bool:
+        """Neues Szenario mit geänderten eigenen Körpern laden (Neustart am Startdatum)."""
+        new = dataclasses.replace(self.scenario, custom_bodies=bodies,
+                                  maneuvers=list(self.scenario.maneuvers if maneuvers is None else maneuvers))
+        try:
+            new.validate()
+        except ScenarioError as e:
+            QMessageBox.warning(self, tr("Körper"), str(e))
+            return False
+        self.load(new)
+        self._set_dirty()
+        self.statusBar().showMessage(message + tr(" – Simulation neu gestartet am Startdatum"), 8000)
+        return True
+
+    def _add_body(self) -> None:
+        if not cb.can_add(len(self.scenario.custom_bodies)):
+            QMessageBox.information(self, tr("Körper hinzufügen"),
+                                    tr('Es sind bereits {0} eigene Körper angelegt (Höchstzahl).').format(cb.MAX_CUSTOM_BODIES))
+            return
+        body = self._body_dialog()
+        if body is not None and self._apply_custom_bodies(self.scenario.custom_bodies + [body],
+                                                          message=tr('„{0}“ hinzugefügt').format(body.name)):
+            self._pending_select = body.id
+
+    def _edit_body(self) -> None:
+        old = next((b for b in self.scenario.custom_bodies if b.id == self.selected), None)
+        if old is None:
+            return
+        body = self._body_dialog(old)
+        if body is not None and self._apply_custom_bodies(replace_body(self.scenario.custom_bodies, body),
+                                                          message=tr('„{0}“ geändert').format(body.name)):
+            self._pending_select = body.id
+
+    def _launch_wizard(self) -> None:
+        if not cb.can_add(len(self.scenario.custom_bodies)):
+            QMessageBox.information(self, tr("Raumschiff starten"),
+                                    tr('Es sind bereits {0} eigene Körper angelegt (Höchstzahl).').format(cb.MAX_CUSTOM_BODIES))
+            return
+        dlg = LaunchWizard(self, self.scenario, self.controller.ephemeris)
+        self._fc_hold = True                               # Szene zeigt die Vorhersage des Entwurfs
+        dlg.forecastChanged.connect(lambda fc: self.scene.set_forecast(fc, whole=True))
+        dlg._recompute()
+        try:
+            ok = dlg.exec() == LaunchWizard.Accepted
+        finally:
+            self._fc_hold = False
+            self.scene.set_forecast(None)
+        if not ok:
+            self._fc_shown = 0
+            self._request_forecast()
+            return
+        new = dlg.new_scenario()
+        try:
+            new.validate()
+        except ScenarioError as e:
+            QMessageBox.warning(self, tr("Raumschiff starten"), str(e))
+            return
+        ship = new.custom_bodies[-1]
+        self.load(new)
+        self._set_dirty()
+        self._pending_select = ship.id
+        self.statusBar().showMessage(tr('„{0}“ in der Parkbahn – Start mit ▶; Abflug am {1}').format(ship.name, new.maneuvers[-1].time.replace('T', ' ').replace('Z', '')), 10000)
+
+    def _remove_body(self) -> None:
+        old = next((b for b in self.scenario.custom_bodies if b.id == self.selected), None)
+        if old is None:
+            return
+        mans = [m for m in self.scenario.maneuvers if m.body == old.id]
+        text = tr('„{0}“ entfernen?').format(old.name)
+        if mans:
+            text += tr('\n\nAuch seine {0} geplanten Manöver werden gelöscht.').format(len(mans))
+        if QMessageBox.question(self, tr("Körper entfernen"), text) != QMessageBox.Yes:
+            return
+        if self.scene.focus == old.id:
+            self.scene.set_focus("Sun", animate=False)
+        self._apply_custom_bodies([b for b in self.scenario.custom_bodies if b.id != old.id],
+                                  [m for m in self.scenario.maneuvers if m.body != old.id],
+                                  message=tr('„{0}“ entfernt').format(old.name))
+
+    # ============================================================ Manöver
+    def _body_by_id(self, bid):
+        return next((b for b in self.scenario.custom_bodies if b.id == bid), None)
+
+    def _fuel_left(self, bid: str, dv_used: float) -> str:
+        b = self._body_by_id(bid)
+        if b is None or not b.dry_mass_kg or not b.isp_s:
+            return "–"
+        fuel = b.fuel_kg or 0.0
+        left = fuel - propellant_used(dv_used, b.dry_mass_kg, fuel, b.isp_s)
+        if left < 0:
+            return tr("leer – Δv über dem Vorrat")
+        return tr('{0} von {1} kg').format(thousands(left), thousands(fuel))
+
+    def _fill_maneuvers(self) -> None:
+        """Manövertabelle (zeitlich sortiert wie in der Simulation) mit Treibstoffprüfung."""
+        rows = sorted(self.scenario.maneuvers, key=lambda m: iso_to_jd(m.time))
+        self._man_rows = rows
+        self._man_status = []
+        total: dict[str, float] = {}
+        self.man_table.setRowCount(len(rows))
+        for r, m in enumerate(rows):
+            dv = float(np.linalg.norm(m.delta_v_kms))
+            total[m.body] = total.get(m.body, 0.0) + dv
+            _text, ok = fuel_text(self._body_by_id(m.body), total[m.body])
+            self._man_status.append(tr("geplant") if ok else tr("geplant ⚠ Treibstoff reicht nicht"))
+            cells = [m.time.replace("T", " ").replace("Z", ""), self._custom_names.get(m.body, m.body),
+                     display_name(m.center) if m.center else tr("automatisch"),
+                     num(" / ".join(f"{x:+.4f}" for x in m.delta_v_kms)),
+                     num(f"{dv:.4f}"), self._man_status[-1]]
+            for c, text in enumerate(cells):
+                self.man_table.setItem(r, c, QTableWidgetItem(text))
+        self.timeline.set_maneuvers(iso_to_jd(self.scenario.epoch), rows,
+                                    [f"{self._custom_names.get(m.body, m.body)}: Δv "
+                                     f"{float(np.linalg.norm(m.delta_v_kms)):.4f} km/s am "
+                                     f"{m.time.replace('T', ' ').replace('Z', '')}".replace(".", ",", 1) for m in rows])
+        self._update_maneuver_buttons()
+
+    def _selected_maneuver(self):
+        rows = self.man_table.selectionModel().selectedRows() if self.man_table.selectionModel() else []
+        return self._man_rows[rows[0].row()] if rows and rows[0].row() < len(self._man_rows) else None
+
+    def _update_maneuver_buttons(self) -> None:
+        has_body = bool(getattr(self, "scenario", None) and self.scenario.custom_bodies)
+        sel = self._selected_maneuver() is not None if hasattr(self, "_man_rows") else False
+        self.btn_man_add.setEnabled(has_body)
+        self.btn_man_add.setToolTip(tr("Impulsives Manöver für einen eigenen Körper planen") if has_body
+                                    else tr("Zuerst einen eigenen Körper (z. B. ein Raumschiff) anlegen"))
+        self.btn_man_edit.setEnabled(sel)
+        self.btn_man_del.setEnabled(sel)
+        if hasattr(self, "timeline") and hasattr(self, "_man_rows"):
+            rows = self.man_table.selectionModel().selectedRows() if self.man_table.selectionModel() else []
+            self.timeline.set_current(rows[0].row() if rows else -1)
+
+    def _fill_forecast_bodies(self) -> None:
+        keep = self.fc_body.currentData()
+        self.fc_body.blockSignals(True)
+        self.fc_body.clear()
+        bodies = sorted(self.scenario.custom_bodies, key=lambda b: b.kind != "spacecraft")
+        for b in bodies:
+            self.fc_body.addItem(b.name, b.id)
+        i = self.fc_body.findData(keep)
+        self.fc_body.setCurrentIndex(i if i >= 0 else 0)
+        self.fc_body.blockSignals(False)
+        self.chk_forecast.setEnabled(bool(bodies))
+
+    def _maneuver_dialog(self, maneuver=None):
+        snap = self.controller.latest()
+        body = maneuver.body if maneuver else (self.selected if self._body_by_id(self.selected) else
+                                               self.fc_body.currentData())
+        dlg = ManeuverDialog(self, self.scenario, maneuver, body=body, t_now_jd=snap.jd if snap else None)
+        dlg.draftChanged.connect(lambda m: self._preview_maneuvers(dlg.all_maneuvers(m), m.body))
+        try:
+            ok = dlg.exec() == ManeuverDialog.Accepted
+        finally:
+            self._fc_drafts = None
+        result = dlg.maneuver() if ok else None
+        if result is None:
+            self._request_forecast()
+        return result
+
+    def _preview_maneuvers(self, maneuvers, body: str) -> None:
+        i = self.fc_body.findData(body)
+        if i >= 0 and i != self.fc_body.currentIndex():
+            self.fc_body.blockSignals(True)
+            self.fc_body.setCurrentIndex(i)
+            self.fc_body.blockSignals(False)
+        self._fc_drafts = maneuvers
+        self._request_forecast()
+
+    def _apply_maneuvers(self, maneuvers, message: str) -> bool:
+        new = dataclasses.replace(self.scenario, maneuvers=list(maneuvers))
+        try:
+            new.validate()
+        except ScenarioError as e:
+            QMessageBox.warning(self, tr("Manöver"), str(e))
+            return False
+        self.scenario = new
+        self.controller.set_maneuvers(new)
+        self._set_dirty()
+        self._fill_maneuvers()
+        self._request_forecast()
+        self.statusBar().showMessage(message, 6000)
+        return True
+
+    def _add_maneuver(self) -> None:
+        if not self.scenario.custom_bodies:
+            return
+        m = self._maneuver_dialog()
+        if m is not None:
+            self._apply_maneuvers(self.scenario.maneuvers + [m], tr("Manöver geplant"))
+
+    def _edit_maneuver(self) -> None:
+        old = self._selected_maneuver()
+        if old is None:
+            return
+        m = self._maneuver_dialog(old)
+        if m is not None:
+            self._apply_maneuvers(replace_maneuver(self.scenario.maneuvers, old, m), tr("Manöver geändert"))
+
+    def _delete_maneuver(self) -> None:
+        old = self._selected_maneuver()
+        if old is None:
+            return
+        if QMessageBox.question(self, tr("Manöver löschen"),
+                                tr('Manöver am {0} löschen?').format(old.time.replace('T', ' ').replace('Z', ''))) != QMessageBox.Yes:
+            return
+        self._apply_maneuvers([m for m in self.scenario.maneuvers if m is not old], tr("Manöver gelöscht"))
+
+    def _timeline_dragging(self, row: int, t: float) -> None:
+        """Manöver wird auf der Zeitleiste gezogen: Vorhersage mit dem Entwurf."""
+        old = self._man_rows[row]
+        moved = dataclasses.replace(old, time=jd_to_iso(iso_to_jd(self.scenario.epoch) + t))
+        self._preview_maneuvers(replace_maneuver(self.scenario.maneuvers, old, moved), old.body)
+
+    def _timeline_moved(self, row: int, t: float) -> None:
+        old = self._man_rows[row]
+        moved = dataclasses.replace(old, time=jd_to_iso(iso_to_jd(self.scenario.epoch) + t))
+        self._fc_drafts = None
+        if self._apply_maneuvers(replace_maneuver(self.scenario.maneuvers, old, moved),
+                                 tr('Manöver verschoben auf {0}').format(moved.time.replace('T', ' ').replace('Z', ''))):
+            self.man_table.selectRow(self._man_rows.index(moved) if moved in self._man_rows else -1)
+        else:
+            self._request_forecast()
+
+    # ---------------------------------------------------------- Vorhersage
+    def _request_forecast(self) -> None:
+        body = self.fc_body.currentData()
+        if not self.chk_forecast.isChecked() or body is None:
+            self._forecast = None
+            self.scene.set_forecast(None)
+            self.timeline.set_forecast(None)
+            self.fc_table.setRowCount(0)
+            self.fc_status.setText("")
+            return
+        self._fc_requested_at = time.perf_counter()
+        self._fc_pending = self.controller.request_forecast(body, self.fc_days.value(), self._fc_drafts)
+
+    def _tick_forecast(self, snap) -> None:
+        if snap.generation != self._fc_generation:
+            self._fc_generation = snap.generation
+            self._request_forecast()
+        elif (self._forecast is not None and snap.t > self._forecast.t[-1]
+              and time.perf_counter() - self._fc_requested_at > 1.0):
+            self._request_forecast()                       # Vorhersage abgelaufen: weiterrechnen
+        res = self.controller.latest_forecast()
+        if (res is None or res[0] == self._fc_shown or not self.chk_forecast.isChecked()
+                or getattr(self, "_fc_hold", False)):
+            return
+        self._fc_shown = res[0]
+        self._show_forecast(res[1], snap)
+
+    def _show_forecast(self, fc, snap) -> None:
+        if not isinstance(fc, Forecast):
+            self.fc_status.setText(str(fc))
+            return
+        if fc.body != self.fc_body.currentData():
+            return
+        self._forecast = fc
+        self.scene.set_forecast(fc)
+        self.timeline.set_forecast(fc)
+        epoch_jd = iso_to_jd(self.scenario.epoch)
+        eph = self.controller.ephemeris.bodies
+        rows = sorted((a for a in fc.approaches.values() if a is not None and a.distance < FORECAST_NEAR_AU),
+                      key=lambda a: a.t)
+        self.fc_table.setRowCount(len(rows))
+        for r, a in enumerate(rows):
+            if a.distance < 0.01:
+                rad = eph[a.body].radius if a.body in eph else 0.0
+                dist = thousands(a.distance * AU_KM) + " km"
+                if rad and a.distance < 20 * rad:
+                    dist += tr(' ({0} km Höhe)').format(thousands((a.distance - rad) * AU_KM))
+            else:
+                dist = _fmt(a.distance, tr("AE"))
+            cells = [display_name(a.body), jd_to_iso(epoch_jd + a.t).replace("T", " ")[:16],
+                     f"{dist} · {_fmt(a.speed * AU_PER_DAY_TO_KMS, 'km/s')}"]
+            for c, text in enumerate(cells):
+                self.fc_table.setItem(r, c, QTableWidgetItem(text))
+        end = jd_to_iso(epoch_jd + fc.t[-1]).replace("T", " ")[:16]
+        color = ""
+        if fc.end_reason == "Kollision":
+            text, color = tr('⚠ Aufschlag auf {0} am {1}').format(display_name(fc.collision), end), "#eb6263"
+        elif fc.end_reason == "Umlaufbahn":
+            text = tr('Stabile Umlaufbahn um {0} – Vorhersage nach einem Umlauf beendet').format(display_name(self._dominant(fc)))
+        elif fc.end_reason == "Rechenzeit":
+            text = tr('Vorhersage bis {0} (Abbruch: Rechenzeit – enge Umlaufbahn braucht sehr kleine Schritte)').format(end)
+        else:
+            text = tr('Vorhersage bis {0}').format(end)
+        mans = self._fc_drafts if self._fc_drafts is not None else self.scenario.maneuvers
+        total = sum(float(np.linalg.norm(m.delta_v_kms)) for m in mans if m.body == fc.body)
+        fuel, ok = fuel_text(self._body_by_id(fc.body), total)
+        if fuel:
+            text += tr('\nΔv gesamt {0} km/s · ').format(num(f'{total:.3f}')) + fuel
+            color = color or ("" if ok else "#eb6263")
+        self.fc_status.setText(text)
+        self.fc_status.setStyleSheet(f"color: {color};" if color else "")
+
+    def _dominant(self, fc) -> str:
+        eph = self.controller.ephemeris.bodies
+        i = fc.names.index(fc.body)
+        best, name = -1.0, "Sun"
+        for j, n in enumerate(fc.names):
+            if n in eph and j != i:
+                d2 = float(np.sum((fc.pos[-1, j] - fc.pos[-1, i]) ** 2))
+                if d2 > 0 and eph[n].gm / d2 > best:
+                    best, name = eph[n].gm / d2, n
+        return name
+
+    # ================================================================ Takt
+    def _tick(self) -> None:
+        snap = self.controller.latest()
+        if snap is None:
+            return
+        if snap.names != self._names:
+            self._populate_bodies(snap.names, snap.kinds, getattr(snap, "parents", {}))
+        if snap.running != self._running and snap.message:
+            self._running = snap.running
+            self._update_run_buttons()
+        if snap.alert_id != getattr(self, "_last_alert_id", 0):
+            self._last_alert_id = snap.alert_id
+            QTimer.singleShot(0, lambda text=snap.alert: QMessageBox.information(self, tr("Hinweis"), text))
+        if snap.message and snap.message != getattr(self, "_last_message", None):
+            self.statusBar().showMessage(snap.message, 10000)
+        self._last_message = snap.message
+        self.scene.update_snapshot(snap)
+        self.compare_panel.update_view(snap.comparison)
+        self.date_label.setText(snap.date.replace("T", "  ").replace("Z", " TDB"))
+        self.rate_label.setText(tr('erreicht: {0} Tage/s').format(num(f'{snap.effective_rate:.3g}'))
+                                if snap.running else tr("angehalten"))
+        self.energy_label.setText(f"ΔE/E = {snap.energy_error:.1e}")
+        if getattr(self, "_fullscreen", False):
+            self.scene.set_hud(self._hud_text(snap))
+        for r in range(self.man_table.rowCount()):
+            if r < len(snap.maneuvers_done):
+                item = self.man_table.item(r, 5)
+                text = tr("ausgeführt ✓") if snap.maneuvers_done[r] else self._man_status[r]
+                if item.text() != text:
+                    item.setText(text)
+        self.timeline.set_done(list(snap.maneuvers_done))
+        self.timeline.set_now(snap.t)
+        self._tick_forecast(snap)
+        self._update_inspector(snap)
+
+    def _update_inspector(self, snap) -> None:
+        L = self.insp_labels
+        if self.selected not in snap.names:
+            for lab in L.values():
+                lab.setText("–")
+            return
+        i = snap.names.index(self.selected)
+        L["name"].setText(display_name(self.selected, self._custom_names))
+        L["kind"].setText(tr(KIND_LABELS.get(snap.kinds[i], snap.kinds[i])))
+        c = natural_center(snap.names, snap.state, snap.gm, i)
+        dv = snap.delta_v_used.get(self.selected)
+        L["dv"].setText(_fmt(dv, "km/s") if dv is not None and snap.kinds[i] == "spacecraft" else "–")
+        L["fuel"].setText(self._fuel_left(self.selected, dv or 0.0) if snap.kinds[i] == "spacecraft" else "–")
+        if c < 0:
+            for key in ("center", "dist", "speed", "a", "e", "inc", "period", "peri", "apo", "energy"):
+                L[key].setText("–")
+            return
+        rel = snap.state[i] - snap.state[c]
+        mu = snap.gm[c] + snap.gm[i]
+        r_au = float(np.linalg.norm(rel[:3]))
+        v_kms = float(np.linalg.norm(rel[3:])) * AU_PER_DAY_TO_KMS
+        L["center"].setText(display_name(snap.names[c], self._custom_names))
+        L["dist"].setText(f"{_fmt(r_au, tr('AE'))}  ({_fmt(r_au * AU_KM, 'km')})" if r_au > 0.01
+                          else _fmt(r_au * AU_KM, "km"))
+        L["speed"].setText(_fmt(v_kms, "km/s"))
+        try:
+            el = elements_from_state(rel, mu)
+        except ValueError:
+            for key in ("a", "e", "inc", "period", "peri", "apo", "energy"):
+                L[key].setText("–")
+            return
+        small = el.periapsis < 0.01
+        dist = (lambda x: _fmt(x * AU_KM, "km")) if small else (lambda x: _fmt(x, tr("AE")))
+        L["a"].setText(dist(el.a) if el.bound else tr('{0} (Hyperbel)').format(dist(el.a)))
+        L["e"].setText(_fmt(el.e, digits=4))
+        L["inc"].setText(_fmt(el.inc, "°", 4))
+        L["period"].setText(_fmt(el.period, tr("Tage")) if el.period < 1000 else _fmt(el.period / 365.25, tr("Jahre")))
+        L["peri"].setText(dist(el.periapsis))
+        L["apo"].setText(dist(el.apoapsis))
+        eps = el.specific_energy * AU_PER_DAY_TO_KMS ** 2
+        L["energy"].setText(f"{_fmt(eps, 'km²/s²')}  ({tr('gebunden') if el.bound else tr('ungebunden')})")
+
+    # ================================================================ Sprache
+    def _switch_language(self, code: str) -> None:
+        """Sprache umstellen und das Fenster neu aufbauen; die Simulation läuft weiter."""
+        if code == language():
+            return
+        from PySide6.QtWidgets import QApplication
+
+        app = QApplication.instance()
+        save_language(code)
+        set_language(code)
+        install_qt_translations(app)
+        if getattr(self, "_fullscreen", False):
+            self._set_fullscreen(False)
+        new = MainWindow(self.scenario, controller=self.controller, attach=True)
+        new._path, new._example, new._dirty = self._path, self._example, self._dirty
+        new._apply_view(self._current_view())
+        new._pending_select = self.selected
+        # Darstellungsoptionen in derselben Reihenfolge übertragen (gleicher Aufbau beider Fenster)
+        kinds = (QCheckBox, QComboBox, QSlider, QSpinBox)
+        old_w = [w for w in self.display_dock.widget().findChildren(QWidget) if isinstance(w, kinds)]
+        new_w = [w for w in new.display_dock.widget().findChildren(QWidget) if isinstance(w, kinds)]
+        for a, b in zip(old_w, new_w):
+            if isinstance(a, QCheckBox):
+                b.setChecked(a.isChecked())
+            elif isinstance(a, QComboBox):
+                b.setCurrentIndex(a.currentIndex())
+            else:
+                b.setValue(a.value())
+        new.compare_panel.restore_ui_state(self.compare_panel.ui_state())
+        new.restoreGeometry(self.saveGeometry())
+        new.restoreState(self.saveState())
+        new._update_title()
+        app.window = new                                # hält das neue Fenster am Leben (auch FileOpen)
+        # Das alte Fenster nur verbergen, nicht löschen: sofortiges Löschen gibt Teile des VTK-Widgets
+        # doppelt frei (Absturz). Es bleibt bis zum Programmende bestehen, wie ein geschlossenes Fenster.
+        app._retired_windows = getattr(app, "_retired_windows", []) + [self]
+        self._detached = True
+        new.show()
+        self.close()
+
+    def closeEvent(self, event) -> None:
+        if getattr(self, "_detached", False):         # Sprachwechsel: Controller gehört dem neuen Fenster
+            self.timer.stop()
+            super().closeEvent(event)
+            return
+        if not self._maybe_save():
+            event.ignore()
+            return
+        self.timer.stop()
+        self.controller.shutdown()
+        self.scene.close()
+        super().closeEvent(event)

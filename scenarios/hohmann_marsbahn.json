@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Erde–Mars-Transfer 2028: Hohmann-Bahn bis zur Marsbahn",
+  "description": "Das Raumschiff Ares-1 kreist 300 km über der Erde und zündet am 1. 11. 2028 sein Triebwerk: 3,6 km/s in Flugrichtung, genug für eine Hohmann-Ellipse, deren sonnenfernster Punkt auf der Marsbahn liegt (1,54 AE, erreicht nach 260 Tagen am 18. 7. 2029).\n\nDer Start liegt aber sechs Wochen vor dem Startfenster: Mars ist bei der Ankunft noch rund 0,5 AE entfernt. Beobachten: Wo steht Mars, wenn das Schiff die Marsbahn erreicht? Vergleiche mit dem Beispiel „Mars-Vorbeiflug 2029“, das im Startfenster startet.\n\nAusprobieren: Mit „Raumschiff starten …“ das Startfenster bestimmen lassen oder das Manöver auf der Zeitleiste verschieben und die gestrichelte Vorhersage beobachten.",
+  "translations": {
+    "en": {
+      "name": "Earth–Mars transfer 2028: Hohmann orbit to Mars's orbit",
+      "description": "The spacecraft Ares-1 orbits 300 km above Earth and fires its engine on 1 Nov 2028: 3.6 km/s in the direction of flight, enough for a Hohmann ellipse whose point farthest from the Sun lies on Mars's orbit (1.54 AU, reached after 260 days on 18 Jul 2029).\n\nHowever, the launch is six weeks before the launch window: on arrival, Mars is still about 0.5 AU away. Observe: Where is Mars when the spacecraft reaches Mars's orbit? Compare with the example “Mars flyby 2029”, which launches within the launch window.\n\nTry it: Use “Launch spacecraft …” to determine the launch window, or move the maneuver on the timeline and watch the dashed forecast."
+    },
+    "fr": {
+      "name": "Transfert Terre–Mars 2028 : orbite de Hohmann jusqu’à l’orbite de Mars",
+      "description": "Le vaisseau spatial Ares-1 tourne à 300 km au-dessus de la Terre et allume son moteur le 1er novembre 2028 : 3,6 km/s dans le sens du mouvement, assez pour une ellipse de Hohmann dont le point le plus éloigné du Soleil se trouve sur l’orbite de Mars (1,54 UA, atteint après 260 jours, le 18 juillet 2029).\n\nMais le départ a lieu six semaines avant la fenêtre de lancement : à l’arrivée, Mars est encore à environ 0,5 UA. À observer : où se trouve Mars lorsque le vaisseau atteint l’orbite de Mars ? Comparez avec l’exemple « Survol de Mars 2029 », qui part dans la fenêtre de lancement.\n\nÀ essayer : déterminer la fenêtre de lancement avec « Lancer un vaisseau spatial… », ou déplacer la manœuvre sur la frise chronologique et observer la prévision en pointillés."
+    }
+  },
+  "epoch": "2028-11-01T00:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "ship1",
+      "name": "Ares-1",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "circularOrbit",
+        "center": "Earth",
+        "altitudeKm": 300,
+        "inclinationDeg": 0,
+        "longitudeDeg": 330
+      },
+      "dryMassKg": 5000,
+      "fuelKg": 15000,
+      "ispS": 450
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "ship1",
+      "time": "2028-11-01T00:00:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        3.6,
+        0.0,
+        0.0
+      ],
+      "center": "Earth"
+    }
+  ],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 7.0,
+    "forecastDays": 400,
+    "forecastBody": "ship1"
+  }
+}
