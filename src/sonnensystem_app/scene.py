@@ -238,6 +238,10 @@ class SceneView(QtInteractor):
             actor = self.add_mesh(self._sphere, color=color, smooth_shading=True, reset_camera=False,
                                   ambient=1.0 if is_sun else 0.06, diffuse=0.0 if is_sun else 1.0,
                                   specular=0.0, name=f"body:{name}", render=False)
+            # Rückseiten nicht zeichnen: Am Rand der Kugel liegen Vorder- und Rückseite in der Tiefe fast
+            # gleichauf; bei der großen Tiefenspanne der Szene gewann dort sonst stellenweise die
+            # (zweiseitig beleuchtete) Rückseite – einzelne helle Pixel, die beim Bewegen funkeln.
+            actor.GetProperty().BackfaceCullingOn()
             ring_actor = None
             if name == "Saturn":
                 if "ring" not in self._textures:
@@ -292,6 +296,7 @@ class SceneView(QtInteractor):
         actor = self.add_mesh(mesh, scalars="night", rgba=True, texture=tex, lighting=False,
                               reset_camera=False, name="night:Earth", render=False, show_scalar_bar=False)
         actor.PickableOff()
+        actor.GetProperty().BackfaceCullingOn()        # wie bei den Kugeln: kein Funkeln am Rand
         return actor
 
     def _update_night(self, actor, rot: np.ndarray | None, sun_dir: np.ndarray | None) -> bool:
