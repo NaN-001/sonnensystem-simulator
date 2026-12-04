@@ -175,4 +175,4 @@ Handbuch, Kapitel 7.
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |
 | `docs/JUPYTERHUB.md` | Anleitung: Kern und Notebooks auf einem JupyterHub |
 | `docs/handbuch/handbuch-de.pdf` | Handbuch (deutsch): Physik, Integratoren, Bedienung, Quellen |
-| `notebooks/` | Jupyter-Notebooks für die Lehre: `01_energiedrift_euler_leapfrog`, `02_genauigkeit_gegen_aufwand`, `03_hohmann_erde_mars` |
+| `notebooks/` | Jupyter-Notebooks für die Lehre: `01_energiedrift_euler_leapfrog`, `02_genauigkeit_gegen_aufwand`, `03_hohmann_erde_mars`; englische Fassungen in `notebooks/en/` |

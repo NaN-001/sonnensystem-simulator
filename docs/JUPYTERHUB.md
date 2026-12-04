@@ -99,6 +99,9 @@ Die Übungsnotebooks liegen im Repository unter `notebooks/`:
 | `02_genauigkeit_gegen_aufwand.ipynb` | Fehler gegen Rechenaufwand: Euler, RK4, Leapfrog, WHFast, IAS15, SciPy | ≈ 15 s |
 | `03_hohmann_erde_mars.ipynb` | Hohmann-Transfer, Startfenster, Schießverfahren zum Mars | ≈ 30 s |
 
+Englische Fassungen (Texte, Kommentare und Variablennamen englisch) liegen unter `notebooks/en/`:
+`01_energy_drift_euler_leapfrog.ipynb`, `02_accuracy_vs_cost.ipynb`, `03_hohmann_earth_mars.ipynb`.
+
 \* „Restart & Run All“ auf einem aktuellen Laptop; auf einem ausgelasteten Hub eher das Doppelte.
 
 Die Notebooks sind mit Ausgaben eingecheckt, d. h. sie lassen sich lesen, bevor man sie ausführt.
