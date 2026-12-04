@@ -152,9 +152,14 @@ class ManeuverDialog(QDialog):
         if self._orig is not None and abs(iso_to_jd(self._orig.time) - jd) < 0.5 / 86400:
             time = self._orig.time                       # unverändert: Originaltext behalten
         center = self.center.currentData()
-        return Maneuver(body=self.body.currentData(), time=time,
-                        delta_v_kms=tuple(round(w.value(), 6) for w in self.dv),
-                        center=None if center == AUTO else center)
+        m = Maneuver(body=self.body.currentData(), time=time,
+                     delta_v_kms=tuple(round(w.value(), 6) for w in self.dv),
+                     center=None if center == AUTO else center)
+        o = self._orig
+        if (o is not None and (m.body, m.time, m.center) == (o.body, o.time, o.center)
+                and m.delta_v_kms == tuple(round(x, 6) for x in o.delta_v_kms)):
+            return o                                     # unverändert: volle Genauigkeit, Kurshaltung bleibt
+        return m
 
     def _update(self, *_args) -> None:
         self.center.setItemText(0, tr('automatisch ({0})').format(display_name(self._auto_center())))

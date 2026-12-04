@@ -31,6 +31,7 @@ Notebooks öffnen:
 .venv/bin/sonnensystem scenarios/hohmann_marsbahn.json  # mit Raumschiff
 .venv/bin/sonnensystem scenarios/oumuamua_2017.json     # interstellarer Besucher 2017
 .venv/bin/sonnensystem scenarios/jupiter_swingby.json   # Swing-by am Jupiter 2031
+.venv/bin/sonnensystem scenarios/mission_voyager2.json  # Voyager 2: Jupiter bis Neptun
 ```
 
 Szenarien: „Datei → Beispiele“ öffnet die mitgelieferten Szenarien (Beschreibung im Tooltip
@@ -38,6 +39,10 @@ und im Inspektor), „Speichern unter …“ legt eigene als JSON ab – mit Fok
 Zeitraffer und Vorhersagedauer. „Aktuellen Zustand als Szenario speichern …“ macht den
 jetzigen Moment zum Startpunkt eines neuen Szenarios (z. B. ein Raumschiff mitten im Flug).
 Name und Lehrtext: „Datei → Szenario-Eigenschaften …“.
+
+Echte Missionen: `mission_voyager1`, `mission_voyager2`, `mission_galileo`, `mission_cassini`,
+`mission_new_horizons` – Start und Flug nach den rekonstruierten Bahnen von JPL Horizons, mit den
+großen echten Manövern und Kurskorrekturen mit Kurshaltung (erzeugt mit `tools/make_missions.py`).
 
 Bedienung: Klick wählt einen Körper aus, Doppelklick setzt den Fokus, Ziehen dreht, Scrollen
 zoomt. Tasten: Leertaste Start/Pause, T Draufsicht, S Seitenansicht, F Fokus auf Auswahl,
@@ -171,6 +176,7 @@ Handbuch, Kapitel 7.
 | `scenarios/` | Beispielszenarien im JSON-Format |
 | `tests/` | pytest-Tests (Physik, Raumschiff, Szenarien, Lehr-Integratoren) |
 | `tools/fetch_ephemerides.py` | lädt die Ephemeriden neu von JPL Horizons |
+| `tools/make_missions.py` | erzeugt die Missionsszenarien aus Horizons-Bahnen (Texte in `tools/mission_texts.py`) |
 | `tools/build_macos.sh`, `packaging/` | macOS-App: PyInstaller-Spezifikation, Symbol (`tools/make_icon.py`) |
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |
 | `docs/JUPYTERHUB.md` | Anleitung: Kern und Notebooks auf einem JupyterHub |

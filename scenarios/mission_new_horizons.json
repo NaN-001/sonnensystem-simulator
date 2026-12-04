@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "name": "New Horizons (2006–2019): Jupiter, Pluto und Arrokoth",
+  "description": "New Horizons startete am 19. 1. 2006 mit einer Atlas-V-Rakete und einer zusätzlichen Feststoffstufe – mit gut 16 km/s relativ zur Erde schneller als jede Sonde zuvor; die Mondbahn kreuzte sie nach neun Stunden. Ein Swing-by an Jupiter am 28. 2. 2007 in 2,3 Mio. km Abstand verkürzte die Reise um rund drei Jahre. Am 14. 7. 2015 flog sie an Pluto vorbei, am 1. 1. 2019 am Kuipergürtel-Objekt Arrokoth.\n\nBeobachten: Die Bahnenergie relativ zur Sonne ist schon vom Start an positiv (+19 km²/s²) – New Horizons war nie an die Sonne gebunden. Jupiter erhöht sie auf +83 km²/s². Fokus auf Pluto legen und den Vorbeiflug ansehen: Pluto ist so leicht, dass er die Bahn kaum ablenkt.\n\nModell: Anfangszustand (kurz nach dem Start, wenn die Oberstufen ausgebrannt sind) und Zielpunkte stammen aus der rekonstruierten Flugbahn von JPL Horizons. Vier Kurskorrekturen (zusammen 80 m/s) fassen die echten kleinen Manöver zusammen; die nach dem Pluto-Vorbeiflug steht für die Manöver vom Herbst 2015, die die Sonde zu Arrokoth lenkten. Pluto steht in der App für den Schwerpunkt von Pluto und Charon; die Sonde passiert ihn in 15 100 km (real 12 500 km über Plutos Oberfläche). Arrokoth fliegt in 5 500 km vorbei statt in 3 500 km, weil seine Bahn nur ungefähr bekannt ist. Wie die Navigation einer echten Sonde gleichen die Manöver kleine Abweichungen selbst aus; wer eines deutlich ändert, sieht, wie empfindlich die Bahn reagiert.\n\nFragen: Wie lange bräuchte New Horizons mit ihrer heutigen Geschwindigkeit bis zum nächsten Stern (4,2 Lichtjahre)? Warum lohnte sich der Umweg über Jupiter?",
+  "translations": {
+    "en": {
+      "name": "New Horizons (2006–2019): Jupiter, Pluto and Arrokoth",
+      "description": "New Horizons was launched on 19 Jan 2006 on an Atlas V rocket with an additional solid-fuel stage – at just over 16 km/s relative to Earth, faster than any probe before; it crossed the Moon's orbit after nine hours. A swing-by of Jupiter on 28 Feb 2007 at a distance of 2.3 million km shortened the journey by about three years. It flew past Pluto on 14 Jul 2015 and past the Kuiper belt object Arrokoth on 1 Jan 2019.\n\nObserve: The orbital energy relative to the Sun is positive right from launch (+19 km²/s²) – New Horizons was never bound to the Sun. Jupiter raises it to +83 km²/s². Set the focus on Pluto and watch the flyby: Pluto is so light that it hardly deflects the trajectory.\n\nModel: The initial state (shortly after launch, once the upper stages have burned out) and the target points come from the reconstructed trajectory in JPL Horizons. Four course corrections (80 m/s in total) stand for the real small maneuvers; the one after the Pluto flyby represents the maneuvers of fall 2015 that steered the probe toward Arrokoth. In the app, Pluto stands for the barycenter of Pluto and Charon; the probe passes it at 15,100 km (in reality 12,500 km above Pluto's surface). Arrokoth is passed at 5,500 km instead of 3,500 km because its orbit is known only approximately. Like the navigation of a real probe, the maneuvers correct small deviations by themselves; change one noticeably and you will see how sensitive the trajectory is.\n\nQuestions: How long would New Horizons take at its present speed to reach the nearest star (4.2 light-years)? Why was the detour via Jupiter worth it?"
+    },
+    "fr": {
+      "name": "New Horizons (2006–2019) : Jupiter, Pluton et Arrokoth",
+      "description": "New Horizons a été lancée le 19 janvier 2006 par une fusée Atlas V dotée d’un étage supplémentaire à poudre – avec un peu plus de 16 km/s par rapport à la Terre, plus vite que toute sonde avant elle ; elle a croisé l’orbite de la Lune au bout de neuf heures. Une assistance gravitationnelle de Jupiter le 28 février 2007, à 2,3 millions de km, a raccourci le voyage d’environ trois ans. Elle a survolé Pluton le 14 juillet 2015, puis l’objet de la ceinture de Kuiper Arrokoth le 1er janvier 2019.\n\nÀ observer : l’énergie orbitale par rapport au Soleil est positive dès le lancement (+19 km²/s²) – New Horizons n’a jamais été liée au Soleil. Jupiter la porte à +83 km²/s². Centrer sur Pluton et suivre le survol : Pluton est si léger qu’il dévie à peine la trajectoire.\n\nModèle : l’état initial (peu après le lancement, une fois les étages supérieurs éteints) et les points visés proviennent de la trajectoire reconstituée de JPL Horizons. Quatre corrections de trajectoire (80 m/s au total) représentent les petites manœuvres réelles ; celle qui suit le survol de Pluton tient lieu des manœuvres de l’automne 2015 qui ont dirigé la sonde vers Arrokoth. Dans l’application, Pluton représente le barycentre de Pluton et Charon ; la sonde le passe à 15 100 km (en réalité à 12 500 km au-dessus de la surface de Pluton). Arrokoth est survolé à 5 500 km au lieu de 3 500 km, car son orbite n’est connue qu’approximativement. Comme la navigation d’une vraie sonde, les manœuvres corrigent d’elles-mêmes les petits écarts ; si l’on en modifie une nettement, on voit à quel point la trajectoire est sensible.\n\nQuestions : combien de temps faudrait-il à New Horizons, à sa vitesse actuelle, pour atteindre l’étoile la plus proche (4,2 années-lumière) ? Pourquoi le détour par Jupiter valait-il la peine ?"
+    }
+  },
+  "epoch": "2006-01-19T19:52:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "New Horizons",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Earth",
+        "positionAu": [
+          -8.001295463738733e-05,
+          -5.021059431009611e-06,
+          -3.7079160307106404e-05
+        ],
+        "velocityAuPerDay": [
+          -0.0074989588612841985,
+          -0.004061618042122253,
+          0.00010907596920847831
+        ]
+      },
+      "dryMassKg": 401.0,
+      "fuelKg": 77.0,
+      "ispS": 220.0
+    },
+    {
+      "id": "arrokoth",
+      "name": "(486958) Arrokoth",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 18.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Sun",
+        "positionAu": [
+          -0.1847401615694754,
+          -43.65625163779145,
+          1.7471309113554814
+        ],
+        "velocityAuPerDay": [
+          0.002621400972585678,
+          7.492347330265664e-05,
+          -4.330824543098044e-05
+        ]
+      }
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "2006-01-29T19:52:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.0050193446717510925,
+        -0.014499977670900785,
+        0.00938268166789186
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.6914979683687046,
+          0.7216386429127686,
+          0.0036389913751515954,
+          -0.019700539447325815,
+          -0.014618657890656125,
+          0.00036502447545646525
+        ],
+        "gain": [
+          [
+            14.13689290866273,
+            -12.464921765355557,
+            -0.10598121579989447,
+            1390.6614401518216,
+            1031.1947736387076,
+            -25.378784978071366
+          ],
+          [
+            22.41637762148193,
+            0.7229640805149641,
+            -0.2676798661843523,
+            1031.6251488581227,
+            -1390.321340981307,
+            -3.1480932573053035
+          ],
+          [
+            0.30877832505259095,
+            0.20130308536918967,
+            23.758666256204933,
+            -22.559827511446127,
+            -12.858539828942746,
+            -1731.1298375644305
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2007-04-02T05:44:49Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.0008248695576940092,
+        0.0017234304973093913,
+        0.0013325416227112955
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -2.0052807762944473,
+          -5.332019029122154,
+          0.07921187420812618,
+          0.002929703762475136,
+          -0.012205164502123417,
+          0.00041724834410661663
+        ],
+        "gain": [
+          [
+            0.48536135695078353,
+            1.662463257198047,
+            -0.04419838823840698,
+            -403.07836102380946,
+            1682.7692929842972,
+            -57.779939485172854
+          ],
+          [
+            0.06128648511107584,
+            0.8983263799150941,
+            -0.03346484528475506,
+            1683.2575064081232,
+            405.2819058952819,
+            42.20624350852355
+          ],
+          [
+            0.0007911898722802862,
+            0.021061415768457166,
+            0.2247652026057025,
+            42.230964444085565,
+            -46.97318712792998,
+            -1726.736000089506
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2015-10-28T00:00:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.017070343217256548,
+        -0.052511867812738,
+        -0.0113201590245631
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          8.339466527444982,
+          -32.71810896837415,
+          1.1303160925765559,
+          0.0031868764337592424,
+          -0.007725169084932828,
+          0.0003071121082022575
+        ],
+        "gain": [
+          [
+            -0.569835216398028,
+            1.3857115221154521,
+            -0.055028344900356053,
+            -654.009168723026,
+            1601.8911973137733,
+            -64.8123270444927
+          ],
+          [
+            1.373340505475769,
+            0.5694809029530844,
+            0.02811263066270125,
+            1601.3437678429302,
+            662.3976489988218,
+            45.0946459377726
+          ],
+          [
+            0.04870769182461566,
+            -0.03852357595361598,
+            -1.4744507476335267,
+            58.667658976110694,
+            -46.40064451069134,
+            -1775.9619324535956
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2019-01-31T05:59:11Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.0035573306945063266,
+        0.0003687408560872948,
+        0.0003931599139764268
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          12.140409688477485,
+          -41.76703941063279,
+          1.4841762543056667,
+          0.0031653029549752647,
+          -0.007486677334954584,
+          0.0002932094916166078
+        ],
+        "gain": [
+          [
+            -0.23756196227929938,
+            0.5653643751958162,
+            -0.022102080732034467,
+            -673.8634342750777,
+            1593.7254586171584,
+            -62.36992116494296
+          ],
+          [
+            0.552945869479363,
+            0.23559437855817822,
+            0.00877670392975744,
+            1594.6692603390213,
+            675.1835617971926,
+            24.795058814032533
+          ],
+          [
+            0.016498557883084262,
+            -0.01654549355074301,
+            -0.6005787906158161,
+            47.530597105916634,
+            -47.666305297393265,
+            -1730.199751386232
+          ]
+        ]
+      }
+    }
+  ],
+  "view": {
+    "distanceMode": "komprimiert",
+    "forecastBody": "probe",
+    "focus": "Sun",
+    "daysPerSecond": 30.0,
+    "forecastDays": 1500
+  }
+}

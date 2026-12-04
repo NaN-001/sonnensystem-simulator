@@ -8,6 +8,9 @@ Optional: ``description`` (Lehrtext) und ``view`` (Ansicht beim Öffnen: Fokus,
 Abstandsmodus, Zeitraffer …; nur für die Oberfläche, der Kern reicht es durch),
 ``translations`` (Name und Beschreibung in weiteren Sprachen, z. B.
 ``{"en": {"name": "…", "description": "…"}}``; ``name``/``description`` sind die Grundfassung).
+
+Manöver können eine Kurshaltung ``guidance`` tragen (``stateAu``: geplanter Zustand vor dem
+Manöver relativ zum Bezugskörper, ``gain``: 3 × 6-Matrix) – siehe ``forecast.guided_dv``.
 """
 from __future__ import annotations
 
@@ -57,6 +60,7 @@ class Maneuver:
     delta_v_kms: tuple[float, float, float]
     center: str | None = None              # None: Zentralkörper aus der Anfangsbedingung
     frame: str = "prograde-radial-normal"
+    guidance: dict[str, Any] | None = None  # Kurshaltung, siehe forecast.guided_dv
 
 
 @dataclass
@@ -129,6 +133,14 @@ class Scenario:
                 raise ScenarioError(f"Manöver-Zentralkörper {m.center!r} ist nicht in der Simulation")
             if len(m.delta_v_kms) != 3:
                 raise ScenarioError("deltaVKmS braucht genau drei Komponenten")
+            if m.guidance is not None:
+                g = m.guidance
+                try:
+                    ok = len(g["stateAu"]) == 6 and len(g["gain"]) == 3 and all(len(r) == 6 for r in g["gain"])
+                except (KeyError, TypeError):
+                    ok = False
+                if not ok:
+                    raise ScenarioError("guidance braucht stateAu (6 Zahlen) und gain (3 × 6)")
         return self
 
     # ---------------------------------------------------------- JSON <-> Objekt
@@ -156,6 +168,7 @@ class Scenario:
                     delta_v_kms=tuple(float(x) for x in m["deltaVKmS"]),
                     center=m.get("center"),
                     frame=m.get("frame", "prograde-radial-normal"),
+                    guidance=m.get("guidance"),
                 )
                 for m in d.get("maneuvers", [])
             ]
@@ -188,6 +201,8 @@ class Scenario:
                                    "deltaVKmS": list(m.delta_v_kms)}
             if m.center is not None:
                 out["center"] = m.center
+            if m.guidance is not None:
+                out["guidance"] = m.guidance
             return out
 
         out = {

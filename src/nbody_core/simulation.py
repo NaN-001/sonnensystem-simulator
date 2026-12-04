@@ -19,6 +19,7 @@ import rebound
 
 from .constants import AU_KM, KMS_TO_AU_PER_DAY, iso_to_jd, jd_to_iso, mass_kg_to_internal
 from .ephemeris import Ephemeris
+from .forecast import guided_dv
 from .scenario import CustomBody, Maneuver, Scenario
 
 INTEGRATORS = {"IAS15": "ias15", "WHFAST": "whfast", "LEAPFROG": "leapfrog", "BS": "bs",
@@ -247,8 +248,13 @@ class SolarSystemSimulation:
             for s in self._maneuvers:
                 if not s.done and self.sim.t <= s.t <= t:
                     self._integrate(s.t)
-                    self.apply_impulse(s.maneuver.body, s.center, s.maneuver.delta_v_kms)
+                    m = s.maneuver
+                    self.apply_impulse(m.body, s.center, guided_dv(self.sim, m.body, s.center, m.delta_v_kms, m.guidance))
                     s.done = True
+            # Volle Schritte dürfen nicht über ein noch ausstehendes Manöver hinausschießen – es würde
+            # sonst übersprungen. Dann diesmal genau bei t anhalten.
+            if not exact and any(not s.done and t < s.t <= t + abs(self.sim.dt) for s in self._maneuvers):
+                exact = True
         elif any(s.done and s.t > t for s in self._maneuvers):
             raise NotImplementedError("Rückwärtsrechnung über ausgeführte Manöver hinweg ist nicht möglich")
         self._integrate(t, exact)
@@ -393,7 +399,8 @@ class SolarSystemSimulation:
                       m.center or (by_id[m.body].center if m.body in by_id and by_id[m.body].center != "Barycenter"
                                    else "Sun"))
                      for m in maneuvers]
-        return [PlannedBurn(t, m.body, c, tuple(m.delta_v_kms)) for t, m, c in items if t >= self.sim.t - 1e-12]
+        return [PlannedBurn(t, m.body, c, tuple(m.delta_v_kms), m.guidance) for t, m, c in items
+                if t >= self.sim.t - 1e-12]
 
     def forecast(self, body: str, days: float, maneuvers: list[Maneuver] | None = None, **kwargs):
         """Vorhersage ab jetzt über ``days`` Tage mit allen geplanten Manövern

@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "name": "Voyager 2 (1977): die große Tour zu Jupiter, Saturn, Uranus und Neptun",
+  "description": "Voyager 2 startete am 20. 8. 1977. Eine seltene Stellung der äußeren Planeten (nur etwa alle 175 Jahre) erlaubte eine Kette von Swing-bys: Jupiter (9. 7. 1979), Saturn (26. 8. 1981), Uranus (24. 1. 1986) und Neptun (25. 8. 1989). Bis heute ist sie die einzige Sonde, die Uranus und Neptun besucht hat. Am 5. 11. 2018 überquerte sie bei rund 119 AE die Heliopause.\n\nBeobachten: Bahnenergie relativ zur Sonne im Inspektor – vor Jupiter −120 km²/s², danach +47, nach Saturn +118, nach Uranus +148 km²/s²: Jeder Planet gibt Schwung für den nächsten. Bei Neptun sinkt sie dagegen auf +111 km²/s². Die Sonde flog 4 700 km über Neptuns Nordpol (real knapp 5 000 km), um danach den Mond Triton zu beobachten, und wurde dabei steil nach Süden abgelenkt.\n\nModell: Anfangszustand (kurz nach dem Start, wenn die Oberstufen ausgebrannt sind) und Zielpunkte stammen aus der rekonstruierten Flugbahn von JPL Horizons. Fünf Kurskorrekturen (zusammen 173 m/s) fassen die echten kleinen Manöver und die Grenzen des Modells zusammen (Monde, Abplattung der Planeten …). Wie die Navigation einer echten Sonde gleichen die Manöver kleine Abweichungen selbst aus; wer eines deutlich ändert, sieht, wie empfindlich die Bahn reagiert.\n\nFragen: Wie lange hätte der Flug zu Neptun auf einer Hohmann-Bahn gedauert (rund 30 Jahre statt 12)? Wie verändert sich die Bahn, wenn eine der Korrekturen vor Saturn etwas größer ist?",
+  "translations": {
+    "en": {
+      "name": "Voyager 2 (1977): the Grand Tour to Jupiter, Saturn, Uranus and Neptune",
+      "description": "Voyager 2 was launched on 20 Aug 1977. A rare alignment of the outer planets (only about once every 175 years) allowed a chain of swing-bys: Jupiter (9 Jul 1979), Saturn (26 Aug 1981), Uranus (24 Jan 1986) and Neptune (25 Aug 1989). To this day it is the only probe to have visited Uranus and Neptune. On 5 Nov 2018, at about 119 AU, it crossed the heliopause.\n\nObserve: Orbital energy relative to the Sun in the Inspector – before Jupiter −120 km²/s², afterward +47, after Saturn +118, after Uranus +148 km²/s²: each planet gives momentum for the next. At Neptune, by contrast, it drops to +111 km²/s². The probe passed 4,700 km above Neptune's north pole (in reality just under 5,000 km) in order to observe the moon Triton afterward, and was bent steeply southward.\n\nModel: The initial state (shortly after launch, once the upper stages have burned out) and the target points come from the reconstructed trajectory in JPL Horizons. Five course corrections (173 m/s in total) stand for the real small maneuvers and the limits of the model (moons, oblateness of the planets …). Like the navigation of a real probe, the maneuvers correct small deviations by themselves; change one noticeably and you will see how sensitive the trajectory is.\n\nQuestions: How long would the flight to Neptune have taken on a Hohmann transfer (about 30 years instead of 12)? How does the trajectory change if one of the corrections before Saturn is slightly larger?"
+    },
+    "fr": {
+      "name": "Voyager 2 (1977) : le grand tour vers Jupiter, Saturne, Uranus et Neptune",
+      "description": "Voyager 2 a été lancée le 20 août 1977. Une configuration rare des planètes extérieures (environ une fois tous les 175 ans) a permis une série d’assistances gravitationnelles : Jupiter (9 juillet 1979), Saturne (26 août 1981), Uranus (24 janvier 1986) et Neptune (25 août 1989). C’est aujourd’hui encore la seule sonde à avoir visité Uranus et Neptune. Le 5 novembre 2018, à environ 119 UA, elle a franchi l’héliopause.\n\nÀ observer : l’énergie orbitale par rapport au Soleil dans l’inspecteur – avant Jupiter −120 km²/s², ensuite +47, après Saturne +118, après Uranus +148 km²/s² : chaque planète donne de l’élan pour la suivante. À Neptune, elle baisse au contraire à +111 km²/s². La sonde est passée à 4 700 km au-dessus du pôle nord de Neptune (en réalité un peu moins de 5 000 km) pour observer ensuite la lune Triton, et a été fortement déviée vers le sud.\n\nModèle : l’état initial (peu après le lancement, une fois les étages supérieurs éteints) et les points visés proviennent de la trajectoire reconstituée de JPL Horizons. Cinq corrections de trajectoire (173 m/s au total) représentent les petites manœuvres réelles et les limites du modèle (lunes, aplatissement des planètes …). Comme la navigation d’une vraie sonde, les manœuvres corrigent d’elles-mêmes les petits écarts ; si l’on en modifie une nettement, on voit à quel point la trajectoire est sensible.\n\nQuestions : combien de temps aurait duré le voyage vers Neptune sur une orbite de Hohmann (environ 30 ans au lieu de 12) ? Comment la trajectoire change-t-elle si l’une des corrections avant Saturne est un peu plus grande ?"
+    }
+  },
+  "epoch": "1977-08-20T18:33:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "Voyager 2",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Earth",
+        "positionAu": [
+          0.0002495698540007085,
+          0.0007277178413378493,
+          0.0002741485139434613
+        ],
+        "velocityAuPerDay": [
+          0.0014159077308827928,
+          0.00553482971923196,
+          0.001941301694476116
+        ]
+      },
+      "dryMassKg": 722.0,
+      "fuelKg": 104.0,
+      "ispS": 220.0
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "1977-09-03T18:33:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.0054075525053900635,
+        -0.002506035048861643,
+        0.0058695707074835875
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          0.9749155229928926,
+          -0.24532537425634426,
+          0.02636630491621625,
+          0.00646037297279662,
+          0.021490854620448568,
+          0.0018269166002486475
+        ],
+        "gain": [
+          [
+            -20.757647415309062,
+            4.918201796122078,
+            -0.5772276413072964,
+            -496.93265105205245,
+            -1652.6582011909532,
+            -140.23713291929218
+          ],
+          [
+            -13.120597352563731,
+            -18.205397355782296,
+            -1.9457112506959253,
+            -1657.0996059495506,
+            501.46652361194685,
+            -38.79258033017816
+          ],
+          [
+            -3.4476017197938957,
+            -5.371433616524731,
+            75.44981534120679,
+            77.82056181392552,
+            122.98921001627414,
+            -1725.5397445276492
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1979-08-01T22:29:01Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.041904862350492206,
+        -0.04746748740794,
+        -0.004434702531664437
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -4.180010302279324,
+          3.4595081876524687,
+          0.08591457257773841,
+          -0.009795926235106592,
+          -0.0062677735933479115,
+          0.0005359585387453491
+        ],
+        "gain": [
+          [
+            7.529994661957471,
+            -0.0651086221264682,
+            -0.5730648352785741,
+            1460.1273452312112,
+            929.5803519169277,
+            -79.45949329234114
+          ],
+          [
+            4.23650070245615,
+            0.9915123993745618,
+            -0.3214392004277481,
+            931.4047489195497,
+            -1455.2297907958718,
+            -3.07900562921376
+          ],
+          [
+            0.35595734353270125,
+            0.07200201903597424,
+            1.373594314856384,
+            -68.80006781690508,
+            -40.20277189537124,
+            -1727.3278566311913
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1981-09-28T03:24:40Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.017132303037874986,
+        -0.0050108119906692086,
+        0.0020185803354022297
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -9.322659734552039,
+          -2.3413613722270408,
+          0.3999497928974531,
+          0.002193559034850532,
+          -0.011551195033107892,
+          -0.00021847029229572225
+        ],
+        "gain": [
+          [
+            -0.08587168001997895,
+            1.49033056204498,
+            0.03703980057962369,
+            -310.0583962260276,
+            1701.8751171494575,
+            34.35663697157872
+          ],
+          [
+            1.1065199013895006,
+            0.4046108608634221,
+            -0.04596234398534089,
+            1706.1395485462904,
+            324.75965137949333,
+            -74.97983852642584
+          ],
+          [
+            -0.02355187717448057,
+            -0.012074600076361445,
+            -0.6115025296599436,
+            -77.6507979251611,
+            17.903109169778503,
+            -1731.1716279849961
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1986-02-26T17:58:42Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.018563585532260906,
+        0.033519211802536426,
+        -0.0009050384515123673
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -3.4247377986948853,
+          -19.053723748358586,
+          -0.009597140481799271,
+          0.007389313047808145,
+          -0.008633227586745087,
+          0.0003801760014324926
+        ],
+        "gain": [
+          [
+            -0.8066985669611301,
+            1.1491351707603488,
+            -0.1341284301326069,
+            -882.5484604729745,
+            1430.7273921871822,
+            31.671107230882782
+          ],
+          [
+            1.0151321863193117,
+            0.9301381671027332,
+            0.013566650771376261,
+            1371.6785096562614,
+            1154.5525863066262,
+            70.91609250048344
+          ],
+          [
+            0.05643783191533914,
+            -0.008669825097217613,
+            -1.3248323740493668,
+            73.9217496893726,
+            -12.693140176983693,
+            -1724.903758441968
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1989-09-27T04:03:31Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.009948987080587253,
+        0.02831084668369589,
+        -0.03343832584968246
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          6.0892218273484175,
+          -29.81498228614301,
+          0.2446746817711298,
+          0.0026882571868926774,
+          -0.0062422006310068395,
+          -0.00685850325459965
+        ],
+        "gain": [
+          [
+            -0.04650841984232505,
+            0.1598964025826945,
+            0.1267871637915418,
+            -485.3480659048844,
+            1116.5140592242135,
+            1231.1770818629327
+          ],
+          [
+            -0.011951358816533007,
+            0.13177960910874498,
+            -0.0785180694795546,
+            -20.191276270992837,
+            1275.711387110055,
+            -1168.9905842003436
+          ],
+          [
+            -0.1233455717837485,
+            -0.03423627329114487,
+            -0.033884856102212944,
+            -1659.2081943792275,
+            -341.6512975710767,
+            -339.39218410326276
+          ]
+        ]
+      }
+    }
+  ],
+  "view": {
+    "distanceMode": "komprimiert",
+    "forecastBody": "probe",
+    "focus": "Sun",
+    "daysPerSecond": 40.0,
+    "forecastDays": 1500
+  }
+}

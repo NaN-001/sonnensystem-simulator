@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "name": "Cassini (1997–2004): über Venus, Venus, Erde und Jupiter zum Saturn",
+  "description": "Cassini startete am 15. 10. 1997 mit einer Titan-IVB-Centaur-Rakete – mit 5,7 t eine der schwersten Planetensonden, an Bord die europäische Landesonde Huygens für den Mond Titan. Der Weg führte zweimal an der Venus vorbei (26. 4. 1998 und 24. 6. 1999), dann an der Erde (18. 8. 1999) und an Jupiter (30. 12. 2000). Am 1. 7. 2004 schwenkte Cassini in eine Umlaufbahn um Saturn ein.\n\nBeobachten: Zwischen den beiden Venus-Vorbeiflügen zündet am 3. 12. 1998 das Haupttriebwerk (452 m/s; laut Horizons-Bahn real 450 m/s) – erst dieses Manöver im tiefen Raum ermöglicht den zweiten Venus-Vorbeiflug. Venus und Erde passiert die Sonde in wenigen Hundert Kilometern Höhe (Simulation: 283 km, 595 km, 1 132 km; real 284 km, 623 km, 1 171 km). Am Saturn mit Fokus auf Saturn: das Bremsmanöver beim Einschwenken (684 m/s; real wurden in 96 Minuten 626 m/s abgebaut) und am 23. 8. 2004 das Anheben des saturnnächsten Punkts (395 m/s; real 393 m/s).\n\nModell: Anfangszustand (kurz nach dem Start, wenn die Oberstufen ausgebrannt sind) und Zielpunkte stammen aus der rekonstruierten Flugbahn von JPL Horizons. Die Manöver im Zeitstrahl sind echte große Bahnmanöver und Kurskorrekturen, die die vielen kleinen echten Korrekturen und die Grenzen des Modells zusammenfassen. Das Szenario reicht bis zum ersten Titan-Vorbeiflug am 26. 10. 2004; Titan ist nicht im Modell, danach weicht die Bahn ab. Huygens landete am 14. 1. 2005 auf Titan, Cassini umkreiste Saturn bis 2017. Wie die Navigation einer echten Sonde gleichen die Manöver kleine Abweichungen selbst aus; wer eines deutlich ändert, sieht, wie empfindlich die Bahn reagiert.\n\nFragen: Warum flog Cassini nicht direkt zum Saturn? Warum gewinnt die Sonde beim Erdvorbeiflug Bahnenergie (−266 → −111 km²/s²), obwohl sie danach langsamer ist?",
+  "translations": {
+    "en": {
+      "name": "Cassini (1997–2004): via Venus, Venus, Earth and Jupiter to Saturn",
+      "description": "Cassini was launched on 15 Oct 1997 on a Titan IVB/Centaur rocket – at 5.7 t one of the heaviest planetary probes, carrying the European lander Huygens for the moon Titan. Its route led past Venus twice (26 Apr 1998 and 24 Jun 1999), then past Earth (18 Aug 1999) and Jupiter (30 Dec 2000). On 1 Jul 2004 Cassini entered orbit around Saturn.\n\nObserve: Between the two Venus flybys, the main engine fires on 3 Dec 1998 (452 m/s; according to the Horizons trajectory 450 m/s in reality) – only this deep-space maneuver makes the second Venus flyby possible. The probe passes Venus and Earth at altitudes of a few hundred kilometers (simulation: 283 km, 595 km, 1,132 km; in reality 284 km, 623 km, 1,171 km). At Saturn, with the focus on Saturn: the braking maneuver for orbit insertion (684 m/s; in reality 626 m/s were shed in 96 minutes) and, on 23 Aug 2004, the raising of the point closest to Saturn (395 m/s; in reality 393 m/s).\n\nModel: The initial state (shortly after launch, once the upper stages have burned out) and the target points come from the reconstructed trajectory in JPL Horizons. The maneuvers on the timeline are real major orbital maneuvers plus course corrections that stand for the many small real corrections and the limits of the model. The scenario runs until the first Titan flyby on 26 Oct 2004; Titan is not part of the model, so the trajectory diverges afterward. Huygens landed on Titan on 14 Jan 2005, and Cassini orbited Saturn until 2017. Like the navigation of a real probe, the maneuvers correct small deviations by themselves; change one noticeably and you will see how sensitive the trajectory is.\n\nQuestions: Why didn't Cassini fly directly to Saturn? Why does the probe gain orbital energy at the Earth flyby (−266 → −111 km²/s²) even though it is slower afterward?"
+    },
+    "fr": {
+      "name": "Cassini (1997–2004) : par Vénus, Vénus, la Terre et Jupiter jusqu’à Saturne",
+      "description": "Cassini a été lancée le 15 octobre 1997 par une fusée Titan IVB-Centaur – avec 5,7 t, l’une des sondes planétaires les plus lourdes, emportant l’atterrisseur européen Huygens destiné à la lune Titan. Sa route l’a menée deux fois près de Vénus (26 avril 1998 et 24 juin 1999), puis près de la Terre (18 août 1999) et de Jupiter (30 décembre 2000). Le 1er juillet 2004, Cassini s’est placée en orbite autour de Saturne.\n\nÀ observer : entre les deux survols de Vénus, le moteur principal s’allume le 3 décembre 1998 (452 m/s ; d’après la trajectoire Horizons, 450 m/s en réalité) – seule cette manœuvre en espace lointain rend possible le second survol de Vénus. La sonde passe Vénus et la Terre à quelques centaines de kilomètres d’altitude (simulation : 283 km, 595 km, 1 132 km ; en réalité 284 km, 623 km, 1 171 km). À Saturne, centré sur la planète : la manœuvre de freinage pour la mise en orbite (684 m/s ; en réalité, 626 m/s ont été perdus en 96 minutes) et, le 23 août 2004, le relèvement du point le plus proche de Saturne (395 m/s ; en réalité 393 m/s).\n\nModèle : l’état initial (peu après le lancement, une fois les étages supérieurs éteints) et les points visés proviennent de la trajectoire reconstituée de JPL Horizons. Les manœuvres de la frise chronologique sont de vraies grandes manœuvres orbitales et des corrections de trajectoire qui représentent les nombreuses petites corrections réelles et les limites du modèle. Le scénario s’étend jusqu’au premier survol de Titan le 26 octobre 2004 ; Titan ne fait pas partie du modèle, la trajectoire diverge ensuite. Huygens s’est posé sur Titan le 14 janvier 2005, et Cassini a tourné autour de Saturne jusqu’en 2017. Comme la navigation d’une vraie sonde, les manœuvres corrigent d’elles-mêmes les petits écarts ; si l’on en modifie une nettement, on voit à quel point la trajectoire est sensible.\n\nQuestions : pourquoi Cassini n’a-t-elle pas volé directement vers Saturne ? Pourquoi la sonde gagne-t-elle de l’énergie orbitale lors du survol de la Terre (−266 → −111 km²/s²), alors qu’elle est plus lente ensuite ?"
+    }
+  },
+  "epoch": "1997-10-15T12:28:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "Cassini",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Earth",
+        "positionAu": [
+          0.00036237207305889196,
+          -0.0003008104055554628,
+          5.0409283927163096e-05
+        ],
+        "velocityAuPerDay": [
+          0.0026716785015314997,
+          -0.0014105773004959802,
+          0.00042058487943491844
+        ]
+      },
+      "dryMassKg": 2580.0,
+      "fuelKg": 3132.0,
+      "ispS": 308.0
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "1997-11-09T12:28:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.00029460240065526475,
+        5.648222624238257e-05,
+        0.0015499759589465232
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          0.7271690325259661,
+          0.7022191981306862,
+          0.008233283478799678,
+          -0.010761700774978396,
+          0.010864219861892118,
+          0.0003039527015928254
+        ],
+        "gain": [
+          [
+            -31.557878379491534,
+            -26.43296184637819,
+            -0.5482749476042831,
+            2806.987489497321,
+            -335.6132543877636,
+            -58.84983748616689
+          ],
+          [
+            57.00071323165924,
+            13.24217189649043,
+            0.9424593369827646,
+            -7261.886303108125,
+            -4613.247611102281,
+            78.54637142425244
+          ],
+          [
+            26.784645971770203,
+            22.298199938702645,
+            -18.911361200101382,
+            -3327.9485452221506,
+            -1837.9786159067005,
+            -1679.5301773844583
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1998-05-29T13:45:35Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.00014159894331221672,
+        -3.7333488260218094e-05,
+        6.4955338554112874e-06
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          0.737771389262483,
+          -0.3715791032632818,
+          -0.04780727872397504,
+          0.014046184865380217,
+          0.016152348439029216,
+          -0.000594403187912713
+        ],
+        "gain": [
+          [
+            -27.197968647334335,
+            11.444803985307972,
+            1.7317770839734508,
+            -1135.7390897649268,
+            -1306.0357522971374,
+            48.062276212308824
+          ],
+          [
+            -29.650599263374946,
+            -11.37430982697095,
+            1.5635816744515925,
+            -1303.0721547776332,
+            1136.5072597975432,
+            90.96727714990449
+          ],
+          [
+            2.180777992942488,
+            -0.5115705027173083,
+            37.632007571453755,
+            -100.1639226247499,
+            23.498710039116112,
+            -1728.3912590606583
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1998-12-03T06:46:39Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.4520567305099811,
+        -0.007522168303839597,
+        -0.006365797044032556
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.13045489015805756,
+          1.5716314593315455,
+          0.028930313349615298,
+          -0.010845593475825083,
+          -0.0006906351335991348,
+          0.0006191382365716893
+        ],
+        "gain": [
+          [
+            -0.25139935419127807,
+            -6.032146389566382,
+            -0.1211795697157752,
+            1143.182817116816,
+            -42.10094239753871,
+            -89.35423855514294
+          ],
+          [
+            11.414493586544422,
+            -17.967155397036326,
+            -0.8607967031858325,
+            589.3623525069006,
+            -1560.654331841901,
+            -37.27159057970135
+          ],
+          [
+            0.9639248649619553,
+            -0.31673183566154794,
+            15.421529058709332,
+            -75.24979871245017,
+            28.769081678976317,
+            -1686.8590132213653
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1999-07-07T20:30:59Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.005548615285408781,
+        0.005675654545193435,
+        0.04531956559529093
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.08512588612247265,
+          -0.7272015818123423,
+          0.012374715949205485,
+          0.024491049104666384,
+          -0.005524115599734311,
+          -0.00021094298998667628
+        ],
+        "gain": [
+          [
+            -27.38580630566974,
+            20.766912139274638,
+            -0.2299783452529721,
+            -1682.7581280509282,
+            422.74217437195705,
+            24.44200044613039
+          ],
+          [
+            0.6605104097061478,
+            63.53015488747935,
+            -0.96551181584839,
+            381.5978765510326,
+            1694.9914342947193,
+            -30.70684783113456
+          ],
+          [
+            -0.423587421779897,
+            -0.3950091812357719,
+            -25.857057621770124,
+            -21.294062232467255,
+            -28.737339444726675,
+            -1731.635719678467
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1999-09-20T03:29:24Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.006798560600987017,
+        -0.001191128543201522,
+        0.0004693569034153761
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          1.3275969889153871,
+          -0.11408756515657874,
+          -0.008389494582966108,
+          0.01196922577331509,
+          0.015064126543970534,
+          -0.00023941139156866812
+        ],
+        "gain": [
+          [
+            -14.168017778582382,
+            -0.2618835623709322,
+            0.10570919331255231,
+            -1077.087166221734,
+            -1355.4930209372685,
+            21.56764795938295
+          ],
+          [
+            -8.98343365208449,
+            -6.821098575479844,
+            0.1345684646127776,
+            -1355.922321480033,
+            1077.3312802028547,
+            -1.2259241368317557
+          ],
+          [
+            0.05642053667973731,
+            0.07952825865261895,
+            7.734706035661724,
+            -12.45767620341293,
+            -17.623544688222413,
+            -1731.7167880453346
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2001-02-11T10:05:45Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.0008128246785936457,
+        -0.000187400162324888,
+        0.0012903357325601827
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          1.7355635999003862,
+          4.971557299861749,
+          -0.06272362284712858,
+          -0.0029552318275988167,
+          0.007000019631253541,
+          -2.944945912331691e-05
+        ],
+        "gain": [
+          [
+            -0.550810819470454,
+            -2.0801872623904725,
+            0.02947424266135583,
+            673.385163054056,
+            -1595.080235814296,
+            6.881229206395292
+          ],
+          [
+            -1.4734720022391345,
+            -2.0509678961729345,
+            0.06342557377991366,
+            -1594.9066556746868,
+            -673.3112235730478,
+            23.136383413509332
+          ],
+          [
+            0.02454887011886571,
+            0.01588833562543485,
+            -0.007065938986363624,
+            -18.876510181789275,
+            -15.229809973919865,
+            -1731.2137725876307
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2004-07-01T02:01:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.6173632495643816,
+        -0.11914212349529384,
+        0.26983719415205226
+      ],
+      "center": "Saturn",
+      "guidance": {
+        "stateAu": [
+          0.0005460118432836225,
+          -0.00020428439920472385,
+          0.000194105578362129,
+          0.001100697042373323,
+          0.015711719609297105,
+          -0.006034189551663362
+        ],
+        "gain": [
+          [
+            -21024.479022007486,
+            7941.650136678165,
+            -6846.654091300407,
+            -122.93232889774927,
+            -1607.1403856389545,
+            632.6398666793062
+          ],
+          [
+            -10240.034160320429,
+            -20351.701721871745,
+            6530.500829569329,
+            -1662.0378942588861,
+            -11.083739783516018,
+            -331.8696736497334
+          ],
+          [
+            11978.853501747892,
+            -22458.292641188065,
+            -58028.601261814605,
+            318.62248716533367,
+            -615.211758121076,
+            -1543.7424548359447
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "2004-08-23T16:20:35Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.30019695896937143,
+        -0.2506694108188788,
+        0.05769752174614679
+      ],
+      "center": "Saturn",
+      "guidance": {
+        "stateAu": [
+          -0.056649326553881885,
+          -0.021388594746943212,
+          -0.003627812268136396,
+          -4.8544489849989755e-05,
+          -0.0001706221810402473,
+          5.594482161405895e-05
+        ],
+        "gain": [
+          [
+            30.244156639692527,
+            18.66894715163935,
+            -1.5624865708248084,
+            1667.2168673765198,
+            1454.5726708464342,
+            125.83044698045643
+          ],
+          [
+            35.04588388336564,
+            17.534613140030263,
+            1.397289221390216,
+            3203.4842048031896,
+            -677.4024531150184,
+            714.0759817771801
+          ],
+          [
+            -0.36983635525891445,
+            2.165979663991656,
+            4.191680365566855,
+            814.61624212705,
+            -1500.9869753052537,
+            -3870.9111132227945
+          ]
+        ]
+      }
+    }
+  ],
+  "view": {
+    "distanceMode": "komprimiert",
+    "forecastBody": "probe",
+    "focus": "Sun",
+    "daysPerSecond": 15.0,
+    "forecastDays": 400
+  }
+}

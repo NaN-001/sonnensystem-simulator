@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import rebound
 
-from .constants import KMS_TO_AU_PER_DAY
+from .constants import AU_KM, AU_PER_DAY_TO_KMS, KMS_TO_AU_PER_DAY
 
 PRIMARY = {"Moon": "Earth"}           # Hauptkörper für die SOI (sonst die Sonne)
 
@@ -38,6 +38,32 @@ def impulse_vector(rel_pos: np.ndarray, rel_vel: np.ndarray, dv_kms) -> np.ndarr
     normal /= np.linalg.norm(normal)
     radial = np.cross(prograde, normal)
     return KMS_TO_AU_PER_DAY * (dv_kms[0] * prograde + dv_kms[1] * radial + dv_kms[2] * normal)
+
+
+# Kurshaltung nur bei kleinen Abweichungen vom geplanten Zustand (sonst gilt das Δv wie angegeben)
+GUIDANCE_MAX_KM = 100_000.0
+GUIDANCE_MAX_KMS = 0.01
+
+
+def guided_dv(sim: rebound.Simulation, body: str, center: str, dv_kms, guidance: dict | None) -> tuple:
+    """Δv eines Manövers mit Kurshaltung (wie die Navigation einer echten Sonde).
+
+    ``guidance["stateAu"]`` ist der geplante Zustand (x, y, z, vx, vy, vz in AE und AE/Tag) von
+    ``body`` relativ zu ``center`` unmittelbar vor dem Manöver, ``guidance["gain"]`` die
+    3 × 6-Matrix, um die sich das Δv (prograd, radial, normal; km/s) je Abweichung von diesem
+    Zustand ändert, damit das Ziel des Manövers (z. B. ein Vorbeiflugpunkt) trotzdem erreicht
+    wird. Nötig bei Bahnen mit mehreren nahen Vorbeiflügen: Dort wachsen schon Rundungsfehler
+    von Vorbeiflug zu Vorbeiflug auf Tausende Kilometer an. Größere Abweichungen (geänderte
+    Manöver, anderer Integrator) gleicht die Kurshaltung bewusst nicht aus."""
+    if not guidance:
+        return tuple(dv_kms)
+    s, c = sim.particles[body], sim.particles[center]
+    now = np.array([s.x - c.x, s.y - c.y, s.z - c.z, s.vx - c.vx, s.vy - c.vy, s.vz - c.vz])
+    dx = now - np.asarray(guidance["stateAu"], dtype=float)
+    if (np.linalg.norm(dx[:3]) * AU_KM > GUIDANCE_MAX_KM
+            or np.linalg.norm(dx[3:]) * AU_PER_DAY_TO_KMS > GUIDANCE_MAX_KMS):
+        return tuple(dv_kms)
+    return tuple(np.asarray(dv_kms, dtype=float) + np.asarray(guidance["gain"], dtype=float) @ dx)
 
 
 def apply_impulse(sim: rebound.Simulation, body: str, center: str, dv_kms) -> None:
@@ -71,6 +97,7 @@ class PlannedBurn:
     body: str
     center: str
     delta_v_kms: tuple[float, float, float]
+    guidance: dict | None = None
 
 
 @dataclass
@@ -219,7 +246,7 @@ def forecast(sim: rebound.Simulation, body: str, burns: list[PlannedBurn], t_end
             while pending and s.t >= pending[0].t - 1e-12:
                 b = pending.pop(0)
                 record(force=True)
-                apply_impulse(s, b.body, b.center, b.delta_v_kms)
+                apply_impulse(s, b.body, b.center, guided_dv(s, b.body, b.center, b.delta_v_kms, b.guidance))
                 s.serialize_particle_data(xyz=xyz, vxvyvz=vel)
                 if b.body == body:
                     burn_marks.append((s.t, len(times) - 1))

@@ -24,3 +24,4 @@ docs/handbuch/*.run.xml
 docs/handbuch/*.toc
 docs/handbuch/*-SAVE-ERROR
 notebooks/en/*.json
+tools/missions_horizons.json

@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "name": "Voyager 1 (1977): Jupiter, Saturn und hinaus in den interstellaren Raum",
+  "description": "Voyager 1 startete am 5. 9. 1977 mit einer Titan-IIIE-Centaur-Rakete – 16 Tage nach ihrer Schwestersonde, aber auf einer schnelleren Bahn. Sie flog am 5. 3. 1979 in 349 000 km Abstand an Jupiter vorbei und am 12. 11. 1980 an Saturn. Dort führte die Bahn dicht am Mond Titan vorbei, was die Sonde steil nach Norden aus der Ebene der Planetenbahnen lenkte. Am 25. 8. 2012 überquerte sie bei rund 121 AE als erstes menschengemachtes Objekt die Heliopause.\n\nBeobachten: Im Inspektor die Bahnenergie relativ zur Sonne verfolgen. Vor Jupiter ist sie negativ (−85 km²/s²: die Sonde wäre an die Sonne gebunden), danach positiv (+121 km²/s²) – Jupiter hat Voyager 1 aus dem Sonnensystem geschleudert. Saturn legt noch etwas zu (+142 km²/s²). Fokus auf Jupiter legen und den Vorbeiflug im Zeitraffer ansehen.\n\nModell: Anfangszustand (kurz nach dem Start, wenn die Oberstufen ausgebrannt sind) und Zielpunkte stammen aus der rekonstruierten Flugbahn von JPL Horizons. Drei Kurskorrekturen (zusammen 149 m/s) fassen die echten kleinen Manöver und die Grenzen des Modells zusammen, vor allem den fehlenden Titan. Wie die Navigation einer echten Sonde gleichen die Manöver kleine Abweichungen selbst aus; wer eines deutlich ändert, sieht, wie empfindlich die Bahn reagiert.\n\nFragen: Wie schnell ist Voyager 1 am Ende noch? Warum wird sie trotz positiver Bahnenergie immer langsamer?",
+  "translations": {
+    "en": {
+      "name": "Voyager 1 (1977): Jupiter, Saturn and on into interstellar space",
+      "description": "Voyager 1 was launched on 5 Sep 1977 on a Titan IIIE/Centaur rocket – 16 days after its twin, but on a faster trajectory. It flew past Jupiter on 5 Mar 1979 at a distance of 349,000 km and past Saturn on 12 Nov 1980. There its path led close to the moon Titan, which bent the probe steeply northward out of the plane of the planetary orbits. On 25 Aug 2012, at about 121 AU, it became the first human-made object to cross the heliopause.\n\nObserve: Follow the orbital energy relative to the Sun in the Inspector. Before Jupiter it is negative (−85 km²/s²: the probe would be bound to the Sun), afterward positive (+121 km²/s²) – Jupiter flung Voyager 1 out of the solar system. Saturn adds a little more (+142 km²/s²). Set the focus on Jupiter and watch the flyby at high speed.\n\nModel: The initial state (shortly after launch, once the upper stages have burned out) and the target points come from the reconstructed trajectory in JPL Horizons. Three course corrections (149 m/s in total) stand for the real small maneuvers and the limits of the model, above all the missing Titan. Like the navigation of a real probe, the maneuvers correct small deviations by themselves; change one noticeably and you will see how sensitive the trajectory is.\n\nQuestions: How fast is Voyager 1 at the end? Why does it keep slowing down even though its orbital energy is positive?"
+    },
+    "fr": {
+      "name": "Voyager 1 (1977) : Jupiter, Saturne et au-delà, vers l’espace interstellaire",
+      "description": "Voyager 1 a été lancée le 5 septembre 1977 par une fusée Titan IIIE-Centaur – 16 jours après sa jumelle, mais sur une trajectoire plus rapide. Elle a survolé Jupiter le 5 mars 1979 à 349 000 km et Saturne le 12 novembre 1980. Là, sa route passait près de la lune Titan, qui l’a déviée fortement vers le nord, hors du plan des orbites planétaires. Le 25 août 2012, à environ 121 UA, elle a été le premier objet fabriqué par l’homme à franchir l’héliopause.\n\nÀ observer : suivre dans l’inspecteur l’énergie orbitale par rapport au Soleil. Avant Jupiter, elle est négative (−85 km²/s² : la sonde serait liée au Soleil), ensuite positive (+121 km²/s²) – Jupiter a éjecté Voyager 1 du système solaire. Saturne ajoute encore un peu (+142 km²/s²). Centrer sur Jupiter et suivre le survol en accéléré.\n\nModèle : l’état initial (peu après le lancement, une fois les étages supérieurs éteints) et les points visés proviennent de la trajectoire reconstituée de JPL Horizons. Trois corrections de trajectoire (149 m/s au total) représentent les petites manœuvres réelles et les limites du modèle, surtout l’absence de Titan. Comme la navigation d’une vraie sonde, les manœuvres corrigent d’elles-mêmes les petits écarts ; si l’on en modifie une nettement, on voit à quel point la trajectoire est sensible.\n\nQuestions : quelle est encore la vitesse de Voyager 1 à la fin ? Pourquoi ralentit-elle toujours, alors que son énergie orbitale est positive ?"
+    }
+  },
+  "epoch": "1977-09-05T17:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "Voyager 1",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Earth",
+        "positionAu": [
+          0.0003482818200922777,
+          0.0007463735351187495,
+          5.343970124816312e-05
+        ],
+        "velocityAuPerDay": [
+          0.002151276795760745,
+          0.0056963312673568925,
+          0.0004305810204039092
+        ]
+      },
+      "dryMassKg": 722.0,
+      "fuelKg": 104.0,
+      "ispS": 220.0
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "1977-09-11T17:00:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.007902860955819907,
+        0.009126589827913752,
+        -0.0014283963570008008
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          1.00137886975209,
+          -0.1554793644595005,
+          0.0025451125383429557,
+          0.005046409661955107,
+          0.022335007198078682,
+          0.0004139441031377462
+        ],
+        "gain": [
+          [
+            -20.094428142734028,
+            2.3360327366680766,
+            -0.07545514593604272,
+            -381.06327700917046,
+            -1688.684328364913,
+            -31.35270139049785
+          ],
+          [
+            -14.080571639816142,
+            -17.436254320433253,
+            -0.38591836684774317,
+            -1689.248513012855,
+            381.68967833110963,
+            -2.2243577678908495
+          ],
+          [
+            -0.24132257969924184,
+            -0.7755733171350998,
+            44.182898100496274,
+            9.06238264424625,
+            30.034968781057433,
+            -1731.4921717866089
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1979-03-28T12:05:09Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.0707294921734958,
+        0.016212025326811316,
+        -0.005219591111451772
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -3.5171356783095984,
+          4.052106889348847,
+          0.06949675647004243,
+          -0.012106919556030089,
+          -0.0063681900706920825,
+          0.0005971711793169944
+        ],
+        "gain": [
+          [
+            5.222979810098206,
+            1.2499316213808167,
+            -0.3315929996354837,
+            1531.0764942406736,
+            807.1090302107295,
+            -74.89256190377817
+          ],
+          [
+            2.2509526880002033,
+            -1.4402237916864569,
+            -0.0868875007367408,
+            808.4288735045307,
+            -1536.8477210680776,
+            -5.11263515497028
+          ],
+          [
+            0.055511172108411826,
+            0.008814716746994508,
+            -1.0640574592684824,
+            -69.34071518903149,
+            -30.397629093321374,
+            -1734.8409678760297
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1980-12-15T23:46:26Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.06239634072519842,
+        -0.01465014970460782,
+        0.007504021896575486
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -9.624813734457693,
+          -0.6852868859062061,
+          0.6171029792122119,
+          -0.0035968754100218253,
+          -0.009650279591161385,
+          0.0070023282647972045
+        ],
+        "gain": [
+          [
+            0.5217574738337082,
+            0.16544477007125344,
+            -0.24461791249435186,
+            501.2060541790913,
+            1341.7483622632178,
+            -972.8558128752043
+          ],
+          [
+            0.3001253176463317,
+            0.27169205571177363,
+            -0.21913757490629399,
+            1652.7734348765205,
+            -414.68597762254285,
+            277.4769081626635
+          ],
+          [
+            0.04619940706183199,
+            0.21071247650920705,
+            0.14290065345142977,
+            -17.919294983615096,
+            -1009.7732140143045,
+            -1400.8265901261398
+          ]
+        ]
+      }
+    }
+  ],
+  "view": {
+    "distanceMode": "komprimiert",
+    "forecastBody": "probe",
+    "focus": "Sun",
+    "daysPerSecond": 30.0,
+    "forecastDays": 1500
+  }
+}

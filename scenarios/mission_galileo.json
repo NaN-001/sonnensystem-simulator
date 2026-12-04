@@ -1,0 +1,584 @@
+{
+  "version": 1,
+  "name": "Galileo (1989–1996): über Venus und zweimal die Erde zum Jupiter",
+  "description": "Galileo startete am 18. 10. 1989 mit dem Space Shuttle Atlantis und einer Oberstufe (IUS). Für den direkten Weg zum Jupiter reichte sie nicht; deshalb holte sich die Sonde Schwung bei der Venus (10. 2. 1990) und zweimal bei der Erde (8. 12. 1990 und 8. 12. 1992). Unterwegs flog sie als erste Raumsonde an Asteroiden vorbei: Gaspra (29. 10. 1991) und Ida (28. 8. 1993), bei dem sie den kleinen Mond Dactyl entdeckte. Im Juli 1994 beobachtete sie die Einschläge des Kometen Shoemaker-Levy 9 auf Jupiter, am 7. 12. 1995 schwenkte sie in eine Umlaufbahn um ihn ein.\n\nBeobachten: Die Bahnenergie relativ zur Sonne steigt bei jedem Vorbeiflug: −533 → −447 (Venus) → −280 (Erde) → −141 km²/s² (Erde). Erst danach reicht der sonnenfernste Punkt bis zur Jupiterbahn. Am Jupiter mit Fokus auf Jupiter: das Bremsmanöver im jupiternächsten Punkt (in der Simulation 753 m/s) und am 14. 3. 1996 das Anheben des jupiternächsten Punkts (378 m/s; laut Horizons-Bahn real 377 m/s).\n\nModell: Anfangszustand (kurz nach dem Start, wenn die Oberstufen ausgebrannt sind) und Zielpunkte stammen aus der rekonstruierten Flugbahn von JPL Horizons. Die Manöver im Zeitstrahl sind echte große Bahnmanöver und Kurskorrekturen, die die vielen kleinen echten Korrekturen und die Grenzen des Modells zusammenfassen. Die Asteroiden fliegen etwas weiter vorbei (Gaspra 1 900 km statt 1 600 km, Ida 2 700 km statt 2 400 km), weil ihre Bahnen nur ungefähr bekannt sind. Beim Einschwenken fehlt der Mond Io, an dem Galileo kurz vorher vorbeiflog und der mitbremste. Das Szenario reicht bis zum ersten Ganymed-Vorbeiflug am 27. 6. 1996; danach bestimmen die Monde den Kurs. Wie die Navigation einer echten Sonde gleichen die Manöver kleine Abweichungen selbst aus; wer eines deutlich ändert, sieht, wie empfindlich die Bahn reagiert.\n\nFragen: Wie viel Treibstoff hätte die Energie aus den drei Vorbeiflügen gekostet? Warum bremst die Sonde im jupiternächsten Punkt und nicht weiter draußen?",
+  "translations": {
+    "en": {
+      "name": "Galileo (1989–1996): via Venus and Earth twice to Jupiter",
+      "description": "Galileo was launched on 18 Oct 1989 aboard the Space Shuttle Atlantis with an upper stage (IUS). That stage was too weak for the direct route to Jupiter, so the probe gained momentum at Venus (10 Feb 1990) and twice at Earth (8 Dec 1990 and 8 Dec 1992). On the way it became the first spacecraft to fly past asteroids: Gaspra (29 Oct 1991) and Ida (28 Aug 1993), where it discovered the small moon Dactyl. In July 1994 it observed the impacts of comet Shoemaker–Levy 9 on Jupiter, and on 7 Dec 1995 it entered orbit around the planet.\n\nObserve: The orbital energy relative to the Sun rises with every flyby: −533 → −447 (Venus) → −280 (Earth) → −141 km²/s² (Earth). Only then does the point farthest from the Sun reach Jupiter's orbit. At Jupiter, with the focus on Jupiter: the braking maneuver at the point closest to Jupiter (753 m/s in the simulation) and, on 14 Mar 1996, the raising of the point closest to Jupiter (378 m/s; according to the Horizons trajectory 377 m/s in reality).\n\nModel: The initial state (shortly after launch, once the upper stages have burned out) and the target points come from the reconstructed trajectory in JPL Horizons. The maneuvers on the timeline are real major orbital maneuvers plus course corrections that stand for the many small real corrections and the limits of the model. The asteroids pass a little farther away (Gaspra 1,900 km instead of 1,600 km, Ida 2,700 km instead of 2,400 km) because their orbits are known only approximately. The orbit insertion lacks the moon Io, which Galileo passed shortly before and which helped to brake it. The scenario runs until the first Ganymede flyby on 27 Jun 1996; after that the moons determine the course. Like the navigation of a real probe, the maneuvers correct small deviations by themselves; change one noticeably and you will see how sensitive the trajectory is.\n\nQuestions: How much propellant would the energy from the three flybys have cost? Why does the probe brake at the point closest to Jupiter rather than farther out?"
+    },
+    "fr": {
+      "name": "Galileo (1989–1996) : par Vénus et deux fois la Terre jusqu’à Jupiter",
+      "description": "Galileo a été lancée le 18 octobre 1989 à bord de la navette spatiale Atlantis avec un étage supérieur (IUS). Celui-ci ne suffisait pas pour la route directe vers Jupiter ; la sonde a donc pris de l’élan auprès de Vénus (10 février 1990) et deux fois auprès de la Terre (8 décembre 1990 et 8 décembre 1992). En chemin, elle a été la première sonde à survoler des astéroïdes : Gaspra (29 octobre 1991) et Ida (28 août 1993), autour duquel elle a découvert la petite lune Dactyle. En juillet 1994, elle a observé les impacts de la comète Shoemaker-Levy 9 sur Jupiter, puis s’est placée en orbite autour de la planète le 7 décembre 1995.\n\nÀ observer : l’énergie orbitale par rapport au Soleil augmente à chaque survol : −533 → −447 (Vénus) → −280 (Terre) → −141 km²/s² (Terre). Ce n’est qu’ensuite que le point le plus éloigné du Soleil atteint l’orbite de Jupiter. À Jupiter, centré sur la planète : la manœuvre de freinage au point le plus proche de Jupiter (753 m/s dans la simulation) et, le 14 mars 1996, le relèvement de ce point (378 m/s ; d’après la trajectoire Horizons, 377 m/s en réalité).\n\nModèle : l’état initial (peu après le lancement, une fois les étages supérieurs éteints) et les points visés proviennent de la trajectoire reconstituée de JPL Horizons. Les manœuvres de la frise chronologique sont de vraies grandes manœuvres orbitales et des corrections de trajectoire qui représentent les nombreuses petites corrections réelles et les limites du modèle. Les astéroïdes passent un peu plus loin (Gaspra à 1 900 km au lieu de 1 600 km, Ida à 2 700 km au lieu de 2 400 km), car leurs orbites ne sont connues qu’approximativement. Lors de la mise en orbite, il manque la lune Io, que Galileo venait de survoler et qui a contribué au freinage. Le scénario s’étend jusqu’au premier survol de Ganymède le 27 juin 1996 ; ensuite, ce sont les lunes qui déterminent la trajectoire. Comme la navigation d’une vraie sonde, les manœuvres corrigent d’elles-mêmes les petits écarts ; si l’on en modifie une nettement, on voit à quel point la trajectoire est sensible.\n\nQuestions : combien de carburant aurait coûté l’énergie gagnée lors des trois survols ? Pourquoi la sonde freine-t-elle au point le plus proche de Jupiter et non plus loin ?"
+    }
+  },
+  "epoch": "1989-10-19T04:30:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "probe",
+      "name": "Galileo",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "stateVector",
+        "center": "Earth",
+        "positionAu": [
+          0.00024793499207409475,
+          -0.00038199672656019645,
+          0.00036812414349529296
+        ],
+        "velocityAuPerDay": [
+          0.0016312420244297635,
+          -0.00180657839859605,
+          0.0015043102582974403
+        ]
+      },
+      "dryMassKg": 1298.0,
+      "fuelKg": 925.0,
+      "ispS": 312.0
+    },
+    {
+      "id": "gaspra",
+      "name": "(951) Gaspra",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 6.1,
+      "init": {
+        "type": "stateVector",
+        "center": "Sun",
+        "positionAu": [
+          -0.3511074782336199,
+          2.032547775009364,
+          -0.06558826344016129
+        ],
+        "velocityAuPerDay": [
+          -0.012335523864459175,
+          -0.00013757645395372028,
+          -0.0008444835856685394
+        ]
+      }
+    },
+    {
+      "id": "ida",
+      "name": "(243) Ida",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 15.7,
+      "init": {
+        "type": "stateVector",
+        "center": "Sun",
+        "positionAu": [
+          0.5319681240989523,
+          -2.9224069913444684,
+          -0.04140192036786713
+        ],
+        "velocityAuPerDay": [
+          0.009596973781189132,
+          0.0019296545930885109,
+          0.00014172898177347278
+        ]
+      }
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "probe",
+      "time": "1989-11-08T04:30:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.0024624523631404877,
+        -0.014141528467078128,
+        -0.004418615642092329
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          0.7166360480775671,
+          0.6828320275322464,
+          0.023524070392089508,
+          -0.011349352515918544,
+          0.010588583651343434,
+          0.001094744384438218
+        ],
+        "gain": [
+          [
+            -5.259617169408046,
+            -12.695302711669175,
+            -0.10586700390973254,
+            1263.6601810925551,
+            -1185.8429752798927,
+            -121.97704238134519
+          ],
+          [
+            -16.046740632421148,
+            -36.017933209777055,
+            -2.1499909588482815,
+            -1184.17369309225,
+            -1259.6769094129636,
+            -48.296514832233925
+          ],
+          [
+            -0.22089142116676702,
+            -0.3221189780996533,
+            9.402997926697834,
+            -55.178416466989475,
+            111.805242118581,
+            -1726.4578735562009
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1990-03-05T05:58:59Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.025406249515682208,
+        0.07252687127039978,
+        0.005671201303366299
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.66637997764413,
+          -0.22428174114683078,
+          0.03517969105676717,
+          0.006071658299647962,
+          -0.022468203952803682,
+          -0.0006591483896719252
+        ],
+        "gain": [
+          [
+            13.21610493256629,
+            5.216356991466898,
+            -1.0937861615611588,
+            -289.53582340993717,
+            -626.6562927483815,
+            24.032075396450608
+          ],
+          [
+            333.5611673122627,
+            137.94497961353787,
+            -11.894143187400351,
+            -481.55642575110153,
+            30366.32320858468,
+            241.34698396122533
+          ],
+          [
+            -130.6814727143179,
+            -35.72392088575195,
+            -27.109078072774388,
+            679.6639164405426,
+            -10838.243884524854,
+            -1848.8586117277257
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1991-01-10T20:35:14Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.02236681481159708,
+        0.004997214431413715,
+        0.013037216292819093
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.4399011560267346,
+          0.7891982881164868,
+          -0.04834383398692911,
+          -0.01878374588093512,
+          -0.010620204024078912,
+          -0.0012521145430743653
+        ],
+        "gain": [
+          [
+            12.69000579500304,
+            -22.048864297132475,
+            1.3381493332429888,
+            1504.5386788294047,
+            850.9582143098895,
+            100.89122400315753
+          ],
+          [
+            28.894439181469103,
+            0.4783922720687996,
+            2.213551541837774,
+            846.763226924746,
+            -1508.6062125401822,
+            92.86592607656605
+          ],
+          [
+            -11.17022250453945,
+            2.674614116597873,
+            145.63089163007172,
+            133.0210893986376,
+            -31.649638622265666,
+            -1727.087919456741
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1991-11-28T22:37:09Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.004056461331811207,
+        -0.01720513081767012,
+        0.019939340480210534
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          0.7720244640111409,
+          -2.1078845164777245,
+          0.09822629884888673,
+          0.008522903462820128,
+          0.001998695148862822,
+          0.0006167569492564544
+        ],
+        "gain": [
+          [
+            0.621724982251901,
+            0.6296665281923082,
+            0.035129742981087515,
+            -2573.0998849914095,
+            -1242.093174568969,
+            -58.02985265783804
+          ],
+          [
+            -11.215704187589523,
+            12.013116791127812,
+            -1.0955277856646815,
+            604.3905752053374,
+            2636.9056196471124,
+            -130.1066420041949
+          ],
+          [
+            5.385723296830055,
+            -9.582856515763117,
+            11.718515623815495,
+            -1640.5280826167857,
+            -1681.5559276059555,
+            -1602.591647068175
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1993-01-10T15:10:34Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.019053782026462202,
+        -0.011483794273369171,
+        0.0013253029703662047
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.5043781518078837,
+          0.9342841691403442,
+          -0.01871190443078255,
+          -0.02086779103331415,
+          -0.005246086286681877,
+          -0.0005085007056733864
+        ],
+        "gain": [
+          [
+            11.1766065484192,
+            -13.73623672770629,
+            0.37295520581861513,
+            1678.8664661897888,
+            421.5114998930859,
+            40.975071736939874
+          ],
+          [
+            19.10233237062706,
+            -10.199326752875743,
+            0.5576238714810423,
+            421.4168053669157,
+            -1678.345199472944,
+            21.051274299995814
+          ],
+          [
+            -0.29235308678317806,
+            0.06817945784944687,
+            11.274066068927388,
+            44.790631021179266,
+            -10.470017567954981,
+            -1730.0958938022197
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1993-09-27T16:53:17Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.03399475427482708,
+        -0.01745775365704128,
+        -0.0018908588326719108
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -2.5220780325598917,
+          -1.8927097764706022,
+          -0.053681929217841914,
+          -0.001085759659374095,
+          -0.009589038078245501,
+          3.05666674138999e-05
+        ],
+        "gain": [
+          [
+            2.974115128599735,
+            3.734678030211175,
+            0.05526197934086645,
+            196.60781950839853,
+            1720.2499718143881,
+            -5.632373625769044
+          ],
+          [
+            2.6951481221709668,
+            2.247152225377337,
+            0.0468238645715673,
+            1723.3743160110857,
+            -194.98976247317364,
+            45.971423321885396
+          ],
+          [
+            0.017668804056480348,
+            -0.004330642388210503,
+            -0.36743949921089464,
+            44.922195213491854,
+            -10.620524567039576,
+            -1736.0726873407853
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1995-07-27T07:03:14Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.0282411799650678,
+        -0.055161770797168136,
+        -0.00013912738833084042
+      ],
+      "center": "Sun",
+      "guidance": {
+        "stateAu": [
+          -0.8865443015494823,
+          -5.2106472540003965,
+          0.01088684655681967,
+          0.003935554280394704,
+          -0.00110997374511995,
+          0.00012309890726186108
+        ],
+        "gain": [
+          [
+            -13.861318384248142,
+            3.519185519360794,
+            -0.15721092235260595,
+            -1662.0266987204698,
+            482.7652521912382,
+            -52.11973977840121
+          ],
+          [
+            3.7397272005493933,
+            11.87370530293314,
+            -0.02389133971307677,
+            468.0644513805562,
+            1659.8180267438509,
+            1.9733679730293359
+          ],
+          [
+            0.6245529965324973,
+            -0.1107204794587774,
+            -11.877428536907118,
+            50.520771038094075,
+            -12.200550507446392,
+            -1725.2103864202645
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1995-12-07T21:49:58Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.7348690884831391,
+        0.030808909149909986,
+        -0.15915659696430853
+      ],
+      "center": "Jupiter",
+      "guidance": {
+        "stateAu": [
+          -0.0016660834521325385,
+          0.0009799019637757311,
+          0.000173167877150774,
+          -0.008803769334291302,
+          -0.01496877413133481,
+          5.218651399425072e-06
+        ],
+        "gain": [
+          [
+            6491.830442005465,
+            -3791.961484914876,
+            -513.1054595197847,
+            875.5501585988405,
+            1493.7695263808143,
+            -9.493156033190813
+          ],
+          [
+            5853.024601423666,
+            5297.432375548524,
+            -255.11572156034626,
+            1450.1569888218025,
+            -852.95046151986,
+            -150.7189716906142
+          ],
+          [
+            2150.5493319448406,
+            -1440.0040361636152,
+            29297.563609708388,
+            -130.17823922680824,
+            75.97670536660104,
+            -1682.4014319183634
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1995-12-12T21:49:58Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.03257753660249449,
+        0.016491580366645917,
+        -0.015562202842769917
+      ],
+      "center": "Jupiter",
+      "guidance": {
+        "stateAu": [
+          0.015063470571579751,
+          -0.023884466859612097,
+          -0.002314687949941118,
+          0.0029991763909053993,
+          -0.0025818938189343067,
+          -0.0003524839378537918
+        ],
+        "gain": [
+          [
+            -83.06979581660691,
+            128.50500347997172,
+            12.818423957656258,
+            -1310.02364409264,
+            1122.2249401664358,
+            149.75452129277286
+          ],
+          [
+            -84.7189511735327,
+            -32.32876790860408,
+            2.81143025456995,
+            1123.9143287355816,
+            1306.353838280315,
+            -5.831423586757553
+          ],
+          [
+            6.760802695508525,
+            -4.539472679031945,
+            88.3764759514139,
+            -127.03580063278284,
+            84.9045615450905,
+            -1702.8213869763708
+          ]
+        ]
+      }
+    },
+    {
+      "body": "probe",
+      "time": "1996-03-14T19:28:18Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        0.3760708185179866,
+        -0.03421940905482886,
+        -0.01527432811072794
+      ],
+      "center": "Jupiter",
+      "guidance": {
+        "stateAu": [
+          0.10961031012248534,
+          -0.06756089935193899,
+          -0.011933451793561228,
+          0.0001384089125771714,
+          0.0001832595557062516,
+          -1.465509978023136e-06
+        ],
+        "gain": [
+          [
+            -7.516259661563548,
+            2.4318891211155096,
+            0.8396233931871986,
+            -1165.642726518256,
+            -1288.214609055406,
+            -41.38424529506011
+          ],
+          [
+            -28.228681565986108,
+            11.938900298068155,
+            2.7408026682257556,
+            -2675.97531182725,
+            2022.74100142451,
+            316.51452955150154
+          ],
+          [
+            0.4747522117338473,
+            -0.15755060498312431,
+            4.436467511053426,
+            -261.6476245911702,
+            170.60766698989224,
+            -3368.631649300014
+          ]
+        ]
+      }
+    }
+  ],
+  "view": {
+    "distanceMode": "komprimiert",
+    "forecastBody": "probe",
+    "focus": "Sun",
+    "daysPerSecond": 10.0,
+    "forecastDays": 400
+  }
+}
