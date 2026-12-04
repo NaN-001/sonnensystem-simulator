@@ -8,6 +8,7 @@ import numpy as np
 from .i18n import num, tr
 
 DISTANCE_MODES = ("komprimiert", "logarithmisch", "linear")
+DISTANCE_LABELS = ("Komprimiert", "Logarithmisch", "Linear")    # Anzeige, mit tr() übersetzt
 
 COMPRESS_EXPONENT = 0.4     # r ↦ r^0.4: Mond bei der Erde und Neptun gleichzeitig erkennbar
 LOG_R0 = 0.01               # AE; r ↦ log10(1 + r / r0)

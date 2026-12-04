@@ -24,7 +24,7 @@ from nbody_core.simulation import FIXED_STEP
 from .controller import DEFAULT_RATE_INDEX, RATE_PRESETS, SimulationController
 
 from .choices import INTEGRATOR_CHOICES, STEP_CHOICES
-from .geometry import DISTANCE_MODES, natural_center
+from .geometry import DISTANCE_LABELS, DISTANCE_MODES, natural_center
 from .smallbodies import GROUPS
 from .scene import SceneView, display_name
 from . import custom_bodies as cb
@@ -223,7 +223,7 @@ class MainWindow(QMainWindow):
         dform = QFormLayout()                       # → Reiter „Darstellung“
         self._dform = dform
         self.mode_combo = QComboBox()
-        self.mode_combo.addItems([m.capitalize() for m in DISTANCE_MODES])
+        self.mode_combo.addItems([tr(label) for label in DISTANCE_LABELS])
         self.mode_combo.currentIndexChanged.connect(self._mode_changed)
         self.mode_combo.setToolTip(tr("Komprimiert: r^0,4 · Logarithmisch: log(1 + r/0,01 AE) · "
                                    "Linear: maßstabsgetreu"))

@@ -33,6 +33,7 @@ def constant_texts() -> list[str]:
     from sonnensystem_app import custom_bodies as cb
     from sonnensystem_app.choices import INTEGRATOR_CHOICES, STEP_CHOICES
     from sonnensystem_app.controller import RATE_PRESETS
+    from sonnensystem_app.geometry import DISTANCE_LABELS
     from sonnensystem_app.main_window import KIND_LABELS
     from sonnensystem_app.scene import GERMAN
     from sonnensystem_app.smallbodies import GROUPS
@@ -44,6 +45,7 @@ def constant_texts() -> list[str]:
     out += [t for p in cb.PRESETS for t in (p.label, p.tip)]
     out += [label for label, _c, _col in GROUPS.values()]
     out += list(GERMAN.values())
+    out += list(DISTANCE_LABELS)
     return out
 
 

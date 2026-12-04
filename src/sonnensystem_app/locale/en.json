@@ -459,5 +459,8 @@
  "Titania": "Titania",
  "Oberon": "Oberon",
  "Triton": "Triton",
- "Charon": "Charon"
+ "Charon": "Charon",
+ "Komprimiert": "Compressed",
+ "Logarithmisch": "Logarithmic",
+ "Linear": "Linear"
 }

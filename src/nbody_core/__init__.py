@@ -13,4 +13,4 @@ __all__ = [
     "CustomBody", "Maneuver", "Scenario", "ScenarioError", "load_scenario", "save_scenario",
     "CollisionError", "SolarSystemSimulation", "example", "examples",
 ]
-__version__ = "0.5.2"
+__version__ = "0.5.3"
