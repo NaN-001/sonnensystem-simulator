@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbody-core"
-version = "0.9.2"
+version = "0.9.3"
 description = "Physik-Kern eines interaktiven N-Körper-Simulators für das Sonnensystem"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
@@ -36,6 +36,10 @@ packages = ["nbody_core", "nbody_core.data", "nbody_core.data.integrators", "nbo
 "nbody_core.data.textures.moons" = ["*.jpg"]
 "nbody_core.scenarios" = ["*.json"]
 "sonnensystem_app" = ["locale/*.json", "fonts/*.ttf", "fonts/*.txt"]
+
+[tool.setuptools.exclude-package-data]
+# Wheel (Notebooks/JupyterHub) ohne die große Sternkarte; die App nimmt dann die 8k-Karte
+"nbody_core.data.textures" = ["stars_16k.jpg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

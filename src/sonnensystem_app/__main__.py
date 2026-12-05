@@ -100,12 +100,14 @@ def _selftest(app: SonnensystemApp, win, png: str) -> None:
         except Exception:
             renderer = "?"
         win.grab().save(png)
+        sky_map = getattr(win.scene, "_sky_map", None)
+        sky = f"{sky_map[1]} px (Grenze {win.scene._max_texture})" if sky_map else "aus"
         print(f"selftest: {'ok' if ok else 'FEHLER'} · {snap.date if snap else '–'} · "
               f"{len(snap.names) if snap else 0} Körper · {textures} Texturen · "
               f"ΔE/E {snap.energy_error if snap else float('nan'):.1e} · Vergleich {'ja' if cv else 'nein'} · "
               f"Vorhersage {'ja' if getattr(win, '_forecast', None) is not None else 'nein'} · "
               f"Zusatzkräfte {'C' if _library() is not None else 'NumPy'} · "
-              f"{waited:.0f} s · OpenGL {renderer} · Bild {png}", flush=True)
+              f"Sternkarte {sky} · {waited:.0f} s · OpenGL {renderer} · Bild {png}", flush=True)
 
     def start():
         try:

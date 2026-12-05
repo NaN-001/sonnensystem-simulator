@@ -86,6 +86,8 @@ RUN_COLORS = ("#e86a2a", "#4597e4")
 RUN_HUES = (0.056, 0.581)              # Farbton (HLS) für die Schattierungen
 RUN_LIGHTNESS = ((0.42, 0.70), (0.45, 0.74))
 REFERENCE_GRAY = "#c4c8cf"
+# Sternkarten, größte zuerst: 16k (Vollbild auf Retina noch scharf) braucht Texturen bis 16384 px
+SKY_MAPS = (("stars_16k.jpg", 16384), ("stars_8k.jpg", 8192))
 # Astronomische Symbole (Erde ♁, Uranus ⛢ – die astronomischen Varianten) für die Planeten und Pluto der Vergleichsläufe, in der
 # Farbe ihrer Bahn. Schrift: Teilmenge von DejaVu Sans (fonts/LICENSE_DEJAVU.txt) – die
 # Systemschriften von VTK enthalten diese Zeichen nicht.
@@ -217,6 +219,9 @@ class SceneView(QtInteractor):
         self.show_textures = True
         self._sky: vtkSkybox | None = None
         self._sky_base: np.ndarray | None = None
+        self._max_texture: int | None = None           # GL_MAX_TEXTURE_SIZE, beim ersten Bild abgefragt
+        self._sky_upgrade = False
+        self._sky_map: tuple[str, int] | None = None   # geladene Sternkarte (Datei, Breite)
         self.sky_brightness = 0.6
         # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
         self._small: dict[str, dict] = {}
@@ -418,14 +423,13 @@ class SceneView(QtInteractor):
                 self._sky.SetVisibility(False)
             return True
         if self._sky_base is None:
-            path = TEXTURE_DIR / "stars_8k.jpg"
-            if not path.exists():
+            img = self._load_sky_map()
+            if img is None:
                 return False
-            from PIL import Image
-            Image.MAX_IMAGE_PIXELS = None
-            self._sky_base = np.asarray(Image.open(path).convert("RGB"))
-        img = self._sky_base if self.sky_brightness >= 0.999 else \
-            (self._sky_base.astype(np.float32) * self.sky_brightness).astype(np.uint8)
+            self._sky_base = img
+        img = self._sky_base
+        if self.sky_brightness < 0.999:                  # Nachschlagetabelle: keine Gleitkommakopie (16k: 1,6 GB)
+            img = (np.arange(256) * self.sky_brightness).astype(np.uint8)[img]
         tex = pv.Texture(img)
         tex.interpolate = True
         tex.mipmap = True
@@ -437,6 +441,25 @@ class SceneView(QtInteractor):
         self._sky.SetTexture(tex)
         self._sky.SetVisibility(True)
         return True
+
+    def _load_sky_map(self) -> np.ndarray | None:
+        """Größte Sternkarte, die die Grafik als Textur annimmt (``SKY_MAPS``); bei kleinerer Grenze
+        (z. B. Raspberry Pi 4: 4096) die 8k-Karte verkleinert. Ist die Grenze noch unbekannt (vor dem
+        ersten Bild), erst die 8k-Karte – ``_sync_sky_camera`` lädt dann die größere nach."""
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        limit = self._max_texture
+        maps = [(TEXTURE_DIR / f, w) for f, w in SKY_MAPS if (TEXTURE_DIR / f).exists()]
+        if not maps:
+            return None
+        fits = [(path, w) for path, w in maps if limit is not None and w <= limit]
+        path, width = fits[0] if fits else maps[-1]           # maps: größte zuerst
+        self._sky_upgrade = limit is None and maps[0][1] > width
+        im = Image.open(path).convert("RGB")
+        if limit is not None and width > limit:
+            im = im.resize((limit, limit // 2), Image.LANCZOS)
+        self._sky_map = (path.name, im.width)
+        return np.asarray(im)
 
     def _sky_layer(self):
         """Eigene Hintergrundebene für den Sternhimmel.
@@ -462,6 +485,15 @@ class SceneView(QtInteractor):
         return self._sky_renderer
 
     def _sync_sky_camera(self, *_args) -> None:
+        if self._max_texture is None:                    # hier ist der OpenGL-Kontext aktiv
+            from vtkmodules.vtkRenderingOpenGL2 import vtkTextureObject
+            size = vtkTextureObject.GetMaximumTextureSize(self.ren_win)
+            if size > 0:
+                self._max_texture = size
+                if self._sky_upgrade:
+                    from PySide6.QtCore import QTimer
+                    self._sky_base = None
+                    QTimer.singleShot(0, lambda: self.set_sky(self._sky is not None and bool(self._sky.GetVisibility())))
         main = self.renderer.GetActiveCamera()
         cam = self._sky_renderer.GetActiveCamera()
         d = np.subtract(main.GetFocalPoint(), main.GetPosition())

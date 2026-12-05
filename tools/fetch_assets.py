@@ -1,7 +1,7 @@
 """Lädt Texturen, Sternkarte und Kleinkörper-Bahnelemente und bereitet sie für die App auf.
 
 Ergebnis (im Projekt, damit die App offline läuft):
-  data/textures/<körper>.jpg, saturn_ring_alpha.png, stars_8k.jpg, moons/<mond>.jpg
+  data/textures/<körper>.jpg, saturn_ring_alpha.png, stars_8k.jpg, stars_16k.jpg, moons/<mond>.jpg
   data/textures/SOURCES.json   Herkunft, Urheber, Lizenz je Datei (für das Fenster „Bildquellen“)
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
@@ -77,8 +77,9 @@ MOON_TEXTURES = {
 }
 # Voyager 2 sah bei Uranus und Neptun nur die Südhalbkugeln: schwarze, nie fotografierte Flächen
 MOON_GAPS = {"Miranda", "Ariel", "Umbriel", "Titania", "Oberon", "Triton"}
-STARS_URL = "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
-STARS = ("stars_8k.jpg", "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 "
+# Sternkarte in zwei Größen: 16k für Grafik mit Texturen bis 16384 px (Mac, PC), 8k als Rückfall (scene.set_sky)
+STARS_URL = "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_{size}.exr"
+STARS = ("stars_{size}.jpg", "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 "
          "(Gaia DR2: ESA/Gaia/DPAC; Hipparcos-2, Tycho-2)", "gemeinfrei (NASA), Gaia-Daten: CC BY-SA 3.0 IGO",
          "https://svs.gsfc.nasa.gov/4851")
 SBDB = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
@@ -213,17 +214,29 @@ def fetch_moon_textures() -> None:
     _write_sources(src)
 
 
-def fetch_stars(exposure: float = 2.5, saturation: float = 3.0) -> None:
-    """8K-Sternkarte (OpenEXR, linear, Halbgenauigkeit) → sRGB-JPG mit Belichtung ``exposure`` und
-    um ``saturation`` verstärkten Sternfarben (siehe ``skymap.enhance_colors``)."""
+# Aufbereitung je Kartengröße: (Belichtung, Farbverstärkung, Weichzeichnung der Lichthöfe in Pixeln).
+# 16k abgestimmt auf das Aussehen der 8k-Karte (gemessen auf 8k gemittelt): Die 16k-EXR hat linear
+# 0,43-mal so viel Licht je Fläche → Belichtung ×2,3; ihre Sterne sind schärfer, die farbigen Lichthöfe
+# verwischen bei der Umrechnung weniger mit dem weißen Kern → Farbverstärkung 1,5 statt 3 (mittlere
+# Farbabweichung heller Sterne dann 8 von 255, Helligkeitsperzentile 90/99 % gleich).
+STAR_SETTINGS = {"8k": (2.5, 3.0, 2.5), "16k": (5.75, 1.5, 5.0)}
+
+
+def fetch_stars(size: str = "8k", exr: Path | None = None) -> None:
+    """Sternkarte ``size`` (8k/16k; OpenEXR, linear, Halbgenauigkeit) → sRGB-JPG mit Belichtung und
+    verstärkten Sternfarben nach ``STAR_SETTINGS`` (siehe ``skymap.enhance_colors``).
+    ``exr``: schon heruntergeladene Datei statt Download."""
+    url, name = STARS_URL.format(size=size), STARS[0].format(size=size)
+    exposure, saturation, core_sigma = STAR_SETTINGS[size]
     import OpenEXR
     from PIL import Image
 
     TEX.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "stars.exr"
-        print(f"Sternkarte ← {STARS_URL} (≈ 125 MB)")
-        path.write_bytes(_get(STARS_URL, timeout=1800))
+        path = Path(exr) if exr else Path(tmp) / "stars.exr"
+        if not exr:
+            print(f"Sternkarte ← {url} (8k ≈ 125 MB, 16k ≈ 445 MB)")
+            path.write_bytes(_get(url, timeout=3600))
         with OpenEXR.File(str(path)) as f:
             ch = f.channels()
             if "RGB" in ch:
@@ -238,12 +251,12 @@ def fetch_stars(exposure: float = 2.5, saturation: float = 3.0) -> None:
 
     print("  Umrechnung RA/Dec → Ekliptik (vtkSkybox) …")
     sky = to_skybox((srgb * 255 + 0.5).astype(np.uint8))
-    img = Image.fromarray(enhance_colors(sky, saturation=saturation), "RGB")
-    out = TEX / STARS[0]
+    img = Image.fromarray(enhance_colors(sky, saturation=saturation, core_sigma=core_sigma), "RGB")
+    out = TEX / name
     img.save(out, quality=90, subsampling=0)                     # 4:4:4 – sonst verwischen Sternfarben
     src = _sources()
-    src[STARS[0]] = {"credit": STARS[1], "license": STARS[2], "info": STARS[3], "download": STARS_URL,
-                     "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB, Sternfarben ×{saturation}; aus der Plattkarte in ICRF/J2000 "
+    src[name] = {"credit": STARS[1], "license": STARS[2], "info": STARS[3], "download": url,
+                     "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB, Sternfarben ×{saturation}, Lichthöfe {core_sigma} px; aus der Plattkarte in ICRF/J2000 "
                                                      "ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"}
     _write_sources(src)
     print(f"  {img.size[0]}×{img.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
@@ -518,7 +531,8 @@ def main() -> int:
     if args.only in (None, "comets"):
         fetch_comets()
     if args.only in (None, "stars"):
-        fetch_stars()
+        fetch_stars("8k")
+        fetch_stars("16k")
     return 0
 
 

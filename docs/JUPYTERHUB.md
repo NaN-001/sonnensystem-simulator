@@ -29,13 +29,13 @@ die Beispielszenarien. Es braucht **keinen Internetzugang zur Laufzeit**.
 ## 1  Paket besorgen (Lehrende)
 
 Am einfachsten gibt man dem Hub eine einzelne Paketdatei („Wheel“). Sie liegt fertig bei jedem Release:
-<https://github.com/NaN-001/sonnensystem-simulator/releases/latest> → `nbody_core-0.9.2-py3-none-any.whl`. Oder selbst bauen:
+<https://github.com/NaN-001/sonnensystem-simulator/releases/latest> → `nbody_core-0.9.3-py3-none-any.whl`. Oder selbst bauen:
 
 ```bash
 cd Sonnensystem
-git checkout v0.9.2                     # oder main für den neuesten Stand
+git checkout v0.9.3                     # oder main für den neuesten Stand
 .venv/bin/python -m pip wheel . --no-deps -w dist
-# → dist/nbody_core-0.9.2-py3-none-any.whl  (reines Python, läuft auf jeder Plattform)
+# → dist/nbody_core-0.9.3-py3-none-any.whl  (reines Python, läuft auf jeder Plattform)
 ```
 
 Diese Datei geht an den Hub-Betrieb (Abschnitt 2 a) oder wird selbst hochgeladen (Abschnitt 2 b).
@@ -46,21 +46,21 @@ In die Python-Umgebung, die der Hub für die Notebook-Kernel verwendet, z. B. im
 Nutzer-Images oder in der zentralen Conda-Umgebung:
 
 ```bash
-pip install nbody_core-0.9.2-py3-none-any.whl matplotlib
+pip install nbody_core-0.9.3-py3-none-any.whl matplotlib
 ```
 
 Für ein Dockerfile auf Basis der Jupyter-Docker-Stacks:
 
 ```dockerfile
-COPY nbody_core-0.9.2-py3-none-any.whl /tmp/
-RUN pip install --no-cache-dir /tmp/nbody_core-0.9.2-py3-none-any.whl && rm /tmp/*.whl
+COPY nbody_core-0.9.3-py3-none-any.whl /tmp/
+RUN pip install --no-cache-dir /tmp/nbody_core-0.9.3-py3-none-any.whl && rm /tmp/*.whl
 ```
 
 Ohne Datei direkt aus dem öffentlichen Repository (braucht beim Bauen Internetzugang):
 
 ```bash
-pip install "nbody-core @ git+https://github.com/NaN-001/sonnensystem-simulator@v0.9.2"
-pip install https://github.com/NaN-001/sonnensystem-simulator/releases/download/v0.9.2/nbody_core-0.9.2-py3-none-any.whl
+pip install "nbody-core @ git+https://github.com/NaN-001/sonnensystem-simulator@v0.9.3"
+pip install https://github.com/NaN-001/sonnensystem-simulator/releases/download/v0.9.3/nbody_core-0.9.3-py3-none-any.whl
 ```
 
 ## 2 b  Installation ins eigene Konto (ohne Admin-Rechte)
@@ -73,7 +73,7 @@ einmal** gemacht werden. Für eine ganze Übungsgruppe ist daher 2 a besser.
 2. In einer Notebook-Zelle ausführen:
 
    ```python
-   %pip install --user nbody_core-0.9.2-py3-none-any.whl
+   %pip install --user nbody_core-0.9.3-py3-none-any.whl
    ```
 
 3. Den Kernel neu starten (*Kernel → Restart Kernel*).
@@ -83,7 +83,7 @@ einen eigenen Kernel anlegen. Im Terminal:
 
 ```bash
 python -m venv ~/sonnensystem-venv
-~/sonnensystem-venv/bin/pip install nbody_core-0.9.2-py3-none-any.whl matplotlib ipykernel
+~/sonnensystem-venv/bin/pip install nbody_core-0.9.3-py3-none-any.whl matplotlib ipykernel
 ~/sonnensystem-venv/bin/python -m ipykernel install --user --name sonnensystem --display-name "Sonnensystem"
 ```
 

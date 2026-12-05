@@ -367,5 +367,16 @@
     "info": "https://ssd.jpl.nasa.gov/horizons/",
     "download": "https://ssd.jpl.nasa.gov/api/horizons.api",
     "note": "alle 60 Tage 1949–2100; Kernradien aus Horizons bzw. Literatur"
+  },
+  "stars_16k.jpg": {
+    "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 (Gaia DR2: ESA/Gaia/DPAC; Hipparcos-2, Tycho-2)",
+    "license": "gemeinfrei (NASA), Gaia-Daten: CC BY-SA 3.0 IGO",
+    "info": "https://svs.gsfc.nasa.gov/4851",
+    "download": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_16k.exr",
+    "size": [
+      16384,
+      8192
+    ],
+    "note": "Belichtung ×5.75, sRGB, Sternfarben ×1.5, Lichthöfe 5.0 px; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
   }
 }

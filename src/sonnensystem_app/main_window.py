@@ -428,7 +428,7 @@ class MainWindow(QMainWindow):
         names = {"sun.jpg": tr("Sonne"), "mercury.jpg": tr("Merkur"), "venus.jpg": tr("Venus (Wolkendecke)"),
                  "earth.jpg": tr("Erde"), "earth_night.png": tr("Erde (Stadtlichter)"), "moon.jpg": tr("Mond"), "mars.jpg": "Mars", "jupiter.jpg": "Jupiter",
                  "saturn.jpg": "Saturn", "saturn_ring_alpha.png": tr("Saturnringe"), "uranus.jpg": "Uranus",
-                 "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"),
+                 "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"), "stars_16k.jpg": tr("Sternhimmel"),
                  "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)"),
                  "comets.npz": tr("Periodische Kometen (Bahnen)")}
         from .scene import display_name as _dn
