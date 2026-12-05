@@ -686,6 +686,7 @@ class MainWindow(QMainWindow):
         box.setText(tr('Sonnensystem {0}').format(__version__))
         box.setInformativeText(
             tr('Interaktiver N-Körper-Simulator für die Lehre: Sonne, Planeten, Mond und Pluto, eigene Körper, Raumschiffe mit Manövern und ein Integratorvergleich.\n\nRechnung mit REBOUND {0} (IAS15 u.\xa0a.), Anfangsdaten aus den JPL-Ephemeriden DE440. Bildquellen: Reiter „Darstellung“ → „Bildquellen …“.').format(rebound.__version__)
+            + "\n\n" + tr("Von J. Michael Fried, entwickelt durch Vibe Coding mit Hilfe von Claude Code (Anthropic).")
             + "\n\n" + tr("Freie Software unter der GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later) – ohne jede Gewährleistung."))
         box.exec()
 
