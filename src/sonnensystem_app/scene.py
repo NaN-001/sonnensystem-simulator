@@ -1,11 +1,14 @@
 """3D-Szene mit PyVista/VTK: Körper, Spuren, Beschriftungen, Skalierung, Floating Origin."""
 from __future__ import annotations
 
+import colorsys
 import math
 import time
+from pathlib import Path
 
 import numpy as np
 import pyvista as pv
+from vtkmodules.vtkCommonCore import VTK_FONT_FILE
 from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkRenderingCore import vtkSkybox, vtkTextActor
 from PySide6.QtCore import QEvent, Qt, Signal
@@ -15,7 +18,9 @@ from pyvistaqt import QtInteractor
 from .geometry import (TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
                        scale_distances, smooth_polyline, smoothstep)
 from .orientation import body_rotation, synchronous_rotation
+from . import comets as cometmod
 from . import satellites as satmod
+from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
 from nbody_core.resources import DATA_DIR
 from .i18n import num, tr
@@ -38,7 +43,7 @@ BODY_COLORS.update({
 CUSTOM_COLORS = ["#ee7fac", "#00b894", "#f2a600", "#9887ef", "#eb6263"]
 GERMAN = {"Sun": "Sonne", "Mercury": "Merkur", "Venus": "Venus", "Earth": "Erde", "Moon": "Mond",
           "Mars": "Mars", "Jupiter": "Jupiter", "Saturn": "Saturn", "Uranus": "Uranus",
-          "Neptune": "Neptun", "Pluto": "Pluto", **satmod.GERMAN_NAMES}
+          "Neptune": "Neptun", "Pluto": "Pluto", **satmod.GERMAN_NAMES, **cometmod.GERMAN_NAMES}
 MOON_MIN_RATIO = 4.0          # innerster Mond mindestens so viele Planetenradien entfernt (sofern echt mehr)
 MOON_MIN_FRACTION = 0.06      # Monde mindestens so groß (Anteil ihres Bildabstands zum Planeten)
 MOON_RESOLVE_PX = (8.0, 32.0)  # ab diesem Bildabstand Mond–Planet werden Planeten verkleinert / Bahnen gezeigt
@@ -74,7 +79,23 @@ FORECAST_COLOR = "#67e8f9"     # Vorhersagebahn eines Raumschiffs (gestrichelt)
 BURN_COLOR = "#fb923c"         # geplante Manöver auf der Vorhersagebahn
 FORECAST_DASH_PX = 14          # Strichlänge + Lücke in Bildpunkten
 APPROACH_MARK_AU = 0.05        # nächste Annäherungen unter diesem Abstand markieren
-RUN_COLORS = ("#257de0", "#f47230")   # Integratorvergleich: Lauf A, Lauf B (farbenblind-geprüft)
+# Integratorvergleich: Lauf A orange, Lauf B blau (je Körper eine eigene Schattierung), die Referenz
+# (IAS15) hellgrau. Orange/Blau bleibt auch bei Rot-Grün-Schwäche gut unterscheidbar (geprüft:
+# Farbabstand ΔE ≈ 25 bei Protanopie, auf dunklem und hellem Grund).
+RUN_COLORS = ("#e86a2a", "#4597e4")
+RUN_HUES = (0.056, 0.581)              # Farbton (HLS) für die Schattierungen
+RUN_LIGHTNESS = ((0.42, 0.70), (0.45, 0.74))
+REFERENCE_GRAY = "#c4c8cf"
+# Astronomische Symbole (Erde ♁, Uranus ⛢ – die astronomischen Varianten) für die Planeten und Pluto der Vergleichsläufe, in der
+# Farbe ihrer Bahn. Schrift: Teilmenge von DejaVu Sans (fonts/LICENSE_DEJAVU.txt) – die
+# Systemschriften von VTK enthalten diese Zeichen nicht.
+PLANET_SYMBOLS = {"Mercury": "\u263f", "Venus": "\u2640", "Earth": "\u2641", "Mars": "\u2642",
+                  "Jupiter": "\u2643", "Saturn": "\u2644", "Uranus": "\u26e2", "Neptune": "\u2646",
+                  "Pluto": "\u2647"}
+SYMBOL_FONT = Path(__file__).resolve().parent / "fonts" / "DejaVuSans-Planeten.ttf"
+SYMBOL_PX = 20
+COMET_COLOR = "#bfe3f2"        # Kometenkern und -bahn (eisig hellblau)
+COMET_ORBIT_OPACITY = 0.55
 NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläche (Radius-Faktor)
 NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
@@ -175,6 +196,12 @@ class SceneView(QtInteractor):
         self.size_factor = 300.0
         self.focus = "Sun"
         self.show_trails = True
+        self.show_tails = True                     # Kometenschweife
+        self._comets: set[str] = set()
+        self._comet_set = None                     # comets.CometSet (Bahnellipsen)
+        self._comet_radius_km: dict[str, float] = {}
+        self._tail_poly = None
+        self._tail_actor = None
         self.show_city_lights = True
         self.show_labels = True
         self.hidden: set[str] = set()
@@ -226,8 +253,11 @@ class SceneView(QtInteractor):
         self._names = list(names)
         custom_index = 0
         for name in names:
+            kind = kinds[names.index(name)] if kinds is not None else ""
             if name in BODY_COLORS:
                 color = BODY_COLORS[name]
+            elif kind == "comet":
+                color = COMET_COLOR
             else:
                 color = CUSTOM_COLORS[custom_index % len(CUSTOM_COLORS)]
                 custom_index += 1
@@ -301,7 +331,8 @@ class SceneView(QtInteractor):
 
     def _update_night(self, actor, rot: np.ndarray | None, sun_dir: np.ndarray | None) -> bool:
         """Deckkraft der Stadtlichter je Punkt; False, wenn nichts zu zeigen ist."""
-        if rot is None or sun_dir is None or not self.show_textures or not self.show_city_lights:
+        if (rot is None or sun_dir is None or not self.show_textures or not self.show_city_lights
+                or self._cmp_mode):
             return False
         d = rot.T @ sun_dir                                  # Sonnenrichtung im körperfesten System
         cos = self._night_mesh.points @ d
@@ -313,14 +344,39 @@ class SceneView(QtInteractor):
         return bool(alpha.any())
 
     def _apply_texture(self, name: str) -> None:
+        """Oberfläche, Spur und Ring eines Körpers einfärben: normal, oder im Integratorvergleich
+        hellgrau (Referenzrechnung)."""
         parts = self._actors[name]
         actor, tex = parts["actor"], parts["texture"]
-        if self.show_textures and tex is not None:
+        gray = self._cmp_mode
+        tprop = parts["trail_actor"].GetProperty()
+        tprop.SetColor(*pv.Color(REFERENCE_GRAY if gray else parts["color"]).float_rgb)
+        # Referenzbahnen breiter: liegt ein guter Lauf genau darauf, bleibt die graue Bahn als Saum sichtbar
+        tprop.SetLineWidth(3.5 if gray else 1.5)
+        tprop.SetOpacity(0.45 if gray else 0.55)
+        ring = parts.get("ring_actor")
+        if ring is not None:
+            ring.texture = None if gray else self._textures.get("ring")
+            ring.GetProperty().SetColor(*pv.Color(REFERENCE_GRAY if gray else "#e9cf8a").float_rgb)
+        if gray:
+            actor.texture = None
+            actor.GetProperty().SetColor(*pv.Color(REFERENCE_GRAY).float_rgb)
+        elif self.show_textures and tex is not None:
             actor.texture = tex
             actor.GetProperty().SetColor(1.0, 1.0, 1.0)      # Textur nicht einfärben
         else:
             actor.texture = None
             actor.GetProperty().SetColor(*pv.Color(parts["color"]).float_rgb)
+
+    _cmp_mode = False
+
+    def _set_comparison_mode(self, on: bool) -> None:
+        self._cmp_mode = on
+        for name in self._actors:
+            self._apply_texture(name)
+        if not on:
+            self.reset_trails()               # Spuren der Referenz passen nicht zur Hauptsimulation
+            self._cmp_trail = None
 
     def set_textures(self, on: bool) -> None:
         self.show_textures = bool(on)
@@ -490,6 +546,9 @@ class SceneView(QtInteractor):
 
     def _focus_distance(self, snap, f: int) -> float:
         r = neighbourhood_radius(self._names, snap.state, snap.gm, f, self.hidden)
+        if snap.kinds[f] == "comet" and "Sun" in self._names:     # Komet: Schweif ins Bild
+            helio = snap.state[f] - snap.state[self._names.index("Sun")]
+            r = cometmod.focus_radius(helio, self._comet_radius_km.get(self._names[f], 2.0))
         if r is None:
             return SYSTEM_DISTANCE[self.distance_mode]
         extent = float(np.linalg.norm(scale_distances(np.array([r, 0.0, 0.0]), self.distance_mode)))
@@ -604,7 +663,7 @@ class SceneView(QtInteractor):
             self._generation = snap.generation
             self.reset_trails()
         now = time.perf_counter()
-        pos = snap.state[:, :3]
+        pos = self._comparison_positions(snap)
         f = self._names.index(self.focus) if self.focus in self._names else 0
         g, s_origin = f, 1.0
         if self._origin_anim is not None:
@@ -675,16 +734,18 @@ class SceneView(QtInteractor):
         if jd is not None and "Sun" in self._names:
             self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
         self._kinds = dict(zip(self._names, snap.kinds))
+        self._comets = {n for n, k in self._kinds.items() if k == "comet"}
         self._no_pick = set(getattr(snap, "not_launched", set()))
         self._place_labels(disp, snap.kinds, self._no_pick, snap.radius, radii)
         if now - self._trail_spans_at > TRAIL_PERIOD_S or len(self._trail_spans) != len(self._names):
             self._trail_spans_at = now
             self._trail_spans = self._orbit_spans(snap)
         self._update_trails(pos, f, g, s_origin, snap.t)
-        self._update_moon_orbits(pos, origin, jd)
+        self._update_moon_orbits(pos, origin, jd, snap)
+        self._update_comets(snap, pos, origin, jd)
         self._update_preview(pos, origin, min_world)
         self._update_forecast(pos, f, origin, world_per_px, snap.t)
-        self._update_comparison(getattr(snap, "comparison", None), pos, origin)
+        self._update_comparison(getattr(snap, "comparison", None), pos, origin, snap.t)
         self.renderer.ResetCameraClippingRange()
         self.render()
 
@@ -765,46 +826,187 @@ class SceneView(QtInteractor):
         self._preview_marker.SetVisibility(True)
 
     # ------------------------------------------------------------ Integratorvergleich
+    show_comparison = True
+    show_comparison_lines = False
+    _cmp_trail = None
+    _cmp_started = None
+
     def set_show_comparison(self, on: bool) -> None:
         self.show_comparison = on
 
-    def _update_comparison(self, cv, pos: np.ndarray, origin: np.ndarray) -> None:
-        """Körper der Vergleichsläufe als farbige Punkte, mit einer Linie zur Hauptsimulation."""
+    def set_show_comparison_lines(self, on: bool) -> None:
+        """Abstandslinien zwischen den Körpern der Läufe und der Referenz (Standard: aus)."""
+        self.show_comparison_lines = on
+
+    def _comparison_positions(self, snap) -> np.ndarray:
+        """Orte für die Darstellung. Läuft ein Integratorvergleich (und wird er gezeigt), stehen die
+        Körper am Ort der Referenzrechnung (IAS15) – sie wird hellgrau gezeichnet, die Läufe farbig."""
+        pos = snap.state[:, :3]
+        cv = getattr(snap, "comparison", None)
+        on = cv is not None and self.show_comparison and getattr(cv, "reference", None) is not None
+        if on != self._cmp_mode:
+            self._set_comparison_mode(on)
+        if not on:
+            return pos
+        if cv.started != self._cmp_started:          # (Neu-)Start: Läufe beginnen am jetzigen Zustand
+            self._cmp_started = cv.started
+            self._cmp_trail = None
+            if snap.integrator != "IAS15":           # Referenz springt auf den Hauptlauf zurück
+                self.reset_trails()
+        idx = {n: i for i, n in enumerate(self._names)}
+        out = pos.copy()
+        for j, name in enumerate(cv.names):
+            i = idx.get(name)
+            if i is not None and np.all(np.isfinite(cv.reference[j])):
+                out[i] = cv.reference[j]
+        for moon, planet in self._parents.items():    # kinematische Monde ziehen mit ihrem Planeten mit
+            if moon in idx and planet in idx and moon not in cv.names:
+                out[idx[moon]] += out[idx[planet]] - pos[idx[planet]]
+        return out
+
+    @staticmethod
+    def _run_shades(k: int, n: int) -> np.ndarray:
+        """(n, 3) RGB-Schattierungen der Farbe von Lauf ``k`` (0–255), je Körper eine."""
+        lo, hi = RUN_LIGHTNESS[k]
+        light = np.linspace(lo, hi, n) if n > 1 else np.array([(lo + hi) / 2])
+        # Helligkeiten verschränken, damit benachbarte Körper (Erde, Mond) sich gut unterscheiden
+        light = light[np.argsort(np.arange(n) % 2, kind="stable")] if n > 2 else light
+        return np.array([colorsys.hls_to_rgb(RUN_HUES[k], l, 0.75) for l in light]) * 255
+
+    def _update_comparison(self, cv, pos: np.ndarray, origin: np.ndarray, t_now: float = 0.0) -> None:
+        """Läufe A (orange) und B (blau): Körper als Punkte und Spuren, je Körper eine Schattierung;
+        wahlweise Abstandslinien zur Referenz (hellgrau, die eigentlichen Körper der Szene)."""
         actors = getattr(self, "_cmp_actors", None)
         if actors is None:
             actors = self._cmp_actors = []
             for k, color in enumerate(RUN_COLORS):
                 pts = pv.PolyData(np.zeros((1, 3)))
+                pts.point_data["rgb"] = np.zeros((1, 3), np.uint8)
+                trail = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+                trail.point_data["rgb"] = np.zeros((2, 3), np.uint8)
                 lines = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
-                a_pts = self.add_mesh(pts, color=color, point_size=10.0, render_points_as_spheres=True,
-                                      lighting=False, reset_camera=False, name=f"compare:pts{k}", render=False)
-                a_lines = self.add_mesh(lines, color=color, line_width=1.5, opacity=0.8, lighting=False,
+                a_pts = self.add_mesh(pts, scalars="rgb", rgb=True, point_size=9.0,
+                                      render_points_as_spheres=True, lighting=False, reset_camera=False,
+                                      name=f"compare:pts{k}", render=False)
+                a_trail = self.add_mesh(trail, scalars="rgb", rgb=True, line_width=1.4, opacity=0.9,
+                                        lighting=False, reset_camera=False, name=f"compare:trail{k}", render=False)
+                a_lines = self.add_mesh(lines, color=color, line_width=1.2, opacity=0.7, lighting=False,
                                         reset_camera=False, name=f"compare:lines{k}", render=False)
-                for a in (a_pts, a_lines):
+                for a in (a_pts, a_trail, a_lines):
                     a.PickableOff()
-                actors.append((pts, a_pts, lines, a_lines))
-        show = cv is not None and getattr(self, "show_comparison", True)
-        for k, (pts, a_pts, lines, a_lines) in enumerate(actors):
-            if not show or k >= len(cv.positions):
-                a_pts.SetVisibility(False)
-                a_lines.SetVisibility(False)
+                actors.append((pts, a_pts, trail, a_trail, lines, a_lines))
+        show = self._cmp_mode and cv is not None
+        symbols = getattr(self, "_cmp_symbols", None)
+        if symbols is None:
+            symbols = self._cmp_symbols = {}
+        used: set = set()
+        if not show:
+            for _p, a_pts, _t, a_trail, _l, a_lines in actors:
+                for a in (a_pts, a_trail, a_lines):
+                    a.SetVisibility(False)
+            for a in symbols.values():
+                a.SetVisibility(False)
+            return
+        idx = {n: i for i, n in enumerate(self._names)}
+        m = len(cv.names)
+        # Verlauf: Referenz und alle Läufe nebeneinander, gleiche Zeitpunkte
+        stack = np.concatenate([cv.reference] + list(cv.positions), axis=0)
+        if self._cmp_trail is None or self._cmp_trail.pos.shape[1] != len(stack):
+            self._cmp_trail = TrailHistory(len(stack))
+        self._cmp_trail.append(t_now, np.nan_to_num(stack, nan=0.0, posinf=0.0, neginf=0.0))
+        tr_hist = self._cmp_trail
+        kcount = len(tr_hist)
+        fj = cv.names.index(self.focus) if self.focus in cv.names else None
+        for k, (pts, a_pts, trail, a_trail, lines, a_lines) in enumerate(actors):
+            if k >= len(cv.positions):
+                for a in (a_pts, a_trail, a_lines):
+                    a.SetVisibility(False)
                 continue
-            idx = [(j, self._names.index(n)) for j, n in enumerate(cv.names)
-                   if n in self._names and n not in self.hidden]
             run = cv.positions[k]
-            ok = [(j, i) for j, i in idx if np.all(np.isfinite(run[j]))]
+            shades = self._run_shades(k, m)
+            ok = [(j, idx[n]) for j, n in enumerate(cv.names)
+                  if n in idx and n not in self.hidden and n not in self._parents and np.all(np.isfinite(run[j]))]
             if not ok:
-                a_pts.SetVisibility(False)
-                a_lines.SetVisibility(False)
+                for a in (a_pts, a_trail, a_lines):
+                    a.SetVisibility(False)
                 continue
             ghost = scale_distances(np.array([run[j] for j, _ in ok]) - origin, self.distance_mode)
-            true = scale_distances(np.array([pos[i] for _, i in ok]) - origin, self.distance_mode)
-            _set_points(pts, ghost.astype(np.float32))
-            n = len(ok)
-            lines.points = np.vstack([true, ghost]).astype(np.float32)
-            lines.lines = np.column_stack([np.full(n, 2), np.arange(n), np.arange(n) + n]).ravel()
-            a_pts.SetVisibility(True)
-            a_lines.SetVisibility(True)
+            # Planeten und Pluto: astronomisches Symbol in der Bahnfarbe statt eines Punktes
+            dots = [q for q, (j, _) in enumerate(ok) if cv.names[j] not in PLANET_SYMBOLS]
+            for q, (j, _i) in enumerate(ok):
+                name = cv.names[j]
+                if name in PLANET_SYMBOLS and self._place_symbol(symbols, k, name, ghost[q], shades[j]):
+                    used.add((k, name))
+            if dots:
+                pts.points = ghost[dots].astype(np.float32)
+                pts.verts = np.column_stack([np.ones(len(dots), int), np.arange(len(dots))]).ravel()
+                pts.point_data["rgb"] = shades[[ok[q][0] for q in dots]].astype(np.uint8)
+            a_pts.SetVisibility(bool(dots))
+            # Spuren: je Körper so lang wie seine Spur in der Hauptansicht, relativ zum Fokus
+            segs, cols, conn, start = [], [], [], 0
+            if self.show_trails and kcount >= 2:
+                for j, i in ok:
+                    span = self._trail_spans[i] if i < len(self._trail_spans) else None
+                    first = tr_hist.window(span)
+                    if kcount - first < 2:
+                        continue
+                    h = tr_hist.pos[first:kcount, m * (k + 1) + j, :]
+                    ref = tr_hist.pos[first:kcount, fj, :] if fj is not None else np.broadcast_to(origin, h.shape)
+                    seg = smooth_polyline(scale_distances(h - ref, self.distance_mode))
+                    segs.append(seg)
+                    cols.append(np.repeat(shades[j][None, :], len(seg), axis=0))
+                    conn.append(np.concatenate([[len(seg)], np.arange(start, start + len(seg))]))
+                    start += len(seg)
+            if segs:
+                trail.points = np.vstack(segs).astype(np.float32)
+                trail.lines = np.concatenate(conn)
+                trail.point_data["rgb"] = np.vstack(cols).astype(np.uint8)
+                a_trail.SetVisibility(True)
+            else:
+                a_trail.SetVisibility(False)
+            if self.show_comparison_lines:
+                true = scale_distances(np.array([pos[i] for _, i in ok]) - origin, self.distance_mode)
+                n = len(ok)
+                lines.points = np.vstack([true, ghost]).astype(np.float32)
+                lines.lines = np.column_stack([np.full(n, 2), np.arange(n), np.arange(n) + n]).ravel()
+                a_lines.SetVisibility(True)
+            else:
+                a_lines.SetVisibility(False)
+        for key, a in symbols.items():
+            if key not in used:
+                a.SetVisibility(False)
+
+    def _place_symbol(self, symbols: dict, k: int, name: str, point: np.ndarray, rgb: np.ndarray) -> bool:
+        """Symbol von ``name`` in Lauf ``k`` mittig auf ``point`` (Weltkoordinaten) setzen;
+        False, wenn der Punkt hinter der Kamera liegt."""
+        actor = symbols.get((k, name))
+        if actor is None:
+            actor = vtkTextActor()
+            actor.SetInput(PLANET_SYMBOLS[name])
+            prop = actor.GetTextProperty()
+            if SYMBOL_FONT.exists():
+                prop.SetFontFamily(VTK_FONT_FILE)
+                prop.SetFontFile(str(SYMBOL_FONT))
+            prop.SetFontSize(SYMBOL_PX)
+            prop.SetBold(False)
+            prop.ShadowOn()
+            prop.SetShadowOffset(1, -1)
+            prop.SetJustificationToCentered()
+            prop.SetVerticalJustificationToCentered()
+            actor.PickableOff()
+            self.renderer.AddViewProp(actor)
+            symbols[(k, name)] = actor
+        ren = self.renderer
+        ren.SetWorldPoint(*point, 1.0)
+        ren.WorldToDisplay()
+        x, y, z = ren.GetDisplayPoint()
+        if not (0.0 <= z <= 1.0):
+            actor.SetVisibility(False)
+            return False
+        actor.GetTextProperty().SetColor(*(np.asarray(rgb, float) / 255.0))
+        actor.SetDisplayPosition(int(round(x)), int(round(y)))
+        actor.SetVisibility(True)
+        return True
 
     def set_forecast(self, fc, whole: bool = False) -> None:
         """Vorhersagebahn (``nbody_core.forecast.Forecast``) gestrichelt zeigen; None blendet aus.
@@ -878,26 +1080,122 @@ class SceneView(QtInteractor):
         if idx:
             _set_points(self._fc_near_pts, scale_distances(rel(idx), self.distance_mode))
 
-    def _update_moon_orbits(self, pos: np.ndarray, origin: np.ndarray, jd: float | None) -> None:
+    def _update_moon_orbits(self, pos: np.ndarray, origin: np.ndarray, jd: float | None, snap=None) -> None:
         """Statt Spuren: aktuelle Bahnellipse jedes Mondes um seinen Planeten (bei hohen
-        Zeitraffern würden Spuren schneller Monde nur Zickzack zeigen)."""
+        Zeitraffern würden Spuren schneller Monde nur Zickzack zeigen). Monde, die als echte
+        Körper mitgerechnet werden, bekommen ihre oskulierende Ellipse aus dem simulierten Zustand."""
         idx = {n: i for i, n in enumerate(self._names)}
+        real = set(getattr(snap, "real_moons", ()) or ())
         for moon, planet in self._parents.items():
             parts = self._actors.get(moon)
             sat = self._satellites.get(moon)
-            if parts is None or sat is None or planet not in idx:
+            if parts is None or planet not in idx or (sat is None and moon not in real):
                 continue
             w = self._moon_weight.get(planet, 0.0)
             visible = (self.show_trails and jd is not None and w > 0.0
                        and moon not in self.hidden and planet not in self.hidden)
+            if visible and moon in real:
+                i, j = idx[moon], idx[planet]
+                rel = snap.state[i] - snap.state[j]
+                rel_pts = conic_points(rel, float(snap.gm[i] + snap.gm[j]), n=120)
+                visible = len(rel_pts) > 0
+            elif visible:
+                rel_pts = sat.orbit_points(jd)
             parts["trail_actor"].SetVisibility(visible)
             if not visible:
                 continue
-            pts = pos[idx[planet]] + sat.orbit_points(jd) - origin
+            pts = pos[idx[planet]] + rel_pts - origin
             trail = parts["trail"]
             trail.points = scale_distances(pts, self.distance_mode).astype(np.float32)
             trail.lines = np.concatenate([[len(pts) + 1], np.arange(len(pts)), [0]])
             parts["trail_actor"].GetProperty().SetOpacity(0.45 * w)
+
+    # ------------------------------------------------------------ Kometen
+    def set_comet_tails(self, on: bool) -> None:
+        self.show_tails = bool(on)
+        if self._tail_actor is not None and not on:
+            self._tail_actor.SetVisibility(False)
+
+    def _update_comets(self, snap, pos: np.ndarray, origin: np.ndarray, jd: float | None) -> None:
+        """Kurze Bahnstücke hinter den Kometen (statt Spuren; ganze Ellipsen wären zu unruhig) und Schweife."""
+        if not self._comets or jd is None or "Sun" not in self._names:
+            if self._tail_actor is not None:
+                self._tail_actor.SetVisibility(False)
+            return
+        if self._comet_set is None:
+            self._comet_set = cometmod.load()
+            if self._comet_set is not None:
+                self._comet_radius_km = dict(zip(self._comet_set.names, self._comet_set.radius_km))
+        cs = self._comet_set
+        idx = {n: i for i, n in enumerate(self._names)}
+        sun = idx["Sun"]
+        orbits = cs.arcs(jd) if cs is not None and self.show_trails else None
+        for k, name in enumerate(cs.names if cs is not None else []):
+            parts = self._actors.get(name)
+            if parts is None:
+                continue
+            show = orbits is not None and name not in self.hidden
+            parts["trail_actor"].SetVisibility(show)
+            if show:
+                pts = pos[sun] + orbits[k] - origin
+                trail = parts["trail"]
+                trail.points = scale_distances(pts, self.distance_mode).astype(np.float32)
+                trail.lines = np.concatenate([[len(pts)], np.arange(len(pts))])
+                parts["trail_actor"].GetProperty().SetOpacity(COMET_ORBIT_OPACITY)
+        # Schweife: ein gemeinsames Netz für alle Kometen, Farbe und Deckkraft je Eckpunkt
+        verts, faces, rgba = [], [], []
+        if self.show_tails:
+            cam = self.camera
+            view = np.array(cam.focal_point) - np.array(cam.position)
+            view /= np.linalg.norm(view) or 1.0
+            for name in self._comets:
+                if name in self.hidden or name not in idx:
+                    continue
+                i = idx[name]
+                helio = snap.state[i] - snap.state[sun]
+                for center, half, color in cometmod.tail_geometry(helio, self._comet_radius_km.get(name, 2.0)):
+                    self._add_ribbon(center + pos[sun] - origin, half, color, view, verts, faces, rgba)
+        if not verts:
+            if self._tail_actor is not None:
+                self._tail_actor.SetVisibility(False)
+            return
+        poly = pv.PolyData(np.vstack(verts).astype(np.float32), np.concatenate(faces))
+        poly.point_data["rgba"] = np.vstack(rgba).astype(np.uint8)
+        if self._tail_actor is None:
+            self._tail_poly = poly
+            self._tail_actor = self.add_mesh(self._tail_poly, scalars="rgba", rgba=True, lighting=False,
+                                             reset_camera=False, render=False, name="comet:tails",
+                                             pickable=False)
+        else:
+            self._tail_poly.copy_from(poly)
+        self._tail_actor.SetVisibility(True)
+
+    def _add_ribbon(self, center: np.ndarray, half: np.ndarray, color, view: np.ndarray,
+                    verts: list, faces: list, rgba: list) -> None:
+        """Band entlang ``center`` (n, 3; relativ zum Ursprung, AE) mit Halbbreite ``half`` (n,), quer zur
+        Blickrichtung; Deckkraft in der Mitte am größten, zu Rand und Ende hin null."""
+        n = len(center)
+        tangent = np.gradient(center, axis=0)
+        side = np.cross(tangent, view)
+        norm = np.linalg.norm(side, axis=1, keepdims=True)
+        side = np.where(norm > 0, side / np.where(norm > 0, norm, 1.0), 0.0)
+        left, right = center - side * half[:, None], center + side * half[:, None]
+        pts = np.vstack([scale_distances(left, self.distance_mode), scale_distances(center, self.distance_mode),
+                         scale_distances(right, self.distance_mode)])
+        base = sum(len(v) for v in verts)
+        s = np.linspace(0.0, 1.0, n)
+        alpha = 255 * np.clip(np.minimum(s / 0.04, 1.0), 0.3, 1.0) * (1 - s) ** 1.1
+        col = np.array([int(255 * c) for c in color])
+        rgb = np.tile(col, (3 * n, 1))
+        a = np.concatenate([np.zeros(n), alpha, np.zeros(n)])
+        quads = []
+        for k in range(n - 1):
+            for lane in (0, 1):                     # links–Mitte, Mitte–rechts
+                a0, b0 = base + lane * n + k, base + (lane + 1) * n + k
+                quads.append([4, a0, a0 + 1, b0 + 1, b0])
+        verts.append(pts)
+        faces.append(np.array(quads, dtype=np.int64).ravel())
+        rgba.append(np.column_stack([rgb, a]))
 
     def _dpr(self) -> float:
         try:
@@ -1005,17 +1303,18 @@ class SceneView(QtInteractor):
         k = len(self._trail)
         if k < 2 or not self.show_trails:
             for name, parts in self._actors.items():
-                if name not in self._parents:
+                if name not in self._parents and name not in self._comets:
                     parts["trail_actor"].SetVisibility(False)
             return
         visible = [i for i, name in enumerate(self._names)
-                   if name not in self._parents and name not in self.hidden and not (i == focus_index and s >= 1.0)]
+                   if name not in self._parents and name not in self._comets and name not in self.hidden
+                   and not (i == focus_index and s >= 1.0)]
         starts = {i: self._trail.window(self._trail_spans[i] if i < len(self._trail_spans) else None) for i in visible}
         first = min(starts.values(), default=k)
         hist = self._trail.pos[first:k]                     # nur der benötigte Teil, älteste zuerst
         ref = hist[:, from_index:from_index + 1, :] * (1 - s) + hist[:, focus_index:focus_index + 1, :] * s
         for i, name in enumerate(self._names):
-            if name in self._parents:                       # Monde: Bahnellipse, siehe _update_moon_orbits
+            if name in self._parents or name in self._comets:   # Bahnellipse bzw. -stück: _update_moon_orbits, _update_comets
                 continue
             parts = self._actors[name]
             show = i in starts and k - starts[i] >= 2

@@ -116,11 +116,11 @@ def _get(url: str, timeout: float = 300) -> bytes:
 
 def _sources() -> dict:
     p = TEX / "SOURCES.json"
-    return json.loads(p.read_text()) if p.exists() else {}
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
 def _write_sources(src: dict) -> None:
-    (TEX / "SOURCES.json").write_text(json.dumps(src, ensure_ascii=False, indent=2) + "\n")
+    (TEX / "SOURCES.json").write_text(json.dumps(src, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def fetch_textures() -> None:
@@ -285,6 +285,65 @@ def fetch_small_bodies() -> None:
     _write_sources(src)
 
 
+# Periodische Kometen: Horizons-Bezeichnung -> (Anzeigename, Kernradius km falls Horizons keinen nennt)
+COMETS = {
+    "1P": ("1P/Halley", 5.5), "2P": ("2P/Encke", 2.4), "9P": ("9P/Tempel 1", 2.8),
+    "10P": ("10P/Tempel 2", 5.3), "12P": ("12P/Pons-Brooks", 10.0), "19P": ("19P/Borrelly", 2.4),
+    "21P": ("21P/Giacobini-Zinner", 1.0), "28P": ("28P/Neujmin 1", 10.7),
+    "29P": ("29P/Schwassmann-Wachmann 1", 30.0), "55P": ("55P/Tempel-Tuttle", 1.8),
+    "67P": ("67P/Churyumov-Gerasimenko", 1.7), "81P": ("81P/Wild 2", 2.0), "103P": ("103P/Hartley 2", 0.6),
+    "109P": ("109P/Swift-Tuttle", 13.0), "162P": ("162P/Siding Spring", 7.0),
+}
+COMET_STEP_DAYS = 60
+
+
+def fetch_comets(start: str = "1949-07-01", stop: str = "2100-07-01") -> None:
+    """Oskulierende heliozentrische Bahnelemente (Ekliptik J2000) der periodischen Kometen alle
+    COMET_STEP_DAYS Tage von JPL Horizons – mit Planetenstörungen und nicht-gravitativen Kräften
+    gerechnet. Die App rechnet vom nächstgelegenen Zeitpunkt aus mit einer Keplerbahn weiter."""
+    import re
+    keys, names, radii, elements, epochs = [], [], [], [], None
+    for des, (name, r_default) in COMETS.items():
+        print(f"{name} (Horizons) …")
+        q = {"format": "text", "COMMAND": f"'DES={des};CAP;NOFRAG;'", "OBJ_DATA": "'YES'",
+             "MAKE_EPHEM": "'YES'", "EPHEM_TYPE": "'ELEMENTS'", "CENTER": "'500@10'",
+             "START_TIME": f"'{start}'", "STOP_TIME": f"'{stop}'", "STEP_SIZE": f"'{COMET_STEP_DAYS} d'",
+             "REF_PLANE": "'ECLIPTIC'", "OUT_UNITS": "'AU-D'"}
+        text = _get(HORIZONS + "?" + urllib.parse.urlencode(q), timeout=600).decode()
+        if "$$SOE" not in text:
+            raise RuntimeError(f"{des}: keine Elemente\n{text[:2000]}")
+        rad = re.search(r"RAD=\s*([0-9.]+)", text)
+        body = text.split("$$SOE")[1].split("$$EOE")[0]
+        rows = []
+        for block in re.split(r"\n(?=\d{7}\.\d+ = )", body.strip()):
+            jd = float(block.split()[0])
+            val = {k: float(v) for k, v in re.findall(r"([A-Z][A-Za-z]?)\s*=\s*([-+0-9.E]+)", block)}
+            rows.append((jd, val["A"], val["EC"], val["IN"], val["OM"], val["W"], val["MA"]))
+        arr = np.array(rows)
+        if epochs is None:
+            epochs = arr[:, 0]
+        elif len(arr) != len(epochs) or np.any(arr[:, 0] != epochs):
+            raise RuntimeError(f"{des}: andere Zeitpunkte als beim ersten Kometen")
+        keys.append(des)
+        names.append(name)
+        radii.append(float(rad.group(1)) if rad else r_default)
+        elements.append(arr[:, 1:])
+        print(f"  {len(arr)} Zeitpunkte, Radius {radii[-1]} km, a = {arr[len(arr) // 2, 1]:.2f} AE")
+    out = ROOT / "data" / "comets.npz"
+    np.savez_compressed(out, keys=np.array(keys), names=np.array(names), radius_km=np.array(radii),
+                        epoch_jd=epochs, elements=np.array(elements),
+                        retrieved=np.array(time.strftime("%Y-%m-%d")))
+    print(f"→ {out} ({out.stat().st_size / 1e3:.0f} kB)")
+    src = _sources()
+    src["comets.npz"] = {"credit": "NASA/JPL Horizons: oskulierende heliozentrische Bahnelemente periodischer "
+                                   "Kometen (Ekliptik J2000) mit Planetenstörungen und nicht-gravitativen Kräften",
+                         "license": "gemeinfrei (NASA/JPL)", "info": "https://ssd.jpl.nasa.gov/horizons/",
+                         "download": HORIZONS,
+                         "note": f"alle {COMET_STEP_DAYS} Tage 1949–2100; Kernradien aus Horizons bzw. Literatur"}
+    TEX.mkdir(parents=True, exist_ok=True)
+    _write_sources(src)
+
+
 def _html_rows(url: str) -> list[list[str]]:
     import html
     import re
@@ -433,7 +492,7 @@ def fetch_satellites() -> None:
     data = {"meta": {"source": "JPL Solar System Dynamics: Planetary Satellite Mean Elements / Physical Parameters",
                      "elements": SAT_ELEM, "physical": SAT_PHYS, "retrieved": time.strftime("%Y-%m-%d")},
             "satellites": {n: {"name_de": SATELLITES[n], **elem[n]} for n in SATELLITES}}
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"→ {out} ({len(SATELLITES)} Monde)")
     src = _sources()
     src["satellites.json"] = {"credit": "NASA/JPL Solar System Dynamics: mittlere Bahnelemente und physikalische "
@@ -446,7 +505,7 @@ def fetch_satellites() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites"])
+    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets"])
     args = ap.parse_args()
     if args.only in (None, "textures"):
         fetch_textures()
@@ -456,6 +515,8 @@ def main() -> int:
         fetch_small_bodies()
     if args.only in (None, "satellites"):
         fetch_satellites()
+    if args.only in (None, "comets"):
+        fetch_comets()
     if args.only in (None, "stars"):
         fetch_stars()
     return 0

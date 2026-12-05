@@ -2,7 +2,9 @@
 
 Zustand: Positionen ``pos`` und Geschwindigkeiten ``vel`` als (N, 3)-Arrays,
 ``gm`` als (N,)-Array der Gravitationsparameter (G = 1, Einheiten AE/Tag).
-Jeder Schritt hat die Signatur ``step(pos, vel, gm, h) -> (pos, vel)``.
+Jeder Schritt hat die Signatur ``step(pos, vel, gm, h) -> (pos, vel)``; über ``acc`` lässt sich eine
+andere Beschleunigungsfunktion ``acc(pos, gm, vel)`` einsetzen (die App nutzt das für Relativität und
+Abplattung; die relativistische Korrektur hängt auch von den Geschwindigkeiten ab).
 """
 from __future__ import annotations
 
@@ -14,8 +16,9 @@ from scipy.integrate import solve_ivp
 Step = Callable[[np.ndarray, np.ndarray, np.ndarray, float], tuple[np.ndarray, np.ndarray]]
 
 
-def accelerations(pos: np.ndarray, gm: np.ndarray) -> np.ndarray:
-    """a_i = sum_{j != i} GM_j (r_j - r_i) / |r_j - r_i|^3  (direkte Summation)."""
+def accelerations(pos: np.ndarray, gm: np.ndarray, vel: np.ndarray | None = None) -> np.ndarray:
+    """a_i = sum_{j != i} GM_j (r_j - r_i) / |r_j - r_i|^3  (direkte Summation; ``vel`` wird nicht
+    gebraucht)."""
     diff = pos[None, :, :] - pos[:, None, :]          # diff[i, j] = r_j - r_i
     dist3 = np.sum(diff**2, axis=-1) ** 1.5
     np.fill_diagonal(dist3, np.inf)
@@ -32,24 +35,25 @@ def energy(pos: np.ndarray, vel: np.ndarray, gm: np.ndarray) -> float:
     return float(kin + pot)
 
 
-def euler_step(pos, vel, gm, h):
+def euler_step(pos, vel, gm, h, acc=accelerations):
     """Explizites Euler-Verfahren (Ordnung 1, nicht symplektisch)."""
-    a = accelerations(pos, gm)
+    a = acc(pos, gm, vel)
     return pos + h * vel, vel + h * a
 
 
-def leapfrog_step(pos, vel, gm, h):
-    """Leapfrog, Kick-Drift-Kick (Ordnung 2, symplektisch, zeitumkehrbar)."""
-    vel_half = vel + 0.5 * h * accelerations(pos, gm)
+def leapfrog_step(pos, vel, gm, h, acc=accelerations):
+    """Leapfrog, Kick-Drift-Kick (Ordnung 2, symplektisch, zeitumkehrbar). Hängt ``acc`` von den
+    Geschwindigkeiten ab (Relativität), nimmt der zweite Stoß die Halbschritt-Geschwindigkeit."""
+    vel_half = vel + 0.5 * h * acc(pos, gm, vel)
     pos_new = pos + h * vel_half
-    vel_new = vel_half + 0.5 * h * accelerations(pos_new, gm)
+    vel_new = vel_half + 0.5 * h * acc(pos_new, gm, vel_half)
     return pos_new, vel_new
 
 
-def rk4_step(pos, vel, gm, h):
+def rk4_step(pos, vel, gm, h, acc=accelerations):
     """Klassisches Runge-Kutta-Verfahren (Ordnung 4)."""
     def f(p, v):
-        return v, accelerations(p, gm)
+        return v, acc(p, gm, v)
 
     k1p, k1v = f(pos, vel)
     k2p, k2v = f(pos + 0.5 * h * k1p, vel + 0.5 * h * k1v)
@@ -59,16 +63,64 @@ def rk4_step(pos, vel, gm, h):
             vel + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v))
 
 
-STEPPERS: dict[str, Step] = {"euler": euler_step, "leapfrog": leapfrog_step, "rk4": rk4_step}
+#: Adams-Bashforth: Gewichte der Steigungen f_n, f_{n-1}, … (Summe 1)
+AB_WEIGHTS = {2: (3 / 2, -1 / 2),
+              3: (23 / 12, -16 / 12, 5 / 12),
+              4: (55 / 24, -59 / 24, 37 / 24, -9 / 24)}
+
+
+def adams_bashforth_step(pos, vel, gm, h, acc=accelerations, memory=None, order: int = 2):
+    """Adams-Bashforth der Ordnung ``order`` (2–4) für das System (pos, vel)' = (vel, a): eine
+    Kraftauswertung je Schritt. ``memory`` (Wörterbuch) hält die letzten Steigungen; solange es
+    weniger als ``order`` sind (Anlauf, auch nach jedem Leeren), rechnet ein RK4-Schritt.
+
+    Explizite Mehrschrittverfahren sind nicht symplektisch, und ihr Stabilitätsgebiet berührt die
+    imaginäre Achse kaum: Bei Schwingungen (Umläufen) wächst die Amplitude langsam (AB2) oder ab einer
+    Schrittweite von etwa 0,43/ω schnell (AB4, ω = 2π/Umlaufzeit)."""
+    weights = AB_WEIGHTS[order]
+    memory = {} if memory is None else memory
+    a = acc(pos, gm, vel)
+    hist = memory.setdefault("f", [])
+    hist.append((vel, a))
+    del hist[:-order]
+    if len(hist) < order:                                   # Anlauf: RK4, erste Steigung schon da
+        k2v = acc(pos + 0.5 * h * vel, gm, vel + 0.5 * h * a)
+        k2p = vel + 0.5 * h * a
+        k3v = acc(pos + 0.5 * h * k2p, gm, vel + 0.5 * h * k2v)
+        k3p = vel + 0.5 * h * k2v
+        k4v = acc(pos + h * k3p, gm, vel + h * k3v)
+        k4p = vel + h * k3v
+        return (pos + h / 6 * (vel + 2 * k2p + 2 * k3p + k4p),
+                vel + h / 6 * (a + 2 * k2v + 2 * k3v + k4v))
+    dp = sum(w * f[0] for w, f in zip(weights, reversed(hist)))
+    dv = sum(w * f[1] for w, f in zip(weights, reversed(hist)))
+    return pos + h * dp, vel + h * dv
+
+
+def ab2_step(pos, vel, gm, h, acc=accelerations, memory=None):
+    """Adams-Bashforth 2 (Ordnung 2, Mehrschrittverfahren, Anlauf mit RK4)."""
+    return adams_bashforth_step(pos, vel, gm, h, acc, memory, 2)
+
+
+def ab4_step(pos, vel, gm, h, acc=accelerations, memory=None):
+    """Adams-Bashforth 4 (Ordnung 4, Mehrschrittverfahren, Anlauf mit RK4)."""
+    return adams_bashforth_step(pos, vel, gm, h, acc, memory, 4)
+
+
+STEPPERS: dict[str, Step] = {"euler": euler_step, "leapfrog": leapfrog_step, "rk4": rk4_step,
+                             "ab2": ab2_step, "ab4": ab4_step}
+#: Mehrschrittverfahren: Schrittfunktion mit Argument ``memory``
+MULTISTEP = {"ab2", "ab4"}
 
 
 def integrate_fixed(method: str, pos, vel, gm, h: float, n_steps: int, record_every: int = 1):
     """Integriert mit fester Schrittweite. Gibt (t, pos_hist, vel_hist) zurück."""
     step = STEPPERS[method]
+    memory: dict = {}
     pos, vel, gm = np.array(pos, float), np.array(vel, float), np.asarray(gm, float)
     ts, ps, vs = [0.0], [pos.copy()], [vel.copy()]
     for k in range(1, n_steps + 1):
-        pos, vel = step(pos, vel, gm, h)
+        pos, vel = step(pos, vel, gm, h, memory=memory) if method in MULTISTEP else step(pos, vel, gm, h)
         if k % record_every == 0 or k == n_steps:
             ts.append(k * h)
             ps.append(pos.copy())

@@ -360,5 +360,12 @@
       2048
     ],
     "note": "nur die Lichter (mondbeschienene Flächen entfernt), warm eingefärbt"
+  },
+  "comets.npz": {
+    "credit": "NASA/JPL Horizons: oskulierende heliozentrische Bahnelemente periodischer Kometen (Ekliptik J2000) mit Planetenstörungen und nicht-gravitativen Kräften",
+    "license": "gemeinfrei (NASA/JPL)",
+    "info": "https://ssd.jpl.nasa.gov/horizons/",
+    "download": "https://ssd.jpl.nasa.gov/api/horizons.api",
+    "note": "alle 60 Tage 1949–2100; Kernradien aus Horizons bzw. Literatur"
   }
 }

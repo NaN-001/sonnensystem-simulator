@@ -6,6 +6,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 PY=.venv/bin/python
 [[ -f packaging/Sonnensystem.icns ]] || $PY tools/make_icon.py
+$PY tools/build_forces.py                    # Zusatzkräfte in C (physics.py)
 $PY -m PyInstaller --noconfirm --clean --log-level WARN --distpath dist --workpath build packaging/sonnensystem.spec
 APP=dist/Sonnensystem.app
 echo "Größe: $(du -sh $APP | cut -f1)"

@@ -5,6 +5,7 @@ from .resources import example, examples
 from .kepler import OrbitalElements, elements_from_state, propagate
 from .scenario import CustomBody, Maneuver, Scenario, ScenarioError, load_scenario, save_scenario
 from .simulation import CollisionError, SolarSystemSimulation
+from .integrators import IntegratorError, custom_integrators, register_integrator
 
 __all__ = [
     "AU_KM", "KMS_TO_AU_PER_DAY", "MAX_CUSTOM_BODIES", "iso_to_jd", "jd_to_iso",
@@ -12,5 +13,6 @@ __all__ = [
     "OrbitalElements", "elements_from_state", "propagate",
     "CustomBody", "Maneuver", "Scenario", "ScenarioError", "load_scenario", "save_scenario",
     "CollisionError", "SolarSystemSimulation", "example", "examples",
+    "IntegratorError", "custom_integrators", "register_integrator",
 ]
-__version__ = "0.6.2"
+__version__ = "0.9.0"

@@ -31,7 +31,7 @@ def test_installed_package_is_its_own_root(monkeypatch, tmp_path):
 
 def test_wheel_mapping_covers_all_data_files():
     """Jede Datei unter data/ und scenarios/, die der Kern oder die App liest, steht in package-data."""
-    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]
+    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]
     dirs, packages, pdata = cfg["package-dir"], set(cfg["packages"]), cfg["package-data"]
     assert dirs["nbody_core.data"] == "data" and dirs["nbody_core.scenarios"] == "scenarios"
 

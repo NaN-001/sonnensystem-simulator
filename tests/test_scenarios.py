@@ -18,7 +18,7 @@ FILES = sorted(DIR.glob("*.json"))
 
 def test_examples_present():
     names = {f.stem for f in FILES}
-    assert {"hohmann_marsbahn", "mars_vorbeiflug_2029", "jupiter_swingby", "zweiter_jupiter"} <= names
+    assert {"hohmann_marsbahn", "mars_vorbeiflug_2029", "jupiter_swingby", "zweiter_jupiter", "mondflug"} <= names
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -76,6 +76,23 @@ def test_jupiter_swingby_gains_energy():
     k2 = (AU_KM / 86400) ** 2
     e0, e1 = _helio_energy(sc, a.t - 60) * k2, _helio_energy(sc, a.t + 60) * k2
     assert e0 < -100 and -20 < e1 < 0                 # stark gebunden → kaum noch gebunden
+
+
+def test_mondflug_reaches_lunar_orbit():
+    """Mondflug: Perilun in 100 km Höhe, nach der Bremszündung Kreisbahn um den Mond."""
+    sc = load_scenario(DIR / "mondflug.json")
+    tli, loi = sc.maneuvers
+    assert tli.center == "Earth" and loi.center == "Moon" and loi.delta_v_kms[0] < -0.8
+    s = SolarSystemSimulation(sc, EPH)
+    r_moon = EPH.bodies["Moon"].radius * AU_KM
+    alts = []
+    for t in np.arange(3.2, 7.0, 0.01):
+        s.integrate_to(t)
+        alts.append(s.distance("ship", "Moon") * AU_KM - r_moon)
+    alts = np.array(alts)
+    assert alts.min() == pytest.approx(100.0, abs=2.0)
+    late = alts[-150:]                                # die letzten 1,5 Tage: in der Mondumlaufbahn
+    assert late.max() < 105 and late.min() > 95
 
 
 def test_translations_round_trip_and_fallback(tmp_path):

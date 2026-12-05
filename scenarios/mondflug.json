@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "Mondflug",
+  "description": "Das Raumschiff Selene kreist 200 km über der Erde, in der Bahnebene des Mondes. Eine Stunde nach dem Start zündet es 3,15 km/s in Flugrichtung (Transferzündung, TLI) und fliegt in 81 Stunden (≈ 3,4 Tagen) zum Mond. Der Zündpunkt ist so gewählt, dass es den Mond in 100 km Höhe passiert. Dort bremst es um 0,86 km/s und schwenkt in eine Kreisbahn um den Mond ein.\n\nBeobachten: Fokus auf den Mond legen, sobald das Schiff ankommt. Ohne Bremszündung (Manöver auf der Zeitleiste löschen) fliegt es um den Mond herum und zurück in Richtung Erde.\n\nAusprobieren im Integratorvergleich (Reiter neben „Manöver und Vorhersage“, Abweichung von: Selene): gleich nach dem Start Lauf A = Runge-Kutta 4 mit 10 Minuten wählen und mit „B = A, halber Schritt“ vergleichen, danach Adams-Bashforth 4 und Leapfrog mit derselben Schrittweite. Wie klein muss die Schrittweite sein, damit das Schiff mit festen Schritten am Mond ankommt? (Eine Erdumrundung in 200 km Höhe dauert 88 Minuten; IAS15 wählt seine Schritte selbst.)\n\nWie Notebook 4 der Einstiegsserie, aber in 3D: mit Sonne, geneigter und elliptischer Mondbahn. Erzeugt mit tools/make_mondflug.py.",
+  "translations": {
+    "en": {
+      "name": "Flight to the Moon",
+      "description": "The spacecraft Selene orbits 200 km above Earth, in the orbital plane of the Moon. One hour after the start it fires 3.15 km/s in the direction of flight (trans-lunar injection, TLI) and reaches the Moon in 81 hours (≈ 3.4 days). The burn point is chosen so that it passes the Moon at an altitude of 100 km. There it brakes by 0.86 km/s and enters a circular orbit around the Moon.\n\nObserve: Put the focus on the Moon once the spacecraft arrives. Without the braking burn (delete the maneuver on the timeline) it swings around the Moon and back towards Earth.\n\nTry it in the integrator comparison (tab next to “Maneuvers and forecast”, deviation of: Selene): right after the start, choose run A = Runge-Kutta 4 with 10 minutes and compare with “B = A, half step”, then Adams-Bashforth 4 and leapfrog with the same step. How small must the step be for the spacecraft to reach the Moon with fixed steps? (One orbit around Earth at 200 km takes 88 minutes; IAS15 chooses its own steps.)\n\nLike notebook 4 of the getting-started series, but in 3D: with the Sun and the inclined, elliptical lunar orbit. Generated with tools/make_mondflug.py."
+    },
+    "fr": {
+      "name": "Vol vers la Lune",
+      "description": "Le vaisseau Selene tourne à 200 km au-dessus de la Terre, dans le plan de l’orbite lunaire. Une heure après le départ, il allume son moteur : 3,15 km/s dans le sens du mouvement (injection translunaire, TLI) ; il atteint la Lune en 81 heures (≈ 3,4 jours). Le point d’allumage est choisi pour qu’il passe à 100 km d’altitude au-dessus de la Lune. Là, il freine de 0,86 km/s et se place sur une orbite circulaire autour de la Lune.\n\nÀ observer : centrer la vue sur la Lune à l’arrivée du vaisseau. Sans la manœuvre de freinage (la supprimer sur la frise chronologique), il contourne la Lune et repart vers la Terre.\n\nÀ essayer dans la comparaison d’intégrateurs (onglet à côté de « Manœuvres et prévision », écart pour : Selene) : juste après le départ, choisir pour le calcul A Runge-Kutta 4 avec 10 minutes et comparer avec « B = A, demi-pas », puis Adams-Bashforth 4 et saute-mouton avec le même pas. Quelle doit être la taille du pas pour que le vaisseau atteigne la Lune avec des pas fixes ? (Un tour de la Terre à 200 km dure 88 minutes ; IAS15 choisit lui-même ses pas.)\n\nComme le notebook 4 de la série d’initiation, mais en 3D : avec le Soleil et l’orbite lunaire inclinée et elliptique. Généré avec tools/make_mondflug.py."
+    }
+  },
+  "epoch": "2027-03-01T00:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "ship",
+      "name": "Selene",
+      "kind": "spacecraft",
+      "massKg": 0.0,
+      "radiusKm": 0.0,
+      "init": {
+        "type": "circularOrbit",
+        "center": "Earth",
+        "altitudeKm": 200.0,
+        "inclinationDeg": 5.267,
+        "ascendingNodeDeg": 319.9848,
+        "longitudeDeg": 241.1022207
+      },
+      "dryMassKg": 10000.0,
+      "fuelKg": 30000.0,
+      "ispS": 450.0
+    }
+  ],
+  "maneuvers": [
+    {
+      "body": "ship",
+      "time": "2027-03-01T01:00:00Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        3.15,
+        0.0,
+        0.0
+      ],
+      "center": "Earth"
+    },
+    {
+      "body": "ship",
+      "time": "2027-03-04T09:41:55Z",
+      "frame": "prograde-radial-normal",
+      "deltaVKmS": [
+        -0.86165,
+        0.0,
+        0.0
+      ],
+      "center": "Moon"
+    }
+  ],
+  "view": {
+    "focus": "Earth",
+    "distanceMode": "linear",
+    "daysPerSecond": 0.1,
+    "forecastDays": 6,
+    "forecastBody": "ship"
+  }
+}

@@ -23,10 +23,11 @@ from nbody_core.simulation import FIXED_STEP
 
 from .controller import DEFAULT_RATE_INDEX, RATE_PRESETS, SimulationController
 
-from .choices import INTEGRATOR_CHOICES, STEP_CHOICES
+from .choices import PHYSICS_CHOICES, STEP_CHOICES
+from . import user_integrators
 from .geometry import DISTANCE_LABELS, DISTANCE_MODES, natural_center
 from .smallbodies import GROUPS
-from .scene import SceneView, display_name
+from .scene import COMET_COLOR, SceneView, display_name
 from . import custom_bodies as cb
 from .body_dialog import BodyDialog, replace_body
 from .launch_wizard import LaunchWizard
@@ -47,7 +48,8 @@ KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zw
 
 def _mono_font(size: int | None = None, bold: bool = False) -> QFont:
     """Festbreitenschrift: alle Ziffern gleich breit, Zahlen springen nicht."""
-    f = QFont("Menlo")
+    f = QFont()
+    f.setFamilies(["Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono"])   # macOS, Windows, Linux
     f.setStyleHint(QFont.Monospace)
     if size:
         f.setPixelSize(size)
@@ -87,6 +89,12 @@ class MainWindow(QMainWindow):
         self._custom_names: dict[str, str] = {}
         self._parents: dict[str, str] = {}             # Mond -> Planet
         self._items: dict = {}                         # Name -> Eintrag der Körperliste
+        if not attach:                                 # eigene Integratoren vor dem ersten Szenario laden
+            _keys, self._integrator_errors = user_integrators.reload()
+            scenario = self._known_integrator(scenario)
+            self.scenario = scenario
+        else:
+            self._integrator_errors = []
 
         self.scene = SceneView(self)
         self.setCentralWidget(self.scene)
@@ -102,6 +110,8 @@ class MainWindow(QMainWindow):
         if not attach:
             self.controller.start(scenario)
         self._apply_scenario(scenario)
+        if self._integrator_errors:
+            QTimer.singleShot(800, lambda: self._report_integrators([], self._integrator_errors))
         snap = self.controller.latest() if attach else None
         if snap is not None:                           # Zustand des laufenden Controllers übernehmen
             self._running, self._direction = snap.running, snap.direction
@@ -248,9 +258,7 @@ class MainWindow(QMainWindow):
         chk_row.addWidget(self.chk_labels)
         dform.addRow(chk_row)
         self.integrator_combo = QComboBox()
-        for i, (key, label, tip) in enumerate(INTEGRATOR_CHOICES):
-            self.integrator_combo.addItem(tr(label), key)
-            self.integrator_combo.setItemData(i, tr(tip), Qt.ToolTipRole)
+        self._fill_integrator_combo()
         self.step_combo = QComboBox()
         for label, dt in STEP_CHOICES:
             self.step_combo.addItem(tr(label), dt)
@@ -260,6 +268,16 @@ class MainWindow(QMainWindow):
         self.step_combo.currentIndexChanged.connect(self._integrator_changed)
         form.addRow(tr("Integrator:"), self.integrator_combo)
         form.addRow(tr("Schritt:"), self.step_combo)
+        self.physics_checks: dict[str, QCheckBox] = {}
+        phys_col = QVBoxLayout()
+        phys_col.setSpacing(2)
+        for key, label, tip in PHYSICS_CHOICES:
+            chk = QCheckBox(tr(label))
+            chk.setToolTip(tr(tip))
+            chk.toggled.connect(self._physics_changed)
+            self.physics_checks[key] = chk
+            phys_col.addWidget(chk)
+        form.addRow(tr("Physik:"), phys_col)
         self.btn_top = QPushButton(tr("Draufsicht"))
         self.btn_top.setToolTip(tr("Blick senkrecht auf die Ekliptik (T)"))
         self.btn_top.clicked.connect(self.scene.view_top)
@@ -315,7 +333,8 @@ class MainWindow(QMainWindow):
             tr("20 Monde von Mars bis Pluto auf präzedierenden Keplerbahnen (JPL-Bahnelemente,\n"
             "an die JPL-Ephemeriden angepasst). Sie sind nicht Teil der N-Körper-Rechnung:\n"
             "Ihre Masse steckt im Schwerpunkt des Planetensystems, ein Raumschiff spürt sie\n"
-            "nicht einzeln. Einzelne Monde lassen sich in der Körperliste ausblenden."))
+            "nicht einzeln. Mit „Physik → Große Monde als eigene Körper“ werden die 13 größten\n"
+            "echte Körper. Einzelne Monde lassen sich in der Körperliste ausblenden."))
         self.chk_moons.toggled.connect(self._moons_toggled)
         form.addRow(self.chk_moons)
         lay.addLayout(form)
@@ -340,6 +359,31 @@ class MainWindow(QMainWindow):
             row.addWidget(chk, 1)
             lay.addLayout(row)
             self.chk_small[key] = chk
+        row = QHBoxLayout()
+        dot = QLabel("●")
+        dot.setStyleSheet(f"color: {COMET_COLOR}; font-size: 14px;")
+        dot.setFixedWidth(16)
+        self.chk_comets = QCheckBox(tr("Periodische Kometen"))
+        self.chk_comets.setToolTip(tr("15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, "
+                                      "Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\n"
+                                      "Sie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der "
+                                      "Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden."))
+        self.chk_comets.toggled.connect(self._comets_toggled)
+        row.addWidget(dot)
+        row.addWidget(self.chk_comets, 1)
+        lay.addLayout(row)
+        row = QHBoxLayout()
+        row.addSpacing(16)
+        self.chk_tails = QCheckBox(tr("Schweife in Sonnennähe"))
+        self.chk_tails.setChecked(True)
+        self.chk_tails.setToolTip(tr("Innerhalb von etwa 3 AE wachsen Koma und Schweife (schematisch, Länge ∝ 1/r²):\n"
+                                     "blau der Ionenschweif – vom Sonnenwind gerade von der Sonne weggeblasen,\n"
+                                     "gelblich der breitere Staubschweif – gekrümmt, bleibt hinter dem Kometen zurück."))
+        self.chk_tails.toggled.connect(self.scene.set_comet_tails)
+        self.chk_comets.toggled.connect(self.chk_tails.setEnabled)
+        self.chk_tails.setEnabled(False)
+        row.addWidget(self.chk_tails, 1)
+        lay.addLayout(row)
         row = QHBoxLayout()
         dot = QLabel("●")
         dot.setStyleSheet("color: #c9cdd3; font-size: 14px;")
@@ -380,12 +424,13 @@ class MainWindow(QMainWindow):
         if not path.exists():
             QMessageBox.information(self, tr("Bildquellen"), tr("Keine Quellenangaben gefunden."))
             return
-        src = json.loads(path.read_text())
+        src = json.loads(path.read_text(encoding="utf-8"))
         names = {"sun.jpg": tr("Sonne"), "mercury.jpg": tr("Merkur"), "venus.jpg": tr("Venus (Wolkendecke)"),
                  "earth.jpg": tr("Erde"), "earth_night.png": tr("Erde (Stadtlichter)"), "moon.jpg": tr("Mond"), "mars.jpg": "Mars", "jupiter.jpg": "Jupiter",
                  "saturn.jpg": "Saturn", "saturn_ring_alpha.png": tr("Saturnringe"), "uranus.jpg": "Uranus",
                  "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"),
-                 "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)")}
+                 "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)"),
+                 "comets.npz": tr("Periodische Kometen (Bahnen)")}
         from .scene import display_name as _dn
         names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith("moons/")})
         rows = "".join(
@@ -544,6 +589,7 @@ class MainWindow(QMainWindow):
         self.compare_panel = ComparisonPanel()
         self.compare_panel.configChanged.connect(self._comparison_changed)
         self.compare_panel.showInSceneChanged.connect(self.scene.set_show_comparison)
+        self.compare_panel.showLinesChanged.connect(self.scene.set_show_comparison_lines)
         self.compare_dock = self._dock(tr("Integratorvergleich"), self.compare_panel, Qt.BottomDockWidgetArea)
         self.tabifyDockWidget(self.maneuver_dock, self.compare_dock)
         self.maneuver_dock.raise_()
@@ -609,6 +655,9 @@ class MainWindow(QMainWindow):
             act.triggered.connect(slot)
             self.addAction(act)
         self.addAction(self.fullscreen_action)        # Tastenkürzel auch bei ausgeblendeter Menüleiste
+        m_int = self.menuBar().addMenu(tr("Integratoren"))
+        action(tr("Ordner für eigene Integratoren öffnen"), self._open_integrator_folder, menu=m_int)
+        action(tr("Eigene Integratoren neu laden"), self._reload_integrators, menu=m_int)
         m_lang = self.menuBar().addMenu(tr("Sprache"))
         group = QActionGroup(self)
         for code, label in LANGUAGES.items():
@@ -641,7 +690,21 @@ class MainWindow(QMainWindow):
         box.exec()
 
     # ============================================================ Szenario
+    def _known_integrator(self, scenario: Scenario, warn: bool = False) -> Scenario:
+        """Szenario mit einem nicht angemeldeten eigenen Integrator: auf IAS15 zurückfallen."""
+        from nbody_core.simulation import known_integrator
+        typ = str(scenario.integrator.get("type", "IAS15")).upper()
+        if known_integrator(typ):
+            return scenario
+        if warn:
+            QMessageBox.warning(self, tr("Integrator fehlt"), tr(
+                "Das Szenario verlangt den eigenen Integrator {0}, der nicht geladen ist. Es wird mit "
+                "IAS15 gerechnet.\n\nEigene Integratoren liegen im Ordner {1} "
+                "(Menü „Integratoren“).").format(typ, user_integrators.folder()))
+        return dataclasses.replace(scenario, integrator={"type": "IAS15"})
+
     def load(self, scenario: Scenario) -> None:
+        scenario = self._known_integrator(scenario, warn=True)
         self.scenario = scenario
         self.controller.load(scenario)
         self._apply_scenario(scenario)
@@ -651,6 +714,7 @@ class MainWindow(QMainWindow):
         self._update_run_buttons()
         self._custom_names = {b.id: b.name for b in scenario.custom_bodies}
         self._sync_integrator_widgets(scenario)
+        self._sync_physics_widgets(scenario)
         self._names = []                              # wird beim ersten Schnappschuss gesetzt
         self._update_title()
         self._show_scenario_info()
@@ -883,18 +947,30 @@ class MainWindow(QMainWindow):
         self._names = list(names)
         self._parents = dict(parents or {})
         self.scene.set_bodies(names, self._custom_names, kinds)
-        self.compare_panel.set_bodies([n for n, k in zip(names, kinds) if n not in (parents or {})], self._custom_names)
+        self.compare_panel.set_bodies([n for n, k in zip(names, kinds) if n not in (parents or {}) and k != "comet"],
+                                      self._custom_names)
         self.body_tree.blockSignals(True)
         self.body_tree.clear()
         self._items: dict[str, QTreeWidgetItem] = {}
+        self._comet_group = None
         for name, kind in zip(names, kinds):
             item = QTreeWidgetItem([display_name(name, self._custom_names), tr(KIND_LABELS.get(kind, kind))])
             item.setData(0, Qt.UserRole, name)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
             if name in self._parents and not self.chk_moons.isChecked():
                 self.scene.hidden.add(name)
+            if kind == "comet" and not self.chk_comets.isChecked():
+                self.scene.hidden.add(name)
             item.setCheckState(0, Qt.Unchecked if name in self.scene.hidden else Qt.Checked)
             parent = self._items.get(self._parents.get(name, ""))
+            if kind == "comet":
+                if self._comet_group is None:
+                    self._comet_group = QTreeWidgetItem([tr("Periodische Kometen"), ""])
+                    self._comet_group.setFlags(self._comet_group.flags() | Qt.ItemIsUserCheckable
+                                               | Qt.ItemIsAutoTristate)
+                    self._comet_group.setCheckState(0, Qt.Unchecked)
+                    self.body_tree.addTopLevelItem(self._comet_group)
+                parent = self._comet_group
             if parent is not None:
                 parent.addChild(item)
             else:
@@ -1046,7 +1122,7 @@ class MainWindow(QMainWindow):
             self._sync_integrator_widgets(self.scenario)
             return
         self.step_combo.setEnabled(fixed)
-        self.integrator_combo.setToolTip(tr(INTEGRATOR_CHOICES[self.integrator_combo.currentIndex()][2]))
+        self.integrator_combo.setToolTip(self.integrator_combo.currentData(Qt.ToolTipRole) or "")
         if mode == "restart":
             # Kopie: der Rechen-Thread arbeitet bis zum Neuaufbau noch mit dem alten Szenario-Objekt
             self.scenario = dataclasses.replace(self.scenario, integrator=cfg)
@@ -1055,6 +1131,62 @@ class MainWindow(QMainWindow):
             self.controller.set_integrator(key, dt)        # der Rechen-Thread ändert sein Szenario …
             self.scenario = dataclasses.replace(self.scenario, integrator=cfg)   # … das Fenster seine Kopie
         self._set_dirty()
+
+    def _physics_changed(self, _checked: bool = False) -> None:
+        physics = {k: True for k, chk in self.physics_checks.items() if chk.isChecked()}
+        if physics == {k: v for k, v in self.scenario.physics.items() if v}:
+            return
+        # Kopie: der Rechen-Thread arbeitet bis zum Neuaufbau noch mit dem alten Szenario-Objekt
+        self.scenario = dataclasses.replace(self.scenario, physics=physics)
+        self.controller.set_physics(self.scenario)
+        self.statusBar().showMessage(tr("Simulation wird mit der neuen Physik neu gerechnet …"), 6000)
+        self._set_dirty()
+
+    def _sync_physics_widgets(self, scenario: Scenario) -> None:
+        for key, chk in self.physics_checks.items():
+            chk.blockSignals(True)
+            chk.setChecked(scenario.uses(key))
+            chk.blockSignals(False)
+
+    def _fill_integrator_combo(self) -> None:
+        """Eingebaute und eigene Integratoren in die Auswahl (ohne Signal; Auswahl bleibt)."""
+        combo = self.integrator_combo
+        combo.blockSignals(True)
+        combo.clear()
+        for i, (key, label, tip) in enumerate(user_integrators.integrator_choices()):
+            combo.addItem(label, key)
+            combo.setItemData(i, tip, Qt.ToolTipRole)
+        combo.blockSignals(False)
+
+    def _open_integrator_folder(self) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        try:
+            folder = user_integrators.ensure_folder()
+        except OSError as e:
+            QMessageBox.warning(self, tr("Integratoren"), tr('Ordner nicht anlegbar: {0}').format(e))
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+        self._reload_integrators(quiet=True)
+
+    def _reload_integrators(self, _checked: bool = False, quiet: bool = False) -> None:
+        keys, errors = user_integrators.reload()
+        self._fill_integrator_combo()
+        self._sync_integrator_widgets(self.scenario)
+        self.compare_panel.refresh_integrators()
+        if errors or not quiet:
+            self._report_integrators(keys, errors)
+
+    def _report_integrators(self, keys: list[str], errors: list[str]) -> None:
+        folder = user_integrators.folder()
+        text = (tr('Geladen: {0}').format(", ".join(keys)) if keys
+                else tr("Keine eigenen Integratoren gefunden."))
+        text += "\n" + tr('Ordner: {0}').format(folder)
+        if errors:
+            text += "\n\n" + tr("Fehler:") + "\n" + "\n".join(errors)
+        box = QMessageBox(QMessageBox.Warning if errors else QMessageBox.Information,
+                          tr("Eigene Integratoren"), text, QMessageBox.Ok, self)
+        box.exec()
 
     def _sync_integrator_widgets(self, scenario: Scenario) -> None:
         cfg = scenario.integrator
@@ -1067,7 +1199,7 @@ class MainWindow(QMainWindow):
         j = min(range(len(STEP_CHOICES)), key=lambda k: abs(STEP_CHOICES[k][1] - dt))
         self.step_combo.setCurrentIndex(j)
         self.step_combo.setEnabled(key in FIXED_STEP)
-        self.integrator_combo.setToolTip(tr(INTEGRATOR_CHOICES[max(i, 0)][2]))
+        self.integrator_combo.setToolTip(self.integrator_combo.itemData(max(i, 0), Qt.ToolTipRole) or "")
         for w in (self.integrator_combo, self.step_combo):
             w.blockSignals(False)
 
@@ -1092,6 +1224,14 @@ class MainWindow(QMainWindow):
         self.scene.size_factor = 10 ** (v / 10)
         self.size_label.setText("×" + thousands(self.scene.size_factor))
 
+    def _comets_toggled(self, on: bool) -> None:
+        """Alle Kometen ein-/ausblenden (über das Häkchen der Gruppe in der Körperliste)."""
+        group = getattr(self, "_comet_group", None)
+        if group is not None:
+            group.setCheckState(0, Qt.Checked if on else Qt.Unchecked)
+            for k in range(group.childCount()):           # AutoTristate meldet nicht immer jedes Kind
+                group.child(k).setCheckState(0, Qt.Checked if on else Qt.Unchecked)
+
     def _moons_toggled(self, on: bool) -> None:
         """Alle großen Monde ein-/ausblenden (über die Häkchen der Körperliste)."""
         for moon in getattr(self, "_parents", {}):
@@ -1101,6 +1241,8 @@ class MainWindow(QMainWindow):
 
     def _visibility_changed(self, item: QTreeWidgetItem, column: int) -> None:
         name = item.data(0, Qt.UserRole)
+        if not name:                                     # Gruppeneintrag „Periodische Kometen“
+            return
         if item.checkState(0) == Qt.Checked:
             self.scene.hidden.discard(name)
         else:
@@ -1146,7 +1288,7 @@ class MainWindow(QMainWindow):
         menu.exec(self.body_tree.viewport().mapToGlobal(point))
 
     def _body_dialog(self, body=None):
-        dlg = BodyDialog(self, self.controller.ephemeris, list(self.scenario.standard_bodies), self.scenario.epoch,
+        dlg = BodyDialog(self, self.controller.ephemeris, self.scenario.body_names, self.scenario.epoch,
                          body=body, existing_ids=self._custom_ids())
         dlg.previewChanged.connect(self.scene.set_preview)
         try:

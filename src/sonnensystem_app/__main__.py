@@ -49,6 +49,14 @@ def _parse(argv: list[str]) -> tuple[str | None, str | None]:
 def _selftest(app: SonnensystemApp, win, png: str) -> None:
     from PySide6.QtCore import QTimer
 
+    if sys.stdout is None:                   # Windows-Programm ohne Konsole: Ausgabe in BILD.png.log
+        sys.stdout = sys.stderr = open(png + ".log", "w", encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):  # Windows-Konsole (cp1252) kennt kein „Δ“
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
     def go():
         # möglichst viel Darstellung einschalten, damit im Bundle fehlende Module auffallen
         from .smallbodies import GROUPS
@@ -74,6 +82,17 @@ def _selftest(app: SonnensystemApp, win, png: str) -> None:
             QTimer.singleShot(500, check)
 
     def done(snap, cv, ok, waited):
+        try:
+            report(snap, cv, ok, waited)
+        except Exception:                            # nie hängen bleiben, wenn die Ausgabe scheitert
+            traceback.print_exc()
+            ok = False
+        win._dirty = False
+        win.close()
+        app.exit(0 if ok else 1)
+
+    def report(snap, cv, ok, waited):
+        from nbody_core.physics import _library
         textures = sum(1 for parts in win.scene._actors.values()
                        if parts["actor"].GetTexture() is not None) if hasattr(win.scene, "_actors") else 0
         try:
@@ -85,10 +104,8 @@ def _selftest(app: SonnensystemApp, win, png: str) -> None:
               f"{len(snap.names) if snap else 0} Körper · {textures} Texturen · "
               f"ΔE/E {snap.energy_error if snap else float('nan'):.1e} · Vergleich {'ja' if cv else 'nein'} · "
               f"Vorhersage {'ja' if getattr(win, '_forecast', None) is not None else 'nein'} · "
+              f"Zusatzkräfte {'C' if _library() is not None else 'NumPy'} · "
               f"{waited:.0f} s · OpenGL {renderer} · Bild {png}", flush=True)
-        win._dirty = False
-        win.close()
-        app.exit(0 if ok else 1)
 
     def start():
         try:
@@ -118,6 +135,17 @@ def _linux_setup() -> None:
         os.environ.setdefault("MESA_GLSL_VERSION_OVERRIDE", "330")
 
 
+def _windows_setup() -> None:
+    """Eigene App-Kennung, damit die Taskleiste das Sonnensystem-Symbol zeigt statt das von Python."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Sonnensystem.Simulator")
+    except (AttributeError, OSError):
+        pass
+
+
 def _is_raspberry_pi() -> bool:
     try:
         with open("/proc/device-tree/model", "rb") as f:
@@ -129,6 +157,7 @@ def _is_raspberry_pi() -> bool:
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     _linux_setup()
+    _windows_setup()
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QMessageBox
 

@@ -13,6 +13,7 @@ ARCH=$(uname -m)
 [[ "$(uname -s)" == Linux ]] || { echo "build_linux.sh läuft nur unter Linux (auf dem Mac: GitHub Actions)." >&2; exit 1; }
 VERSION=$($PY -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
 
+$PY tools/build_forces.py                    # Zusatzkräfte in C (physics.py)
 $PY -m PyInstaller --noconfirm --clean --log-level WARN --distpath dist --workpath build packaging/sonnensystem.spec
 APP=dist/Sonnensystem
 echo "Größe Programmordner: $(du -sh $APP | cut -f1)"

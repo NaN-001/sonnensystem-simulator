@@ -7,7 +7,7 @@ Erdumlaufbahn startet – und ist für die Lehre gedacht.
 Handbuch (Physik, Integratoren, Bedienung, Quellen):
 [deutsch](docs/handbuch/handbuch-de.pdf), [English](docs/handbuch/handbuch-en.pdf).
 
-**Download** (macOS, Linux, Raspberry Pi, Python-Paket, Handbuch): <https://github.com/NaN-001/sonnensystem-simulator/releases/latest>
+**Download** (macOS, Windows, Linux, Raspberry Pi, Python-Paket, Handbuch): <https://github.com/NaN-001/sonnensystem-simulator/releases/latest>
 
 ## Einrichten (macOS)
 
@@ -15,6 +15,7 @@ Handbuch (Physik, Integratoren, Bedienung, Quellen):
 cd Sonnensystem
 /opt/miniconda3/bin/python -m venv .venv
 .venv/bin/python -m pip install -e ".[test,notebook]"
+.venv/bin/python tools/build_forces.py      # Zusatzkräfte in C (optional, ~50× schneller als NumPy)
 .venv/bin/python -m pytest -q
 ```
 
@@ -78,24 +79,55 @@ dreht und zoomt wie gewohnt, Esc kehrt zurück.
 ### Integratorvergleich (Lehrmodus)
 
 Reiter „Integratorvergleich“ (neben „Manöver und Vorhersage“): Lauf A und Lauf B mit eigenem
-Verfahren (IAS15, WHFast, Leapfrog, Bulirsch-Stoer, RK4, Euler) und eigener Schrittweite starten
-mit „Vergleich starten“ beim jetzigen Zustand – gleiche Anfangsdaten – und laufen mit der
-Simulation mit. Oben der relative Energiefehler |ΔE/E₀|, unten der Abstand eines wählbaren
-Körpers zu seinem Ort in einer IAS15-Referenzrechnung, beides logarithmisch. In der 3D-Ansicht
-stehen die Körper der Läufe als blaue (A) und orange (B) Punkte, verbunden mit ihrem echten Ort.
+Verfahren (IAS15, WHFast, Leapfrog, Bulirsch-Stoer, RK4, Adams-Bashforth 2/4, Euler oder ein eigenes) und eigener
+Schrittweite starten mit „Vergleich starten“ beim jetzigen Zustand – gleiche Anfangsdaten – und laufen
+mit der Simulation mit. Oben der relative Energiefehler |ΔE/E₀|, unten der Abstand eines wählbaren
+Körpers zu seinem Ort in einer IAS15-Referenzrechnung, beides logarithmisch; oben wahlweise der
+Drehimpulsfehler, als x-Achse wahlweise der Aufwand (Kraftauswertungen). „B = A, halber Schritt“ und die
+angezeigte gemessene Ordnung machen die Konvergenzordnung sichtbar. In der 3D-Ansicht steht
+die Referenz hellgrau (beschriftet), Lauf A in Orange-, Lauf B in Blautönen; Abstandslinien auf Wunsch.
 Nach einem Sprung, Richtungswechsel oder geänderten Manövern beginnt der Vergleich neu.
 
-### Texturen, Sternhimmel, Kleinkörper, Monde
+### Eigene Integratoren
+
+Eine Schrittfunktion `step(pos, vel, gm, h, acc) -> (pos, vel)` mit `nbody_core.register_integrator`
+anmelden; sie ist dann im Szenario, mit `set_integrator` und im Vergleich nutzbar. Mehrschrittverfahren
+melden sich mit `multistep=True` an und bekommen ein Gedächtnis `memory` (sechstes Argument). Die App lädt
+`*.py` aus `Dokumente/Sonnensystem/Integratoren` (Menü „Integratoren“). Beispiele und Vorlage:
+`data/integrators/` (Adams-Bashforth 3, Heun, symplektischer Euler, Yoshida 4. Ordnung). Beschreibung:
+`src/nbody_core/integrators.py` und Handbuch, Abschnitt „Eigene Integratoren“.
+
+### Zusätzliche Physik
+
+Unter „Integrator“ schalten drei Häkchen „Physik“ zu (im Szenario: `"physics": {"moons": true,
+"relativity": true, "oblateness": true}`; ohne das Feld ist das Modell rein Newtonsch):
+
+- **Große Monde als eigene Körper:** Io, Europa, Ganymed, Kallisto, Rhea, Titan, Iapetus, Ariel,
+  Umbriel, Titania, Oberon, Triton und Charon werden echte N-Körper (Startwerte aus den
+  JPL-Satellitenephemeriden), die Planeten dann mit Mittelpunkt und eigener Masse.
+- **Relativität (Sonne):** erste post-Newtonsche Näherung (Anderson u. a. 1975). Merkurs Perihel
+  rückt zusätzlich um 43″ je Jahrhundert vor; Merkur und Erde bleiben über 50 Jahre auf ~20 km an DE440.
+- **Abplattung (J2, J4):** Sonne, Erde, Mond, Mars und Riesenplaneten (Koeffizienten aus DE440, IERS,
+  GRAIL und den JPL-Satellitenephemeriden). Bahnebenen von Monden und Satelliten präzedieren;
+  sonnensynchrone Bahnen funktionieren.
+
+Die Kräfte rechnet `src/nbody_core/_forces.c` (übersetzt von `tools/build_forces.py`, in den
+App-Paketen enthalten); ohne die Bibliothek springt eine NumPy-Fassung ein. Im Körperdialog lassen
+sich Inklination und Knoten wahlweise gegen den Äquator des Zentralkörpers angeben.
+
+### Texturen, Sternhimmel, Kleinkörper, Monde, Kometen
 
 Liegen im Projekt unter `data/` (offline nutzbar). Neu herunterladen:
 
 ```bash
 .venv/bin/python -m pip install -e ".[assets]"
-.venv/bin/python tools/fetch_assets.py            # oder --only textures|moontextures|stars|smallbodies|satellites
+.venv/bin/python tools/fetch_assets.py            # oder --only textures|moontextures|stars|smallbodies|satellites|comets
 ```
 
 Die großen Monde (`data/satellites.json`) stammen aus den mittleren Bahnelementen von JPL SSD
-und werden beim Herunterladen an die JPL-Horizons-Ephemeriden 1950–2100 angepasst.
+und werden beim Herunterladen an die JPL-Horizons-Ephemeriden 1950–2100 angepasst. Die 15 periodischen
+Kometen (`data/comets.npz`, „Darstellung → Periodische Kometen“) laufen auf Horizons-Bahnelementen alle
+60 Tage (mit Störungen gerechnet); in Sonnennähe zeigen sie Ionen- und Staubschweif.
 
 Quellen und Lizenzen: `data/textures/SOURCES.json` bzw. in der App „Darstellung → Bildquellen“.
 Inhalte von Solar System Scope stehen unter CC BY 4.0 (Quellenangabe bei Weitergabe).
@@ -159,6 +191,22 @@ glibc 2.35 (Ubuntu 22.04, Debian 12, Raspberry Pi OS Bookworm, Fedora 36 und neu
   entfernen mit `~/.local/opt/sonnensystem/install.sh --entfernen`).
 - `Sonnensystem-<Version>-x86_64.AppImage`: eine Datei; `chmod +x` und starten.
 
+## Windows-Paket bauen
+
+Ebenfalls in GitHub Actions (`.github/workflows/windows.yml`, Windows Server 2022; bei `v*` automatisch):
+
+```bash
+gh workflow run windows.yml
+gh run download --name sonnensystem-windows-x64 --dir dist/windows
+```
+
+Ergebnis für Windows 10/11 (64 Bit): `Sonnensystem-<Version>-windows-x64-setup.exe` (Inno-Setup-Installer,
+ohne Administratorrechte, Startmenü-Eintrag, Deinstallation über „Apps“) und
+`Sonnensystem-<Version>-windows-x64.zip` (entpacken, `Sonnensystem.exe` starten). Lokal unter Windows:
+`tools/build_windows.sh` in der Git-Bash (braucht 7-Zip und Inno Setup 6). Der Runner hat keine
+Grafikkarte; Mesa (llvmpipe, über `pyvista/setup-headless-display-action`) liefert OpenGL für Tests und
+Selbsttest.
+
 ## Lizenz
 
 Freie Software unter der **GNU General Public License, Version 3 oder neuer** (GPL-3.0-or-later),
@@ -172,13 +220,17 @@ Handbuch, Kapitel 7.
 | Pfad | Inhalt |
 |---|---|
 | `src/nbody_core/` | Physik-Kern ohne GUI (REBOUND, Szenarien, Lehr-Integratoren) |
-| `data/ephemerides.json` | DE440-Zustandsvektoren 1950–2100 von JPL Horizons |
+| `data/ephemerides.npz` | Monatliche Zustandsvektoren 1950–2100 von JPL Horizons (DE440; Planetenzentren und 13 große Monde aus den JPL-Satellitenephemeriden) |
 | `scenarios/` | Beispielszenarien im JSON-Format |
 | `tests/` | pytest-Tests (Physik, Raumschiff, Szenarien, Lehr-Integratoren) |
 | `tools/fetch_ephemerides.py` | lädt die Ephemeriden neu von JPL Horizons |
+| `tools/make_mondflug.py`, `tools/make_swingby.py` | erzeugen die Beispiele Mondflug und Jupiter-Swing-by (Schießverfahren) |
 | `tools/make_missions.py` | erzeugt die Missionsszenarien aus Horizons-Bahnen (Texte in `tools/mission_texts.py`) |
 | `tools/build_macos.sh`, `packaging/` | macOS-App: PyInstaller-Spezifikation, Symbol (`tools/make_icon.py`) |
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |
+| `tools/build_windows.sh`, `packaging/windows/`, `.github/workflows/windows.yml` | Windows-Paket (Installer, zip), gebaut in GitHub Actions |
 | `docs/JUPYTERHUB.md` | Anleitung: Kern und Notebooks auf einem JupyterHub |
 | `docs/handbuch/handbuch-de.pdf`, `handbuch-en.pdf` | Handbuch deutsch/englisch: Physik, Integratoren, Bedienung, Quellen |
 | `notebooks/` | Jupyter-Notebooks für die Lehre: `01_energiedrift_euler_leapfrog`, `02_genauigkeit_gegen_aufwand`, `03_hohmann_erde_mars`; englische Fassungen in `notebooks/en/` |
+| `notebooks/einstieg/` | Einstiegsserie in fünf Notebooks: von Gleichungen erster Ordnung in 1D über Schwingungen und Kepler-Bahnen zum Mondflug und zu eigenen Integratoren in der App; Lösungen eingeklappt, Fassung ohne Lösungen in `notebooks/ohne_loesungen/`, englisch in `notebooks/en/getting_started/` |
+| `tools/make_einstieg.py` | erzeugt die Einstiegsserie aus `tools/einstieg/*.py` (de und en, ausgeführt); `tools/strip_solutions.py` entfernt Lösungszellen |

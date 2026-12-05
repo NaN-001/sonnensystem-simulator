@@ -145,7 +145,7 @@ class Satellite:
 def load(path: Path = DATA) -> list[Satellite]:
     if not path.exists():
         return []
-    d = json.loads(path.read_text())["satellites"]
+    d = json.loads(path.read_text(encoding="utf-8"))["satellites"]
     return [Satellite.from_json(n, v) for n, v in d.items()]
 
 
@@ -166,7 +166,7 @@ def place_system(planet_state: np.ndarray, system_gm: float, sats: list[Satellit
 def _german_names(path: Path = DATA) -> dict[str, str]:
     if not path.exists():
         return {}
-    return {n: v.get("name_de", n) for n, v in json.loads(path.read_text())["satellites"].items()}
+    return {n: v.get("name_de", n) for n, v in json.loads(path.read_text(encoding="utf-8"))["satellites"].items()}
 
 
 GERMAN_NAMES = _german_names()

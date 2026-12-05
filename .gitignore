@@ -25,3 +25,8 @@ docs/handbuch/*.toc
 docs/handbuch/*-SAVE-ERROR
 notebooks/en/*.json
 tools/missions_horizons.json
+
+# übersetzte Zusatzkräfte (tools/build_forces.py)
+src/nbody_core/_forces.so
+src/nbody_core/_forces.dylib
+src/nbody_core/_forces.dll

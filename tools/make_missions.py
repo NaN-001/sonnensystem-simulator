@@ -48,7 +48,7 @@ HID = {name: hid for name, (hid, _gm, _r) in BODIES.items()}
 # ----------------------------------------------------------------- Horizons
 class Horizons:
     def __init__(self) -> None:
-        self.cache: dict[str, list] = json.loads(CACHE.read_text()) if CACHE.is_file() else {}
+        self.cache: dict[str, list] = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.is_file() else {}
         self.dirty = False
 
     def _query(self, command: str, times: dict[str, str]) -> list[tuple[float, np.ndarray]]:
@@ -75,7 +75,7 @@ class Horizons:
 
     def save(self) -> None:
         if self.dirty:
-            CACHE.write_text(json.dumps(self.cache, indent=0) + "\n")
+            CACHE.write_text(json.dumps(self.cache, indent=0) + "\n", encoding="utf-8")
 
     def at(self, command: str, jd: float) -> np.ndarray:
         """Baryzentrischer Zustand (AE, AE/Tag) zum Zeitpunkt jd (TDB)."""

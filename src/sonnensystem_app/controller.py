@@ -17,8 +17,10 @@ import numpy as np
 from nbody_core import CollisionError, Scenario, SolarSystemSimulation
 from nbody_core.comparison import IntegratorComparison, RunConfig, RunHistory
 from nbody_core.simulation import FIXED_STEP
-from nbody_core.ephemeris import Ephemeris
+from nbody_core.ephemeris import MOON_PLANET, Ephemeris
+from nbody_core.integrators import IntegratorError
 
+from . import comets as cometmod
 from . import satellites as satmod
 from .i18n import num, tr
 
@@ -60,7 +62,8 @@ class Snapshot:
     integrator: str = "IAS15"
     dt: float | None = None           # Schrittweite in Tagen (nur feste Schrittweite)
     message: str = ""
-    parents: dict = field(default_factory=dict)      # Mond (kinematisch, satellites.py) -> Planet
+    parents: dict = field(default_factory=dict)      # Mond -> Planet (kinematisch oder echter Körper)
+    real_moons: set = field(default_factory=set)     # Monde, die als echte Körper mitgerechnet werden
     comparison: ComparisonView | None = None
 
 
@@ -80,6 +83,9 @@ class ComparisonView:
     histories: list[RunHistory]
     version: int                      # steigt, wenn ``histories`` neu kopiert wurden
     started: int                      # steigt bei jedem (Neu-)Start des Vergleichs
+    reference: np.ndarray | None = None   # (N, 3) Orte der IAS15-Referenz (für die 3D-Ansicht)
+    angmom_error: list[float] = field(default_factory=list)  # |ΔL/L₀| je Lauf
+    evaluations: list[int] = field(default_factory=list)     # Kraftauswertungen je Lauf
 
 
 @dataclass
@@ -91,10 +97,12 @@ class _Command:
 class SimulationController:
     """Besitzt die Simulation und den Rechen-Thread. Thread-sicher über eine Befehlswarteschlange."""
 
-    def __init__(self, ephemeris: Ephemeris | None = None, satellites: list | None = None):
+    def __init__(self, ephemeris: Ephemeris | None = None, satellites: list | None = None, comets=False):
         self.ephemeris = ephemeris or Ephemeris.load()
         # Große Planetenmonde: kinematisch um den Systemschwerpunkt (siehe satellites.py)
         self.satellites = satmod.load() if satellites is None else satellites
+        # Periodische Kometen: kinematisch auf Keplerbahnen nach Horizons-Elementen (siehe comets.py)
+        self.comets = cometmod.load() if comets is False else comets
         self._commands: "queue.Queue[_Command]" = queue.Queue()
         self._lock = threading.Lock()
         self._snapshot: Snapshot | None = None
@@ -147,6 +155,12 @@ class SimulationController:
         """Geänderte Manöver übernehmen (ohne Neustart, wenn die Vergangenheit gleich bleibt)."""
         self.scenario = scenario
         self._commands.put(_Command("maneuvers", scenario))
+
+    def set_physics(self, scenario: Scenario) -> None:
+        """Geänderte Physik (Monde, Relativität, Abplattung) übernehmen: die Simulation wird mit
+        der neuen Physik vom Startdatum bis zur jetzigen Zeit neu gerechnet."""
+        self.scenario = scenario
+        self._commands.put(_Command("physics", scenario))
 
     def snapshot_scenario(self, name: str | None = None, timeout: float = 10.0):
         """Aktueller Zustand als neues Szenario (``SolarSystemSimulation.snapshot``), im Rechen-Thread
@@ -236,6 +250,17 @@ class SimulationController:
                             generation += 1
                         cmp = None                        # Vergleich mit den neuen Manövern neu starten
                         message = tr("Manöver übernommen")
+                    elif cmd.kind == "physics" and sim is not None:
+                        t_now = sim.t
+                        sim = SolarSystemSimulation(dataclasses.replace(
+                            cmd.value, integrator=dict(sim.scenario.integrator)), self.ephemeris)
+                        e0 = sim.energy()
+                        err = self._safe_integrate(sim, t_now)
+                        if err:
+                            running, alert, alert_id = False, err, alert_id + 1
+                        generation += 1
+                        cmp = None
+                        message = tr("Physik übernommen")
                     elif cmd.kind == "compare":
                         cmp_configs, cmp = cmd.value, None
                     elif cmd.kind == "snapshot":
@@ -304,6 +329,7 @@ class SimulationController:
             if sim is not None:
                 snap = self._make_snapshot(sim, e0, running, direction, rate, eff_rate, generation, message)
                 add_satellites(snap, self.satellites)
+                add_comets(snap, self.comets)
                 if cmp is not None:
                     if now - cmp_hist_at >= COMPARISON_HISTORY_S or len(cmp_hist) != len(cmp.runs) \
                             or cmp_hist_at == 0.0:
@@ -315,7 +341,10 @@ class SimulationController:
                         energy_error=[r.energy_error for r in cmp.runs],
                         deviation_km=[r.deviation_km.copy() for r in cmp.runs],
                         errors=[r.error for r in cmp.runs], histories=cmp_hist,
-                        version=cmp_version, started=cmp_started)
+                        version=cmp_version, started=cmp_started,
+                        reference=cmp.runs[0].ref.positions() if cmp.runs else None,
+                        angmom_error=[r.angmom_error for r in cmp.runs],
+                        evaluations=[r.evaluations for r in cmp.runs])
                 snap.alert, snap.alert_id = alert, alert_id
                 with self._lock:
                     self._snapshot = snap
@@ -340,6 +369,8 @@ class SimulationController:
         except NotImplementedError:
             return (tr("Der Rückwärtslauf hält beim letzten ausgeführten Manöver an. "
                     "Frühere Zeitpunkte erreichen Sie über das Datumsfeld und „Springen“."))
+        except IntegratorError as e:                     # Fehler in einem eigenen Integrator
+            return tr('Eigener Integrator fehlerhaft: {0}').format(e)
         return ""
 
     @staticmethod
@@ -357,8 +388,9 @@ class SimulationController:
             radius[i] = p.r
             names.append(p.name)
         custom = {b.id: b.kind for b in sim.scenario.custom_bodies}
-        kinds = [custom.get(nm, STANDARD_KINDS.get(nm, "planet")) for nm in names]
-        return Snapshot(
+        kinds = [custom.get(nm, "moon" if nm in MOON_PLANET else STANDARD_KINDS.get(nm, "planet"))
+                 for nm in names]
+        snap = Snapshot(
             t=sim.t, date=sim.date, jd=sim.jd, names=names, kinds=kinds, state=state, gm=gm, radius=radius,
             energy_error=abs(sim.energy() / e0 - 1.0) if e0 else 0.0,
             delta_v_used=dict(sim.delta_v_used_kms),
@@ -368,6 +400,24 @@ class SimulationController:
             running=running, direction=direction, rate=rate, effective_rate=eff_rate,
             generation=generation, integrator=sim.integrator[0], dt=sim.integrator[1], message=message,
         )
+        for nm in names:                                  # große Monde als echte Körper
+            if nm in MOON_PLANET and MOON_PLANET[nm] in names:
+                snap.parents[nm] = MOON_PLANET[nm]
+                snap.real_moons.add(nm)
+        return snap
+
+
+def add_comets(snap: Snapshot, comets) -> None:
+    """Hängt die periodischen Kometen (Art "comet", masselos) an den Schnappschuss an."""
+    if not comets or "Sun" not in snap.names:
+        return
+    sun = snap.state[snap.names.index("Sun")]
+    states = comets.states(snap.jd) + sun
+    snap.names.extend(comets.names)
+    snap.kinds.extend(["comet"] * len(comets))
+    snap.state = np.vstack([snap.state, states])
+    snap.gm = np.concatenate([snap.gm, np.zeros(len(comets))])
+    snap.radius = np.concatenate([snap.radius, cometmod.radius_au(comets.radius_km)])
 
 
 def add_satellites(snap: Snapshot, sats: list) -> None:

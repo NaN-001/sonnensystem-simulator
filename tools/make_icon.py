@@ -3,6 +3,7 @@
 Motiv: Sonne mit Glühen, drei geneigte Bahnen (Ellipsen), darauf die Erde und ein Planet
 mit Ring – auf dem dunklen Hintergrund der 3D-Ansicht. Gezeichnet in 4-facher Größe und
 verkleinert (Kantenglättung). Aufruf: ``.venv/bin/python tools/make_icon.py``
+Außerdem ``Sonnensystem.ico`` (Windows) und ``Sonnensystem-256.png`` (Linux).
 Benötigt Pillow (Extra ``assets``) und ``iconutil`` (macOS).
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "packaging" / "Sonnensystem.icns"
 PNG = ROOT / "packaging" / "Sonnensystem.png"
 PNG256 = ROOT / "packaging" / "Sonnensystem-256.png"      # Linux (.desktop, AppImage)
+ICO = ROOT / "packaging" / "Sonnensystem.ico"              # Windows (Programm, Installer)
 SS = 4                                  # Überabtastung
 N = 1024
 
@@ -102,6 +104,7 @@ def main() -> None:
     big = draw(N)
     big.save(PNG)
     big.resize((256, 256), Image.LANCZOS).save(PNG256)
+    big.save(ICO, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     if shutil.which("iconutil") is None:
         print("iconutil fehlt (nur macOS) – nur PNG geschrieben:", PNG.relative_to(ROOT))
         return

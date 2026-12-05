@@ -1,0 +1,72 @@
+# Windows-Paket bauen (PyInstaller baut nicht plattformübergreifend – deshalb hier statt auf dem Mac).
+# Start: von Hand (gh workflow run windows.yml) oder automatisch bei einer Versionsmarkierung v*.
+# Ergebnis: Installer (Inno Setup) und zip als Artefakt „sonnensystem-windows-x64“ (3 Tage), bei
+# Markierungen zusätzlich im Release.
+name: Windows-Paket
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write            # Release anlegen
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # Der Runner hat keine Grafikkarte; Windows selbst bietet nur OpenGL 1.1. Mesa (llvmpipe) liefert
+      # OpenGL 4.5 in Software – als normaler Treiber, nicht als Off-Screen-Renderer, weil die App
+      # VTK in ein Qt-Fenster einbettet.
+      - uses: pyvista/setup-headless-display-action@v5
+        with:
+          pyvista: false
+          install-mesa3d-offscreen: false
+
+      - name: Inno Setup
+        run: |
+          if [[ ! -x "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]]; then choco install innosetup -y --no-progress; fi
+
+      - name: Python-Pakete
+        run: python -m pip install -e ".[gui,bundle,test]"
+
+      - name: Zusatzkräfte in C übersetzen
+        run: python tools/build_forces.py
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Bauen und Selbsttest
+        run: tools/build_windows.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()                 # Bildschirmfoto des Selbsttests auch bei Fehlschlag
+        with:
+          name: sonnensystem-windows-x64
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+            dist/selftest-*
+          retention-days: 3
+          compression-level: 0
+
+      - name: Release (nur bei Versionsmarkierung)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sonnensystem ${TAG#v}" --notes "Automatisch gebaut."
+          gh release upload "$TAG" dist/*.zip dist/*-setup.exe --clobber

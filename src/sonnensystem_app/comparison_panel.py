@@ -2,8 +2,10 @@
 
 Beide Läufe starten mit denselben Anfangsdaten – dem Zustand der Hauptsimulation beim
 Start des Vergleichs – und laufen mit ihr mit. Referenz ist je eine IAS15-Rechnung ab
-demselben Zustand. Oben: relativer Energiefehler |ΔE/E₀|, unten: Abstand eines Körpers
-zu seinem Ort in der Referenz (beides logarithmisch).
+demselben Zustand. Oben: relativer Energie- oder Drehimpulsfehler, unten: Abstand eines Körpers
+zu seinem Ort in der Referenz (beides logarithmisch) – über der Zeit oder über dem Aufwand
+(Zahl der Kraftauswertungen). „B = A, halber Schritt“ stellt Lauf B auf dasselbe Verfahren mit halber
+Schrittweite; aus dem Fehlerverhältnis folgt die gemessene Konvergenzordnung.
 """
 from __future__ import annotations
 
@@ -15,12 +17,13 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
-from nbody_core.comparison import RunConfig
+from nbody_core.comparison import RunConfig, measured_order
 from nbody_core.simulation import FIXED_STEP
 
-from .choices import INTEGRATOR_CHOICES, STEP_CHOICES
+from .choices import STEP_CHOICES
+from .user_integrators import integrator_choices
 from .scene import RUN_COLORS, display_name
-from .i18n import num, tr
+from .i18n import num, thousands, tr
 
 RUN_NAMES = ("A", "B")
 DEFAULTS = (("EULER", 1.0), ("LEAPFROG", 1.0))
@@ -67,13 +70,17 @@ class PowerAxis(pg.AxisItem):
 
 
 class DecimalAxis(pg.AxisItem):
-    """Lineare Achse mit deutschem Dezimalkomma."""
+    """Lineare Achse mit deutschem Dezimalkomma; mit ``counts = True`` ganze Zahlen mit
+    Tausendertrennung (Kraftauswertungen)."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.enableAutoSIPrefix(False)
+        self.counts = False
 
     def tickStrings(self, values, scale, spacing):
+        if self.counts and spacing >= 1:
+            return [thousands(v) for v in values]
         return [num(s) for s in super().tickStrings(values, scale, spacing)]
 
 
@@ -84,9 +91,9 @@ def _log_data(y: np.ndarray, floor: float) -> np.ndarray:
 
 
 def short_name(key: str) -> str:
-    for k, label, _tip in INTEGRATOR_CHOICES:
+    for k, label, _tip in integrator_choices():
         if k == key:
-            return tr(label).split(" (")[0]
+            return label.split(" (")[0]
     return key
 
 
@@ -96,12 +103,37 @@ def step_label(dt: float | None) -> str:
     for label, v in STEP_CHOICES:
         if abs(v - dt) < 1e-12:
             return tr(label)
-    return tr('{0:g} Tage').format(dt)
+    if dt < 1.0:
+        hours = dt * 24
+        if hours < 1.0:
+            return tr('{0} Minuten').format(num(f"{hours * 60:.3g}"))
+        return tr('{0} Stunden').format(num(f"{hours:.3g}"))
+    return tr('{0} Tage').format(num(f"{dt:g}"))
+
+
+def select_step(combo: QComboBox, dt: float) -> None:
+    """Schrittweite ``dt`` auswählen; fehlt sie in der Liste (z. B. 12 Stunden), wird sie eingefügt."""
+    for i in range(combo.count()):
+        if abs(combo.itemData(i) - dt) < 1e-12:
+            combo.setCurrentIndex(i)
+            return
+    i = next((i for i in range(combo.count()) if combo.itemData(i) > dt), combo.count())
+    combo.insertItem(i, step_label(dt), dt)
+    combo.setCurrentIndex(i)
+
+
+
+def _fill_integrators(combo: QComboBox) -> None:
+    combo.clear()
+    for i, (key, label, tip) in enumerate(integrator_choices()):
+        combo.addItem(label.split(" (")[0], key)
+        combo.setItemData(i, tip, Qt.ToolTipRole)
 
 
 class ComparisonPanel(QWidget):
     configChanged = Signal(object)        # list[RunConfig] (Vergleich läuft) oder None (beendet)
     showInSceneChanged = Signal(bool)
+    showLinesChanged = Signal(bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -119,9 +151,7 @@ class ComparisonPanel(QWidget):
         self.steps: list[QComboBox] = []
         for k, (run, (key, dt)) in enumerate(zip(RUN_NAMES, DEFAULTS)):
             ic, sc = QComboBox(), QComboBox()
-            for i, (kk, label, tip) in enumerate(INTEGRATOR_CHOICES):
-                ic.addItem(tr(label).split(" (")[0], kk)
-                ic.setItemData(i, tr(tip), Qt.ToolTipRole)
+            _fill_integrators(ic)
             for label, v in STEP_CHOICES:
                 sc.addItem(tr(label), v)
             ic.setCurrentIndex(ic.findData(key))
@@ -141,14 +171,39 @@ class ComparisonPanel(QWidget):
         self.body.setToolTip(tr("Für diesen Körper zeigt das untere Diagramm den Abstand zur Referenzrechnung."))
         self.body.currentIndexChanged.connect(lambda _i: self._refresh(force=True))
         form.addRow(tr("Abweichung von:"), self.body)
+        self.quantity = QComboBox()
+        for key, label in (("energy", tr("Energiefehler")), ("angmom", tr("Drehimpulsfehler"))):
+            self.quantity.addItem(label, key)
+        self.quantity.setToolTip(tr("Oberes Diagramm: relativer Fehler der Gesamtenergie oder des Gesamtdrehimpulses "
+                                    "(Vektor). Symplektische Verfahren erhalten den Drehimpuls bis auf Rundungsfehler. "
+                                    "Mit Abplattung ist er auch in der Natur nicht streng erhalten."))
+        self.xaxis = QComboBox()
+        for key, label in (("time", tr("Zeit")), ("evals", tr("Aufwand"))):
+            self.xaxis.addItem(label, key)
+        self.xaxis.setToolTip(tr("Aufwand: Zahl der Kraftauswertungen (je eine für alle Körper) seit Vergleichsbeginn. "
+                                 "RK4 braucht vier je Schritt, Euler, Leapfrog und Adams-Bashforth eine, IAS15 etwa 30. "
+                                 "So sieht man, welches Verfahren bei gleichem Rechenaufwand genauer ist."))
+        for c in (self.quantity, self.xaxis):
+            c.currentIndexChanged.connect(lambda _i: self._axes_changed())
+        row = QHBoxLayout()
+        row.addWidget(self.quantity, 3)
+        row.addWidget(QLabel(tr("über")))
+        row.addWidget(self.xaxis, 3)
+        form.addRow(tr("Diagramme:"), row)
         left.addLayout(form)
 
         self.show_scene = QCheckBox(tr("Läufe in der 3D-Ansicht zeigen"))
         self.show_scene.setChecked(True)
-        self.show_scene.setToolTip(tr("Körper der Läufe A und B als farbige Punkte, verbunden mit ihrem Ort "
-                                   "in der Hauptsimulation."))
+        self.show_scene.setToolTip(tr("Lauf A orange, Lauf B blau (Körper und Bahnen, je Körper eine Schattierung); "
+                                   "die Referenzrechnung mit IAS15 hellgrau und beschriftet."))
         self.show_scene.toggled.connect(self.showInSceneChanged)
+        self.show_lines = QCheckBox(tr("Abstandslinien zur Referenz"))
+        self.show_lines.setChecked(False)
+        self.show_lines.setToolTip(tr("Verbindet jeden Körper der Läufe mit seinem Ort in der Referenzrechnung."))
+        self.show_lines.toggled.connect(self.showLinesChanged)
+        self.show_scene.toggled.connect(self.show_lines.setEnabled)
         left.addWidget(self.show_scene)
+        left.addWidget(self.show_lines)
 
         buttons = QHBoxLayout()
         self.btn_start = QPushButton(tr("Vergleich starten"))
@@ -159,7 +214,13 @@ class ComparisonPanel(QWidget):
         self.btn_restart.setEnabled(False)
         buttons.addWidget(self.btn_start)
         buttons.addWidget(self.btn_restart)
+        self.btn_half = QPushButton(tr("B = A, halber Schritt"))
+        self.btn_half.setToolTip(tr("Lauf B rechnet mit demselben Verfahren wie A und halber Schrittweite. "
+                                    "Aus dem Verhältnis der Abweichungen folgt die gemessene Ordnung p: "
+                                    "Fehler A / Fehler B ≈ 2ᵖ (Euler 2, RK4 16)."))
+        self.btn_half.clicked.connect(self._half_step)
         left.addLayout(buttons)
+        left.addWidget(self.btn_half)
 
         self.status: list[QLabel] = []
         for k in range(len(RUN_NAMES)):
@@ -168,12 +229,16 @@ class ComparisonPanel(QWidget):
             lab.setWordWrap(True)
             self.status.append(lab)
             left.addWidget(lab)
-        hint = QLabel(tr("Gleiche Anfangsdaten: der Zustand beim Start. Referenz: IAS15. Nach Sprung, "
-                      "Richtungswechsel oder geänderten Manövern beginnt der Vergleich neu."))
-        hint.setWordWrap(True)
-        hint.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        hint.setStyleSheet("color: #8a8f98;")
-        left.addWidget(hint)
+        self.order_label = QLabel()
+        self.order_label.setWordWrap(True)
+        self.order_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.order_label.setToolTip(tr("Fehler ≈ C·hᵖ ⇒ p = log(Fehler A / Fehler B) / log(h_A / h_B), gemessen an der "
+                                       "Abweichung des gewählten Körpers. Erst aussagekräftig, wenn beide Fehler deutlich "
+                                       "über der Rundung liegen und der Mond (bei Erde und Mond) mit vielen Schritten je "
+                                       "Umlauf gerechnet wird; Mars zeigt die Ordnung meist am saubersten."))
+        left.addWidget(self.order_label)
+        self.btn_start.setToolTip(tr("Gleiche Anfangsdaten: der Zustand beim Start. Referenz: IAS15. Nach Sprung, "
+                                     "Richtungswechsel oder geänderten Manövern beginnt der Vergleich neu."))
         left.addStretch(1)
         holder = QWidget()
         holder.setLayout(left)
@@ -205,6 +270,41 @@ class ComparisonPanel(QWidget):
         self._show_idle()
 
     # ------------------------------------------------------------ Einstellungen
+    def refresh_integrators(self) -> None:
+        """Nach dem (Neu-)Laden eigener Integratoren: Auswahllisten neu füllen, Auswahl behalten."""
+        for k, ic in enumerate(self.integrators):
+            key = ic.currentData()
+            ic.blockSignals(True)
+            _fill_integrators(ic)
+            i = ic.findData(key)
+            ic.setCurrentIndex(i if i >= 0 else ic.findData(DEFAULTS[k][0]))
+            ic.blockSignals(False)
+        self._config_edited()
+
+    def _half_step(self) -> None:
+        """Lauf B = Lauf A mit halber Schrittweite (adaptive Verfahren: Lauf B = A)."""
+        ic_a, ic_b = self.integrators
+        sc_a, sc_b = self.steps
+        for w in (ic_b, sc_b):
+            w.blockSignals(True)
+        ic_b.setCurrentIndex(ic_b.findData(ic_a.currentData()))
+        if ic_a.currentData() in FIXED_STEP:
+            select_step(sc_b, sc_a.currentData() / 2)
+        for w in (ic_b, sc_b):
+            w.blockSignals(False)
+        self._config_edited()
+
+    def _axes_changed(self) -> None:
+        self._update_legend()
+        self._refresh(force=True)
+        if not self._active or self._view is None:
+            self.p_dev.setLabel("bottom", self._x_label(""))
+
+    def _x_label(self, unit: str) -> str:
+        if self.xaxis.currentData() == "evals":
+            return tr("Kraftauswertungen seit Vergleichsbeginn")
+        return tr('Zeit seit Vergleichsbeginn ({0})').format(unit) if unit else tr("Zeit seit Vergleichsbeginn")
+
     def configs(self) -> list[RunConfig]:
         out = []
         for ic, sc in zip(self.integrators, self.steps):
@@ -237,16 +337,24 @@ class ComparisonPanel(QWidget):
     def ui_state(self) -> dict:
         """Einstellungen für den Neuaufbau des Fensters (Sprachwechsel)."""
         return {"active": self._active, "integrators": [c.currentIndex() for c in self.integrators],
-                "steps": [c.currentIndex() for c in self.steps], "body": self.body.currentData(),
-                "scene": self.show_scene.isChecked()}
+                "step_values": [c.currentData() for c in self.steps], "body": self.body.currentData(),
+                "scene": self.show_scene.isChecked(), "quantity": self.quantity.currentIndex(),
+                "xaxis": self.xaxis.currentIndex()}
 
     def restore_ui_state(self, st: dict) -> None:
         """Gegenstück zu ``ui_state``; ein laufender Vergleich läuft im Controller einfach weiter."""
-        for combos, key in ((self.integrators, "integrators"), (self.steps, "steps")):
-            for c, i in zip(combos, st.get(key, [])):
-                c.blockSignals(True)
-                c.setCurrentIndex(i)
-                c.blockSignals(False)
+        for c, i in zip(self.integrators, st.get("integrators", [])):
+            c.blockSignals(True)
+            c.setCurrentIndex(i)
+            c.blockSignals(False)
+        for c, dt in zip(self.steps, st.get("step_values", [])):
+            c.blockSignals(True)
+            select_step(c, dt)
+            c.blockSignals(False)
+        for c, key in ((self.quantity, "quantity"), (self.xaxis, "xaxis")):
+            c.blockSignals(True)
+            c.setCurrentIndex(st.get(key, 0))
+            c.blockSignals(False)
         self._update_step_enabled()
         self._update_legend()
         self._pending_body = st.get("body")
@@ -264,7 +372,9 @@ class ComparisonPanel(QWidget):
         runs = "&nbsp;&nbsp;&nbsp;".join(
             "<span style='color:{0}'>━━</span>&nbsp;{1}: {2}".format(RUN_COLORS[k], RUN_NAMES[k], self.run_label(k))
             for k in range(len(RUN_NAMES)))
-        self.p_energy.setTitle(tr("<span style='color:#3a3f47'>Relativer Energiefehler |ΔE/E₀|&nbsp;&nbsp;&nbsp;&nbsp;{0}</span>").format(runs), size="10pt")
+        what = tr("Relativer Drehimpulsfehler |ΔL|/|L₀|") if self.quantity.currentData() == "angmom" \
+            else tr("Relativer Energiefehler |ΔE/E₀|")
+        self.p_energy.setTitle("<span style='color:#3a3f47'>{0}&nbsp;&nbsp;&nbsp;&nbsp;{1}</span>".format(what, runs), size="10pt")
 
     def _show_idle(self) -> None:
         for c in self.curves_e + self.curves_d:
@@ -273,7 +383,8 @@ class ComparisonPanel(QWidget):
             lab.setText(tr("<span style='color:{0}'>■</span> Lauf {1}: {2}").format(RUN_COLORS[k], RUN_NAMES[k], self.run_label(k)))
         self._update_legend()
         self._dev_title("")
-        self.p_dev.setLabel("bottom", tr("Zeit seit Vergleichsbeginn"))
+        self.order_label.setText("")
+        self.p_dev.setLabel("bottom", self._x_label(""))
 
     def _dev_title(self, name: str) -> None:
         what = f" – {name}" if name else ""
@@ -316,16 +427,25 @@ class ComparisonPanel(QWidget):
         span = max((float(h.t[-1]) for h in cv.histories if len(h.t)), default=0.0)
         years = span > 730
         scale, unit = (1 / 365.25, tr("Jahre")) if years else (1.0, tr("Tage"))
+        by_evals = self.xaxis.currentData() == "evals"
+        angmom = self.quantity.currentData() == "angmom"
+        for plot in (self.p_energy, self.p_dev):
+            plot.getAxis("bottom").counts = by_evals
         for k, h in enumerate(cv.histories):
-            x = h.t * scale
-            self.curves_e[k].setData(x, _log_data(h.energy_error, ENERGY_FLOOR))
+            if by_evals and h.evaluations is not None and len(h.evaluations) == len(h.t):
+                x = h.evaluations
+            else:
+                x = h.t * scale
+            y = h.angmom_error if angmom and h.angmom_error is not None else h.energy_error
+            self.curves_e[k].setData(x, _log_data(y, ENERGY_FLOOR))
             if j is not None and h.deviation_km.ndim == 2 and len(h.deviation_km):
                 self.curves_d[k].setData(x, _log_data(h.deviation_km[:, j], DEVIATION_FLOOR_KM))
             else:
                 self.curves_d[k].setData([], [])
         name = display_name(body) if body else ""
         self._dev_title(name)
-        self.p_dev.setLabel("bottom", tr('Zeit seit Vergleichsbeginn ({0})').format(unit))
+        self.p_dev.setLabel("bottom", self._x_label(unit))
+        configs = self.configs()
         for k, lab in enumerate(self.status):
             if k >= len(cv.labels):
                 lab.setText("")
@@ -335,7 +455,27 @@ class ComparisonPanel(QWidget):
                 lab.setText(tr("{0}<br><span style='color:#eb6263'>abgebrochen – {1}</span>").format(head, cv.errors[k]))
                 continue
             dev = f" · {name} {sci(float(cv.deviation_km[k][j]))} km" if j is not None else ""
-            lab.setText('{0}<br>|ΔE/E₀| = {1}{2}'.format(head, sci(cv.energy_error[k]), dev))
+            extra = ""
+            if k < len(cv.angmom_error):
+                extra = tr("<br>|ΔL|/|L₀| = {0} · {1} Kraftauswertungen").format(
+                    sci(cv.angmom_error[k]), thousands(cv.evaluations[k]))
+            lab.setText('{0}<br>|ΔE/E₀| = {1}{2}{3}'.format(head, sci(cv.energy_error[k]), dev, extra))
+        self.order_label.setText(self._order_text(cv, configs, j, name))
+
+    def _order_text(self, cv, configs, j, name) -> str:
+        """Gemessene Ordnung, wenn A und B dasselbe Verfahren mit verschiedenen Schrittweiten rechnen."""
+        if len(configs) < 2 or j is None or len(cv.deviation_km) < 2 or any(cv.errors[:2]):
+            return ""
+        a, b = configs[0], configs[1]
+        if a.integrator != b.integrator or a.dt_days is None or b.dt_days is None or a.dt_days == b.dt_days:
+            return ""
+        ea, eb = float(cv.deviation_km[0][j]), float(cv.deviation_km[1][j])
+        p = measured_order(ea, eb, a.dt_days, b.dt_days)
+        if p is None:
+            return ""
+        ratio = ea / eb
+        return tr("<b>Gemessene Ordnung</b> ({0}): Fehler A / Fehler B = {1}, Schrittweiten {2} : 1 "
+                  "⇒ p ≈ {3}").format(name, sci(ratio, 2), num(f"{a.dt_days / b.dt_days:.3g}"), num(f"{p:.2f}"))
 
 
 __all__ = ["ComparisonPanel", "sci", "RUN_NAMES"]

@@ -29,13 +29,13 @@ die Beispielszenarien. Es braucht **keinen Internetzugang zur Laufzeit**.
 ## 1  Paket besorgen (Lehrende)
 
 Am einfachsten gibt man dem Hub eine einzelne Paketdatei („Wheel“). Sie liegt fertig bei jedem Release:
-<https://github.com/NaN-001/sonnensystem-simulator/releases/latest> → `nbody_core-0.6.2-py3-none-any.whl`. Oder selbst bauen:
+<https://github.com/NaN-001/sonnensystem-simulator/releases/latest> → `nbody_core-0.9.0-py3-none-any.whl`. Oder selbst bauen:
 
 ```bash
 cd Sonnensystem
-git checkout v0.6.2                     # oder main für den neuesten Stand
+git checkout v0.9.0                     # oder main für den neuesten Stand
 .venv/bin/python -m pip wheel . --no-deps -w dist
-# → dist/nbody_core-0.6.2-py3-none-any.whl  (reines Python, läuft auf jeder Plattform)
+# → dist/nbody_core-0.9.0-py3-none-any.whl  (reines Python, läuft auf jeder Plattform)
 ```
 
 Diese Datei geht an den Hub-Betrieb (Abschnitt 2 a) oder wird selbst hochgeladen (Abschnitt 2 b).
@@ -46,21 +46,21 @@ In die Python-Umgebung, die der Hub für die Notebook-Kernel verwendet, z. B. im
 Nutzer-Images oder in der zentralen Conda-Umgebung:
 
 ```bash
-pip install nbody_core-0.6.2-py3-none-any.whl matplotlib
+pip install nbody_core-0.9.0-py3-none-any.whl matplotlib
 ```
 
 Für ein Dockerfile auf Basis der Jupyter-Docker-Stacks:
 
 ```dockerfile
-COPY nbody_core-0.6.2-py3-none-any.whl /tmp/
-RUN pip install --no-cache-dir /tmp/nbody_core-0.6.2-py3-none-any.whl && rm /tmp/*.whl
+COPY nbody_core-0.9.0-py3-none-any.whl /tmp/
+RUN pip install --no-cache-dir /tmp/nbody_core-0.9.0-py3-none-any.whl && rm /tmp/*.whl
 ```
 
 Ohne Datei direkt aus dem öffentlichen Repository (braucht beim Bauen Internetzugang):
 
 ```bash
-pip install "nbody-core @ git+https://github.com/NaN-001/sonnensystem-simulator@v0.6.2"
-pip install https://github.com/NaN-001/sonnensystem-simulator/releases/download/v0.6.2/nbody_core-0.6.2-py3-none-any.whl
+pip install "nbody-core @ git+https://github.com/NaN-001/sonnensystem-simulator@v0.9.0"
+pip install https://github.com/NaN-001/sonnensystem-simulator/releases/download/v0.9.0/nbody_core-0.9.0-py3-none-any.whl
 ```
 
 ## 2 b  Installation ins eigene Konto (ohne Admin-Rechte)
@@ -73,7 +73,7 @@ einmal** gemacht werden. Für eine ganze Übungsgruppe ist daher 2 a besser.
 2. In einer Notebook-Zelle ausführen:
 
    ```python
-   %pip install --user nbody_core-0.6.2-py3-none-any.whl
+   %pip install --user nbody_core-0.9.0-py3-none-any.whl
    ```
 
 3. Den Kernel neu starten (*Kernel → Restart Kernel*).
@@ -83,7 +83,7 @@ einen eigenen Kernel anlegen. Im Terminal:
 
 ```bash
 python -m venv ~/sonnensystem-venv
-~/sonnensystem-venv/bin/pip install nbody_core-0.6.2-py3-none-any.whl matplotlib ipykernel
+~/sonnensystem-venv/bin/pip install nbody_core-0.9.0-py3-none-any.whl matplotlib ipykernel
 ~/sonnensystem-venv/bin/python -m ipykernel install --user --name sonnensystem --display-name "Sonnensystem"
 ```
 
@@ -104,11 +104,29 @@ Englische Fassungen (Texte, Kommentare und Variablennamen englisch) liegen unter
 
 \* „Restart & Run All“ auf einem aktuellen Laptop; auf einem ausgelasteten Hub eher das Doppelte.
 
+**Einstiegsserie** (für Studierende, die aus der Numerik-Vorlesung Euler, Adams und Runge-Kutta für
+eindimensionale Gleichungen erster Ordnung kennen) in `notebooks/einstieg/`:
+
+| Notebook | Thema | Laufzeit* |
+|---|---|---|
+| `1_erste_ordnung_1d.ipynb` | Euler, Heun, RK4, Adams-Bashforth 2; Konvergenzordnung, Aufwand, Stabilität | ≈ 2 s |
+| `2_zweite_ordnung.ipynb` | Systeme, Phasenraum, Energie; symplektischer Euler, Leapfrog; Pendel | ≈ 2 s |
+| `3_kepler_2d.ipynb` | Kepler-Problem, Energie und Drehimpuls, Schrittweitensteuerung, drittes Keplergesetz | ≈ 2 s |
+| `4_erde_mond_raumschiff.ipynb` | N-Körper vektorisiert, Erde–Mond, Hohmann, Schießverfahren zum Mond, Mondumlaufbahn | ≈ 3 s |
+| `5_eigene_integratoren_app.ipynb` | eigene Integratoren für die App, Integratorvergleich, Datei für die App | ≈ 3 s |
+
+Notebooks 1–4 brauchen nur NumPy, Matplotlib und SciPy, Notebook 5 zusätzlich das Paket `nbody_core`.
+Die Lösungen sind eingeklappt enthalten (Lösungstexte als aufklappbare Abschnitte, Lösungscode in
+eingeklappten Zellen). Fassungen **ohne Lösungen** zum Austeilen liegen in
+`notebooks/ohne_loesungen/einstieg/`; englisch: `notebooks/en/getting_started/` und
+`notebooks/en/no_solutions/getting_started/`. Eigene Notebooks lassen sich ebenso bearbeiten: Zellen mit dem
+Tag `solution` markieren und `python tools/strip_solutions.py NOTEBOOK.ipynb` aufrufen.
+
 Die Notebooks sind mit Ausgaben eingecheckt, d. h. sie lassen sich lesen, bevor man sie ausführt.
 Sie brauchen **nur das installierte Paket**, keine weiteren Dateien aus dem Repository. Wege zur
 Verteilung:
 
-- **Lernplattform:** die drei `.ipynb`-Dateien (ggf. als ZIP) bereitstellen. Die Studierenden laden
+- **Lernplattform:** die `.ipynb`-Dateien (ggf. als ZIP) bereitstellen. Die Studierenden laden
   sie im Hub über den Dateibrowser hoch.
 - **Gemeinsamer Ordner:** viele Hubs haben einen schreibgeschützten Kursordner (z. B. `~/shared`).
   Von dort öffnen die Studierenden ein Notebook und speichern es mit *File → Save Notebook As …* ins
@@ -137,7 +155,7 @@ Fehler:
 | Meldung | Ursache | Abhilfe |
 |---|---|---|
 | `ModuleNotFoundError: nbody_core` | Paket nicht im Kernel installiert | richtigen Kernel wählen (2 b) oder Kernel nach `%pip install` neu starten |
-| `FileNotFoundError: …ephemerides.json` | Version 0.4.0 oder älter: Daten fehlten im Paket | Wheel ab 0.4.1 installieren (`pip install --upgrade …`) |
+| `FileNotFoundError: …ephemerides.npz (früher .json)` | Version 0.4.0 oder älter: Daten fehlten im Paket | Wheel ab 0.4.1 installieren (`pip install --upgrade …`) |
 | `pip` baut REBOUND aus dem Quelltext und scheitert | sehr alter Linux-Hub (glibc < 2.28) oder Python ≥ 3.14 | Hub-Betrieb: neueres Image bzw. Python 3.11–3.13 im Kernel |
 
 ## 5  Szenarien zwischen Notebook und App austauschen

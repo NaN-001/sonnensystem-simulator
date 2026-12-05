@@ -1,6 +1,7 @@
 # PyInstaller-Spezifikation für die eigenständige App.
 # macOS: App-Bundle „Sonnensystem.app“ – bauen mit tools/build_macos.sh
 # Linux: Programmordner dist/Sonnensystem/ – bauen mit tools/build_linux.sh (auf Linux, z. B. in GitHub Actions)
+# Windows: Programmordner dist/Sonnensystem/ – bauen mit tools/build_windows.sh (GitHub Actions, Git-Bash)
 import sys
 import tomllib
 from pathlib import Path
@@ -9,13 +10,20 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 ROOT = Path(SPECPATH).parent
 MACOS = sys.platform == "darwin"
-VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+WINDOWS = sys.platform == "win32"
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
 datas = [(str(ROOT / "data"), "data"), (str(ROOT / "scenarios"), "scenarios"),
          (str(ROOT / "packaging" / "Sonnensystem.png"), "packaging"),      # Symbol für „Über Sonnensystem“
          (str(ROOT / "src" / "sonnensystem_app" / "locale"), "sonnensystem_app/locale"),   # Übersetzungen
+         (str(ROOT / "src" / "sonnensystem_app" / "fonts"), "sonnensystem_app/fonts"),     # Planetensymbole
          (str(ROOT / "LICENSE"), "."), (str(ROOT / "COPYRIGHT"), ".")]                       # Lizenz (GPL-3.0+)
 binaries = []
+# Zusatzkräfte (Relativität, Abplattung) in C – vorher mit tools/build_forces.py übersetzen
+_FORCES = ROOT / "src" / "nbody_core" / ("_forces" + {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so"))
+if not _FORCES.is_file():
+    raise SystemExit(f"{_FORCES.name} fehlt – erst tools/build_forces.py ausführen")
+binaries.append((str(_FORCES), "nbody_core"))
 hiddenimports = collect_submodules("nbody_core") + collect_submodules("sonnensystem_app")
 # REBOUND lädt seine C-Bibliothek per ctypes; sie liegt als Top-Level-Modul „librebound“ neben dem
 # Paket und wird über importlib.util.find_spec gesucht – PyInstaller erkennt das nicht von selbst
@@ -38,8 +46,8 @@ VTK_KEEP = {"CommonMath", "RenderingCore", "RenderingContextOpenGL2", "CommonSys
 for _table in ("_CORE_MODULES", "_PLOTTING_MODULES", "_OPENGL_MODULES"):
     VTK_KEEP |= {m[3:] for m in getattr(_pv_vtk, _table, {}) if m.startswith("vtk")}
 VTK_EXCLUDES = sorted(
-    f"vtkmodules.{f.name.split('.')[0]}" for f in Path(vtkmodules.__file__).parent.glob("vtk*.so")   # .so auch unter Linux
-    if f.name.split(".")[0][3:] not in VTK_KEEP)
+    {f"vtkmodules.{f.name.split('.')[0]}" for f in Path(vtkmodules.__file__).parent.glob("vtk*.*")
+     if f.suffix in (".so", ".pyd") and f.name.split(".")[0][3:] not in VTK_KEEP})   # .pyd: Windows
 hiddenimports += [f"vtkmodules.vtk{m}" for m in sorted(VTK_KEEP)]   # pyvista lädt sie nur per Name
 
 a = Analysis(
@@ -56,6 +64,9 @@ pyz = PYZ(a.pure)
 if MACOS:
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
               argv_emulation=False, target_arch="arm64", codesign_identity=None)
+elif WINDOWS:                             # Programmordner mit Symbol; Installer: packaging/windows/sonnensystem.iss
+    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
+              icon=str(ROOT / "packaging" / "Sonnensystem.ico"), upx=False)
 else:                                    # Linux: Programmordner, ohne Bundle
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False, strip=False)
 coll = COLLECT(exe, a.binaries, a.datas, name="Sonnensystem")

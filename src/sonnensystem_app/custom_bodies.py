@@ -10,13 +10,12 @@ import math
 from dataclasses import dataclass, replace
 
 import numpy as np
-import rebound
 
 from nbody_core.constants import (AU_KM, KMS_TO_AU_PER_DAY, MAX_CUSTOM_BODIES, gm_km3_s2_to_internal,
                                   mass_kg_to_internal)
 from nbody_core.kepler import OrbitalElements, elements_from_state
 from nbody_core.scenario import CustomBody
-from nbody_core.simulation import orbit_kwargs
+from nbody_core.simulation import orbit_state
 from .i18n import num, thousands, tr
 
 # Masseneinheiten (kg)
@@ -135,12 +134,7 @@ def relative_state(body: CustomBody, center_gm: float, center_radius_au: float) 
     kind = init["type"]
     if kind == "stateVector":
         return np.concatenate([np.asarray(init["positionAu"], float), np.asarray(init["velocityAuPerDay"], float)])
-    sim = rebound.Simulation()
-    sim.G = 1.0
-    sim.add(m=center_gm)
-    sim.add(primary=sim.particles[0], m=mass_kg_to_internal(body.mass_kg), **orbit_kwargs(init, center_radius_au))
-    p, c = sim.particles[1], sim.particles[0]
-    return np.array([p.x - c.x, p.y - c.y, p.z - c.z, p.vx - c.vx, p.vy - c.vy, p.vz - c.vz])
+    return orbit_state(init, center_gm, center_radius_au, mass_kg_to_internal(body.mass_kg), body.center)
 
 
 def orbit_summary(rel: np.ndarray, mu: float) -> OrbitalElements | None:

@@ -20,7 +20,7 @@ def project_root() -> Path:
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         return Path(sys._MEIPASS)
     source = _PACKAGE.parents[1]                       # …/src/nbody_core → Projekt
-    if (source / "pyproject.toml").is_file() and (source / "data" / "ephemerides.json").is_file():
+    if (source / "pyproject.toml").is_file() and (source / "data" / "ephemerides.npz").is_file():
         return source
     return _PACKAGE                                    # installiertes Paket
 

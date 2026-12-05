@@ -129,6 +129,16 @@ class BodyDialog(QDialog):
         crow.addWidget(QLabel(tr("Zentralkörper:")))
         crow.addWidget(self.center, 1)
         olay.addLayout(crow)
+        rrow = QHBoxLayout()
+        self.reference = QComboBox()
+        self.reference.addItem(tr("Ekliptik"), "ecliptic")
+        self.reference.addItem(tr("Äquator des Zentralkörpers"), "equator")
+        self.reference.setToolTip(tr("Bezugsebene für Inklination und Knoten. Äquator: z. B. 28,5° für einen Start "
+                                     "von Cape Canaveral, 51,6° für die ISS, ≈ 98° für sonnensynchrone Bahnen; "
+                                     "bei der Erde ist der Knoten dann die Rektaszension des aufsteigenden Knotens."))
+        rrow.addWidget(QLabel(tr("Bezugsebene:")))
+        rrow.addWidget(self.reference, 1)
+        olay.addLayout(rrow)
         self.tabs = QTabWidget()
         olay.addWidget(self.tabs)
 
@@ -227,7 +237,8 @@ class BodyDialog(QDialog):
             w.textChanged.connect(self._update)
         for w in self.findChildren(QDoubleSpinBox):
             w.valueChanged.connect(self._update)
-        for w in (self.kind, self.mass_unit, self.center, self.k_a_unit, self.k_anom_kind, self.s_pos_unit):
+        for w in (self.kind, self.mass_unit, self.center, self.reference, self.k_a_unit, self.k_anom_kind,
+                  self.s_pos_unit):
             w.currentIndexChanged.connect(self._update)
         self.massless.toggled.connect(self._update)
         self.tabs.currentChanged.connect(self._update)
@@ -253,6 +264,7 @@ class BodyDialog(QDialog):
         self.radius.set(b.radius_km)
         self.center.setCurrentIndex(max(self.center.findData(b.center), 0))
         init = b.init
+        self.reference.setCurrentIndex(max(self.reference.findData(init.get("reference", "ecliptic")), 0))
         t = init["type"]
         self.tabs.setCurrentIndex(TAB_TYPES.index(t))
         if t == "circularOrbit":
@@ -319,6 +331,8 @@ class BodyDialog(QDialog):
             if not any(pos):
                 raise ValueError(tr("Der Ort darf nicht im Zentralkörper liegen (0, 0, 0)."))
             init = {"type": t, "center": center, "positionAu": pos, "velocityAuPerDay": vel}
+        if t != "stateVector" and self.reference.currentData() == "equator":
+            init["reference"] = "equator"
         kind = self.kind.currentData()
         extra = self._extra if kind == "spacecraft" else {"dry_mass_kg": None, "fuel_kg": None, "isp_s": None}
         if kind == "spacecraft" and extra.get("dry_mass_kg") is None:
@@ -330,6 +344,7 @@ class BodyDialog(QDialog):
             return
         self.mass.setEnabled(not self.massless.isChecked())
         self.mass_unit.setEnabled(not self.massless.isChecked())
+        self.reference.setEnabled(TAB_TYPES[self.tabs.currentIndex()] != "stateVector")
         ok = self.buttons.button(QDialogButtonBox.Ok)
         try:
             body = self._build()
@@ -344,7 +359,8 @@ class BodyDialog(QDialog):
         if center == BARY:
             gm, rad, cname = self.eph.bodies["Sun"].gm, 0.0, tr("Baryzentrum")
         else:
-            gm, rad, cname = self.eph.bodies[center].gm, self.eph.bodies[center].radius, display_name(center)
+            const = self.eph.bodies.get(center) or self.eph.moons[center]
+            gm, rad, cname = const.gm, const.radius, display_name(center)
         mu = gm + mass_kg_to_internal(body.mass_kg)
         rel = cb.relative_state(body, gm, rad)
         el = cb.orbit_summary(rel, mu)

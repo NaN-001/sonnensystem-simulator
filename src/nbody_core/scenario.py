@@ -9,6 +9,11 @@ Abstandsmodus, Zeitraffer …; nur für die Oberfläche, der Kern reicht es durc
 ``translations`` (Name und Beschreibung in weiteren Sprachen, z. B.
 ``{"en": {"name": "…", "description": "…"}}``; ``name``/``description`` sind die Grundfassung).
 
+``physics`` schaltet zusätzliche Physik ein (siehe ``physics.py``): ``{"moons": true}`` rechnet die
+13 großen Monde als eigene Körper (die Planeten dann als Körper statt als Systemschwerpunkt),
+``"relativity"`` das relativistische Periheldrehung um die Sonne, ``"oblateness"`` die Abplattung
+(J₂, J₄) von Sonne, Erde, Mond und Planeten. Fehlt ein Schlüssel, ist er aus.
+
 Manöver können eine Kurshaltung ``guidance`` tragen (``stateAu``: geplanter Zustand vor dem
 Manöver relativ zum Bezugskörper, ``gain``: 3 × 6-Matrix) – siehe ``forecast.guided_dv``.
 """
@@ -20,7 +25,8 @@ from pathlib import Path
 from typing import Any
 
 from .constants import MAX_CUSTOM_BODIES, iso_to_jd
-from .ephemeris import STANDARD_BODIES
+from .ephemeris import MOON_PLANET, STANDARD_BODIES
+from .physics import PHYSICS_KEYS
 
 INIT_TYPES = ("circularOrbit", "keplerElements", "stateVector")
 BODY_KINDS = ("spacecraft", "asteroid", "planet", "star")
@@ -74,6 +80,23 @@ class Scenario:
     description: str = ""                  # Lehrtext (Was zeigt das Szenario? Worauf achten?)
     view: dict[str, Any] = field(default_factory=dict)   # Ansicht der Oberfläche, für den Kern ohne Bedeutung
     translations: dict[str, dict[str, str]] = field(default_factory=dict)   # Sprache -> {name, description}
+    physics: dict[str, bool] = field(default_factory=dict)  # Zusatzphysik: moons, relativity, oblateness
+
+    def uses(self, key: str) -> bool:
+        """Ist die Zusatzphysik ``key`` (``moons``, ``relativity``, ``oblateness``) eingeschaltet?"""
+        return bool(self.physics.get(key, False))
+
+    @property
+    def moons(self) -> list[str]:
+        """Die großen Monde, die als eigene Körper mitrechnen (leer, wenn ``moons`` aus ist)."""
+        if not self.uses("moons"):
+            return []
+        return [m for m, p in MOON_PLANET.items() if p in self.standard_bodies]
+
+    @property
+    def body_names(self) -> list[str]:
+        """Standardkörper und mitgerechnete Monde – alles, was als Zentralkörper taugt."""
+        return list(self.standard_bodies) + self.moons
 
     def localized(self, key: str, lang: str) -> str:
         """``name`` oder ``description`` in der Sprache ``lang``, sonst die Grundfassung."""
@@ -94,6 +117,9 @@ class Scenario:
                 isinstance(v, dict) and all(k in ("name", "description") and isinstance(s, str) for k, s in v.items())
                 for v in self.translations.values())):
             raise ScenarioError("translations muss {Sprache: {name, description}} sein")
+        if not (isinstance(self.physics, dict) and all(k in PHYSICS_KEYS and isinstance(v, bool)
+                                                         for k, v in self.physics.items())):
+            raise ScenarioError(f"physics: erlaubt sind {', '.join(PHYSICS_KEYS)} mit true/false")
         if "Sun" not in self.standard_bodies:
             raise ScenarioError("Die Sonne muss Teil der Simulation sein")
         if len(self.custom_bodies) > MAX_CUSTOM_BODIES:
@@ -104,10 +130,10 @@ class Scenario:
         ids = [b.id for b in self.custom_bodies]
         if len(set(ids)) != len(ids):
             raise ScenarioError("Die ids der eigenen Körper müssen eindeutig sein")
-        clash = set(ids) & set(STANDARD_BODIES)
+        clash = set(ids) & (set(STANDARD_BODIES) | set(MOON_PLANET))
         if clash:
             raise ScenarioError(f"ids dürfen nicht wie Standardkörper heißen: {sorted(clash)}")
-        allowed_centers = set(self.standard_bodies) | {"Barycenter"}
+        allowed_centers = set(self.body_names) | {"Barycenter"}
         for b in self.custom_bodies:
             if b.kind not in BODY_KINDS:
                 raise ScenarioError(f"{b.id}: unbekannter Typ {b.kind!r}")
@@ -129,7 +155,7 @@ class Scenario:
                 raise ScenarioError(f"Manöver-Bezugssystem {m.frame!r} wird nicht unterstützt")
             if iso_to_jd(m.time) < epoch_jd:
                 raise ScenarioError(f"Manöver um {m.time} liegt vor der Epoche {self.epoch}")
-            if m.center is not None and m.center not in self.standard_bodies:
+            if m.center is not None and m.center not in self.body_names:
                 raise ScenarioError(f"Manöver-Zentralkörper {m.center!r} ist nicht in der Simulation")
             if len(m.delta_v_kms) != 3:
                 raise ScenarioError("deltaVKmS braucht genau drei Komponenten")
@@ -182,6 +208,7 @@ class Scenario:
                 description=d.get("description", ""),
                 view=dict(d.get("view", {})),
                 translations={k: dict(v) for k, v in d.get("translations", {}).items()},
+                physics=dict(d.get("physics", {})),
             )
         except KeyError as e:
             raise ScenarioError(f"Pflichtfeld fehlt: {e}") from None
@@ -218,6 +245,7 @@ class Scenario:
             "frame": "ICRF-ecliptic-J2000-barycentric",
             "units": {"length": "au", "time": "day"},
             "integrator": self.integrator,
+            **({"physics": self.physics} if self.physics else {}),
             "standardBodies": self.standard_bodies,
             "customBodies": [body(b) for b in self.custom_bodies],
             "maneuvers": [man(m) for m in self.maneuvers],
@@ -236,6 +264,8 @@ def _check_init_fields(b: CustomBody) -> None:
     missing = [k for k in need if k not in b.init]
     if missing:
         raise ScenarioError(f"{b.id}: in init fehlen {missing}")
+    if b.init.get("reference", "ecliptic") not in ("ecliptic", "equator"):
+        raise ScenarioError(f"{b.id}: init.reference muss \"ecliptic\" oder \"equator\" sein")
     if b.init["type"] == "stateVector":
         for k in need:
             if len(b.init[k]) != 3:
@@ -243,8 +273,8 @@ def _check_init_fields(b: CustomBody) -> None:
 
 
 def load_scenario(path: str | Path) -> Scenario:
-    return Scenario.from_dict(json.loads(Path(path).read_text()))
+    return Scenario.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def save_scenario(scenario: Scenario, path: str | Path) -> None:
-    Path(path).write_text(json.dumps(scenario.to_dict(), indent=2, ensure_ascii=False) + "\n")
+    Path(path).write_text(json.dumps(scenario.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -7,6 +7,11 @@ Konventionen
 * ``t`` zählt Tage ab der Epoche des Szenarios (t = 0 bei der Epoche).
 * Raumschiffe und eigene Körper ohne Masse sind Testteilchen: Sie werden
   angezogen, wirken aber nicht zurück.
+* Reihenfolge der Teilchen: Standardkörper, dann (mit ``physics.moons``) die großen Monde,
+  dann die eigenen Körper. Mit Monden sind Jupiter bis Pluto die Planeten selbst (GM ohne die
+  mitgerechneten Monde), sonst die Schwerpunkte ihrer Systeme.
+* Relativität und Abplattung (``physics.relativity``/``oblateness``) wirken über
+  ``physics.ExtraForces`` und zählen in ``energy`` mit.
 """
 from __future__ import annotations
 
@@ -20,14 +25,44 @@ import rebound
 from .constants import AU_KM, KMS_TO_AU_PER_DAY, iso_to_jd, jd_to_iso, mass_kg_to_internal
 from .ephemeris import Ephemeris
 from .forecast import guided_dv
+from .integrators import IntegratorError, check_step_result, custom_integrators, get_integrator
+from .physics import ExtraForces
 from .scenario import CustomBody, Maneuver, Scenario
 
 INTEGRATORS = {"IAS15": "ias15", "WHFAST": "whfast", "LEAPFROG": "leapfrog", "BS": "bs",
-               "EULER": "none", "RK4": "none"}
+               "EULER": "none", "RK4": "none", "AB2": "none", "AB4": "none"}
 # Lehrverfahren aus teaching.py: REBOUND dient dann nur als Zustandsspeicher ("none"),
 # die Schritte rechnet NumPy (direkte Summation, keine Kollisionserkennung).
-OWN_STEPPERS = {"EULER": "euler", "RK4": "rk4"}
-FIXED_STEP = {"WHFAST", "LEAPFROG", "EULER", "RK4"}   # feste Schrittweite dtDays
+OWN_STEPPERS = {"EULER": "euler", "RK4": "rk4", "AB2": "ab2", "AB4": "ab4"}
+
+
+class _FixedStep:
+    """Verfahren mit fester Schrittweite ``dtDays``: die eingebauten und alle eigenen Integratoren
+    (``nbody_core.integrators``). Verhält sich bei ``in`` wie eine Menge."""
+    BUILTIN = frozenset({"WHFAST", "LEAPFROG", "EULER", "RK4", "AB2", "AB4"})
+
+    def __contains__(self, typ) -> bool:
+        return typ in self.BUILTIN or get_integrator(str(typ)) is not None
+
+    def __iter__(self):
+        return iter(sorted(self.BUILTIN) + [i.key for i in custom_integrators()])
+
+
+FIXED_STEP = _FixedStep()
+
+
+def known_integrator(typ: str) -> bool:
+    return typ in INTEGRATORS or get_integrator(typ) is not None
+
+
+def _rebound_name(typ: str) -> str:
+    if typ in INTEGRATORS:
+        return INTEGRATORS[typ]
+    if get_integrator(typ) is not None:
+        return "none"                    # eigener Integrator: REBOUND nur als Zustandsspeicher
+    raise IntegratorError(f"Unbekannter Integrator {typ!r}; eingebaut: {', '.join(INTEGRATORS)}"
+                          + (f"; eigene: {', '.join(i.key for i in custom_integrators())}"
+                             if custom_integrators() else "; eigene Integratoren sind nicht angemeldet"))
 
 
 def orbit_kwargs(init: dict, center_radius_au: float) -> dict:
@@ -58,6 +93,30 @@ def orbit_kwargs(init: dict, center_radius_au: float) -> dict:
     return out
 
 
+def orbit_state(init: dict, center_gm: float, center_radius_au: float, m: float = 0.0,
+                center: str | None = None) -> np.ndarray:
+    """Zustand (AE, AE/Tag) relativ zum Zentralkörper aus „circularOrbit“ oder „keplerElements“.
+
+    Neigung und Knoten beziehen sich auf die Ekliptik, mit ``init["reference"] == "equator"`` auf den
+    Äquator des Zentralkörpers ``center`` (Erde: Knoten = Rektaszension des aufsteigenden Knotens).
+    μ = GM_Zentrum + GM_Körper wie bei ``rebound.Simulation.add(primary=…)``."""
+    from .ephemeris import MOON_PLANET
+    from .physics import equator_frame
+
+    s = rebound.Simulation()
+    s.G = 1.0
+    s.add(m=center_gm)
+    s.add(primary=s.particles[0], m=m, **orbit_kwargs(init, center_radius_au))
+    p = s.particles[1]
+    rel = np.array([p.x, p.y, p.z, p.vx, p.vy, p.vz])
+    if init.get("reference", "ecliptic") == "equator":
+        frame = equator_frame(center or "", MOON_PLANET.get(center or ""))
+        if frame is None:
+            raise ValueError(f"Für {center!r} ist kein Äquator bekannt")
+        rel = np.concatenate([frame @ rel[:3], frame @ rel[3:]])
+    return rel
+
+
 class CollisionError(RuntimeError):
     def __init__(self, t: float, pairs: list[tuple[str, str]]):
         self.t = t
@@ -84,6 +143,14 @@ class SolarSystemSimulation:
         self.sim = self._build()
         self._maneuvers = self._schedule()
         self.delta_v_used_kms: dict[str, float] = {b.id: 0.0 for b in scenario.custom_bodies}
+        self._reset_counters()
+
+    def _reset_counters(self) -> None:
+        #: Zahl der Kraftauswertungen (je eine für alle Körper). Lehr- und eigene Verfahren zählen
+        #: immer, REBOUND-Verfahren erst nach ``count_force_evaluations()``.
+        self.force_evaluations = 0
+        self._memory: dict = {}                   # Gedächtnis der Mehrschrittverfahren
+        self._memory_state: tuple | None = None   # (t, h, pos, vel) am Ende des letzten Schritts
 
     # ------------------------------------------------------------------ Aufbau
     def _build(self) -> rebound.Simulation:
@@ -91,19 +158,31 @@ class SolarSystemSimulation:
         sim = rebound.Simulation()
         sim.G = 1.0
         typ = sc.integrator.get("type", "IAS15").upper()
-        sim.integrator = INTEGRATORS[typ]
+        sim.integrator = _rebound_name(typ)
         if typ in FIXED_STEP or typ == "BS":
             sim.dt = float(sc.integrator.get("dtDays", 1.0))
         sim.collision = "direct"
         sim.collision_resolve = "halt"
 
-        # Standardkörper an der nächstgelegenen Ephemeriden-Epoche einsetzen ...
+        # Standardkörper (und ggf. die großen Monde) an der nächstgelegenen Ephemeriden-Epoche
+        # einsetzen ...
         idx = eph.nearest_index(self.epoch_jd)
         sim.t = eph.epochs[idx] - self.epoch_jd
+        moons = [m for m in sc.moons if m in eph.moons]
         for name in sc.standard_bodies:
+            group = [m for m in moons if eph.moons[m].planet == name]
+            if group and eph.has_center(name):          # Planet selbst statt Systemschwerpunkt
+                state = eph.state(f"{name}:center", idx)
+                gm = eph.bodies[name].gm - sum(eph.moons[m].gm for m in group)
+            else:
+                state, gm = eph.state(name, idx), eph.bodies[name].gm
+            x, y, z, vx, vy, vz = state
+            sim.add(m=gm, x=x, y=y, z=z, vx=vx, vy=vy, vz=vz, r=eph.bodies[name].radius, name=name)
+        for name in moons:
             x, y, z, vx, vy, vz = eph.state(name, idx)
-            sim.add(m=eph.bodies[name].gm, x=x, y=y, z=z, vx=vx, vy=vy, vz=vz,
-                    r=eph.bodies[name].radius, name=name)
+            sim.add(m=eph.moons[name].gm, x=x, y=y, z=z, vx=vx, vy=vy, vz=vz, r=eph.moons[name].radius, name=name)
+        self.forces = ExtraForces([p.name for p in sim.particles], sc.uses("relativity"), sc.uses("oblateness"))
+        self.forces.attach(sim)
         # ... und bis zur Epoche des Szenarios integrieren.
         if sim.t != 0.0:
             sim.integrate(0.0, exact_finish_time=1)
@@ -137,7 +216,9 @@ class SolarSystemSimulation:
             sim.add(m=m, x=pos[0], y=pos[1], z=pos[2], vx=vel[0], vy=vel[1], vz=vel[2], r=r, name=b.id)
             return
         c = sim.particles[b.center]
-        sim.add(primary=c, m=m, r=r, name=b.id, **orbit_kwargs(init, c.r))
+        rel = orbit_state(init, c.m, c.r, m, b.center)
+        sim.add(m=m, r=r, name=b.id, x=c.x + rel[0], y=c.y + rel[1], z=c.z + rel[2],
+                vx=c.vx + rel[3], vy=c.vy + rel[4], vz=c.vz + rel[5])
 
     def _schedule(self) -> list[_ScheduledManeuver]:
         by_id = {b.id: b for b in self.scenario.custom_bodies}
@@ -191,8 +272,16 @@ class SolarSystemSimulation:
         return elements_from_state(rel, c.m + b.m)
 
     def energy(self) -> float:
-        """Gesamtenergie (in Einheiten mit G = 1; nur Verhältnisse sind aussagekräftig)."""
-        return self.sim.energy()
+        """Gesamtenergie (in Einheiten mit G = 1; nur Verhältnisse sind aussagekräftig), samt der
+        Energieanteile von Relativität und Abplattung."""
+        e = self.sim.energy()
+        if self.forces.active:
+            ps = self.sim.particles
+            pos = np.array([p.xyz for p in ps])
+            vel = np.array([p.vxyz for p in ps])
+            gm = np.array([p.m for p in ps])
+            e += self.forces.energy(pos, vel, gm)
+        return e
 
     # ---------------------------------------------------------- Zeitentwicklung
     @property
@@ -207,9 +296,8 @@ class SolarSystemSimulation:
         Die Einstellung wird auch ins Szenario übernommen (Neustart/Speichern).
         """
         typ = typ.upper()
-        if typ not in INTEGRATORS:
-            raise ValueError(f"Unbekannter Integrator {typ!r}; erlaubt: {', '.join(INTEGRATORS)}")
-        self.sim.integrator = INTEGRATORS[typ]
+        self.sim.integrator = _rebound_name(typ)
+        self._memory_state = None                   # Mehrschrittverfahren laufen neu an
         cfg = {"type": typ}
         if typ in FIXED_STEP:
             dt = float(dt_days if dt_days is not None else self.scenario.integrator.get("dtDays", 1.0))
@@ -231,8 +319,10 @@ class SolarSystemSimulation:
         new.ephemeris = self.ephemeris
         new.epoch_jd = self.epoch_jd
         new.sim = copy_simulation(self.sim)
+        new.forces = self.forces
         new._maneuvers = [dataclasses.replace(s) for s in self._maneuvers]
         new.delta_v_used_kms = dict(self.delta_v_used_kms)
+        new._reset_counters()
         new.set_integrator(cfg.get("type", "IAS15"), cfg.get("dtDays"))
         return new
 
@@ -261,17 +351,18 @@ class SolarSystemSimulation:
 
     def _integrate(self, t: float, exact: bool = True) -> None:
         typ = self.scenario.integrator.get("type", "IAS15").upper()
-        if typ in OWN_STEPPERS:
-            self._integrate_own(OWN_STEPPERS[typ], t, exact)
+        if typ in OWN_STEPPERS or get_integrator(typ) is not None:
+            self._integrate_own(typ, t, exact)
             return
         try:
             self.sim.integrate(t, exact_finish_time=1 if exact else 0)
         except rebound.Collision:
             raise CollisionError(self.sim.t, self._overlapping_pairs()) from None
 
-    def _integrate_own(self, method: str, t: float, exact: bool) -> None:
-        """Feste Schritte mit einem Lehrverfahren (Euler, RK4) aus ``teaching``."""
-        from .teaching import STEPPERS
+    def _integrate_own(self, typ: str, t: float, exact: bool) -> None:
+        """Feste Schritte mit einem Lehrverfahren (Euler, RK4, AB2, AB4) aus ``teaching`` oder einem
+        eigenen Integrator (``nbody_core.integrators``)."""
+        from .teaching import MULTISTEP, STEPPERS, accelerations
 
         sim = self.sim
         if t == sim.t:
@@ -283,18 +374,69 @@ class SolarSystemSimulation:
         pos = np.array([ps[i].xyz for i in range(n)])
         vel = np.array([ps[i].vxyz for i in range(n)])
         gm = np.array([ps[i].m for i in range(n)])
-        step = STEPPERS[method]
+        extra = self.forces.accelerations if self.forces.active else None
+
+        def acc(p, g, v=None):
+            self.force_evaluations += 1
+            a = accelerations(p, g)
+            return a + extra(p, g, v) if extra is not None else a
+
+        custom = get_integrator(typ) if typ not in OWN_STEPPERS else None
+        step = custom.step if custom else STEPPERS[OWN_STEPPERS[typ]]
+        multistep = custom.multistep if custom else OWN_STEPPERS[typ] in MULTISTEP
+        if multistep:
+            # Gedächtnis nur behalten, wenn der Zustand noch genau der am Ende des letzten Schritts ist
+            # (sonst: Manöver, Sprung, Körper verändert, anderer Integrator …)
+            st = self._memory_state
+            if (st is None or st[0] != sim.t or st[1] != h or st[2].shape != pos.shape
+                    or not np.array_equal(st[2], pos) or not np.array_equal(st[3], vel)):
+                self._memory = {}
         now = sim.t
+        last_h = h
         while (t - now) * direction > 1e-12:
             hh = h
             if exact and (t - now - h) * direction < 0:          # letzten Schritt kürzen
                 hh = t - now
-            pos, vel = step(pos, vel, gm, hh)
+            if multistep and hh != last_h:
+                self._memory = {}
+            last_h = hh
+            if custom is None:
+                if multistep:
+                    pos, vel = step(pos, vel, gm, hh, acc=acc, memory=self._memory)
+                else:
+                    pos, vel = step(pos, vel, gm, hh, acc=acc)
+            else:
+                try:
+                    if multistep:
+                        result = step(pos.copy(), vel.copy(), gm.copy(), hh, acc, self._memory)
+                    else:
+                        result = step(pos.copy(), vel.copy(), gm.copy(), hh, acc)
+                except Exception as e:
+                    raise IntegratorError(f"{typ}: {type(e).__name__}: {e}") from e
+                pos, vel = check_step_result(typ, result, n)
             now += hh
         for i in range(n):
             ps[i].xyz = pos[i]
             ps[i].vxyz = vel[i]
         sim.t = now
+        if multistep:
+            self._memory_state = (now, last_h, np.array([p.xyz for p in ps]), np.array([p.vxyz for p in ps]))
+
+    def count_force_evaluations(self) -> None:
+        """Kraftauswertungen auch bei den REBOUND-Verfahren zählen (``force_evaluations``), über einen
+        Rückruf in ``additional_forces`` – etwas langsamer, deshalb nur auf Wunsch (Integratorvergleich)."""
+        from .physics import attach_counter
+
+        attach_counter(self.sim, self)
+
+    def angular_momentum(self) -> np.ndarray:
+        """Gesamtdrehimpuls Σ m r × v (mit GM als Masse, G = 1), Vektor (3,). Abplattung überträgt
+        Drehimpuls auf die (nicht modellierte) Eigendrehung der Körper; dann ist er nicht streng erhalten."""
+        ps = self.sim.particles
+        pos = np.array([p.xyz for p in ps])
+        vel = np.array([p.vxyz for p in ps])
+        gm = np.array([p.m for p in ps])
+        return np.sum(gm[:, None] * np.cross(pos, vel), axis=0)
 
     def _overlapping_pairs(self) -> list[tuple[str, str]]:
         ps = list(self.sim.particles)
@@ -363,7 +505,7 @@ class SolarSystemSimulation:
             s.dt = math.copysign(1e-5, t_new - s.t)
             s.integrate(t_new, exact_finish_time=1)
         ps = s.particles
-        std = [n for n in self.scenario.standard_bodies if n in self.names]
+        std = [n for n in self.scenario.body_names if n in self.names]
         bodies = []
         for b in self.scenario.custom_bodies:
             p = ps[b.id]
@@ -463,7 +605,9 @@ class SolarSystemSimulation:
 
         Gibt ein (samples, 3)-Array baryzentrischer Positionen zurück.
         """
-        sim = self.sim.copy()
+        from .forecast import copy_simulation
+
+        sim = copy_simulation(self.sim)
         out = np.empty((samples, 3))
         for k, t in enumerate(np.linspace(sim.t, sim.t + days, samples)):
             sim.integrate(t, exact_finish_time=1)

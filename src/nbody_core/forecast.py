@@ -77,10 +77,17 @@ def apply_impulse(sim: rebound.Simulation, body: str, center: str, dv_kms) -> No
 
 
 def copy_simulation(sim: rebound.Simulation) -> rebound.Simulation:
-    """Unabhängige Kopie (ohne die harmlose REBOUND-Warnung zu Funktionszeigern)."""
+    """Unabhängige Kopie (ohne die harmlose REBOUND-Warnung zu Funktionszeigern); Zusatzkräfte
+    (Relativität, Abplattung, siehe ``physics``) werden wieder angehängt."""
+    from .physics import forces_of
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        return sim.copy()
+        copy = sim.copy()
+    forces = forces_of(sim)
+    if forces is not None:
+        forces.attach(copy)
+    return copy
 
 
 @dataclass

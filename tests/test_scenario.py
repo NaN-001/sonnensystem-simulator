@@ -31,7 +31,7 @@ def test_roundtrip(tmp_path):
     save_scenario(sc, p)
     again = load_scenario(p)
     assert again.to_dict() == sc.to_dict()
-    assert json.loads(p.read_text())["customBodies"][0]["massKg"] == 1e20
+    assert json.loads(p.read_text(encoding="utf-8"))["customBodies"][0]["massKg"] == 1e20
 
 
 def test_at_most_five_custom_bodies():

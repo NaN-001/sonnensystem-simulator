@@ -110,3 +110,20 @@ def test_synchronous_rotation_faces_planet():
     st = SATS["Iapetus"].state(jd)
     R = synchronous_rotation(st, "Saturn")
     assert -R[:, 1] @ (st[3:] / np.linalg.norm(st[3:])) > 0.99
+
+
+def test_snapshot_with_real_moons():
+    """Physik „moons“: 13 Monde sind echte Körper; die übrigen 7 bleiben kinematisch, nichts doppelt."""
+    c = SimulationController(satellites=list(SATS.values()))
+    sim = SolarSystemSimulation(Scenario(epoch="2026-12-03", name="t", physics={"moons": True}), c.ephemeris)
+    snap = c._make_snapshot(sim, sim.energy(), False, 1, 1.0, 0.0, 0, "")
+    assert len(snap.real_moons) == 13 and snap.parents["Io"] == "Jupiter"
+    assert snap.kinds[snap.names.index("Titan")] == "moon"
+    titan = snap.state[snap.names.index("Titan")].copy()
+    add_satellites(snap, list(SATS.values()))
+    assert len(snap.names) == len(set(snap.names)) == len(snap.state)
+    assert set(snap.parents) == set(SATS) and "Mimas" not in snap.real_moons
+    assert np.allclose(snap.state[snap.names.index("Titan")], titan)   # echter Mond unverändert
+    from sonnensystem_app.geometry import natural_center
+    i = snap.names.index("Callisto")
+    assert snap.names[natural_center(snap.names, snap.state, snap.gm, i)] == "Jupiter"

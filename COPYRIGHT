@@ -14,5 +14,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Fremde Bestandteile behalten ihre eigenen Lizenzen:
 - Bibliotheken (REBOUND GPL-3.0, PySide6/Qt LGPL-3.0, NumPy, SciPy, VTK BSD-3-Clause, PyVista,
   pyvistaqt, pyqtgraph MIT u. a.): siehe Handbuch, Kapitel „Quellen und Lizenzen“.
+- Schrift DejaVu Sans (Teilmenge für Planetensymbole, Bitstream-Vera-Lizenz): src/sonnensystem_app/fonts.
 - Bilder und Daten (NASA gemeinfrei; Solar System Scope CC BY 4.0; Gaia-Sterndaten CC BY-SA 3.0 IGO):
   siehe data/textures/SOURCES.json und in der App „Darstellung“ → „Bildquellen …“.

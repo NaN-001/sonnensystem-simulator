@@ -1,16 +1,24 @@
-"""Holt baryzentrische Zustandsvektoren (DE440) von JPL Horizons und schreibt
-data/ephemerides.json.
+"""Holt baryzentrische Zustandsvektoren (DE440 und JPL-Satellitenephemeriden) von JPL Horizons und
+schreibt data/ephemerides.npz.
 
 Aufruf (aus dem Projektordner):
-    .venv/bin/python tools/fetch_ephemerides.py [--start 1950-01-01] [--stop 2100-01-01] [--step "1 y"]
+    .venv/bin/python tools/fetch_ephemerides.py [--start 1950-01-01] [--stop 2100-01-01] [--step "1 mo"]
 
-Bezugssystem: ICRF, Ekliptik und Äquinoktium J2000, Ursprung Baryzentrum
-des Sonnensystems (Horizons CENTER='500@0'), Einheiten AE und AE/Tag,
-Zeitskala TDB.
+Bezugssystem: ICRF, Ekliptik und Äquinoktium J2000, Ursprung Baryzentrum des Sonnensystems
+(Horizons CENTER='500@0'), Einheiten AE und AE/Tag, Zeitskala TDB. Monatliche Epochen: Die Simulation
+startet an der nächstgelegenen Epoche und rechnet höchstens gut zwei Wochen bis zum Startdatum.
+
+Drei Gruppen von Zeitreihen:
+* Standardkörper (Sonne, Planeten, Mond, Pluto) – ab Mars die Schwerpunkte der Planetensysteme, weil
+  die GM-Werte von DE440 das ganze System (Planet + Monde) umfassen;
+* Planetenzentren (``Jupiter:center`` …) für die Rechnung mit echten Monden;
+* die 13 großen Monde (GM ≥ 80 km³/s²), die dann als eigene Körper mitgerechnet werden. Phobos,
+  Deimos, Mimas, Enceladus, Tethys, Dione und Miranda bleiben kinematisch (satellites.json).
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import sys
 import time
@@ -18,11 +26,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import numpy as np
+
 API = "https://ssd.jpl.nasa.gov/api/horizons.api"
+ROOT = Path(__file__).resolve().parents[1]
 
 # Name -> (Horizons-ID, GM in km^3/s^2 aus DE440, mittlerer Radius in km).
-# Für Mars bis Pluto werden die Systembaryzentren benutzt, weil die GM-Werte
-# das ganze System (Planet + Monde) umfassen.
 BODIES = {
     "Sun":     ("10",  132712440041.279419, 695700.0),
     "Mercury": ("199", 22031.868551,        2440.53),
@@ -35,6 +44,15 @@ BODIES = {
     "Uranus":  ("7",   5794556.400000,      25362.0),
     "Neptune": ("8",   6836527.100580,      24622.0),
     "Pluto":   ("9",   975.500000,          1188.3),
+}
+CENTERS = {"Jupiter": "599", "Saturn": "699", "Uranus": "799", "Neptune": "899", "Pluto": "999"}
+# Mond -> (Horizons-ID, Planet); GM und Radius aus data/satellites.json (JPL-Satellitenparameter)
+MOONS = {
+    "Io": ("501", "Jupiter"), "Europa": ("502", "Jupiter"), "Ganymede": ("503", "Jupiter"),
+    "Callisto": ("504", "Jupiter"), "Rhea": ("605", "Saturn"), "Titan": ("606", "Saturn"),
+    "Iapetus": ("608", "Saturn"), "Ariel": ("701", "Uranus"), "Umbriel": ("702", "Uranus"),
+    "Titania": ("703", "Uranus"), "Oberon": ("704", "Uranus"), "Triton": ("801", "Neptune"),
+    "Charon": ("901", "Pluto"),
 }
 
 
@@ -57,8 +75,15 @@ def query(command: str, start: str, stop: str, step: str) -> list[tuple[float, l
         "CSV_FORMAT": "'YES'",
     }
     url = API + "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=120) as resp:
-        payload = json.load(resp)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as resp:
+                payload = json.load(resp)
+            break
+        except OSError:
+            if attempt == 3:
+                raise
+            time.sleep(5 * (attempt + 1))
     text = payload.get("result", "")
     if "$$SOE" not in text:
         raise RuntimeError(f"Horizons-Antwort ohne Daten für {command}:\n{text[:2000]}")
@@ -66,9 +91,7 @@ def query(command: str, start: str, stop: str, step: str) -> list[tuple[float, l
     rows = []
     for line in block.strip().splitlines():
         cols = [c.strip() for c in line.split(",")]
-        jd = float(cols[0])
-        state = [float(v) for v in cols[2:8]]
-        rows.append((jd, state))
+        rows.append((float(cols[0]), [float(v) for v in cols[2:8]]))
     return rows
 
 
@@ -76,43 +99,48 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--start", default="1950-01-01")
     ap.add_argument("--stop", default="2100-01-01")
-    ap.add_argument("--step", default="1 y")
-    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "data" / "ephemerides.json"))
+    ap.add_argument("--step", default="1 mo")
+    ap.add_argument("--out", default=str(ROOT / "data" / "ephemerides.npz"))
     args = ap.parse_args()
 
-    epochs_jd: list[float] | None = None
-    states: dict[str, list[list[float]]] = {}
-    for name, (hid, _gm, _r) in BODIES.items():
-        print(f"Hole {name} ({hid}) ...", flush=True)
+    sats = json.loads((ROOT / "data" / "satellites.json").read_text(encoding="utf-8"))["satellites"]
+    series = {name: hid for name, (hid, _gm, _r) in BODIES.items()}
+    series |= {f"{p}:center": hid for p, hid in CENTERS.items()}
+    series |= {name: hid for name, (hid, _p) in MOONS.items()}
+
+    epochs: list[float] | None = None
+    states = []
+    for name, hid in series.items():
+        print(f"Hole {name} ({hid}) …", flush=True)
         rows = query(hid, args.start, args.stop, args.step)
         jds = [jd for jd, _ in rows]
-        if epochs_jd is None:
-            epochs_jd = jds
-        elif jds != epochs_jd:
+        if epochs is None:
+            epochs = jds
+        elif jds != epochs:
             raise RuntimeError(f"Epochen für {name} weichen ab")
-        states[name] = [s for _, s in rows]
-        time.sleep(0.5)  # Horizons schonen
+        states.append([s for _, s in rows])
+        time.sleep(0.5)                                   # Horizons schonen
 
-    data = {
-        "meta": {
-            "source": "JPL Horizons API, Ephemeride DE440",
-            "frame": "ICRF, ecliptic and equinox J2000, solar-system barycenter",
-            "time_scale": "TDB",
-            "units": {"position": "au", "velocity": "au/day", "gm": "km^3/s^2", "radius": "km"},
-            "start": args.start, "stop": args.stop, "step": args.step,
-            "retrieved": time.strftime("%Y-%m-%d"),
-        },
-        "bodies": {
-            name: {"horizons_id": hid, "gm_km3_s2": gm, "radius_km": r}
-            for name, (hid, gm, r) in BODIES.items()
-        },
-        "epochs_jd_tdb": epochs_jd,
-        "states": states,
+    meta = {
+        "source": "JPL Horizons API: DE440 (Planeten, Mond), JUP365, SAT441, URA182, NEP098, PLU060 (Monde)",
+        "frame": "ICRF, ecliptic and equinox J2000, solar-system barycenter",
+        "time_scale": "TDB",
+        "units": {"position": "au", "velocity": "au/day", "gm": "km^3/s^2", "radius": "km"},
+        "start": args.start, "stop": args.stop, "step": args.step,
+        "retrieved": time.strftime("%Y-%m-%d"),
+        "bodies": {name: {"horizons_id": hid, "gm_km3_s2": gm, "radius_km": r}
+                   for name, (hid, gm, r) in BODIES.items()},
+        "centers": {p: {"horizons_id": hid} for p, hid in CENTERS.items()},
+        "moons": {name: {"horizons_id": hid, "planet": planet, "gm_km3_s2": sats[name]["gm_km3_s2"],
+                         "radius_km": sats[name]["radius_km"]} for name, (hid, planet) in MOONS.items()},
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, separators=(",", ":")))
-    print(f"{len(epochs_jd)} Epochen x {len(BODIES)} Körper -> {out} ({out.stat().st_size/1024:.0f} KB)")
+    buf = io.BytesIO()
+    np.savez_compressed(buf, names=np.array(list(series)), epochs=np.array(epochs),
+                        states=np.array(states, dtype=np.float64), meta=np.array(json.dumps(meta)))
+    out.write_bytes(buf.getvalue())
+    print(f"{len(epochs)} Epochen × {len(series)} Zeitreihen → {out} ({out.stat().st_size / 1e6:.1f} MB)")
     return 0
 
 

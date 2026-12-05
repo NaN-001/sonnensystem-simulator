@@ -31,7 +31,7 @@ def static_texts() -> list[str]:
 def constant_texts() -> list[str]:
     """Konstanten auf Modulebene, die bei der Anzeige mit tr() übersetzt werden."""
     from sonnensystem_app import custom_bodies as cb
-    from sonnensystem_app.choices import INTEGRATOR_CHOICES, STEP_CHOICES
+    from sonnensystem_app.choices import INTEGRATOR_CHOICES, PHYSICS_CHOICES, STEP_CHOICES
     from sonnensystem_app.controller import RATE_PRESETS
     from sonnensystem_app.geometry import DISTANCE_LABELS
     from sonnensystem_app.main_window import KIND_LABELS
@@ -40,6 +40,7 @@ def constant_texts() -> list[str]:
 
     out = [t for _k, label, tip in INTEGRATOR_CHOICES for t in (label, tip)]
     out += [label for label, _v in STEP_CHOICES]
+    out += [t for _k, label, tip in PHYSICS_CHOICES for t in (label, tip)]
     out += [label for label, _v in RATE_PRESETS]
     out += list(KIND_LABELS.values()) + list(cb.KINDS.values()) + list(cb.MASS_UNITS)
     out += [t for p in cb.PRESETS for t in (p.label, p.tip)]

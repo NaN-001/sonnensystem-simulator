@@ -213,14 +213,15 @@ def _copy_with_longitude(sim, ship: str, theta: float):
     import rebound
 
     from .forecast import copy_simulation
-    from .simulation import orbit_kwargs
+    from .simulation import orbit_state
 
     body = next(b for b in sim.scenario.custom_bodies if b.id == ship)
     s = copy_simulation(sim.sim)
     c = s.particles[body.center]
-    p = rebound.Particle(simulation=s, primary=c, **orbit_kwargs({**body.init, "longitudeDeg": theta}, c.r))
     q = s.particles[ship]
-    q.xyz, q.vxyz = p.xyz, p.vxyz
+    rel = orbit_state({**body.init, "longitudeDeg": theta}, c.m, c.r, q.m, body.center)
+    q.xyz = (c.x + rel[0], c.y + rel[1], c.z + rel[2])
+    q.vxyz = (c.vx + rel[3], c.vy + rel[4], c.vz + rel[5])
     return s
 
 

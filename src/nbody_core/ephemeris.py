@@ -1,4 +1,14 @@
-"""Mitgelieferte Ephemeriden (DE440-Zustandsvektoren von JPL Horizons)."""
+"""Mitgelieferte Ephemeriden: monatliche Zustandsvektoren 1950–2100 von JPL Horizons
+(DE440 für Sonne, Planeten, Mond und Pluto; JPL-Satellitenephemeriden für die großen Monde).
+
+``data/ephemerides.npz`` (erzeugt von ``tools/fetch_ephemerides.py``) enthält drei Gruppen von
+Zeitreihen, baryzentrisch in Ekliptik J2000, AE und AE/Tag, Zeitskala TDB:
+
+* die Standardkörper – ab Mars die Schwerpunkte der Planetensysteme (Planet + Monde), passend zu den
+  GM-Werten von DE440, die das ganze System umfassen;
+* die Planetenzentren ``Jupiter:center`` usw. und
+* die 13 großen Monde (``MOONS``), für Szenarien, in denen sie als eigene Körper mitrechnen.
+"""
 from __future__ import annotations
 
 import json
@@ -11,7 +21,7 @@ import numpy as np
 from .constants import AU_KM, gm_km3_s2_to_internal
 from .resources import DATA_DIR
 
-DEFAULT_PATH = DATA_DIR / "ephemerides.json"
+DEFAULT_PATH = DATA_DIR / "ephemerides.npz"
 
 # Reihenfolge, in der die Standardkörper in die Simulation eingefügt werden.
 STANDARD_BODIES = (
@@ -19,36 +29,64 @@ STANDARD_BODIES = (
     "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
 )
 
+# Große Monde (GM ≥ 80 km³/s²), die als eigene Körper mitgerechnet werden können – nach Planeten
+# geordnet. Phobos, Deimos, Mimas, Enceladus, Tethys, Dione und Miranda sind zu leicht und zu schnell;
+# sie bleiben in der Oberfläche kinematisch (Keplerbahnen).
+MOONS = (
+    "Io", "Europa", "Ganymede", "Callisto",
+    "Rhea", "Titan", "Iapetus",
+    "Ariel", "Umbriel", "Titania", "Oberon",
+    "Triton",
+    "Charon",
+)
+MOON_PLANET = {**{m: "Jupiter" for m in MOONS[:4]}, **{m: "Saturn" for m in MOONS[4:7]},
+               **{m: "Uranus" for m in MOONS[7:11]}, "Triton": "Neptune", "Charon": "Pluto"}
+
 
 @dataclass(frozen=True)
 class BodyConstants:
     name: str
     gm: float          # AE^3/Tag^2
     radius: float      # AE
+    planet: str = ""   # bei Monden: der Planet
 
 
 class Ephemeris:
-    def __init__(self, data: dict):
-        self.meta = data["meta"]
-        self.epochs = list(data["epochs_jd_tdb"])
-        self._states = {k: np.asarray(v, dtype=float) for k, v in data["states"].items()}
+    def __init__(self, names: list[str], epochs: list[float], states: np.ndarray, meta: dict):
+        self.meta = meta
+        self.epochs = list(epochs)
+        self._states = {n: np.asarray(states[i], dtype=float) for i, n in enumerate(names)}
         self.bodies = {
-            name: BodyConstants(
-                name=name,
-                gm=gm_km3_s2_to_internal(b["gm_km3_s2"]),
-                radius=b["radius_km"] / AU_KM,
-            )
-            for name, b in data["bodies"].items()
+            name: BodyConstants(name=name, gm=gm_km3_s2_to_internal(b["gm_km3_s2"]), radius=b["radius_km"] / AU_KM)
+            for name, b in meta["bodies"].items()
+        }
+        self.moons = {
+            name: BodyConstants(name=name, gm=gm_km3_s2_to_internal(b["gm_km3_s2"]), radius=b["radius_km"] / AU_KM,
+                                planet=b["planet"])
+            for name, b in meta.get("moons", {}).items() if name in self._states
         }
 
     @classmethod
     def load(cls, path: str | Path | None = None) -> "Ephemeris":
         p = Path(path) if path is not None else DEFAULT_PATH
-        return cls(json.loads(p.read_text()))
+        if p.suffix == ".json":                       # älteres Format (jährlich, ohne Monde)
+            d = json.loads(p.read_text(encoding="utf-8"))
+            meta = dict(d["meta"], bodies=d["bodies"])
+            names = list(d["states"])
+            return cls(names, d["epochs_jd_tdb"], np.array([d["states"][n] for n in names]), meta)
+        with np.load(p, allow_pickle=False) as d:
+            return cls([str(n) for n in d["names"]], d["epochs"].tolist(), d["states"], json.loads(str(d["meta"])))
 
     @property
     def names(self) -> list[str]:
         return [n for n in STANDARD_BODIES if n in self.bodies]
+
+    def moons_of(self, planet: str) -> list[str]:
+        """Die großen Monde eines Planeten (in der Reihenfolge von ``MOONS``)."""
+        return [m for m in MOONS if m in self.moons and self.moons[m].planet == planet]
+
+    def has_center(self, planet: str) -> bool:
+        return f"{planet}:center" in self._states
 
     def nearest_index(self, jd: float) -> int:
         """Index der Epoche, die jd am nächsten liegt."""
@@ -60,7 +98,8 @@ class Ephemeris:
         return i if self.epochs[i] - jd < jd - self.epochs[i - 1] else i - 1
 
     def state(self, name: str, index: int) -> np.ndarray:
-        """Zustandsvektor (x, y, z, vx, vy, vz) in AE und AE/Tag."""
+        """Zustandsvektor (x, y, z, vx, vy, vz) in AE und AE/Tag. ``name``: Standardkörper (ab Mars
+        Systemschwerpunkt), Mond oder Planetenzentrum ``"Jupiter:center"``."""
         return self._states[name][index].copy()
 
     def covers(self, jd: float, margin_days: float = 366.0) -> bool:

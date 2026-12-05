@@ -1,0 +1,29 @@
+Sonnensystem – N-Körper-Simulator für die Lehre (Windows)
+=========================================================
+
+Zwei Varianten:
+
+  Sonnensystem-<Version>-windows-x64-setup.exe
+      Installer. Installiert ohne Administratorrechte für den eigenen Benutzer
+      (Startmenü-Eintrag, auf Wunsch Desktop-Symbol, Deinstallation über
+      Einstellungen → Apps). Im ersten Dialog kann man auch „für alle Benutzer“
+      wählen (dann mit Administratorrechten).
+
+  Sonnensystem-<Version>-windows-x64.zip
+      Ohne Installation: entpacken und Sonnensystem.exe starten – z. B. von
+      einem USB-Stick oder in Rechnerräumen ohne Installationsrechte.
+
+Voraussetzungen: Windows 10 oder 11, 64 Bit (auch Windows auf ARM über die
+x64-Emulation), Grafiktreiber mit OpenGL 3.2 oder neuer (alle üblichen
+Intel-, AMD- und NVIDIA-Treiber).
+
+Das Programm ist nicht signiert. Beim ersten Start warnt Windows SmartScreen
+(„Der Computer wurde durch Windows geschützt“): auf „Weitere Informationen“
+und dann „Trotzdem ausführen“ klicken.
+
+Bleibt die 3D-Ansicht schwarz oder bricht das Programm beim Start ab, fehlt
+meist ein passender Grafiktreiber (häufig in virtuellen Maschinen oder über
+Remotedesktop). Dann den Treiber des Herstellers installieren.
+
+Szenarien (.json) öffnen: im Programm über Datei → Öffnen, oder im Explorer
+per Rechtsklick → „Öffnen mit“ → Sonnensystem.
