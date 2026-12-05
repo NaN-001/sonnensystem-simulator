@@ -1,0 +1,166 @@
+# Länge des Großen Roten Flecks auf Jupiter in System II (Grad West, nicht auf 0–360 begrenzt:
+# der Fleck lief bis in die 1930er rückwärts und wandert seitdem vorwärts).
+# Quelle: Tabelle von Bill Gray (Project Pluto, https://www.projectpluto.com/grs_lon.txt, Stand Dez. 2025),
+# zusammengestellt aus JUPOS (ab 2010), ALPO über Sky & Telescope (1986–2009), einem JUPOS-Diagramm
+# (1964–1987, abgelesen) und B. Peek, The Planet Jupiter (bis 1952). Hier ab 1938 (App: 1950–2100).
+# Abgleich: BAA-Bericht 2025/26 Nr. 2 (J. Rogers): 1.9.2025 L2 = 77° (≙ 437°).
+datum,laenge_system2,quelle
+1938-08-29,-213,Peek (The Planet Jupiter)
+1939-10-02,-194,Peek (The Planet Jupiter)
+1940-11-05,-187,Peek (The Planet Jupiter)
+1941-12-08,-191,Peek (The Planet Jupiter)
+1943-01-11,-188,Peek (The Planet Jupiter)
+1944-02-14,-177,Peek (The Planet Jupiter)
+1945-03-18,-148,Peek (The Planet Jupiter)
+1946-04-21,-143,Peek (The Planet Jupiter)
+1947-05-24,-130,Peek (The Planet Jupiter)
+1948-06-27,-126,Peek (The Planet Jupiter)
+1949-07-30,-119,Peek (The Planet Jupiter)
+1950-09-03,-110,Peek (The Planet Jupiter)
+1951-10-07,-104,Peek (The Planet Jupiter)
+1952-11-10,-89,Peek (The Planet Jupiter)
+1957-04-13,-52,JUPOS (Einzelbeobachtung)
+1962-08-31,14,MNRAS 1965 (Diagramm)
+1962-12-31,17,MNRAS 1965 (Diagramm)
+1964-09-24,18,JUPOS (Diagramm)
+1964-11-04,17,JUPOS (Diagramm)
+1965-03-06,21,JUPOS (Diagramm)
+1966-01-10,22,JUPOS (Diagramm)
+1967-03-15,28,JUPOS (Diagramm)
+1968-02-29,27,JUPOS (Diagramm)
+1968-06-10,21,JUPOS (Diagramm)
+1969-05-04,21,JUPOS (Diagramm)
+1969-07-25,24,JUPOS (Diagramm)
+1970-04-19,19,JUPOS (Diagramm)
+1970-07-30,22,JUPOS (Diagramm)
+1971-01-12,16,JUPOS (Diagramm)
+1971-02-02,11,JUPOS (Diagramm)
+1971-09-15,7,JUPOS (Diagramm)
+1972-06-08,-1,JUPOS (Diagramm)
+1972-08-29,0,JUPOS (Diagramm)
+1973-10-14,7,JUPOS (Diagramm)
+1974-05-27,14,JUPOS (Diagramm)
+1974-11-09,21,JUPOS (Diagramm)
+1975-01-30,29,JUPOS (Diagramm)
+1975-06-21,35,JUPOS (Diagramm)
+1975-11-13,45,JUPOS (Diagramm)
+1976-03-15,49,JUPOS (Diagramm)
+1976-10-07,41,JUPOS (Diagramm)
+1977-02-09,48,JUPOS (Diagramm)
+1978-04-14,55,JUPOS (Diagramm)
+1978-09-26,57,JUPOS (Diagramm)
+1979-10-21,61,JUPOS (Diagramm)
+1980-01-12,56,JUPOS (Diagramm)
+1980-05-13,58,JUPOS (Diagramm)
+1980-12-06,53,JUPOS (Diagramm)
+1982-01-01,54,JUPOS (Diagramm)
+1982-05-02,51,JUPOS (Diagramm)
+1983-07-27,39,JUPOS (Diagramm)
+1984-06-01,28,JUPOS (Diagramm)
+1986-07-01,19,ALPO/Sky & Telescope
+1986-10-01,19,ALPO/Sky & Telescope
+1986-11-01,19,ALPO/Sky & Telescope
+1987-11-01,14,ALPO/Sky & Telescope
+1987-12-01,14,ALPO/Sky & Telescope
+1988-01-01,14,ALPO/Sky & Telescope
+1988-11-01,16,ALPO/Sky & Telescope
+1988-12-01,16,ALPO/Sky & Telescope
+1989-01-01,16,ALPO/Sky & Telescope
+1989-02-01,16,ALPO/Sky & Telescope
+1989-11-01,30,ALPO/Sky & Telescope
+1990-01-01,30,ALPO/Sky & Telescope
+1990-02-01,22,ALPO/Sky & Telescope
+1990-03-01,22,ALPO/Sky & Telescope
+1990-04-01,22,ALPO/Sky & Telescope
+1990-12-01,27,ALPO/Sky & Telescope
+1991-01-01,27,ALPO/Sky & Telescope
+1991-02-01,27,ALPO/Sky & Telescope
+1991-03-01,27,ALPO/Sky & Telescope
+1991-04-01,32,ALPO/Sky & Telescope
+1991-05-01,32,ALPO/Sky & Telescope
+1991-06-01,32,ALPO/Sky & Telescope
+1992-02-01,34,ALPO/Sky & Telescope
+1992-03-01,34,ALPO/Sky & Telescope
+1992-04-01,30,ALPO/Sky & Telescope
+1992-05-01,30,ALPO/Sky & Telescope
+1992-06-01,33,ALPO/Sky & Telescope
+1992-07-01,33,ALPO/Sky & Telescope
+1993-02-01,38,ALPO/Sky & Telescope
+1993-05-01,45,ALPO/Sky & Telescope
+1994-04-01,40,ALPO/Sky & Telescope
+1994-05-01,41,ALPO/Sky & Telescope
+1994-06-01,40,ALPO/Sky & Telescope
+1995-05-01,42,ALPO/Sky & Telescope
+1995-06-01,42,ALPO/Sky & Telescope
+1995-09-01,49,ALPO/Sky & Telescope
+1996-07-01,51,ALPO/Sky & Telescope
+1996-08-01,51,ALPO/Sky & Telescope
+1996-09-01,61,ALPO/Sky & Telescope
+1997-05-01,62,ALPO/Sky & Telescope
+1998-11-01,64,ALPO/Sky & Telescope
+1999-12-01,66,ALPO/Sky & Telescope
+2000-10-01,74,ALPO/Sky & Telescope
+2000-11-01,76,ALPO/Sky & Telescope
+2000-12-01,76,ALPO/Sky & Telescope
+2001-01-01,76,ALPO/Sky & Telescope
+2001-02-01,76,ALPO/Sky & Telescope
+2001-03-01,76,ALPO/Sky & Telescope
+2001-05-01,76,ALPO/Sky & Telescope
+2001-08-01,76,ALPO/Sky & Telescope
+2001-09-01,76,ALPO/Sky & Telescope
+2001-10-01,77,ALPO/Sky & Telescope
+2001-11-01,77,ALPO/Sky & Telescope
+2001-12-01,77,ALPO/Sky & Telescope
+2002-01-01,77,ALPO/Sky & Telescope
+2002-02-01,80,ALPO/Sky & Telescope
+2002-03-01,80,ALPO/Sky & Telescope
+2003-01-01,80,ALPO/Sky & Telescope
+2003-09-01,84,ALPO/Sky & Telescope
+2003-11-01,84,ALPO/Sky & Telescope
+2004-10-01,94,ALPO/Sky & Telescope
+2004-11-01,94,ALPO/Sky & Telescope
+2004-12-01,94,ALPO/Sky & Telescope
+2005-01-01,98,ALPO/Sky & Telescope
+2005-03-01,98,ALPO/Sky & Telescope
+2006-03-01,104,ALPO/Sky & Telescope
+2006-06-01,109,ALPO/Sky & Telescope
+2007-05-01,114,ALPO/Sky & Telescope
+2008-03-01,121,ALPO/Sky & Telescope
+2008-07-15,127,ALPO/Sky & Telescope
+2009-07-15,138,ALPO/Sky & Telescope
+2010-10-10,156,JUPOS
+2011-02-01,163,JUPOS
+2011-08-01,168,JUPOS
+2012-01-01,174,JUPOS
+2012-08-01,182,JUPOS
+2013-10-01,202,JUPOS
+2014-02-01,209,JUPOS
+2014-04-01,212,JUPOS
+2014-09-01,216,JUPOS
+2015-01-01,226,JUPOS
+2015-05-01,227,JUPOS
+2015-12-01,236,JUPOS
+2016-04-01,244,JUPOS
+2016-09-01,253,JUPOS
+2016-12-01,258,JUPOS
+2017-08-01,276,JUPOS
+2017-10-01,280,JUPOS
+2018-04-01,288,JUPOS
+2018-06-01,288,JUPOS
+2018-11-01,296,JUPOS
+2019-01-01,300,JUPOS
+2019-05-01,309,JUPOS
+2019-07-01,313,JUPOS
+2019-09-01,315,JUPOS
+2019-11-01,320,JUPOS
+2020-04-01,330,JUPOS
+2020-08-01,339,JUPOS
+2020-12-01,347,JUPOS
+2021-04-01,357,JUPOS
+2021-09-01,362,JUPOS
+2021-12-01,365,JUPOS
+2022-05-01,374,JUPOS
+2022-11-01,386,JUPOS
+2024-01-01,410,JUPOS
+2024-10-01,421,JUPOS
+2025-12-01,439,JUPOS

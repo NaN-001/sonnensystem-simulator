@@ -17,7 +17,7 @@ from pyvistaqt import QtInteractor
 
 from .geometry import (TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
                        scale_distances, smooth_polyline, smoothstep)
-from .orientation import body_rotation, synchronous_rotation
+from .orientation import display_rotation, synchronous_rotation
 from . import comets as cometmod
 from . import satellites as satmod
 from .custom_bodies import conic_points
@@ -712,7 +712,7 @@ class SceneView(QtInteractor):
             if parent in self._names:                    # Mond: gebundene Rotation
                 rot = synchronous_rotation(snap.state[i] - snap.state[self._names.index(parent)], parent)
             else:
-                rot = body_rotation(name, jd) if jd is not None else None
+                rot = display_rotation(name, jd) if jd is not None else None
             _place(actor, disp[i], radii[i], rot)
             night = parts.get("night_actor")
             if night is not None:

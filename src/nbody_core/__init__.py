@@ -15,4 +15,4 @@ __all__ = [
     "CollisionError", "SolarSystemSimulation", "example", "examples",
     "IntegratorError", "custom_integrators", "register_integrator",
 ]
-__version__ = "0.9.1"
+__version__ = "0.9.2"

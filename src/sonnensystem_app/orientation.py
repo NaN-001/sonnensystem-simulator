@@ -67,6 +67,18 @@ def body_rotation(name: str, jd: float) -> np.ndarray | None:
     return _EQ_TO_ECL @ np.column_stack([x, y, pole])
 
 
+def display_rotation(name: str, jd: float) -> np.ndarray | None:
+    """Wie ``body_rotation``, aber für die Oberfläche: bei Jupiter um die Polachse so gedreht, dass
+    der Große Rote Fleck der Textur an seiner beobachteten Länge steht (``grs.py``)."""
+    r = body_rotation(name, jd)
+    if r is None or name != "Jupiter":
+        return r
+    from .grs import texture_offset_deg
+    a = math.radians(texture_offset_deg(jd))
+    c, s = math.cos(a), math.sin(a)
+    return r @ np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+
 def spin_axis(name: str, jd: float) -> np.ndarray | None:
     """Drehimpulsrichtung (Rechte-Hand-Regel) im Ekliptiksystem.
 
