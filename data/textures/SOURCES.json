@@ -135,7 +135,7 @@
       8192,
       4096
     ],
-    "note": "Belichtung ×2.5, sRGB, Sternfarben ×3.0; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
+    "note": "Belichtung ×2.5, sRGB, Sternfarben ×3.0; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox); Galaxien M31 und M33 aus Fotos eingeblendet"
   },
   "satellites.json": {
     "credit": "NASA/JPL Solar System Dynamics: mittlere Bahnelemente und physikalische Parameter der Planetenmonde (R. A. Jacobson u. a.)",
@@ -377,6 +377,28 @@
       16384,
       8192
     ],
-    "note": "Belichtung ×5.75, sRGB, Sternfarben ×1.5, Lichthöfe 5.0 px; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"
+    "note": "Belichtung ×5.75, sRGB, Sternfarben ×1.5, Lichthöfe 5.0 px; aus der Plattkarte in ICRF/J2000 ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox); Galaxien M31 und M33 aus Fotos eingeblendet"
+  },
+  "galaxy_m31": {
+    "credit": "Taavi Niittee (Wikimedia Commons)",
+    "license": "CC0 (gemeinfrei)",
+    "info": "https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Andromeda_galaxy_2023.jpg/1920px-Andromeda_galaxy_2023.jpg",
+    "size": [
+      1920,
+      1264
+    ],
+    "note": "Andromedagalaxie M31 mit M32 und M110, in die Sternkarten eingeblendet (Sterne des Fotos entfernt)"
+  },
+  "galaxy_m33": {
+    "credit": "ESO (VLT Survey Telescope)",
+    "license": "CC BY 4.0",
+    "info": "https://www.eso.org/public/images/eso1424a/",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/VST_snaps_a_very_detailed_view_of_the_Triangulum_Galaxy.jpg/1280px-VST_snaps_a_very_detailed_view_of_the_Triangulum_Galaxy.jpg",
+    "size": [
+      1280,
+      1526
+    ],
+    "note": "Dreiecksgalaxie M33, in die Sternkarten eingeblendet (Sterne des Fotos entfernt)"
   }
 }

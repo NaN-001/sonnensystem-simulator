@@ -24,7 +24,11 @@ from typing import Callable
 
 from nbody_core.resources import DATA_DIR
 
-HD_FILES = {"Earth": "earth.jpg", "Moon": "moon.jpg"}     # Körper → Datei im Paket
+# Körper → Datei im Paket (tools/fetch_assets.py: HD_TEXTURES, HD_SURVEY). Es fehlen Jupiter, Uranus,
+# Neptun (keine freien Karten über 4k), Saturn (Lücken) und Venus (nur Radarkarte unter den Wolken).
+HD_FILES = {"Earth": "earth.jpg", "Moon": "moon.jpg", "Mercury": "mercury.jpg", "Mars": "mars.jpg",
+            "Io": "io.jpg", "Europa": "europa.jpg", "Ganymede": "ganymede.jpg",
+            "Callisto": "callisto.jpg", "Titan": "titan.jpg"}
 NIGHT_FILE = "earth_night.png"                            # Stadtlichter der Erde
 RELIEF_FILES = {"Earth": "earth_relief.jpg", "Moon": "moon_relief.jpg", "Mars": "mars_relief.jpg"}
 HD_PACKAGE = "Sonnensystem-HD-Texturen.zip"

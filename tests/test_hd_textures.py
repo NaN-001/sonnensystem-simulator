@@ -72,7 +72,10 @@ def test_download_reports_progress_and_can_be_cancelled(tmp_path, user_dir):
 
 def test_package_tool_matches_the_app():
     """Das Paket enthält, was die App sucht; der Release-Name hat keine Versionsnummer."""
-    assert set(hd.HD_FILES) <= {"Sun", "Mercury", "Venus", "Earth", "Moon", "Mars", "Jupiter", "Saturn"}
+    from sonnensystem_app.scene import TEXTURE_FILES
+
+    assert set(hd.HD_FILES) <= set(TEXTURE_FILES)          # nur Körper mit normaler Karte
+    assert len(set(hd.HD_FILES.values())) == len(hd.HD_FILES)
     assert hd.HD_URL.endswith("/releases/latest/download/" + hd.HD_PACKAGE)
     assert not any(ch.isdigit() for ch in hd.HD_PACKAGE)
 
@@ -88,12 +91,7 @@ def test_relief_threshold_has_hysteresis():
 
 def _hill_normals(nx=512, ny=256):
     """Normal-Map eines Hügels bei 0° Länge/Breite, Aufbereitung wie tools/fetch_assets.py."""
-    import sys
-    from pathlib import Path
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-    from fetch_assets import relief_normals
-
+    relief_normals = _fetch_assets().relief_normals
     lat = np.deg2rad(-90 + (np.arange(ny) + 0.5) * 180 / ny)[:, None]
     lon = np.deg2rad(-180 + (np.arange(nx) + 0.5) * 360 / nx)[None, :]
     h = 100.0 * np.exp(-((lon / 0.15) ** 2 + (lat / 0.15) ** 2))
@@ -147,3 +145,47 @@ def test_relief_shader_lights_the_sunward_slope(light, near, far):
     assert bumpy.max() > 0                                    # Shader übersetzt, Bild nicht leer
     assert at(bumpy, near) > at(flat, near) + 10              # zugewandter Hang heller als ohne Relief
     assert at(bumpy, far) < at(flat, far) - 10                # abgewandter dunkler
+
+
+def _fetch_assets():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import fetch_assets
+    return fetch_assets
+
+
+def test_fetch_tool_builds_every_hd_map_the_app_uses():
+    fa = _fetch_assets()
+    assert set(fa.HD_TEXTURES) | set(fa.HD_SURVEY) == set(hd.HD_FILES.values())
+
+
+def test_orientation_check_catches_mirrored_and_shifted_maps():
+    """Die HD-Aufbereitung bricht ab, wenn eine Karte gespiegelt oder in Länge verschoben ist."""
+    from PIL import Image
+
+    fa = _fetch_assets()
+    rng = np.random.default_rng(3)
+    ref = np.asarray(Image.fromarray(rng.random((256, 512)).astype(np.float32) * 255, "F")
+                     .resize((1024, 512), Image.BICUBIC))                     # glatte Zufallslandschaft
+    hd_map = np.asarray(Image.fromarray(ref, "F").resize((2048, 1024), Image.BICUBIC)) + rng.normal(0, 5, (1024, 2048))
+    fa._check_orientation("ok.jpg", hd_map, ref)
+    for bad in (hd_map[::-1], hd_map[:, ::-1], np.roll(hd_map, 1024, axis=1), np.roll(hd_map, 100, axis=1)):
+        with pytest.raises(RuntimeError, match="Lage"):
+            fa._check_orientation("bad.jpg", np.ascontiguousarray(bad), ref)
+
+
+def test_galaxy_photos_are_placed_by_their_reference_points():
+    """M31: Kern, M32 und M110 legen Maßstab und Drehung fest (ohne Spiegelung, wie der Plate-Solve);
+    vertauschte Bezugspunkte (gespiegeltes Foto) werden abgelehnt."""
+    fa = _fetch_assets()
+    pts = fa.GALAXIES["galaxy_m31"]["points"]
+    a, b = fa.galaxy_fit(pts)
+    assert 3600.0 / abs(a) == pytest.approx(8.88, abs=0.05)            # Bogensekunden je Bildpunkt
+    assert b == pytest.approx(complex(*pts[0][1]), abs=1.0)            # Mitte = Kern
+    mirrored = [(q, (2 * pts[0][1][0] - x, y)) for q, (x, y) in pts]   # links/rechts gespiegelt
+    with pytest.raises(RuntimeError, match="Bezugspunkte"):
+        fa.galaxy_fit(mirrored)
+    a33, _ = fa.galaxy_fit(fa.GALAXIES["galaxy_m33"]["points"])
+    assert 3600.0 / abs(a33) == pytest.approx(68.01 * 60 / 1526, rel=0.06)   # ESO: etwa 68′ auf 1526 px

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import sys
 import tempfile
 import time
@@ -71,6 +72,50 @@ HD_TEXTURES = {
     "moon.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_8k.tif",
                  TEXTURES["moon.jpg"][1], "gemeinfrei (NASA)", "https://svs.gsfc.nasa.gov/4720"),
 }
+# Weitere HD-Karten aus Kartenwerken (USGS Astrogeology, PDS): große GeoTIFF/FITS-Dateien, einmal geladen
+# und zwischengespeichert (ASSET_CACHE). Datei -> (URL, normale Karte, Art, Urheber, Infoseite).
+# Art "color": Helligkeit, Farbe und Sättigung an die normale Karte angeglichen (beim Umschalten kein
+# Farbsprung; die Galileo-Farben sind sonst stark überhöht). "gray": Graustufenkarte, die Farbe kommt aus
+# der normalen Karte. Nicht dabei: Saturn (Cassini-Karte mit großen Lücken unter dem Ringschatten). Alle Karten: 0° Länge in der Mitte, 180° am Rand, Norden oben, Osten
+# rechts – geprüft gegen die normale Karte (_check_orientation), sonst Abbruch.
+USGS = "https://planetarymaps.usgs.gov/mosaic/"
+USGS_INFO = "https://astrogeology.usgs.gov/search/map/"
+USGS_LIC = "gemeinfrei (NASA/USGS)"
+HD_SURVEY = {
+    "mercury.jpg": (USGS + "Mercury_MESSENGER_mosaic_global_250m_2013.tif", "mercury.jpg", "gray",
+                    "NASA/JHUAPL/Carnegie Institution of Washington, USGS Astrogeology – MESSENGER MDIS "
+                    "Global Mosaic 250 m", USGS_INFO + "mercury_messenger_global_mosaic_250m"),
+    "mars.jpg": (USGS + "Mars_Viking_ClrMosaic_global_925m.tif", "mars.jpg", "color",
+                 "NASA/JPL, USGS Astrogeology – Viking Colorized Global Mosaic",
+                 USGS_INFO + "mars_viking_colorized_global_mosaic_925m"),
+    "io.jpg": (USGS + "Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif", "moons/io.jpg", "color",
+               "NASA/JPL, USGS Astrogeology – Io Galileo SSI/Voyager Global Color Merge Mosaic",
+               USGS_INFO + "io_galileo_ssi_global_color_merge_mosaic_1km"),
+    "europa.jpg": (USGS + "Europa_Voyager_GalileoSSI_global_mosaic_500m.tif", "moons/europa.jpg", "gray",
+                   "NASA/JPL, USGS Astrogeology – Europa Voyager/Galileo SSI Global Mosaic",
+                   USGS_INFO + "europa_voyager_galileo_ssi_global_mosaic_500m"),
+    "ganymede.jpg": (USGS + "Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif", "moons/ganymede.jpg", "color",
+                     "NASA/JPL, USGS Astrogeology – Ganymede Voyager/Galileo SSI Color Global Mosaic",
+                     USGS_INFO + "ganymede_voyager_galileo_ssi_color_global_mosaic_1_4km"),
+    "callisto.jpg": (USGS + "Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif", "moons/callisto.jpg", "gray",
+                     "NASA/JPL, USGS Astrogeology – Callisto Voyager/Galileo SSI Global Mosaic",
+                     USGS_INFO + "callisto_voyager_galileossi_global_mosaic_1km"),
+    "titan.jpg": (USGS + "Titan_ISS_P19658_Mosaic_Global_4km.tif", "moons/titan.jpg", "gray",
+                  "NASA/JPL/Space Science Institute, USGS Astrogeology – Titan Cassini ISS Global Mosaic "
+                  "(Oberfläche bei 938 nm durch den Dunst)", USGS_INFO + "titan_cassini_iss_global_mosaic_4005m"),
+}
+# Karten, die trotz GeoTIFF-Angabe (−180…180°) bei 0…360° liegen: um 180° drehen. Nachgeprüft an Merkmalen:
+# Europa – Krater Pwyll (271° W, 25° S) und die dunkle Rückseite; Kallisto – Valhalla (56° W, 15° N);
+# Ganymed – wie die beiden (gleiches Kartenwerk); Titan – Xanadu (70–140° W), Ontario Lacus (72° S, 183° W),
+# Kraken Mare (300–340° W). Io passt ohne Drehung (Pele bei 255° W).
+HD_SURVEY_ROLL = {"europa.jpg": 180, "ganymede.jpg": 180, "callisto.jpg": 180, "titan.jpg": 180}
+# Normale Karte ohne Merkmale (Titan: Dunsthülle) – Lage nur von Hand geprüft, siehe oben
+HD_SURVEY_UNCHECKED = {"titan.jpg"}
+# Titan: Oberfläche im nahen Infrarot; im sichtbaren Licht dämpft der Dunst die Kontraste
+HD_SURVEY_CONTRAST = {"titan.jpg": 0.5}
+HD_SURVEY_NOTE = {"color": "Farben an die normale Karte angeglichen",
+                  "gray": "Graustufenkarte, Farbe aus der normalen Karte"}
+ASSET_CACHE = Path.home() / ".cache" / "sonnensystem-assets"
 NASA3D = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/"
 NASA3D_INFO = "https://github.com/nasa/NASA-3D-Resources"
 # Mond (JPL-Name) -> Ordner in NASA-3D-Resources, Kartengrundlage
@@ -94,6 +139,35 @@ STARS_URL = "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_
 STARS = ("stars_{size}.jpg", "NASA/Goddard Space Flight Center Scientific Visualization Studio – Deep Star Maps 2020 "
          "(Gaia DR2: ESA/Gaia/DPAC; Hipparcos-2, Tycho-2)", "gemeinfrei (NASA), Gaia-Daten: CC BY-SA 3.0 IGO",
          "https://svs.gsfc.nasa.gov/4851")
+# Nachbargalaxien: fehlen in der Sternkarte (aus Sternkatalogen gebaut, nur Magellansche Wolken als
+# Sterngewimmel). Fotos, Sterne darin entfernt, an die wahre Stelle gesetzt (gnomonisch, Lage aus Bezugspunkten:
+# (RA h, m, s, Dec °, ′, ″) ↔ Bildpunkt (x, y) im heruntergeladenen Bild; der erste ist die Mitte) und in
+# linearem Licht addiert. ``peak``: hellster Wert (linear, 0…1) auf der Karte – zum Vergleich Große
+# Magellansche Wolke im Mittel 0,07, Milchstraße im Schwan 0,016; ``saturation``: Farbsättigung (1 = Foto).
+GALAXIES = {
+    "galaxy_m31": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Andromeda_galaxy_2023.jpg/"
+               "1920px-Andromeda_galaxy_2023.jpg",
+        "credit": "Taavi Niittee (Wikimedia Commons)", "license": "CC0 (gemeinfrei)",
+        "info": "https://commons.wikimedia.org/wiki/File:Andromeda_galaxy_2023.jpg",
+        # Kern von M31, M32, M110 (Lage passt ohne Spiegelung auf 0,2 px; 8,88″/px wie im Plate-Solve)
+        "points": [((0, 42, 44.3, 41, 16, 9), (958.7, 641.8)), ((0, 42, 41.8, 40, 51, 55), (874.2, 501.7)),
+                   ((0, 40, 22.1, 41, 41, 7), (887.4, 878.2))],
+        "radius_deg": 2.2, "peak": 0.30,
+        "note": "Andromedagalaxie M31 mit M32 und M110",
+    },
+    "galaxy_m33": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/"
+               "VST_snaps_a_very_detailed_view_of_the_Triangulum_Galaxy.jpg/"
+               "1280px-VST_snaps_a_very_detailed_view_of_the_Triangulum_Galaxy.jpg",
+        "credit": "ESO (VLT Survey Telescope)", "license": "CC BY 4.0",
+        "info": "https://www.eso.org/public/images/eso1424a/",
+        # Kern und NGC 604 (genordet, Osten links; ergibt 2,56″/px, ESO gibt etwa 68′ auf 1526 px = 2,67″/px an)
+        "points": [((1, 33, 50.9, 30, 39, 36), (644.0, 782.0)), ((1, 34, 32.9, 30, 47, 0), (442.0, 598.0))],
+        "radius_deg": 0.75, "peak": 0.08, "saturation": 0.35,   # H-alpha-Gebiete sonst überbetont
+        "note": "Dreiecksgalaxie M33",
+    },
+}
 SBDB = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
 SB_FIELDS = ["full_name", "a", "e", "i", "om", "w", "ma", "epoch", "H", "class"]
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
@@ -185,6 +259,116 @@ def fetch_hd() -> None:
         print(f"  {im.size[0]}×{im.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
     _write_sources(src, HD_DIR)
     fetch_earth_night(HD_WIDTH, HD_DIR)
+    fetch_hd_survey()
+
+
+def _cached(url: str) -> Path:
+    """Große Rohdatei einmal laden und in ASSET_CACHE aufheben (mehrere hundert MB je Karte)."""
+    import shutil
+
+    ASSET_CACHE.mkdir(parents=True, exist_ok=True)
+    path = ASSET_CACHE / urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1]
+    if not path.is_file():
+        print(f"  lade {url}")
+        part = path.with_suffix(path.suffix + ".part")
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=900) as r, \
+                open(part, "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 22)
+        part.rename(path)
+    return path
+
+
+def _highpass(gray: np.ndarray) -> np.ndarray:
+    """Kanten einer Graustufenkarte (512 × 256), Pole ausgeblendet – für den Lagevergleich."""
+    from PIL import Image
+
+    small = Image.fromarray(np.nan_to_num(gray).astype(np.float32), "F").resize((512, 256), Image.BOX)
+    a = np.asarray(small, dtype=np.float64)
+    blur = np.asarray(small.resize((64, 32), Image.BOX).resize((512, 256), Image.BILINEAR), dtype=np.float64)
+    a = (a - blur)[40:216]
+    return (a - a.mean()) / (a.std() + 1e-12)
+
+
+def _check_orientation(name: str, gray: np.ndarray, ref_gray: np.ndarray) -> None:
+    """Liegt die HD-Karte wie die normale Karte (nicht gespiegelt, nicht verschoben)? Kreuzkorrelation der
+    Kanten für alle Spiegelungen und Verschiebungen in Länge; Abbruch, wenn eine andere Lage besser passt."""
+    ref = _highpass(ref_gray)
+    fr = np.fft.rfft(ref, axis=1)
+    scores = {}
+    for label, img in (("richtig", gray), ("oben/unten", gray[::-1]), ("links/rechts", gray[:, ::-1]),
+                       ("gedreht", gray[::-1, ::-1])):
+        a = _highpass(np.ascontiguousarray(img))
+        corr = np.fft.irfft(np.fft.rfft(a, axis=1) * np.conj(fr), n=a.shape[1], axis=1).sum(axis=0) / a.size
+        shift = int(np.argmax(corr))
+        scores[label] = (float(corr[shift]), shift if shift <= 256 else shift - 512)
+    text = ", ".join(f"{k} {v[0]:.2f} ({v[1] * 360 / 512:+.0f}°)" for k, v in scores.items())
+    print(f"  Lage: {text}")
+    best = max(scores, key=lambda k: scores[k][0])
+    score, shift = scores["richtig"]
+    others = max(v[0] for k, v in scores.items() if k != "richtig")
+    if best != "richtig" or score < 1.5 * others or abs(shift) > 3 or score < 0.05:
+        raise RuntimeError(f"hd/{name}: Lage passt nicht zur normalen Karte ({text}) – Abbruch")
+
+
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    return rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+
+def fetch_hd_survey(names: list[str] | None = None) -> None:
+    """HD-Karten aus HD_SURVEY: laden, auf höchstens 8192 px verkleinern, Lage prüfen, Farbe angleichen."""
+    from PIL import Image, ImageFilter
+
+    Image.MAX_IMAGE_PIXELS = None                    # bekannte Kartenwerke bis 23 059 × 11 530
+    src = _sources(HD_DIR)
+    for name, (url, ref_name, kind, credit, info) in HD_SURVEY.items():
+        if names and name not in names:
+            continue
+        print(f"hd/{name:21s} ← {url}")
+        path = _cached(url)
+        im = Image.open(path)
+        if im.mode not in ("L", "RGB"):
+            raise RuntimeError(f"{path.name}: Bildart {im.mode} nicht vorgesehen")
+        w = min(HD_WIDTH, im.width)
+        im = im.resize((w, w // 2), Image.LANCZOS, reducing_gap=3.0)
+        a = np.roll(np.asarray(im, dtype=np.float32), HD_SURVEY_ROLL.get(name, 0) * w // 360, axis=1)
+        nodata = ~np.isfinite(a) | (a <= 0) if a.ndim == 2 else (~np.isfinite(a) | (a <= 0)).all(axis=-1)
+        a = np.nan_to_num(a)
+        ref_im = Image.open(TEX / ref_name).convert("RGB")
+        ref = np.asarray(ref_im, dtype=np.float32)
+        gray = a if a.ndim == 2 else _luma(a)
+        if name not in HD_SURVEY_UNCHECKED:
+            _check_orientation(name, np.where(nodata, np.nan, gray), _luma(ref))
+        ref_up = np.asarray(ref_im.filter(ImageFilter.GaussianBlur(1)).resize(gray.shape[::-1], Image.BICUBIC),
+                            dtype=np.float32)
+        ok = ~nodata
+        if kind == "gray":
+            # Helligkeit aus der HD-Karte (Kontrast der Karte, mittlere Helligkeit der normalen), Farbton
+            # aus der normalen Karte
+            y_ref = np.maximum(_luma(ref_up), 1.0)
+            y = gray * (float(np.median(y_ref[ok])) / float(np.median(gray[ok])))   # Median: Lücken der
+            # normalen Karte (Kallisto: weiß) zählen kaum
+            m = float(np.median(y[ok]))
+            y = m + (y - m) * HD_SURVEY_CONTRAST.get(name, 1.0)
+            out = ref_up * (y / y_ref)[..., None]
+        else:
+            out = np.empty_like(ref_up)
+            for k in range(3):
+                c, r = a[..., k], ref_up[..., k]
+                out[..., k] = (c - c[ok].mean()) / (c[ok].std() + 1e-6) * r[ok].std() + r[ok].mean()
+            # Farbton (Abstand der Kanäle von der Helligkeit): mittlerer Ton und Streuung wie in der normalen
+            # Karte, Streuung höchstens gleich
+            y, y_ref = _luma(out)[..., None], _luma(ref_up)[..., None]
+            ch, ch_ref = (out - y)[ok], (ref_up - y_ref)[ok]
+            k = min(1.0, float(np.sqrt(ch_ref.var(axis=0).sum() / (ch.var(axis=0).sum() + 1e-6))))
+            out = y + ch_ref.mean(axis=0) + (out - y - ch.mean(axis=0)) * k
+        out[nodata] = ref_up[nodata]                 # Lücken der Mosaike: normale Karte
+        img = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
+        target = HD_DIR / name
+        img.save(target, quality=90)
+        src[name] = {"credit": credit, "license": USGS_LIC,
+                     "info": info, "download": url, "size": list(img.size), "note": HD_SURVEY_NOTE[kind]}
+        print(f"  {img.size[0]}×{img.size[1]}, {target.stat().st_size / 1e6:.1f} MB, Lücken {nodata.mean():.1%}")
+        _write_sources(src, HD_DIR)
 
 
 def _read_lola(data: bytes) -> np.ndarray:
@@ -364,15 +548,147 @@ def fetch_stars(size: str = "8k", exr: Path | None = None) -> None:
 
     print("  Umrechnung RA/Dec → Ekliptik (vtkSkybox) …")
     sky = to_skybox((srgb * 255 + 0.5).astype(np.uint8))
-    img = Image.fromarray(enhance_colors(sky, saturation=saturation, core_sigma=core_sigma), "RGB")
+    sky = enhance_colors(sky, saturation=saturation, core_sigma=core_sigma)
+    gal_src = add_galaxies(sky)
+    img = Image.fromarray(sky, "RGB")
     out = TEX / name
     img.save(out, quality=90, subsampling=0)                     # 4:4:4 – sonst verwischen Sternfarben
     src = _sources()
     src[name] = {"credit": STARS[1], "license": STARS[2], "info": STARS[3], "download": url,
                      "size": list(img.size), "note": f"Belichtung ×{exposure}, sRGB, Sternfarben ×{saturation}, Lichthöfe {core_sigma} px; aus der Plattkarte in ICRF/J2000 "
-                                                     "ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)"}
+                                                     "ins Ekliptiksystem J2000 umgerechnet (Abbildung von vtkSkybox)" + GALAXY_NOTE}
+    src.update(gal_src)
     _write_sources(src)
     print(f"  {img.size[0]}×{img.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
+
+
+def _radec_vec(ra_h: float, ra_m: float, ra_s: float, de_d: float, de_m: float, de_s: float) -> np.ndarray:
+    ra = np.radians((ra_h + ra_m / 60 + ra_s / 3600) * 15.0)
+    de = np.radians(math.copysign(abs(de_d) + de_m / 60 + de_s / 3600, de_d))
+    return np.array([np.cos(de) * np.cos(ra), np.cos(de) * np.sin(ra), np.sin(de)])
+
+
+def _tangent(d: np.ndarray, center: np.ndarray) -> np.ndarray:
+    """Gnomonische Koordinaten (Grad) von Richtungen ``d`` (Äquator) um ``center``: ξ + iη, ξ nach Osten."""
+    east = np.array([-center[1], center[0], 0.0]) / np.hypot(center[0], center[1])
+    north = np.cross(center, east)
+    c = d @ center
+    return np.degrees((d @ east) / c) + 1j * np.degrees((d @ north) / c)
+
+
+def galaxy_fit(points: list) -> tuple[complex, complex]:
+    """Bildpunkt z = x + i·y (y nach unten) = a·w + b aus Bezugspunkten, w = ξ + iη um den ersten Punkt.
+    Ohne Spiegelung (Himmelsfotos mit Osten links sind nicht gespiegelt); bei drei und mehr Punkten wird geprüft,
+    dass die Lage passt."""
+    center = _radec_vec(*points[0][0])
+    w = np.array([_tangent(_radec_vec(*q), center) for q, _ in points])
+    z = np.array([complex(*xy) for _, xy in points])
+    m = np.c_[w, np.ones(len(w))]
+    (a, b), *_ = np.linalg.lstsq(m, z, rcond=None)
+    resid = np.abs(m @ np.array([a, b]) - z)
+    if resid.max() > 3.0:
+        raise RuntimeError(f"Bezugspunkte passen nicht zusammen (Abweichung {resid.max():.1f} px)")
+    return complex(a), complex(b)
+
+
+def _srgb_to_linear(c: np.ndarray) -> np.ndarray:
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _linear_to_srgb(c: np.ndarray) -> np.ndarray:
+    return np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.power(np.maximum(c, 0), 1 / 2.4) - 0.055)
+
+
+def galaxy_layer(photo: np.ndarray, px_per_map: float) -> np.ndarray:
+    """Foto (sRGB uint8) → Licht der Galaxie (linear, Hintergrund 0, Sterne entfernt, auf Kartenauflösung
+    geglättet, hellster Wert 1). ``px_per_map``: Fotopunkte je Kartenpunkt."""
+    from scipy.ndimage import gaussian_filter, grey_opening, median_filter
+
+    lin = _srgb_to_linear(photo.astype(np.float32) / 255.0)
+    size = max(5, int(1.5 * px_per_map) | 1)
+    out = np.empty_like(lin)
+    for k in range(3):                               # Sterne (kleiner als ``size``) weg, Galaxie bleibt
+        c = median_filter(grey_opening(lin[..., k], size=(size, size)), size=3)
+        out[..., k] = gaussian_filter(c, 0.5 * px_per_map)
+    edge = np.concatenate([out[:20].reshape(-1, 3), out[-20:].reshape(-1, 3),
+                           out[:, :20].reshape(-1, 3), out[:, -20:].reshape(-1, 3)])
+    out = np.clip(out - np.median(edge, axis=0) - 2.0 * edge.std(axis=0), 0.0, None)
+    return out / out.max()
+
+
+def add_galaxies(sky: np.ndarray, log=print) -> dict:
+    """Andromeda- und Dreiecksgalaxie in die Sternkarte (vtkSkybox-Abbildung, sRGB uint8) eintragen;
+    gibt die Quellenangaben zurück."""
+    from PIL import Image
+    from scipy.ndimage import map_coordinates
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from sonnensystem_app.orientation import _EQ_TO_ECL
+    from sonnensystem_app.skymap import skybox_direction, skybox_uv
+
+    h, w = sky.shape[:2]
+    deg_per_px = 180.0 / h
+    src = {}
+    for key, g in GALAXIES.items():
+        photo = np.asarray(Image.open(io.BytesIO(_get(g["url"]))).convert("RGB"))
+        a, b = galaxy_fit(g["points"])
+        center = _radec_vec(*g["points"][0][0])
+        layer = galaxy_layer(photo, deg_per_px * abs(a))           # abs(a): Fotopunkte je Grad
+        # Kartenausschnitt um die Galaxie
+        ring = np.radians(g["radius_deg"])
+        east = np.array([-center[1], center[0], 0.0]) / np.hypot(center[0], center[1])
+        north = np.cross(center, east)
+        t = np.linspace(0, 2 * np.pi, 72)
+        edge = (np.cos(ring) * center[None] + np.sin(ring) * (np.cos(t)[:, None] * east + np.sin(t)[:, None] * north))
+        u, row = skybox_uv(edge @ _EQ_TO_ECL.T)
+        c0, c1 = int(u.min() * w) - 2, int(u.max() * w) + 3
+        r0, r1 = int(row.min() * h) - 2, int(row.max() * h) + 3
+        uu, rr = np.meshgrid((np.arange(c0, c1) + 0.5) / w, (np.arange(r0, r1) + 0.5) / h)
+        d = skybox_direction(uu, rr) @ _EQ_TO_ECL                # Ekliptik → Äquator
+        wz = _tangent(d, center)
+        z = a * wz + b
+        xs, ys = z.real, z.imag
+        light = np.stack([map_coordinates(layer[..., k], [ys, xs], order=1, mode="constant", cval=0.0)
+                          for k in range(3)], axis=-1)
+        # weich ausblenden: am Rand des Ausschnitts und des Fotos
+        r = np.abs(wz) / g["radius_deg"]
+        fade = np.clip((1.0 - r) / 0.25, 0, 1)
+        margin = np.minimum.reduce([xs, ys, photo.shape[1] - 1 - xs, photo.shape[0] - 1 - ys])
+        fade *= np.clip(margin / (0.1 * min(photo.shape[:2])), 0, 1)
+        light *= (fade ** 2)[..., None]
+        grey = light.mean(axis=-1, keepdims=True)
+        light = grey + (light - grey) * g.get("saturation", 1.0)
+        light *= g["peak"] / max(float(light.max()), 1e-6)
+        part = _srgb_to_linear(sky[r0:r1, c0:c1].astype(np.float32) / 255.0)
+        part = np.clip(part + light, 0.0, 1.0)
+        sky[r0:r1, c0:c1] = (_linear_to_srgb(part) * 255.0 + 0.5).astype(np.uint8)
+        log(f"  {g['note']}: {c1 - c0}×{r1 - r0} Kartenpunkte bei x={c0}, y={r0}")
+        src[key] = {"credit": g["credit"], "license": g["license"], "info": g["info"], "download": g["url"],
+                    "size": [photo.shape[1], photo.shape[0]],
+                    "note": f"{g['note']}, in die Sternkarten eingeblendet (Sterne des Fotos entfernt)"}
+    return src
+
+
+def fetch_galaxies() -> None:
+    """Galaxien in die vorhandenen Sternkarten eintragen (einmal; SOURCES.json merkt es sich)."""
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = None
+    src = _sources()
+    for size in ("8k", "16k"):
+        name = STARS[0].format(size=size)
+        if "Galaxien" in src.get(name, {}).get("note", ""):
+            print(f"{name}: Galaxien schon eingetragen")
+            continue
+        print(f"{name}: Galaxien eintragen")
+        sky = np.array(Image.open(TEX / name).convert("RGB"))
+        src.update(add_galaxies(sky))
+        Image.fromarray(sky).save(TEX / name, quality=90, subsampling=0)
+        src[name]["note"] += GALAXY_NOTE
+    _write_sources(src)
+
+
+GALAXY_NOTE = "; Galaxien M31 und M33 aus Fotos eingeblendet"
 
 
 def _sbdb(params: dict) -> list[list[str]]:
@@ -631,7 +947,9 @@ def fetch_satellites() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd", "relief"])
+    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd",
+                                       "hdsurvey", "relief", "galaxies"])
+    ap.add_argument("--files", nargs="*", help="mit --only hdsurvey: nur diese Dateien, z. B. mars.jpg")
     args = ap.parse_args()
     if args.only in (None, "textures"):
         fetch_textures()
@@ -648,6 +966,10 @@ def main() -> int:
         fetch_stars("16k")
     if args.only == "hd":                            # nur auf Wunsch: optionales HD-Paket
         fetch_hd()
+    if args.only == "hdsurvey":
+        fetch_hd_survey(args.files)
+    if args.only == "galaxies":                      # nur nötig, wenn die Sternkarten älter sind
+        fetch_galaxies()
     if args.only == "relief":
         fetch_relief()
     return 0

@@ -130,11 +130,13 @@ und werden beim Herunterladen an die JPL-Horizons-Ephemeriden 1950–2100 angepa
 Kometen (`data/comets.npz`, „Darstellung → Periodische Kometen“) laufen auf Horizons-Bahnelementen alle
 60 Tage (mit Störungen gerechnet); in Sonnennähe zeigen sie Ionen- und Staubschweif.
 
-**HD-Paket (optional):** Erde, Stadtlichter und Mond in 8192 px sowie Höhenreliefs von Erde, Mond und Mars
+**HD-Paket (optional):** Erde mit Stadtlichtern, Mond, Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in
+bis zu 8192 px (Kartenwerke von NASA und USGS Astrogeology) sowie Höhenreliefs von Erde, Mond und Mars
 (Normal-Maps aus ETOPO 2022, LRO LOLA und MGS MOLA) liegen nicht in den App-Paketen, sondern als
-`Sonnensystem-HD-Texturen.zip` (31 MB) im Release. In der App: *Darstellung → HD-Oberflächen beim Heranzoomen →
+`Sonnensystem-HD-Texturen.zip` (79 MB) im Release. In der App: *Darstellung → HD-Oberflächen beim Heranzoomen →
 Herunterladen …*; die Karten werden erst geladen, wenn ein Körper groß im Bild ist, das Relief, sobald er etwa
-ein Fünftel des Fensters bedeckt. Selbst bauen: `tools/fetch_assets.py --only hd` und `--only relief` (nach
+ein Fünftel des Fensters bedeckt. Selbst bauen: `tools/fetch_assets.py --only hd` und `--only relief` (lädt einmalig rund 3 GB Rohkarten nach
+`~/.cache/sonnensystem-assets/`) (nach
 `data/textures/hd/`, dort nutzt die App sie direkt) und `tools/make_hd_package.py`
 (→ `dist/Sonnensystem-HD-Texturen.zip`).
 

@@ -332,11 +332,12 @@ class MainWindow(QMainWindow):
         form.addRow(self.chk_lights)
         # optionales HD-Paket (hd_textures.py): schärfere Karten, wenn ein Körper groß im Bild ist
         self.chk_hd = QCheckBox(tr("HD-Oberflächen beim Heranzoomen"))
-        self.chk_hd.setToolTip(tr("Erde und Mond in 8192 Bildpunkten Breite, geladen erst, wenn der Körper\n"
-                                  "groß im Bild ist, und wieder freigegeben, wenn er klein wird.\n"
+        self.chk_hd.setToolTip(tr("Erde, Mond, Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in bis zu\n"
+                                  "8192 Bildpunkten Breite, geladen erst, wenn der Körper groß im Bild ist,\n"
+                                  "und wieder freigegeben, wenn er klein wird.\n"
                                   "Bedeckt Erde, Mond oder Mars etwa ein Fünftel des Fensters, kommt ein\n"
                                   "Höhenrelief dazu: Krater und Gebirge werfen Licht und Schatten (überhöht).\n"
-                                  "Braucht das HD-Paket (einmal herunterladen, etwa 32 MB)."))
+                                  "Braucht das HD-Paket (einmal herunterladen, etwa 80 MB)."))
         self.chk_hd.toggled.connect(self._hd_toggled)
         self.btn_hd = QPushButton()
         self.btn_hd.clicked.connect(self._hd_button)
@@ -462,8 +463,9 @@ class MainWindow(QMainWindow):
             self._update_hd_widgets()
             return
         if QMessageBox.question(self, tr("HD-Paket"), tr(
-                "Das HD-Paket (etwa 32 MB) von GitHub herunterladen?\n\n"
-                "Es enthält Erde, Stadtlichter und Mond in 8192 Bildpunkten Breite sowie\n"
+                "Das HD-Paket (etwa 80 MB) von GitHub herunterladen?\n\n"
+                "Es enthält Erde mit Stadtlichtern, Mond, Merkur, Mars, Io, Europa,\n"
+                "Ganymed, Kallisto und Titan in bis zu 8192 Bildpunkten Breite sowie\n"
                 "Höhenreliefs von Erde, Mond und Mars und wird im\n"
                 "Benutzerverzeichnis gespeichert:\n{0}").format(hd.user_dir())) != QMessageBox.Yes:
             return
@@ -512,8 +514,9 @@ class MainWindow(QMainWindow):
             if err is not None:
                 QMessageBox.warning(self, tr("HD-Paket"), tr("Herunterladen fehlgeschlagen:\n{0}").format(err))
             else:
-                QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Erde und Mond werden\n"
-                                                                 "beim Heranzoomen jetzt schärfer dargestellt,\n"
+                QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Erde, Mond, Merkur, Mars,\n"
+                                                                 "die vier großen Jupitermonde und Titan werden beim\n"
+                                                                 "Heranzoomen jetzt schärfer dargestellt,\n"
                                                                  "Erde, Mond und Mars mit Höhenrelief."))
         timer.timeout.connect(poll)
         timer.start(100)
@@ -544,13 +547,14 @@ class MainWindow(QMainWindow):
                  "saturn.jpg": "Saturn", "saturn_ring_alpha.png": tr("Saturnringe"), "uranus.jpg": "Uranus",
                  "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"), "stars_16k.jpg": tr("Sternhimmel"),
                  "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)"),
-                 "comets.npz": tr("Periodische Kometen (Bahnen)")}
+                 "comets.npz": tr("Periodische Kometen (Bahnen)"),
+                 "galaxy_m31": tr("Andromedagalaxie (im Sternhimmel)"), "galaxy_m33": tr("Dreiecksgalaxie (im Sternhimmel)")}
         from .scene import display_name as _dn
         names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith("moons/")})
         from . import hd_textures as hd
         for k, v in hd.sources().items():                  # optionales HD-Paket
             src["hd/" + k] = v
-            names["hd/" + k] = names.get(k, k) + " (HD)"
+            names["hd/" + k] = names.get(k, names.get("moons/" + k, k)) + " (HD)"
         names.update({"hd/earth_relief.jpg": tr("Erde (Relief)"), "hd/moon_relief.jpg": tr("Mond (Relief)"),
                       "hd/mars_relief.jpg": tr("Mars (Relief)")})
         rows = "".join(
