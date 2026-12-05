@@ -30,8 +30,10 @@ cat "dist/selftest-windows.png.log" 2>/dev/null || true
 NAME=Sonnensystem-$VERSION-windows-x64
 STAGE=$(mktemp -d)
 cp -a $APP "$STAGE/$NAME"
+# sichtbar schon in der ZIP-Ansicht des Explorers: erst entpacken (sonst fehlt _internal)
+cp "packaging/windows/ZUERST ENTPACKEN - EXTRACT FIRST.txt" "$STAGE/"
 rm -f "dist/$NAME.zip"
-(cd "$STAGE" && 7z a -tzip -mx=7 -bso0 "$OLDPWD/dist/$NAME.zip" "$NAME")
+(cd "$STAGE" && 7z a -tzip -mx=7 -bso0 "$OLDPWD/dist/$NAME.zip" "ZUERST ENTPACKEN - EXTRACT FIRST.txt" "$NAME")
 rm -rf "$STAGE"
 echo "zip: dist/$NAME.zip ($(du -h dist/$NAME.zip | cut -f1))"
 

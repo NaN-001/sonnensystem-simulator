@@ -51,6 +51,37 @@ jobs:
       - name: Bauen und Selbsttest
         run: tools/build_windows.sh
 
+      # Das ZIP so prüfen, wie ein Nutzer es bekommt: entpacken in einen Ordner mit Leerzeichen und
+      # Umlauten, dann aus dem entpackten Ordner starten (der Selbsttest oben läuft im Bauordner).
+      - name: ZIP entpacken und daraus starten
+        shell: pwsh
+        run: |
+          $zip = Get-Item dist\*-windows-x64.zip
+          $dest = Join-Path $env:USERPROFILE "Downloads\Test Ordner äöü"
+          Expand-Archive $zip.FullName -DestinationPath $dest -Force
+          if (-not (Test-Path (Join-Path $dest "ZUERST ENTPACKEN - EXTRACT FIRST.txt"))) { throw "Hinweisdatei fehlt im ZIP" }
+          $exe = Get-ChildItem $dest -Recurse -Filter Sonnensystem.exe | Select-Object -First 1
+          "Pfad: $($exe.FullName)"
+          $png = Join-Path $env:RUNNER_TEMP "selftest-zip.png"
+          $p = Start-Process $exe.FullName -ArgumentList "--selftest", "`"$png`"" -PassThru
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "Start aus dem ZIP hängt" }
+          Get-Content "$png.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Start aus dem ZIP fehlgeschlagen (Rückgabewert $($p.ExitCode))" }
+          Copy-Item $png dist\selftest-zip.png
+
+      # Häufigster Bedienfehler: Doppelklick auf Sonnensystem.exe in der ZIP-Ansicht des Explorers.
+      # Windows kopiert dann nur die .exe in einen Temp-Ordner, ohne _internal. Hier nur zur Diagnose.
+      - name: Nur die .exe ohne _internal starten (Diagnose)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "nur_exe"
+          New-Item -ItemType Directory $tmp -Force | Out-Null
+          Copy-Item dist\Sonnensystem\Sonnensystem.exe $tmp
+          $p = Start-Process (Join-Path $tmp Sonnensystem.exe) -PassThru
+          if ($p.WaitForExit(20000)) { "beendet sich sofort, Rückgabewert $($p.ExitCode)" }
+          else { "läuft nach 20 s noch (wartet vermutlich auf eine Fehlermeldung)"; $p.Kill() }
+
       - uses: actions/upload-artifact@v4
         if: always()                 # Bildschirmfoto des Selbsttests auch bei Fehlschlag
         with:

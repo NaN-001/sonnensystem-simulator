@@ -30,3 +30,6 @@ tools/missions_horizons.json
 src/nbody_core/_forces.so
 src/nbody_core/_forces.dylib
 src/nbody_core/_forces.dll
+
+# optionales HD-Paket (tools/fetch_assets.py --only hd, verteilt als Release-Datei)
+data/textures/hd/

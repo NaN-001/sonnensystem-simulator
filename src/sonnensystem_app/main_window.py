@@ -9,7 +9,7 @@ import numpy as np
 from PySide6.QtCore import QDateTime, QEvent, Qt, QTimer, QTimeZone
 from PySide6.QtGui import QAction, QActionGroup, QFont, QFontMetrics, QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDateTimeEdit, QDockWidget, QFileDialog, QFormLayout, QFrame, QGroupBox, QHBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDockWidget, QFileDialog, QFormLayout, QFrame, QGroupBox, QHBoxLayout,
     QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QTableWidget,
     QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -39,6 +39,7 @@ from .i18n import (LANGUAGES, install_qt_translations, language, num, save_langu
 
 PROJECT_ROOT = ROOT
 FRAME_MS = 33                         # ≈ 30 Bilder pro Sekunde
+DOCK_MIN_HEIGHT = 120                 # Docks dürfen so weit schrumpfen (dann mit Rollbalken)
 FORECAST_DAYS = 400                   # Standarddauer der Vorhersage
 FORECAST_NEAR_AU = 1.0                # Annäherungen nur bis zu diesem Abstand auflisten
 
@@ -100,12 +101,15 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.scene)
         self.scene.bodyClicked.connect(self._select_body)
         self.scene.bodyDoubleClicked.connect(lambda n: (self._select_body(n), self._set_focus(n)))
+        self.scene.exitClicked.connect(lambda: self._set_fullscreen(False))
         self._build_time_dock()
         self._build_body_dock()
         self._build_inspector_dock()
         self._build_maneuver_dock()
         self._build_comparison_dock()
         self._build_menu()
+        avail = self.screen().availableGeometry()      # nie größer als der Bildschirm (Windows: Taskleiste)
+        self.resize(min(1400, int(avail.width() * 0.95)), min(860, int(avail.height() * 0.92)))
 
         if not attach:
             self.controller.start(scenario)
@@ -128,9 +132,22 @@ class MainWindow(QMainWindow):
         self.timer.start(FRAME_MS)
 
     # ================================================================ Docks
-    def _dock(self, title: str, widget: QWidget, area) -> QDockWidget:
+    def _dock(self, title: str, widget: QWidget, area, scroll: bool = True) -> QDockWidget:
+        """Dock mit ``widget``. ``scroll``: in einen Scrollbereich gesetzt, damit das Fenster auch auf
+        niedrigen Bildschirmen passt (Windows mit 150 % Skalierung: rund 1000 Punkte Höhe) – sonst
+        quetschte Qt die Docks beim Maximieren unter ihre Mindesthöhe und Bedienelemente überlappten."""
         dock = QDockWidget(title, self)
         dock.setObjectName(f"dock{len(self.findChildren(QDockWidget))}")   # sprachunabhängig (saveState)
+        if scroll:
+            area_widget = QScrollArea()
+            area_widget.setWidgetResizable(True)
+            area_widget.setFrameShape(QFrame.NoFrame)
+            area_widget.setWidget(widget)
+            # Breite wie bisher (keine waagrechte Leiste), nur die Höhe darf schrumpfen
+            bar = area_widget.verticalScrollBar().sizeHint().width()
+            area_widget.setMinimumWidth(widget.minimumSizeHint().width() + bar)
+            area_widget.setMinimumHeight(min(widget.minimumSizeHint().height(), DOCK_MIN_HEIGHT))
+            widget = area_widget
         dock.setWidget(widget)
         dock.setFeatures(QDockWidget.DockWidgetMovable | QDockWidget.DockWidgetFloatable
                          | QDockWidget.DockWidgetClosable)
@@ -185,7 +202,7 @@ class MainWindow(QMainWindow):
         lay.addWidget(self.rate_label)
         lay.addSpacing(12)
         lay.addWidget(self.energy_label)
-        self.time_dock = self._dock(tr("Zeitsteuerung"), w, Qt.TopDockWidgetArea)
+        self.time_dock = self._dock(tr("Zeitsteuerung"), w, Qt.TopDockWidgetArea, scroll=False)
 
         self._running = False
         self._direction = 1
@@ -313,6 +330,21 @@ class MainWindow(QMainWindow):
         self.chk_lights.toggled.connect(lambda v: setattr(self.scene, "show_city_lights", v))
         form.addRow(self.chk_textures)
         form.addRow(self.chk_lights)
+        # optionales HD-Paket (hd_textures.py): schärfere Karten, wenn ein Körper groß im Bild ist
+        self.chk_hd = QCheckBox(tr("HD-Oberflächen beim Heranzoomen"))
+        self.chk_hd.setToolTip(tr("Erde und Mond in 8192 Bildpunkten Breite, geladen erst, wenn der Körper\n"
+                                  "groß im Bild ist, und wieder freigegeben, wenn er klein wird.\n"
+                                  "Bedeckt Erde, Mond oder Mars etwa ein Fünftel des Fensters, kommt ein\n"
+                                  "Höhenrelief dazu: Krater und Gebirge werfen Licht und Schatten (überhöht).\n"
+                                  "Braucht das HD-Paket (einmal herunterladen, etwa 32 MB)."))
+        self.chk_hd.toggled.connect(self._hd_toggled)
+        self.btn_hd = QPushButton()
+        self.btn_hd.clicked.connect(self._hd_button)
+        hd_row = QHBoxLayout()
+        hd_row.addWidget(self.chk_hd, 1)
+        hd_row.addWidget(self.btn_hd)
+        form.addRow(hd_row)
+        self._update_hd_widgets()
         self.chk_sky = QCheckBox(tr("Sternhimmel"))
         self.chk_sky.setToolTip(tr("NASA Deep Star Maps 2020 (Hipparcos, Tycho, Gaia), richtig orientiert:\n"
                                 "Planeten stehen vor den Sternbildern, in denen man sie am Himmel sieht."))
@@ -404,6 +436,88 @@ class MainWindow(QMainWindow):
         self.tabifyDockWidget(self.body_dock, self.display_dock)
         self.body_dock.raise_()
 
+    # ------------------------------------------------------------ HD-Paket
+    def _update_hd_widgets(self) -> None:
+        from . import hd_textures as hd
+        installed, downloaded = hd.installed(), hd.user_dir().is_dir()
+        self.chk_hd.blockSignals(True)
+        self.chk_hd.setEnabled(installed)
+        self.chk_hd.setChecked(installed and self.scene.hd_enabled)
+        self.chk_hd.blockSignals(False)
+        self.btn_hd.setText(tr("Entfernen") if downloaded else tr("Herunterladen …"))
+        self.btn_hd.setVisible(downloaded or not installed)       # Entwicklungsstand: data/textures/hd
+
+    def _hd_toggled(self, on: bool) -> None:
+        self.scene.hd_enabled = on
+        if not on:
+            self.scene.reset_hd()
+
+    def _hd_button(self) -> None:
+        from . import hd_textures as hd
+        if hd.user_dir().is_dir():
+            if QMessageBox.question(self, tr("HD-Paket"), tr("Das HD-Paket entfernen?")) != QMessageBox.Yes:
+                return
+            self.scene.reset_hd()
+            hd.remove()
+            self._update_hd_widgets()
+            return
+        if QMessageBox.question(self, tr("HD-Paket"), tr(
+                "Das HD-Paket (etwa 32 MB) von GitHub herunterladen?\n\n"
+                "Es enthält Erde, Stadtlichter und Mond in 8192 Bildpunkten Breite sowie\n"
+                "Höhenreliefs von Erde, Mond und Mars und wird im\n"
+                "Benutzerverzeichnis gespeichert:\n{0}").format(hd.user_dir())) != QMessageBox.Yes:
+            return
+        self._download_hd()
+
+    def _download_hd(self) -> None:
+        """Herunterladen in einem Hintergrund-Thread; der Fortschrittsdialog fragt den Stand ab."""
+        import threading
+
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QProgressDialog
+
+        from . import hd_textures as hd
+        state = {"done": 0, "total": 0, "cancel": False, "error": None, "finished": False}
+
+        def progress(done, total):
+            state["done"], state["total"] = done, total
+            return not state["cancel"]
+
+        def work():
+            try:
+                hd.download(progress)
+            except Exception as e:                       # Netzwerk, Prüfsumme, Abbruch
+                state["error"] = e
+            state["finished"] = True
+
+        dlg = QProgressDialog(tr("HD-Paket wird heruntergeladen …"), tr("Abbrechen"), 0, 100, self)
+        dlg.setWindowTitle(tr("HD-Paket"))
+        dlg.setMinimumDuration(0)
+        dlg.canceled.connect(lambda: state.update(cancel=True))
+        threading.Thread(target=work, daemon=True).start()
+        timer = QTimer(self)
+
+        def poll():
+            if state["total"]:
+                dlg.setValue(int(100 * state["done"] / state["total"]))
+            if not state["finished"]:
+                return
+            timer.stop()
+            dlg.reset()
+            self.scene.reset_hd()
+            self._update_hd_widgets()
+            err = state["error"]
+            if isinstance(err, InterruptedError):
+                return
+            if err is not None:
+                QMessageBox.warning(self, tr("HD-Paket"), tr("Herunterladen fehlgeschlagen:\n{0}").format(err))
+            else:
+                QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Erde und Mond werden\n"
+                                                                 "beim Heranzoomen jetzt schärfer dargestellt,\n"
+                                                                 "Erde, Mond und Mars mit Höhenrelief."))
+        timer.timeout.connect(poll)
+        timer.start(100)
+
     def _sky_toggled(self, on: bool) -> None:
         self.sky_slider.setEnabled(on)
         if not self.scene.set_sky(on, self.sky_slider.value() / 100):
@@ -433,8 +547,14 @@ class MainWindow(QMainWindow):
                  "comets.npz": tr("Periodische Kometen (Bahnen)")}
         from .scene import display_name as _dn
         names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith("moons/")})
+        from . import hd_textures as hd
+        for k, v in hd.sources().items():                  # optionales HD-Paket
+            src["hd/" + k] = v
+            names["hd/" + k] = names.get(k, k) + " (HD)"
+        names.update({"hd/earth_relief.jpg": tr("Erde (Relief)"), "hd/moon_relief.jpg": tr("Mond (Relief)"),
+                      "hd/mars_relief.jpg": tr("Mars (Relief)")})
         rows = "".join(
-            "<tr><td style='padding:4px 14px 4px 0; vertical-align:top'><b>{0}</b></td><td style='padding:4px 14px 4px 0; vertical-align:top'>{1}</td><td style='padding:4px 0; vertical-align:top'>{2}<br><a href='{3}'>{4}</a></td></tr>".format(names.get(k, k), v['credit'], v['license'], v['info'], v['info']) for k, v in src.items())
+            "<tr><td style='padding:4px 14px 4px 0; vertical-align:top'><b>{0}</b></td><td style='padding:4px 14px 4px 0; vertical-align:top'>{1}</td><td style='padding:4px 0; vertical-align:top'>{2}<br><a href='{3}'>{4}</a></td></tr>".format(names.get(k, k), v['credit'] + (f"<br><i>{v['note']}</i>" if v.get('note') else ""), v['license'], v['info'], v['info']) for k, v in src.items())
         text = (tr('<p>Die Oberflächen, der Sternhimmel und die Kleinkörperdaten stammen aus diesen Quellen. Für Inhalte unter CC BY ist bei Weitergabe die Quelle zu nennen.</p><table>{0}</table><p>Oortsche Wolke: schematisches Modell (nicht beobachtet).<br>Rotationsmodelle: IAU WGCCRE 2015 (Archinal et al. 2018); große Monde rotieren gebunden (Nullmeridian zum Planeten). Graue Flächen auf Uranus- und Neptunmonden: nie fotografiert.</p>').format(rows))
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser
         dlg = QDialog(self)
@@ -1022,7 +1142,12 @@ class MainWindow(QMainWindow):
             self.menuBar().hide()
             self.statusBar().hide()
             self.showFullScreen()
+            # Windows: Nach dem Wechsel hatte das Fenster mitunter keine Tastatur, Esc kam nie an.
+            # Darum Fenster aktivieren, die 3D-Ansicht fokussieren und Esc/F11 programmweit abfangen.
+            QApplication.instance().installEventFilter(self)
+            QTimer.singleShot(0, self._grab_keyboard_focus)
         else:
+            QApplication.instance().removeEventFilter(self)
             self.scene.set_hud(None)
             self.restoreState(self._normal_state)
             self.menuBar().show()
@@ -1031,6 +1156,22 @@ class MainWindow(QMainWindow):
                 self.showMaximized() if self._was_maximized else self.showNormal()
         if self.fullscreen_action.isChecked() != on:
             self.fullscreen_action.setChecked(on)
+
+    def _grab_keyboard_focus(self) -> None:
+        if getattr(self, "_fullscreen", False):
+            self.raise_()
+            self.activateWindow()
+            self.scene.setFocus(Qt.OtherFocusReason)
+
+    def eventFilter(self, obj, ev) -> bool:
+        """Nur im Vollbild installiert: Esc und F11 beenden es, egal welches Element die Tastatur hat."""
+        if (ev.type() in (QEvent.KeyPress, QEvent.ShortcutOverride) and getattr(self, "_fullscreen", False)
+                and ev.key() in (Qt.Key_Escape, Qt.Key_F11)):
+            if ev.type() == QEvent.KeyPress:
+                QTimer.singleShot(0, lambda: self._set_fullscreen(False))
+            ev.accept()
+            return True
+        return super().eventFilter(obj, ev)
 
     def changeEvent(self, ev) -> None:
         # macOS: Vollbild auch über den grünen Knopf beendet → Bedienelemente zurückholen
@@ -1535,6 +1676,29 @@ class MainWindow(QMainWindow):
         self._fc_requested_at = time.perf_counter()
         self._fc_pending = self.controller.request_forecast(body, self.fc_days.value(), self._fc_drafts)
 
+    def _check_kepler_orbits(self) -> None:
+        """Hinweis, sobald Spuren wegen zu hohen Zeitraffers durch Bahnellipsen ersetzt werden
+        (scene._update_trails): einmal je Sitzung als Meldung, sonst in der Statuszeile."""
+        kepler = set(self.scene.kepler_orbits)
+        if kepler == getattr(self, "_last_kepler", set()):
+            return
+        new = kepler - getattr(self, "_last_kepler", set())
+        self._last_kepler = kepler
+        if not new:
+            return
+        names = ", ".join(display_name(n, self._custom_names) for n in self._names if n in new)
+        self.statusBar().showMessage(tr("Zeitraffer zu hoch für saubere Spuren – Bahnellipsen statt Spuren: {0}")
+                                     .format(names), 10000)
+        if not getattr(self, "_kepler_warned", False) and not getattr(self, "_fullscreen", False):
+            self._kepler_warned = True
+            QTimer.singleShot(0, lambda: QMessageBox.information(self, tr("Hinweis"), tr(
+                "Der Zeitraffer ist für saubere Spuren zu hoch: Zwischen zwei Bildern legen\n"
+                "{0} mehr als ein Zweiunddreißigstel ihres Umlaufs zurück,\n"
+                "die gerechneten Spuren wären nur noch eckige Linienzüge.\n\n"
+                "Für diese Körper zeigt das Programm deshalb ihre Kepler-Bahnellipse – die Bahn\n"
+                "um den Zentralkörper, die aus dem gerechneten Ort und der Geschwindigkeit folgt.\n"
+                "Bei langsamerem Zeitraffer erscheinen wieder die Spuren.").format(names)))
+
     def _tick_forecast(self, snap) -> None:
         if snap.generation != self._fc_generation:
             self._fc_generation = snap.generation
@@ -1622,6 +1786,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(snap.message, 10000)
         self._last_message = snap.message
         self.scene.update_snapshot(snap)
+        self._check_kepler_orbits()
         self.compare_panel.update_view(snap.comparison)
         self.date_label.setText(snap.date.replace("T", "  ").replace("Z", " TDB"))
         self.rate_label.setText(tr('erreicht: {0} Tage/s').format(num(f'{snap.effective_rate:.3g}'))

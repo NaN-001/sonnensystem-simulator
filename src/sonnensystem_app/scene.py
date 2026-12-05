@@ -23,6 +23,8 @@ from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
 from nbody_core.resources import DATA_DIR
+
+from . import hd_textures as hd
 from .i18n import tr
 
 BACKGROUND = "#0b0d12"
@@ -102,6 +104,8 @@ NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläc
 NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
 SATURN_RADIUS_KM = 60_268.0
+KEPLER_ON, KEPLER_OFF = 32, 48   # Spurpunkte je Umlauf: darunter Bahnellipse statt Spur, darüber wieder Spur
+NEAR_MIN_RATIO = 1e-8          # vordere/hintere Schnittebene höchstens so weit gespreizt (scene._near_to_surface)
 
 
 def textured_sphere(n_lat: int = 64, n_lon: int = 128) -> pv.PolyData:
@@ -155,6 +159,42 @@ def _load_texture(filename: str) -> pv.Texture | None:
     return tex
 
 
+def _read_hd_images(path, night_path):
+    """Im Hintergrund-Thread: Bilddateien lesen (die Textur selbst entsteht im Hauptthread)."""
+    return pv.read(str(path)), (pv.read(str(night_path)) if night_path is not None else None)
+
+
+# Reliefkarte (Normal-Map, hd_textures.RELIEF_FILES) im Fragment-Shader: Die Karte speichert je Punkt die
+# Flächennormale im lokalen System (Osten, Norden, oben); aus der Texturkoordinate (u, v) = Länge/Breite
+# ergibt sich dieses System auf der Einheitskugel, normalMatrix dreht es mit dem Körper in Kamerakoordinaten.
+# Die übrige Beleuchtung (Sonne, Restlicht) bleibt die der VTK-Standardschattierung.
+RELIEF_TEXTURE = "reliefTex"
+RELIEF_SHADER = """//VTK::Normal::Impl
+  {
+    vec2 tcR = tcoordVCVSOutput;
+    float lamR = 6.28318530718 * tcR.x - 3.14159265359;
+    float phiR = 3.14159265359 * tcR.y - 1.57079632679;
+    vec3 upR = vec3(cos(phiR) * cos(lamR), cos(phiR) * sin(lamR), sin(phiR));
+    vec3 eastR = vec3(-sin(lamR), cos(lamR), 0.0);
+    vec3 northR = cross(upR, eastR);
+    vec3 nR = texture(reliefTex, tcR).xyz * 2.0 - 1.0;
+    normalVCVSOutput = normalize(normalMatrix * (nR.x * eastR + nR.y * northR + nR.z * upR));
+  }
+"""
+
+
+def _read_image(path):
+    """Im Hintergrund-Thread: eine Bilddatei lesen."""
+    return pv.read(str(path))
+
+
+def _make_texture(image) -> pv.Texture:
+    tex = pv.Texture(image)
+    tex.mipmap = True
+    tex.interpolate = True
+    return tex
+
+
 def _place(actor, pos, scale: float, rot: np.ndarray | None) -> None:
     """Körper platzieren: x_welt = pos + scale · rot · x_körper.
 
@@ -190,6 +230,7 @@ class SceneView(QtInteractor):
 
     bodyClicked = Signal(str)          # einfacher Klick auf einen Körper/Namen
     bodyDoubleClicked = Signal(str)    # Doppelklick
+    exitClicked = Signal()             # Klick auf „Vollbild beenden“ (Einblendung oben rechts)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -211,6 +252,8 @@ class SceneView(QtInteractor):
         self._actors: dict[str, dict] = {}
         self._trail: TrailHistory | None = None     # absolute Positionen, ältere ausgedünnt
         self._trail_spans: list[float | None] = []   # Spurlänge je Körper = eine Umlaufzeit (Tage)
+        self._trail_centers: list[int] = []            # Zentralkörper je Körper (natural_center)
+        self.kepler_orbits: set[str] = set()            # siehe _update_trails
         self._trail_spans_at = -1.0
         self._generation = -1
         self._sphere = textured_sphere()
@@ -222,6 +265,11 @@ class SceneView(QtInteractor):
         self._max_texture: int | None = None           # GL_MAX_TEXTURE_SIZE, beim ersten Bild abgefragt
         self._sky_upgrade = False
         self._sky_map: tuple[str, int] | None = None   # geladene Sternkarte (Datei, Breite)
+        # HD-Karten (hd_textures.py): Körper -> {"state": "loading"|"on"|"missing"|"failed", ...}
+        self.hd_enabled = True
+        self._hd: dict[str, dict] = {}
+        self._hd_pool = None
+        self._relief: dict[str, dict] = {}           # Reliefkarten, Zustände wie bei _hd
         self.sky_brightness = 0.6
         # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
         self._small: dict[str, dict] = {}
@@ -231,6 +279,9 @@ class SceneView(QtInteractor):
         self._oort: dict | None = None
         # weite Punktwolken (Oortsche Wolke) dürfen die vordere Schnittebene nicht nach außen schieben
         self.renderer.SetNearClippingPlaneTolerance(1e-5)
+        self.renderer.AddObserver("StartEvent", self._query_max_texture)   # für HD-Karten, auch ohne Sternhimmel
+        self._surfaces: tuple[np.ndarray, np.ndarray] = (np.zeros((0, 3)), np.zeros(0))   # Körper im Bild
+        self.renderer.AddObserver("StartEvent", self._near_to_surface)
         self.add_axes(color="#9c9c9c", line_width=1)
         self._camera_initialized = False
         self._origin_anim: dict | None = None      # Fokuswechsel: Ursprung gleitet zum neuen Körper
@@ -254,6 +305,8 @@ class SceneView(QtInteractor):
                     self.remove_actor(parts[key], render=False)
             self.renderer.RemoveViewProp(parts["label"])
         self._actors.clear()
+        self._hd.clear()                               # neue Körper tragen erst die normale Karte
+        self._relief.clear()
         self._label_shift: dict[str, int] = {}
         self._names = list(names)
         custom_index = 0
@@ -372,6 +425,9 @@ class SceneView(QtInteractor):
         else:
             actor.texture = None
             actor.GetProperty().SetColor(*pv.Color(parts["color"]).float_rgb)
+        if actor.texture is None and self._relief.get(name, {}).get("state") == "on":
+            self._set_relief(name, None)                  # siehe _update_relief
+            del self._relief[name]
 
     _cmp_mode = False
 
@@ -391,6 +447,7 @@ class SceneView(QtInteractor):
     def set_hud(self, text: str | None) -> None:
         """Einblendung oben links (im Vollbild: Datum, Zeitraffer, Tasten); ``None`` blendet aus."""
         hud = getattr(self, "_hud", None)
+        self._set_exit_label(text is not None)
         if text is None:
             if hud is not None:
                 hud.SetVisibility(False)
@@ -411,6 +468,34 @@ class SceneView(QtInteractor):
         if hud.GetInput() != text:
             hud.SetInput(text)
         hud.SetVisibility(True)
+
+    def _set_exit_label(self, on: bool) -> None:
+        """Klickbarer Ausstieg oben rechts – falls die Tasten (Esc, F11) nicht ankommen."""
+        label = getattr(self, "_exit_label", None)
+        if not on:
+            if label is not None:
+                label.SetVisibility(False)
+            self._exit_box = None
+            return
+        if label is None:
+            label = self._exit_label = vtkTextActor()
+            label.SetInput(tr("✕ Vollbild beenden"))
+            prop = label.GetTextProperty()
+            prop.SetFontSize(LABEL_PX + 3)
+            prop.SetColor(0.80, 0.83, 0.88)
+            prop.ShadowOn()
+            prop.SetJustificationToRight()
+            prop.SetVerticalJustificationToTop()
+            label.PickableOff()
+            self.renderer.AddViewProp(label)
+        w, h = self.renderer.GetSize()
+        dpr = self.devicePixelRatioF()
+        label.SetPosition(w - 24 * dpr, h - 20 * dpr)
+        label.SetVisibility(True)
+        box = [0.0] * 4
+        label.GetBoundingBox(self.renderer, box)          # Display-Pixel: x0, x1, y0, y1
+        pad = 8 * dpr
+        self._exit_box = (box[0] - pad, box[2] - pad, box[1] + pad, box[3] + pad)
 
     def set_sky(self, on: bool, brightness: float | None = None) -> bool:
         """Sternhimmel (NASA Deep Star Maps, ins Ekliptiksystem umgerechnet) ein/aus.
@@ -484,16 +569,22 @@ class SceneView(QtInteractor):
             self._sky_renderer = sky
         return self._sky_renderer
 
+    def _query_max_texture(self, *_args) -> None:
+        """GL_MAX_TEXTURE_SIZE abfragen – geht nur, während gezeichnet wird (Kontext aktiv); daher als
+        Beobachter am Zeichnen der Szene bzw. des Sternhimmels."""
+        if self._max_texture is not None:
+            return
+        from vtkmodules.vtkRenderingOpenGL2 import vtkTextureObject
+        size = vtkTextureObject.GetMaximumTextureSize(self.ren_win)
+        if size > 0:
+            self._max_texture = size
+            if self._sky_upgrade:
+                from PySide6.QtCore import QTimer
+                self._sky_base = None
+                QTimer.singleShot(0, lambda: self.set_sky(self._sky is not None and bool(self._sky.GetVisibility())))
+
     def _sync_sky_camera(self, *_args) -> None:
-        if self._max_texture is None:                    # hier ist der OpenGL-Kontext aktiv
-            from vtkmodules.vtkRenderingOpenGL2 import vtkTextureObject
-            size = vtkTextureObject.GetMaximumTextureSize(self.ren_win)
-            if size > 0:
-                self._max_texture = size
-                if self._sky_upgrade:
-                    from PySide6.QtCore import QTimer
-                    self._sky_base = None
-                    QTimer.singleShot(0, lambda: self.set_sky(self._sky is not None and bool(self._sky.GetVisibility())))
+        self._query_max_texture()
         main = self.renderer.GetActiveCamera()
         cam = self._sky_renderer.GetActiveCamera()
         d = np.subtract(main.GetFocalPoint(), main.GetPosition())
@@ -553,6 +644,7 @@ class SceneView(QtInteractor):
     def reset_trails(self) -> None:
         self._trail = None
         self._trail_spans_at = -1.0
+        self.kepler_orbits: set[str] = set()       # Körper, deren Spur gerade eine Bahnellipse ersetzt
 
     # --------------------------------------------------------------- Kamera
     def set_focus(self, name: str, animate: bool = True) -> None:
@@ -644,6 +736,11 @@ class SceneView(QtInteractor):
     def mouseReleaseEvent(self, ev) -> None:
         if ev.button() == Qt.LeftButton and self._press_pos is not None:
             x, y = self._display_xy(ev)
+            box = getattr(self, "_exit_box", None)
+            if box and box[0] <= x <= box[2] and box[1] <= y <= box[3]:
+                self._press_pos = None
+                self.exitClicked.emit()
+                return
             if math.hypot(x - self._press_pos[0], y - self._press_pos[1]) < 5 * self._dpr():
                 name = self.pick(x, y)
                 if name:
@@ -735,6 +832,8 @@ class SceneView(QtInteractor):
         self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world)
 
         jd = getattr(snap, "jd", None)
+        cam_pos = np.array(cam.position, dtype=float)
+        px_per_world_at_1 = height_px / math.tan(math.radians(cam.view_angle) / 2.0)   # Durchmesser 2r: r·h/(d·tan)
         for i, name in enumerate(self._names):
             parts = self._actors[name]
             visible = name not in self.hidden
@@ -746,6 +845,15 @@ class SceneView(QtInteractor):
             else:
                 rot = display_rotation(name, jd) if jd is not None else None
             _place(actor, disp[i], radii[i], rot)
+            if name in hd.HD_FILES or name in hd.RELIEF_FILES:
+                cam_dist = float(np.linalg.norm(cam_pos - disp[i]))
+                d_px = (radii[i] * px_per_world_at_1 / cam_dist) if cam_dist > radii[i] else float("inf")
+                if not visible:
+                    d_px = 0.0
+                if name in hd.HD_FILES:
+                    self._update_hd(name, d_px)
+                if name in hd.RELIEF_FILES:
+                    self._update_relief(name, d_px, self.renderer.GetSize())
             night = parts.get("night_actor")
             if night is not None:
                 sun_dir = None
@@ -772,14 +880,147 @@ class SceneView(QtInteractor):
         if now - self._trail_spans_at > TRAIL_PERIOD_S or len(self._trail_spans) != len(self._names):
             self._trail_spans_at = now
             self._trail_spans = self._orbit_spans(snap)
-        self._update_trails(pos, f, g, s_origin, snap.t)
+        self._update_trails(pos, f, g, s_origin, snap.t, snap)
         self._update_moon_orbits(pos, origin, jd, snap)
         self._update_comets(snap, pos, origin, jd)
         self._update_preview(pos, origin, min_world)
         self._update_forecast(pos, f, origin, world_per_px, snap.t)
         self._update_comparison(getattr(snap, "comparison", None), pos, origin, snap.t)
+        visible = [i for i, n in enumerate(self._names) if n not in self.hidden]
+        self._surfaces = (disp[visible].copy(), radii[visible].copy())
         self.renderer.ResetCameraClippingRange()
         self.render()
+
+    def _near_to_surface(self, *_args) -> None:
+        """Vor jedem Bild (StartEvent): vordere Schnittebene bis knapp vor die nächste Körperoberfläche.
+
+        VTK setzt sie auf mindestens 1e-5 der hinteren (NearClippingPlaneTolerance), auch beim Drehen
+        mit der Maus; bei echter Größe schnitt das dicht über dem Mond die Oberfläche weg. Näher als
+        NEAR_MIN_RATIO der hinteren Ebene geht es nicht (Tiefenauflösung)."""
+        centers, radii = self._surfaces
+        if len(radii) == 0:
+            return
+        cam = self.camera
+        near, far = cam.GetClippingRange()
+        gap = float(np.min(np.linalg.norm(centers - np.array(cam.GetPosition()), axis=1) - radii))
+        if 0.0 < gap < 2.0 * near:
+            cam.SetClippingRange(max(0.5 * gap, NEAR_MIN_RATIO * far), far)
+
+    # ------------------------------------------------------------- HD-Karten
+    def _update_hd(self, name: str, diameter_px: float) -> None:
+        """HD-Karte laden, sobald der Körper groß im Bild ist; wieder freigeben, wenn er klein wird.
+        Gelesen wird im Hintergrund, damit die Darstellung nicht stockt."""
+        st = self._hd.get(name)
+        base = self._textures.get(name)
+        on = st is not None and st["state"] == "on"
+        want = (self.hd_enabled and base is not None and (self._max_texture or 0) >= 8192
+                and hd.wants_hd(diameter_px, base.dimensions[0], on))
+        if st is None:
+            if not want:
+                return
+            path = hd.find(hd.HD_FILES[name])
+            if path is None:
+                self._hd[name] = {"state": "missing"}
+                return
+            night = hd.find(hd.NIGHT_FILE) if name == "Earth" else None
+            self._hd[name] = {"state": "loading", "future": self._hd_submit(_read_hd_images, path, night)}
+        elif st["state"] == "loading" and st["future"].done():
+            if not want:
+                del self._hd[name]
+                return
+            try:
+                image, night_image = st["future"].result()
+            except Exception:                       # kaputte Datei: bei der normalen Karte bleiben
+                self._hd[name] = {"state": "failed"}
+                return
+            self._set_body_texture(name, _make_texture(image),
+                                   _make_texture(night_image) if night_image is not None else None)
+            self._hd[name] = {"state": "on"}
+        elif st["state"] == "on" and not want:
+            self._set_body_texture(name, base, self._textures.get("night") if name == "Earth" else None)
+            del self._hd[name]
+        elif st["state"] in ("missing", "failed") and not want:
+            del self._hd[name]                      # beim nächsten Heranzoomen erneut versuchen
+
+    def _hd_submit(self, fn, *args):
+        if self._hd_pool is None:
+            from concurrent.futures import ThreadPoolExecutor
+            self._hd_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hd-texturen")
+        return self._hd_pool.submit(fn, *args)
+
+    def _update_relief(self, name: str, diameter_px: float, window_px) -> None:
+        """Reliefkarte zuschalten, sobald der Körper etwa ein Fünftel des Fensters bedeckt
+        (hd_textures.wants_relief); gelesen wird im Hintergrund wie bei den HD-Karten."""
+        st = self._relief.get(name)
+        on = st is not None and st["state"] == "on"
+        # nur mit Farbtextur: ohne sie nähme VTK die Reliefkarte selbst als Farbe (Integratorvergleich, Texturen aus)
+        want = (self.hd_enabled and name in self._actors and self._actors[name]["actor"].texture is not None
+                and (self._max_texture or 0) >= 8192 and hd.wants_relief(diameter_px, window_px, on))
+        if st is None:
+            if not want:
+                return
+            path = hd.find(hd.RELIEF_FILES[name])
+            if path is None:
+                self._relief[name] = {"state": "missing"}
+                return
+            self._relief[name] = {"state": "loading", "future": self._hd_submit(_read_image, path)}
+        elif st["state"] == "loading" and st["future"].done():
+            if not want:
+                del self._relief[name]
+                return
+            try:
+                image = st["future"].result()
+            except Exception:                       # kaputte Datei: ohne Relief weiter
+                self._relief[name] = {"state": "failed"}
+                return
+            self._set_relief(name, _make_texture(image))
+            self._relief[name] = {"state": "on"}
+        elif st["state"] == "on" and not want:
+            self._set_relief(name, None)
+            del self._relief[name]
+        elif st["state"] in ("missing", "failed") and not want:
+            del self._relief[name]
+
+    def _set_relief(self, name: str, tex) -> None:
+        parts = self._actors.get(name)
+        if parts is None:
+            return
+        actor = parts["actor"]
+        prop, shader = actor.GetProperty(), actor.GetShaderProperty()
+        if tex is None:
+            prop.RemoveTexture(RELIEF_TEXTURE)
+            shader.ClearAllFragmentShaderReplacements()
+        else:
+            prop.SetTexture(RELIEF_TEXTURE, tex)
+            shader.AddFragmentShaderReplacement("//VTK::Normal::Impl", True, RELIEF_SHADER, False)
+
+    def _set_body_texture(self, name: str, tex, night_tex) -> None:
+        parts = self._actors.get(name)
+        if parts is None:
+            return
+        parts["texture"] = tex
+        self._apply_texture(name)
+        night = parts.get("night_actor")
+        if night is not None and night_tex is not None:
+            night.texture = night_tex
+
+    def reset_hd(self) -> None:
+        """Alle HD-Karten freigeben (z. B. nach Installieren/Entfernen des Pakets oder Abschalten)."""
+        for name, st in list(self._hd.items()):
+            if st["state"] == "on":
+                self._set_body_texture(name, self._textures.get(name),
+                                       self._textures.get("night") if name == "Earth" else None)
+        self._hd.clear()
+        for name, st in list(self._relief.items()):
+            if st["state"] == "on":
+                self._set_relief(name, None)
+        self._relief.clear()
+
+    def hd_status(self) -> dict[str, str]:
+        return {name: st["state"] for name, st in self._hd.items()}
+
+    def relief_status(self) -> dict[str, str]:
+        return {name: st["state"] for name, st in self._relief.items()}
 
     def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world) -> dict[str, float]:
         """Planeten mit Monden so weit verkleinern, dass der innerste sichtbare Mond außerhalb
@@ -1319,15 +1560,68 @@ class SceneView(QtInteractor):
         z. B. Sonne oder Raumschiff auf Fluchtbahn)."""
         spans = []
         rh = hill_radii(snap.state, snap.gm)
+        self._trail_centers = []
         for i in range(len(self._names)):
             c = natural_center(snap.names, snap.state, snap.gm, i, rh)
+            self._trail_centers.append(c)
             spans.append(orbital_period(snap.state, snap.gm, i, c))
         return spans
 
-    def _update_trails(self, pos: np.ndarray, focus_index: int, from_index: int, s: float, t: float) -> None:
+    def _sample_days(self) -> float:
+        """Zeitabstand der jüngsten Spurpunkte (Tage, Median der letzten acht)."""
+        k = len(self._trail)
+        if k < 3:
+            return 0.0
+        return float(np.median(np.abs(np.diff(self._trail.t[max(0, k - 9):k]))))
+
+    def _after_last_gap(self, i: int, start: int, k: int) -> int:
+        """Erster Spurindex nach der letzten Lücke von mehr als 1/KEPLER_ON Umlauf: Solche Sehnen
+        schnitten sonst eine ganze Umlaufzeit lang quer durch die Bahn."""
+        period = self._trail_spans[i] if i < len(self._trail_spans) else None
+        if period is None or k - start < 2:
+            return start
+        gaps = np.abs(np.diff(self._trail.t[start:k]))
+        big = np.nonzero(gaps > period / KEPLER_ON)[0]
+        return start + int(big[-1]) + 1 if len(big) else start
+
+    def _choose_kepler(self, visible: list[int], snap) -> None:
+        if snap is None or self._cmp_mode or not getattr(self, "_trail_centers", None):
+            self.kepler_orbits = set()                 # Integratorvergleich: die gerechneten Bahnen sind der Inhalt
+            return
+        dt = self._sample_days()
+        chosen = set()
+        for i in visible:
+            period = self._trail_spans[i] if i < len(self._trail_spans) else None
+            if period is None or i >= len(self._trail_centers) or self._trail_centers[i] < 0:
+                continue
+            name = self._names[i]
+            per_orbit = period / dt if dt > 0 else math.inf
+            if per_orbit < (KEPLER_OFF if name in self.kepler_orbits else KEPLER_ON):
+                chosen.add(name)
+        self.kepler_orbits = chosen
+
+    def _draw_kepler(self, parts: dict, i: int, snap, pos: np.ndarray, ref: np.ndarray) -> None:
+        c = self._trail_centers[i]
+        rel = snap.state[i] - snap.state[c]
+        rel_pts = conic_points(rel, float(snap.gm[c] + max(snap.gm[i], 0.0)), n=240)
+        if len(rel_pts) == 0:
+            parts["trail_actor"].SetVisibility(False)
+            return
+        pts = scale_distances(pos[c] + rel_pts - ref, self.distance_mode)
+        trail = parts["trail"]
+        trail.points = pts.astype(np.float32)
+        trail.lines = np.concatenate([[len(pts)], np.arange(len(pts))])
+        parts["trail_actor"].SetVisibility(True)
+
+    def _update_trails(self, pos: np.ndarray, focus_index: int, from_index: int, s: float, t: float,
+                       snap=None) -> None:
         """Spuren relativ zum (ggf. gerade gleitenden) Fokus, je Körper eine Umlaufzeit lang.
         Gespeichert werden absolute Positionen, daher bleiben die Spuren bei einem
-        Fokuswechsel erhalten."""
+        Fokuswechsel erhalten.
+
+        Ist der Zeitraffer für die Bildrate zu hoch (weniger als KEPLER_ON Spurpunkte je Umlauf), wäre
+        die Spur nur noch ein eckiger Linienzug; dann zeigt der Körper stattdessen seine momentane
+        Kepler-Bahnellipse um den Zentralkörper (``kepler_orbits``), bis die Spur wieder fein genug ist."""
         n = len(self._names)
         if self._trail is None or self._trail.pos.shape[1] != n:
             self._trail = TrailHistory(n)
@@ -1345,10 +1639,16 @@ class SceneView(QtInteractor):
         first = min(starts.values(), default=k)
         hist = self._trail.pos[first:k]                     # nur der benötigte Teil, älteste zuerst
         ref = hist[:, from_index:from_index + 1, :] * (1 - s) + hist[:, focus_index:focus_index + 1, :] * s
+        self._choose_kepler(visible, snap)
         for i, name in enumerate(self._names):
             if name in self._parents or name in self._comets:   # Bahnellipse bzw. -stück: _update_moon_orbits, _update_comets
                 continue
             parts = self._actors[name]
+            if name in self.kepler_orbits and i in starts:
+                self._draw_kepler(parts, i, snap, pos, ref[-1, 0, :])
+                continue
+            if i in starts:                             # Spur erst hinter der letzten groben Lücke (Zeitraffer
+                starts[i] = self._after_last_gap(i, starts[i], k)   # war höher, Darstellung stockte)
             show = i in starts and k - starts[i] >= 2
             parts["trail_actor"].SetVisibility(show)
             if show:

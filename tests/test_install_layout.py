@@ -42,7 +42,8 @@ def test_wheel_mapping_covers_all_data_files():
         return ".".join((top, *rel))
 
     tracked = [p for d in ("data", "scenarios") for p in (ROOT / d).rglob("*")
-               if p.is_file() and not p.name.startswith(".") and p.suffix in {".json", ".jpg", ".png", ".npz"}]
+               if p.is_file() and not p.name.startswith(".") and p.suffix in {".json", ".jpg", ".png", ".npz"}
+               and not p.is_relative_to(ROOT / "data" / "textures" / "hd")]   # optionales HD-Paket, eigene Datei
     assert tracked
     for p in tracked:
         pkg = package_of(p)

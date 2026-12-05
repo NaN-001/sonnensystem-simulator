@@ -6,7 +6,8 @@ Ergebnis (im Projekt, damit die App offline läuft):
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
 
-Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites]
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites|comets|hd|relief]
+         (hd, relief: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
 Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
 """
 from __future__ import annotations
@@ -58,6 +59,17 @@ TEXTURES = {
     "uranus.jpg": (PYVISTA_DATA + "uranus.jpg", SSS["credit"] + " (Voyager 2)", SSS["license"], SSS["url"], 2048),
     "neptune.jpg": (PYVISTA_DATA + "neptune.jpg", SSS["credit"] + " (Voyager 2)", SSS["license"], SSS["url"], 2048),
     "pluto.jpg": (PYVISTA_DATA + "pluto.jpg", SSS["credit"] + " (New Horizons)", SSS["license"], SSS["url"], 2048),
+}
+# HD-Paket (optional, nicht in den App-Paketen): data/textures/hd/, als Release-Datei verteilt
+# (tools/make_hd_package.py); die App lädt es bei Bedarf herunter und nimmt die Karten, wenn ein Körper groß
+# im Bild ist. Nur Körper, für die es gemeinfreie Karten in Naturfarben in 8k gibt.
+HD_DIR = TEX / "hd"
+HD_WIDTH = 8192
+HD_TEXTURES = {
+    "earth.jpg": (BMNG + "july/world.topo.bathy.200407.3x21600x10800.jpg", TEXTURES["earth.jpg"][1],
+                  "gemeinfrei (NASA)", BMNG_INFO),
+    "moon.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_8k.tif",
+                 TEXTURES["moon.jpg"][1], "gemeinfrei (NASA)", "https://svs.gsfc.nasa.gov/4720"),
 }
 NASA3D = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/"
 NASA3D_INFO = "https://github.com/nasa/NASA-3D-Resources"
@@ -115,13 +127,13 @@ def _get(url: str, timeout: float = 300) -> bytes:
     raise AssertionError
 
 
-def _sources() -> dict:
-    p = TEX / "SOURCES.json"
+def _sources(folder: Path = TEX) -> dict:
+    p = folder / "SOURCES.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def _write_sources(src: dict) -> None:
-    (TEX / "SOURCES.json").write_text(json.dumps(src, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def _write_sources(src: dict, folder: Path = TEX) -> None:
+    (folder / "SOURCES.json").write_text(json.dumps(src, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def fetch_textures() -> None:
@@ -150,7 +162,108 @@ def fetch_textures() -> None:
     fetch_earth_night()
 
 
-def fetch_earth_night(width: int = 4096) -> None:
+def fetch_hd() -> None:
+    """HD-Karten (8192 px breit) nach data/textures/hd/ – Aufbereitung wie bei den normalen Karten."""
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = 3e8                     # 21 600 × 10 800, bekannte NASA-Datei
+    HD_DIR.mkdir(parents=True, exist_ok=True)
+    src = _sources(HD_DIR)
+    for name, (url, credit, lic, info) in HD_TEXTURES.items():
+        print(f"hd/{name:21s} ← {url}")
+        im = Image.open(io.BytesIO(_get(url, timeout=900)))
+        im.load()
+        im = im.convert("RGB")
+        if im.width > HD_WIDTH:
+            im = im.resize((HD_WIDTH, HD_WIDTH * im.height // im.width), Image.LANCZOS)
+        if name == "earth.jpg":
+            lin = np.asarray(im, dtype=np.float32) / 255.0
+            im = Image.fromarray((np.power(lin, EARTH_GAMMA) * 255 + 0.5).astype(np.uint8))
+        out = HD_DIR / name
+        im.save(out, quality=90)
+        src[name] = {"credit": credit, "license": lic, "info": info, "download": url, "size": list(im.size)}
+        print(f"  {im.size[0]}×{im.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
+    _write_sources(src, HD_DIR)
+    fetch_earth_night(HD_WIDTH, HD_DIR)
+
+
+def _read_lola(data: bytes) -> np.ndarray:
+    """LOLA-Höhen (Float-TIFF, km über 1737,4 km), Zeile 0 = Norden, Spalte 0 = 180° W."""
+    from PIL import Image
+
+    return np.asarray(Image.open(io.BytesIO(data)), dtype=np.float64)[::-1]
+
+
+def _read_mola(data: bytes) -> np.ndarray:
+    """MOLA-MEGDR (PDS, 16 bit MSB, m über 3396 km), Zeile 0 = Norden, Spalte 0 = 0° O."""
+    h = np.frombuffer(data, dtype=">i2").reshape(2880, 5760).astype(np.float64) / 1000.0
+    return np.roll(h[::-1], 2880, axis=1)
+
+
+def _read_etopo(data: bytes) -> np.ndarray:
+    """ETOPO 2022 über OpenDAP (XDR: Länge zweimal, dann Float32 MSB), Zeile 0 = Süden, Spalte 0 = 180° W.
+    Meere glatt (Wasseroberfläche), Land in km."""
+    raw = data[data.index(b"Data:\n") + 6:]
+    n = int(np.frombuffer(raw[:4], dtype=">u4")[0])
+    h = np.frombuffer(raw[8:8 + 4 * n], dtype=">f4").astype(np.float64).reshape(RELIEF_EARTH_SHAPE) / 1000.0
+    return np.maximum(h, 0.0)
+
+
+ETOPO = ("https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/"
+         "ETOPO_2022_v1_60s_N90W180_surface.nc")
+RELIEF_EARTH_SHAPE = (2700, 5400)                    # jeder 4. Wert des 1′-Gitters (Server dünnt aus)
+# Höhendaten -> Reliefkarte (Normal-Map) für das HD-Paket. Datei -> (URL, Leser, Radius km, Überhöhung,
+# Quelle, Info). Die Überhöhung macht das Relief aus der Ferne sichtbar; sie steht im Fenster „Bildquellen“.
+RELIEF = {
+    "moon_relief.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_16.tif", _read_lola, 1737.4, 3.0,
+                        "NASA Goddard SVS – CGI Moon Kit, Höhenmodell LRO LOLA (16 Punkte/Grad)",
+                        "https://svs.gsfc.nasa.gov/4720"),
+    "mars_relief.jpg": ("https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/"
+                        "megt90n000eb.img", _read_mola, 3396.0, 3.0,
+                        "NASA PDS – Mars Global Surveyor MOLA, Höhenmodell MEGDR (16 Punkte/Grad)",
+                        "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html"),
+    "earth_relief.jpg": (ETOPO + ".dods?z.z[0:4:10799][0:4:21599]", _read_etopo, 6371.0, 6.0,
+                         "NOAA NCEI – ETOPO 2022 (60″, jeder 4. Wert), Landrelief; Meere glatt",
+                         "https://www.ncei.noaa.gov/products/etopo-global-relief-model"),
+}
+
+
+def relief_normals(h: np.ndarray, radius_km: float, exaggeration: float) -> np.ndarray:
+    """Normal-Map aus einer Höhenkarte (km; Zeile 0 = Süden, Spalte 0 = 180° W, gleichabständig).
+
+    Ergebnis RGB (uint8): Kartennormale im lokalen System (Osten, Norden, oben), (n + 1)/2 · 255 –
+    dieselbe Abbildung wie die Farbkarten, die App dreht sie im Shader auf die Kugel (scene.py)."""
+    ny, nx = h.shape
+    lat = np.deg2rad(-90 + (np.arange(ny) + 0.5) * 180 / ny)[:, None]
+    dh_dlon = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) / (2 * 2 * np.pi / nx)
+    dh_dlat = np.gradient(h, np.pi / ny, axis=0)
+    gx = exaggeration * dh_dlon / (radius_km * np.maximum(np.cos(lat), 0.02))
+    gy = exaggeration * dh_dlat / radius_km
+    n = np.dstack([-gx, -gy, np.ones_like(h)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return np.round((n + 1.0) * 127.5).astype(np.uint8)
+
+
+def fetch_relief() -> None:
+    """Reliefkarten für das HD-Paket (data/textures/hd/<körper>_relief.jpg)."""
+    from PIL import Image
+
+    HD_DIR.mkdir(parents=True, exist_ok=True)
+    src = _sources(HD_DIR)
+    for name, (url, reader, radius, exaggeration, credit, info) in RELIEF.items():
+        print(f"hd/{name:21s} ← {url}")
+        h = reader(_get(url, timeout=900))
+        out = HD_DIR / name
+        # JPEG ohne Farbunterabtastung: ein Drittel der PNG-Größe, Richtungsfehler im Mittel unter 2°
+        Image.fromarray(relief_normals(h, radius, exaggeration)[::-1], "RGB").save(out, quality=92, subsampling=0)
+        src[name] = {"credit": credit, "license": "gemeinfrei (NASA)" if "NASA" in credit else "gemeinfrei (NOAA)",
+                     "info": info, "download": url, "size": [h.shape[1], h.shape[0]],
+                     "note": f"Reliefkarte (Normal-Map) aus Höhendaten, {exaggeration:g}-fach überhöht"}
+        print(f"  {h.shape[1]}×{h.shape[0]}, Höhen {h.min():.1f} … {h.max():.1f} km, {out.stat().st_size / 1e6:.1f} MB")
+    _write_sources(src, HD_DIR)
+
+
+def fetch_earth_night(width: int = 4096, folder: Path = TEX) -> None:
     """Stadtlichter aus der Black Marble 2016: Die Karte zeigt auch mondbeschienenes Land
     (bläulich, B > R); übrig bleiben nur die gelblichen Lichter (R deutlich über B).
     Ergebnis: RGBA-PNG, warmes Licht, Alpha = Helligkeit."""
@@ -164,14 +277,14 @@ def fetch_earth_night(width: int = 4096) -> None:
     light = np.clip((a[..., 0] - 0.75 * a[..., 2] - 5.0) / 120.0, 0.0, 1.0) ** 0.7
     warm = np.array([255, 214, 150], dtype=np.float32)
     rgba = np.dstack([np.broadcast_to(warm, a.shape), light * 255]).astype(np.uint8)
-    out = TEX / "earth_night.png"
+    out = folder / "earth_night.png"
     Image.fromarray(rgba, "RGBA").save(out, optimize=True)
-    src = _sources()
+    src = _sources(folder)
     src["earth_night.png"] = {"credit": "NASA Earth Observatory – Black Marble 2016 (Suomi NPP VIIRS, M. Román u. a.)",
                               "license": "gemeinfrei (NASA)", "info": BLACK_MARBLE_INFO, "download": BLACK_MARBLE,
                               "size": [width, width // 2],
                               "note": "nur die Lichter (mondbeschienene Flächen entfernt), warm eingefärbt"}
-    _write_sources(src)
+    _write_sources(src, folder)
     print(f"  {out.stat().st_size / 1e6:.1f} MB")
 
 
@@ -518,7 +631,7 @@ def fetch_satellites() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets"])
+    ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd", "relief"])
     args = ap.parse_args()
     if args.only in (None, "textures"):
         fetch_textures()
@@ -533,6 +646,10 @@ def main() -> int:
     if args.only in (None, "stars"):
         fetch_stars("8k")
         fetch_stars("16k")
+    if args.only == "hd":                            # nur auf Wunsch: optionales HD-Paket
+        fetch_hd()
+    if args.only == "relief":
+        fetch_relief()
     return 0
 
 

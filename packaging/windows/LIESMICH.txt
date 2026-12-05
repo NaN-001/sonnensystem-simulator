@@ -10,8 +10,12 @@ Zwei Varianten:
       wählen (dann mit Administratorrechten).
 
   Sonnensystem-<Version>-windows-x64.zip
-      Ohne Installation: entpacken und Sonnensystem.exe starten – z. B. von
-      einem USB-Stick oder in Rechnerräumen ohne Installationsrechte.
+      Ohne Installation – z. B. von einem USB-Stick oder in Rechnerräumen ohne
+      Installationsrechte. WICHTIG: zuerst entpacken (Rechtsklick auf die
+      ZIP-Datei → „Alle extrahieren …“), dann im entpackten Ordner
+      Sonnensystem.exe starten. Aus der ZIP-Ansicht heraus gestartet fehlen
+      dem Programm seine Dateien im Ordner _internal; es öffnet sich dann
+      kein Fenster.
 
 Voraussetzungen: Windows 10 oder 11, 64 Bit (auch Windows auf ARM über die
 x64-Emulation), Grafiktreiber mit OpenGL 3.2 oder neuer (alle üblichen

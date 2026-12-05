@@ -61,6 +61,8 @@ a = Analysis(
               "PyQt5", "PyQt6", "PySide2", "astroquery", "sphinx", "vtk", "vtkmodules.all"] + VTK_EXCLUDES,
     noarchive=False,
 )
+# optionales HD-Paket (data/textures/hd/) nie mitpacken – es kommt als eigene Release-Datei
+a.datas = [d for d in a.datas if not d[0].replace("\\", "/").startswith("data/textures/hd/")]
 pyz = PYZ(a.pure)
 if MACOS:
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
