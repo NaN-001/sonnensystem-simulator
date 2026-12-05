@@ -18,7 +18,7 @@ from nbody_core import iso_to_jd, jd_to_iso
 from nbody_core.constants import _J2000, JD_J2000
 
 from .scene import display_name
-from .i18n import num, tr
+from .i18n import tr
 
 PLANNED = QColor("#fb923c")
 DONE = QColor("#9c9c9c")
@@ -173,7 +173,7 @@ class ManeuverTimeline(QWidget):
         span = hi - lo
         px_per_day = (self.width() - 2 * MARGIN) / max(span, 1e-9)
         # Schrittweite so, dass Beschriftungen ≥ 80 px auseinanderliegen
-        for step, kind in ((1 / 24, "h"), (0.25, "h"), (1, "d"), (7, "d"), (30.44, "m"), (91.31, "m"),
+        for step, kind in ((1 / 24, "h"), (0.25, "h"), (1, "d"), (7, "d"), (30.44, "m"), (91.31, "m"),  # noqa: B007 – kind gilt nach dem break
                            (365.25, "y"), (5 * 365.25, "y")):
             if step * px_per_day >= 80:
                 break

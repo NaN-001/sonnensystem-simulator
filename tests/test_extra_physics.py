@@ -170,7 +170,7 @@ def test_sun_synchronous_orbit_precesses_one_degree_per_day():
         sim = SolarSystemSimulation(Scenario(epoch="2030-03-01T00:00:00Z", custom_bodies=[ship],
                                              physics={"oblateness": obl}), EPH)
 
-        def node_angle():
+        def node_angle(sim=sim):
             rel = sim.state("sat") - sim.state("Earth")
             hh = np.cross(rel[:3], rel[3:])
             nvec = np.cross(k, hh)

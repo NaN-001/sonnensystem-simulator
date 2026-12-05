@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from nbody_core import Scenario
-from nbody_core.constants import AU_KM, KMS_TO_AU_PER_DAY
+from nbody_core.constants import KMS_TO_AU_PER_DAY
 from nbody_core.ephemeris import Ephemeris
 from nbody_core.simulation import SolarSystemSimulation
 from sonnensystem_app import custom_bodies as cb

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication
-from .i18n import num, tr
+from .i18n import tr
 
 
 class SonnensystemApp(QApplication):

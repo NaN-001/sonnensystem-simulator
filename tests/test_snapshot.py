@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from nbody_core.scenario import ScenarioError
+
 from nbody_core import AU_KM, Maneuver, Scenario, iso_to_jd, load_scenario
 from nbody_core.ephemeris import Ephemeris
 from nbody_core.rocket import propellant_used
@@ -24,8 +26,8 @@ def test_description_and_view_round_trip(tmp_path):
     assert back.description == sc.description and back.view == sc.view
     bare = dataclasses.replace(MARS, description="", view={}).to_dict()
     assert "description" not in bare and "view" not in bare             # leere Felder entfallen
-    with pytest.raises(Exception):
-        Scenario.from_dict({**d, "view": [1, 2]}).validate()
+    with pytest.raises(ScenarioError, match="view"):
+        Scenario.from_dict({**d, "view": [1, 2]})
 
 
 def test_snapshot_in_parking_orbit_stays_at_earth():

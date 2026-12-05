@@ -13,7 +13,8 @@ from typing import Callable
 import numpy as np
 from scipy.integrate import solve_ivp
 
-Step = Callable[[np.ndarray, np.ndarray, np.ndarray, float], tuple[np.ndarray, np.ndarray]]
+# (pos, vel, gm, h, acc=…, memory=…) -> (pos, vel); acc/memory optional, daher offene Signatur
+Step = Callable[..., tuple[np.ndarray, np.ndarray]]
 
 
 def accelerations(pos: np.ndarray, gm: np.ndarray, vel: np.ndarray | None = None) -> np.ndarray:

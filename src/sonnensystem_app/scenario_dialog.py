@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit,
                                QVBoxLayout)
-from .i18n import num, tr
+from .i18n import tr
 
 
 class ScenarioDialog(QDialog):

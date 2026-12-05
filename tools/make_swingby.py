@@ -25,7 +25,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from nbody_core import AU_KM, CustomBody, Maneuver, Scenario, iso_to_jd, jd_to_iso, save_scenario  # noqa: E402
+from nbody_core import AU_KM, CustomBody, Maneuver, Scenario, jd_to_iso, save_scenario  # noqa: E402
 from nbody_core.ephemeris import Ephemeris  # noqa: E402
 from nbody_core.simulation import SolarSystemSimulation  # noqa: E402
 from nbody_core.transfer import aim, hohmann, next_window  # noqa: E402

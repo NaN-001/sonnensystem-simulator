@@ -63,7 +63,7 @@ class CustomBody:
 class Maneuver:
     body: str
     time: str
-    delta_v_kms: tuple[float, float, float]
+    delta_v_kms: tuple[float, ...]                # drei Komponenten (validate prüft das)
     center: str | None = None              # None: Zentralkörper aus der Anfangsbedingung
     frame: str = "prograde-radial-normal"
     guidance: dict[str, Any] | None = None  # Kurshaltung, siehe forecast.guided_dv
@@ -108,6 +108,10 @@ class Scenario:
 
     # ------------------------------------------------------------------ Prüfung
     def validate(self) -> "Scenario":
+        try:
+            iso_to_jd(self.epoch)
+        except (TypeError, ValueError):
+            raise ScenarioError(f"epoch ist kein gültiges Datum: {self.epoch!r}") from None
         unknown = [b for b in self.standard_bodies if b not in STANDARD_BODIES]
         if unknown:
             raise ScenarioError(f"Unbekannte Standardkörper: {unknown}")
@@ -172,6 +176,16 @@ class Scenario:
     # ---------------------------------------------------------- JSON <-> Objekt
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "Scenario":
+        if not isinstance(d, dict):
+            raise ScenarioError("Ein Szenario muss ein JSON-Objekt sein")
+        # Form der obersten Felder prüfen: sonst wird z. B. aus "Earth" eine Liste von Buchstaben,
+        # und eine Liste statt eines Objekts endet in einem TypeError statt einer verständlichen Meldung
+        for key, typ, what in (("standardBodies", list, "eine Liste"), ("customBodies", list, "eine Liste"),
+                               ("maneuvers", list, "eine Liste"), ("integrator", dict, "ein Objekt"),
+                               ("view", dict, "ein Objekt"), ("translations", dict, "ein Objekt"),
+                               ("physics", dict, "ein Objekt"), ("epoch", str, "ein Text (ISO-Datum)")):
+            if key in d and not isinstance(d[key], typ):
+                raise ScenarioError(f"{key} muss {what} sein")
         try:
             bodies = [
                 CustomBody(
@@ -212,6 +226,8 @@ class Scenario:
             )
         except KeyError as e:
             raise ScenarioError(f"Pflichtfeld fehlt: {e}") from None
+        except (TypeError, ValueError, AttributeError) as e:     # z. B. Zahl als Text, Objekt statt Liste
+            raise ScenarioError(f"Ungültiger Wert im Szenario: {e}") from None
         return sc.validate()
 
     def to_dict(self) -> dict[str, Any]:

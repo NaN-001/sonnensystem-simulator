@@ -245,7 +245,7 @@ class ExtraForces:
             sim.additional_forces = self._callback
         sim._afp.extra_forces = self             # hält Konfiguration am Leben; für copy_simulation
 
-    _config = None
+    _config: "_Config | None" = None
 
     @property
     def compiled(self) -> bool:

@@ -188,8 +188,8 @@ def aim(make_sim, ship: str, target: str, plan: Hohmann, r_park: float, distance
                 raster.append((objective(x), x))
         raster.sort(key=lambda r: r[0])
         budget = max_evaluations - count["n"]
-        for _f, x0 in raster[:2]:
-            x0 = np.array(x0, float)
+        for _f, x_start in raster[:2]:
+            x0 = np.array(x_start, float)
             simplex = np.array([x0, x0 + [2.0, 0, 0, 0], x0 + [0, 4.0, 0, 0], x0 + [0, 0, 0.03, 0], x0 + [0, 0, 0, 0.03]])
             minimize(objective, x0, method="Nelder-Mead",
                      options={"initial_simplex": simplex, "maxfev": budget // 2, "xatol": 1e-6, "fatol": 1e-7})
@@ -210,7 +210,6 @@ def aim(make_sim, ship: str, target: str, plan: Hohmann, r_park: float, distance
 
 def _copy_with_longitude(sim, ship: str, theta: float):
     """Kopie der REBOUND-Simulation, das Schiff auf seiner Kreisbahn bei Bahnlänge ``theta`` (Grad)."""
-    import rebound
 
     from .forecast import copy_simulation
     from .simulation import orbit_state

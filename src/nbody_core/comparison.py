@@ -32,7 +32,7 @@ class RunConfig:
     dt_days: float | None = None          # nur bei fester Schrittweite
 
     def as_dict(self) -> dict:
-        cfg = {"type": self.integrator.upper()}
+        cfg: dict[str, object] = {"type": self.integrator.upper()}
         if cfg["type"] in FIXED_STEP:
             cfg["dtDays"] = float(self.dt_days or 1.0)
         return cfg

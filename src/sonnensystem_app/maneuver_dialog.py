@@ -9,7 +9,7 @@ import math
 
 from PySide6.QtCore import QDateTime, Qt, QTimeZone, Signal
 from PySide6.QtWidgets import (QComboBox, QDateTimeEdit, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
-                               QGroupBox, QHBoxLayout, QLabel, QVBoxLayout)
+                               QGroupBox, QLabel, QVBoxLayout)
 
 from nbody_core import Maneuver, Scenario, iso_to_jd, jd_to_iso
 from nbody_core.rocket import delta_v, propellant_used

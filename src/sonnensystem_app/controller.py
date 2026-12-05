@@ -22,7 +22,7 @@ from nbody_core.integrators import IntegratorError
 
 from . import comets as cometmod
 from . import satellites as satmod
-from .i18n import num, tr
+from .i18n import tr
 
 RATE_PRESETS = [                      # (Beschriftung, Tage pro Sekunde)
     ("1 s/s (Echtzeit)", 1 / 86400),

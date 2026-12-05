@@ -223,7 +223,7 @@ class ComparisonPanel(QWidget):
         left.addWidget(self.btn_half)
 
         self.status: list[QLabel] = []
-        for k in range(len(RUN_NAMES)):
+        for _k in range(len(RUN_NAMES)):
             lab = QLabel()
             lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
             lab.setWordWrap(True)

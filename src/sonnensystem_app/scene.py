@@ -23,7 +23,7 @@ from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
 from nbody_core.resources import DATA_DIR
-from .i18n import num, tr
+from .i18n import tr
 
 BACKGROUND = "#0b0d12"
 BODY_COLORS = {
@@ -659,7 +659,7 @@ class SceneView(QtInteractor):
         im Erdorbit), gewinnt der wichtigere: Stern/Planet vor Mond vor Raumschiff.
         """
         dpr = self._dpr()
-        for name, (bx, by, box) in self._screen.items():
+        for name, (_bx, _by, box) in self._screen.items():
             if box and box[0] <= x <= box[2] and box[1] <= y <= box[3] and name not in self._no_pick:
                 return name
         best, best_score = None, math.inf

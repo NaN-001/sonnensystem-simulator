@@ -1,5 +1,5 @@
 """Notebook 5: Eigene Integratoren in der App *Sonnensystem* – Schnittstelle, Vergleich, Datei für die App."""
-from make_einstieg import code, md, solution_code, solution_md
+from make_einstieg import code, md, solution_code
 
 from .common import STYLE, words
 

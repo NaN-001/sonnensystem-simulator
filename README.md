@@ -17,6 +17,7 @@ cd Sonnensystem
 .venv/bin/python -m pip install -e ".[test,notebook]"
 .venv/bin/python tools/build_forces.py      # Zusatzkräfte in C (optional, ~50× schneller als NumPy)
 .venv/bin/python -m pytest -q
+.venv/bin/ruff check . && .venv/bin/mypy       # Code-Prüfung (Regeln in pyproject.toml, läuft auch in der CI)
 ```
 
 Notebooks öffnen:

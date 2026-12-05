@@ -9,7 +9,6 @@ from nbody_core import Scenario, register_integrator
 from nbody_core import integrators as reg
 from nbody_core.comparison import IntegratorComparison, RunConfig, measured_order
 from nbody_core.ephemeris import Ephemeris
-from nbody_core.scenario import Maneuver
 from nbody_core.simulation import FIXED_STEP, SolarSystemSimulation
 from nbody_core.teaching import MULTISTEP, STEPPERS
 

@@ -5,7 +5,7 @@ Alles hier arbeitet mit NumPy-Arrays in AE und ist ohne Fenster testbar.
 from __future__ import annotations
 
 import numpy as np
-from .i18n import num, tr
+from .i18n import tr
 
 DISTANCE_MODES = ("komprimiert", "logarithmisch", "linear")
 DISTANCE_LABELS = ("Komprimiert", "Logarithmisch", "Linear")    # Anzeige, mit tr() übersetzt

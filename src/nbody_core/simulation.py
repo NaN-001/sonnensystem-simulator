@@ -18,11 +18,12 @@ from __future__ import annotations
 import dataclasses
 import math
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import rebound
 
-from .constants import AU_KM, KMS_TO_AU_PER_DAY, iso_to_jd, jd_to_iso, mass_kg_to_internal
+from .constants import AU_KM, iso_to_jd, jd_to_iso, mass_kg_to_internal
 from .ephemeris import Ephemeris
 from .forecast import guided_dv
 from .integrators import IntegratorError, check_step_result, custom_integrators, get_integrator
@@ -298,7 +299,7 @@ class SolarSystemSimulation:
         typ = typ.upper()
         self.sim.integrator = _rebound_name(typ)
         self._memory_state = None                   # Mehrschrittverfahren laufen neu an
-        cfg = {"type": typ}
+        cfg: dict[str, Any] = {"type": typ}
         if typ in FIXED_STEP:
             dt = float(dt_days if dt_days is not None else self.scenario.integrator.get("dtDays", 1.0))
             if dt <= 0:
@@ -514,7 +515,7 @@ class SolarSystemSimulation:
             init = {"type": "stateVector", "center": center,
                     "positionAu": [p.x - c.x, p.y - c.y, p.z - c.z],
                     "velocityAuPerDay": [p.vx - c.vx, p.vy - c.vy, p.vz - c.vz]}
-            extra = {}
+            extra: dict[str, Any] = {}
             if b.kind == "spacecraft" and b.dry_mass_kg and b.isp_s and b.fuel_kg is not None:
                 used = propellant_used(self.delta_v_used_kms.get(b.id, 0.0), b.dry_mass_kg, b.fuel_kg, b.isp_s)
                 extra["fuel_kg"] = max(0.0, b.fuel_kg - used)

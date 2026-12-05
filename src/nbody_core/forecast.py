@@ -103,7 +103,7 @@ class PlannedBurn:
     t: float                      # Tage ab Epoche
     body: str
     center: str
-    delta_v_kms: tuple[float, float, float]
+    delta_v_kms: tuple[float, ...]                # drei Komponenten
     guidance: dict | None = None
 
 

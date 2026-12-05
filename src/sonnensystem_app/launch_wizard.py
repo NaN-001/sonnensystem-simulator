@@ -29,7 +29,7 @@ from nbody_core.transfer import aim, departure_longitude, hohmann, next_window, 
 from . import custom_bodies as cb
 from .maneuver_dialog import de, fuel_text, jd_to_qdatetime, qdatetime_to_jd
 from .scene import display_name
-from .i18n import num, thousands, tr
+from .i18n import thousands, tr
 
 TARGETS = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
 NONE = "__none__"
@@ -167,12 +167,12 @@ class LaunchWizard(QDialog):
         self.days.setValue(400)
         self.days.setSuffix(tr(" Tage"))
         self.days.setKeyboardTracking(False)
-        self.result = QLabel()
-        self.result.setWordWrap(True)
+        self.result_label = QLabel()
+        self.result_label.setWordWrap(True)
         self.fuel_label = QLabel()
         self.fuel_label.setWordWrap(True)
         f.addRow(tr("Dauer:"), self.days)
-        f.addRow(self.result)
+        f.addRow(self.result_label)
         f.addRow(self.fuel_label)
         grid.addWidget(box, 2, 1)
 
@@ -304,14 +304,14 @@ class LaunchWizard(QDialog):
         try:
             sim = SolarSystemSimulation(self.new_scenario(), self.eph)
         except (ValueError, CollisionError) as e:
-            self.result.setText(str(e))
+            self.result_label.setText(str(e))
             self.forecastChanged.emit(None)
             return
         self._update_plan(sim)
         try:
             fc = sim.forecast(self._id, self.days.value())
         except Exception as e:                            # z. B. Start in der Erde
-            self.result.setText(tr('Vorhersage nicht möglich: {0}').format(e))
+            self.result_label.setText(tr('Vorhersage nicht möglich: {0}').format(e))
             self.forecastChanged.emit(None)
             return
         self._forecast = fc
@@ -335,7 +335,7 @@ class LaunchWizard(QDialog):
         moon = fc.approaches.get("Moon")
         if moon is not None and moon.distance < 0.0003:
             lines.append(tr('Nahe am Mond vorbei: {0} km').format(thousands(moon.distance * AU_KM)))
-        self.result.setText("<br>".join(lines) or "–")
+        self.result_label.setText("<br>".join(lines) or "–")
         total = math.sqrt(sum(w.value() ** 2 for w in self.dv))
         text, ok = fuel_text(self.body(), total)
         self.fuel_label.setText(tr('Abflug {0} km/s · ').format(de(total, '.3f')) + text)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbody-core"
-version = "0.9.3"
+version = "0.9.4"
 description = "Physik-Kern eines interaktiven N-Körper-Simulators für das Sonnensystem"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
@@ -12,7 +12,7 @@ license-files = ["LICENSE", "COPYRIGHT"]
 dependencies = ["rebound>=5", "numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
 notebook = ["jupyterlab", "matplotlib"]
 gui = ["PySide6", "pyvista", "pyvistaqt", "pyqtgraph"]
 assets = ["pillow", "OpenEXR"]          # nur für tools/fetch_assets.py und tools/make_icon.py
@@ -40,6 +40,23 @@ packages = ["nbody_core", "nbody_core.data", "nbody_core.data.integrators", "nbo
 [tool.setuptools.exclude-package-data]
 # Wheel (Notebooks/JupyterHub) ohne die große Sternkarte; die App nimmt dann die 8k-Karte
 "nbody_core.data.textures" = ["stars_16k.jpg"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["notebooks", "build", "dist"]
+
+[tool.ruff.lint]
+# Nur Regeln, die echte Fehler finden (undefinierte/unbenutzte Namen, Bugbear, Laufzeitfehler),
+# keine Stilvorgaben. CI: .github/workflows/linux.yml, lokal: .venv/bin/ruff check .
+select = ["F", "E9", "B", "PLE"]
+ignore = ["B905"]                       # zip() ohne strict=: hier stets gleich lange Folgen (NumPy-Zeilen)
+
+[tool.mypy]
+# Typprüfung nur für den Rechenkern (die Oberfläche: Qt-/VTK-Typangaben zu lückenhaft)
+files = ["src/nbody_core"]
+ignore_missing_imports = true
+check_untyped_defs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

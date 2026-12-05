@@ -56,7 +56,8 @@ a = Analysis(
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
-    excludes=["tkinter", "IPython", "jupyter", "jupyterlab", "notebook", "ipykernel", "pytest",
+    excludes=["tkinter", "IPython", "jupyter", "jupyterlab", "notebook", "ipykernel", "pytest", "pytest_cov", "coverage",
+              "mypy", "mypyc",   # Code-Prüfer: sonst lädt pyvista sein mypy-Plugin, unvollständig gepackt → Absturz
               "PyQt5", "PyQt6", "PySide2", "astroquery", "sphinx", "vtk", "vtkmodules.all"] + VTK_EXCLUDES,
     noarchive=False,
 )
