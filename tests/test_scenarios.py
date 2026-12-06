@@ -107,3 +107,37 @@ def test_translations_round_trip_and_fallback(tmp_path):
     assert back.localized("name", "de") == "Versuch"
     with pytest.raises(ScenarioError):
         Scenario(epoch="2030-01-01T00:00:00Z", translations={"en": {"title": "x"}}).validate()
+
+
+def test_black_hole_flyby_shortens_earths_year():
+    """Szenario „Schwarzes Loch“: Die Zahlen im Lehrtext stimmen (Erde 0,118 AE am 29. 9. 2030, a 0,999 → 0,980)."""
+    sc = load_scenario(DIR / "schwarzes_loch_durchflug.json")
+    sim = SolarSystemSimulation(sc, EPH)
+    gm = 1.32712440041e11 + 4.035e5                     # km³/s², Sonne + Erde-Mond
+
+    def a_earth():
+        rel = sim.state("Earth") - sim.state("Sun")
+        r, v = rel[:3] * AU_KM, rel[3:] * AU_KM / 86400
+        return -gm / (2 * (v @ v / 2 - gm / np.linalg.norm(r))) / AU_KM
+
+    a0, dmin, t_min = a_earth(), np.inf, 0.0
+    for t in np.arange(600.0, 680.0, 0.5):
+        sim.integrate_to(t)
+        d = np.linalg.norm(sim.state("Earth")[:3] - sim.state("pbh")[:3])
+        if d < dmin:
+            dmin, t_min = d, t
+    sim.integrate_to(365.25 * 4.5)                      # Schwarzes Loch weit weg
+    assert abs(dmin - 0.118) < 0.002 and abs(t_min - 636.7) < 1    # 2029-01-01 + 636,7 d = 2030-09-29 16 Uhr
+    assert abs(a0 - 0.999) < 0.002 and abs(a_earth() - 0.980) < 0.002
+
+
+def test_planet_nine_scenario_shows_the_cluster():
+    """Szenario „Planet Neun“: Die sieben gebündelten Objekte haben Perihellängen 17°…118°, Planet Neun
+    liegt gegenüber (254°); alle eigenen Körper haben eine eingeblendete Bahn."""
+    sc = load_scenario(DIR / "planet_neun.json")
+    varpi = {b.id: (b.init["OmegaDeg"] + b.init["omegaDeg"]) % 360 for b in sc.custom_bodies}
+    cluster = ["sedna", "vp113", "leleakuhonua", "alicanto", "sy99", "sr349", "gb174"]
+    assert all(15 <= varpi[k] <= 120 for k in cluster)
+    assert abs(varpi["planet9"] - 254) < 1 and not 15 <= varpi["ft28"] <= 120 and not 15 <= varpi["kq14"] <= 120
+    assert set(varpi) <= set(sc.view["orbits"])
+    assert len(sc.custom_bodies) == 11

@@ -17,7 +17,7 @@ AU_PER_DAY_TO_KMS = AU_KM / DAY_S          # 1 AE/Tag in km/s
 JD_J2000 = 2451545.0                        # 2000-01-01 12:00 TDB
 _J2000 = datetime(2000, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
-MAX_CUSTOM_BODIES = 5
+MAX_CUSTOM_BODIES = 12
 
 
 def gm_km3_s2_to_internal(gm: float) -> float:

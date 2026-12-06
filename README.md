@@ -1,7 +1,7 @@
 # Sonnensystem – interaktiver N-Körper-Simulator
 
 Simuliert das Sonnensystem (Sonne, 8 Planeten, Mond, Pluto) als N-Körper-Problem,
-erlaubt bis zu 5 eigene Körper – etwa ein Raumschiff, das aus einer
+erlaubt bis zu 12 eigene Körper – etwa ein Raumschiff, das aus einer
 Erdumlaufbahn startet – und ist für die Lehre gedacht.
 
 Handbuch (Physik, Integratoren, Bedienung, Quellen):

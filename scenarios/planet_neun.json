@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "name": "Planet Neun und Planet Y: Hypothesen zu einem unentdeckten Planeten",
+  "description": "Gibt es jenseits von Neptun noch einen unentdeckten Planeten? Anlass sind neun der extremen transneptunischen Objekte (große Halbachse über 250 AE, Perihel über 40 AE), hier mit Bahnen aus der JPL Small-Body Database (Juni 2026): Bei sieben von ihnen – Sedna, 2012 VP113, Leleākūhonua, Alicanto, 2013 SY99, 2014 SR349, 2010 GB174 – zeigen die Perihele ungefähr in dieselbe Richtung (Länge des Perihels 17° bis 118°), und die Bahnebenen sind ähnlich geneigt. Zufällig wäre das unwahrscheinlich.\n\nPlanet Neun (Batygin und Brown 2016): Ein Planet mit etwa 6 Erdmassen auf einer weiten, geneigten Bahn hielte diese Bahnen über Hunderte Millionen Jahre gebündelt – mit seinem Perihel auf der gegenüberliegenden Seite. Bahn nach der besten Schätzung von Brown und Batygin (2021): 6,2 Erdmassen, große Halbachse 380 AE, Perihel 300 AE (e = 0,21), Neigung 16°, Knoten 97°, Länge des Perihels 254°. Wo er auf seiner Bahn steht, ist unbekannt; hier steht er im Aphel (460 AE), wo er sich am längsten aufhält. Umlaufzeit etwa 7 400 Jahre.\n\nPlanet Y (Siraj, Chyba und Tremaine 2025): Die mittlere Ebene des Kuipergürtels ist zwischen 80 und 200 AE um rund 15° gegen die Planetenebene verkippt. Ein kleinerer Planet – zwischen Merkur- und Erdmasse, 100 bis 200 AE von der Sonne, mindestens 10° geneigt – könnte das erklären. Hier: halbe Erdmasse, 150 AE, 12° Neigung; die Lage von Knoten und Perihel ist willkürlich gewählt.\n\nGefunden ist keiner der beiden. 2013 FT28 und 2023 KQ14 passen nicht in das Bündel – Gegner der Hypothese führen solche Objekte und Auswahleffekte der Himmelsdurchmusterungen an. Das Vera-C.-Rubin-Observatorium (LSST) dürfte in den nächsten Jahren entscheiden.\n\nBeobachten: Die ganzen Bahnellipsen sind eingeblendet (Rechtsklick auf einen Körper schaltet sie um). Die lineare Darstellung zeigt die wahren Formen: Die sieben gebündelten Ellipsen reichen alle zur selben Seite weit hinaus (ihre Perihele liegen nahe der Sonne auf der Gegenseite), die Ellipse von Planet Neun zeigt in die Gegenrichtung. „Komprimiert“ oder „Logarithmisch“ zeigen zusätzlich die Planeten, verzerren aber die Ellipsen fast zu Kreisen. Die Wirkung von Planet Neun ist säkular: In den Jahrhunderten, die man hier im Zeitraffer sieht, ändern sich die Ellipsen kaum.\n\nFragen: Wie lange braucht Sedna für einen Umlauf? Wie hell wäre Planet Neun im Aphel (Abstand, Größe, Sonnenlicht ∝ 1/r²) – und warum ist er so schwer zu finden?",
+  "translations": {
+    "en": {
+      "name": "Planet Nine and Planet Y: hypotheses about an undiscovered planet",
+      "description": "Is there an undiscovered planet beyond Neptune? The reason for asking is nine of the extreme trans-Neptunian objects (semi-major axis above 250 AU, perihelion above 40 AU), shown here with orbits from the JPL Small-Body Database (June 2026): for seven of them – Sedna, 2012 VP113, Leleākūhonua, Alicanto, 2013 SY99, 2014 SR349, 2010 GB174 – the perihelia point roughly in the same direction (longitude of perihelion 17° to 118°), and the orbital planes are tilted similarly. By chance this would be unlikely.\n\nPlanet Nine (Batygin and Brown 2016): a planet of about 6 Earth masses on a wide, inclined orbit would keep these orbits clustered over hundreds of millions of years – with its own perihelion on the opposite side. Orbit from the best estimate by Brown and Batygin (2021): 6.2 Earth masses, semi-major axis 380 AU, perihelion 300 AU (e = 0.21), inclination 16°, node 97°, longitude of perihelion 254°. Where it is on its orbit is unknown; here it is at aphelion (460 AU), where it spends the most time. Orbital period about 7,400 years.\n\nPlanet Y (Siraj, Chyba and Tremaine 2025): the mean plane of the Kuiper belt between 80 and 200 AU is tilted by about 15° against the plane of the planets. A smaller planet – between the mass of Mercury and of Earth, 100 to 200 AU from the Sun, inclined by at least 10° – could explain this. Here: half an Earth mass, 150 AU, 12° inclination; the orientation of node and perihelion is chosen arbitrarily.\n\nNeither has been found. 2013 FT28 and 2023 KQ14 do not fit the cluster – critics of the hypothesis point to such objects and to selection effects of the sky surveys. The Vera C. Rubin Observatory (LSST) should decide in the coming years.\n\nObserve: the whole orbital ellipses are shown (right-click a body to toggle). The linear display shows the true shapes: the seven clustered ellipses all reach far out to the same side (their perihelia lie close to the Sun on the opposite side), while Planet Nine's ellipse points the other way. “Compressed” or “Logarithmic” also show the planets, but distort the ellipses almost into circles. Planet Nine's effect is secular: over the centuries you see here in time-lapse, the ellipses hardly change.\n\nQuestions: How long does Sedna take for one orbit? How bright would Planet Nine be at aphelion (distance, size, sunlight ∝ 1/r²) – and why is it so hard to find?"
+    },
+    "fr": {
+      "name": "Planète Neuf et Planète Y : hypothèses sur une planète non découverte",
+      "description": "Existe-t-il une planète non découverte au-delà de Neptune ? La question vient de neuf objets transneptuniens extrêmes (demi-grand axe supérieur à 250 UA, périhélie au-delà de 40 UA), représentés ici avec des orbites de la JPL Small-Body Database (juin 2026) : pour sept d’entre eux – Sedna, 2012 VP113, Leleākūhonua, Alicanto, 2013 SY99, 2014 SR349, 2010 GB174 – les périhélies pointent à peu près dans la même direction (longitude du périhélie de 17° à 118°) et les plans orbitaux sont inclinés de façon semblable. Par hasard, ce serait peu probable.\n\nPlanète Neuf (Batygin et Brown 2016) : une planète d’environ 6 masses terrestres sur une orbite large et inclinée maintiendrait ces orbites groupées pendant des centaines de millions d’années – avec son propre périhélie du côté opposé. Orbite selon la meilleure estimation de Brown et Batygin (2021) : 6,2 masses terrestres, demi-grand axe 380 UA, périhélie 300 UA (e = 0,21), inclinaison 16°, nœud 97°, longitude du périhélie 254°. Sa position sur l’orbite est inconnue ; ici, elle est à l’aphélie (460 UA), où elle passe le plus de temps. Période orbitale d’environ 7 400 ans.\n\nPlanète Y (Siraj, Chyba et Tremaine 2025) : le plan moyen de la ceinture de Kuiper entre 80 et 200 UA est incliné d’environ 15° par rapport au plan des planètes. Une planète plus petite – entre la masse de Mercure et celle de la Terre, à 100–200 UA du Soleil, inclinée d’au moins 10° – pourrait l’expliquer. Ici : une demi-masse terrestre, 150 UA, 12° d’inclinaison ; l’orientation du nœud et du périhélie est choisie arbitrairement.\n\nAucune des deux n’a été trouvée. 2013 FT28 et 2023 KQ14 ne s’intègrent pas au groupe – les sceptiques citent de tels objets et les effets de sélection des relevés du ciel. L’observatoire Vera C. Rubin (LSST) devrait trancher dans les prochaines années.\n\nÀ observer : les ellipses orbitales complètes sont affichées (clic droit sur un corps pour les masquer ou les afficher). L’affichage linéaire montre les vraies formes : les sept ellipses groupées s’étendent toutes loin du même côté (leurs périhélies sont proches du Soleil, du côté opposé), tandis que l’ellipse de la Planète Neuf pointe dans l’autre sens. « Compressé » ou « Logarithmique » montrent aussi les planètes, mais déforment les ellipses presque en cercles. L’effet de la Planète Neuf est séculaire : sur les siècles visibles ici en accéléré, les ellipses changent à peine.\n\nQuestions : combien de temps faut-il à Sedna pour une orbite ? Quelle serait la luminosité de la Planète Neuf à l’aphélie (distance, taille, lumière solaire ∝ 1/r²) – et pourquoi est-elle si difficile à trouver ?"
+    }
+  },
+  "epoch": "2026-06-09T00:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto"
+  ],
+  "customBodies": [
+    {
+      "id": "planet9",
+      "name": "Planet Neun (hypothetisch)",
+      "kind": "planet",
+      "massKg": 3.7028e+25,
+      "radiusKm": 16000.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 380.0,
+        "e": 0.21,
+        "incDeg": 16.0,
+        "OmegaDeg": 97.0,
+        "omegaDeg": 157.0,
+        "MDeg": 180.0
+      }
+    },
+    {
+      "id": "planetY",
+      "name": "Planet Y (hypothetisch)",
+      "kind": "planet",
+      "massKg": 2.986e+24,
+      "radiusKm": 5100.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 150.0,
+        "e": 0.1,
+        "incDeg": 12.0,
+        "OmegaDeg": 0.0,
+        "omegaDeg": 0.0,
+        "MDeg": 0.0
+      }
+    },
+    {
+      "id": "sedna",
+      "name": "Sedna",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 589.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 544.0,
+        "e": 0.86,
+        "incDeg": 11.9,
+        "OmegaDeg": 145.0,
+        "omegaDeg": 311.0,
+        "MDeg": 359.0
+      }
+    },
+    {
+      "id": "vp113",
+      "name": "2012 VP113",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 325.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 268.0,
+        "e": 0.699,
+        "incDeg": 24.0,
+        "OmegaDeg": 90.9,
+        "omegaDeg": 294.0,
+        "MDeg": 3.83
+      }
+    },
+    {
+      "id": "leleakuhonua",
+      "name": "Leleākūhonua",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 162.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 1340.0,
+        "e": 0.952,
+        "incDeg": 11.7,
+        "OmegaDeg": 301.0,
+        "omegaDeg": 118.0,
+        "MDeg": 360.0
+      }
+    },
+    {
+      "id": "alicanto",
+      "name": "Alicanto",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 107.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 342.0,
+        "e": 0.862,
+        "incDeg": 25.5,
+        "OmegaDeg": 66.0,
+        "omegaDeg": 327.0,
+        "MDeg": 0.944
+      }
+    },
+    {
+      "id": "sy99",
+      "name": "2013 SY99",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 90.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 813.0,
+        "e": 0.939,
+        "incDeg": 4.23,
+        "OmegaDeg": 29.5,
+        "omegaDeg": 32.3,
+        "MDeg": 360.0
+      }
+    },
+    {
+      "id": "sr349",
+      "name": "2014 SR349",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 103.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 304.0,
+        "e": 0.844,
+        "incDeg": 18.0,
+        "OmegaDeg": 34.9,
+        "omegaDeg": 342.0,
+        "MDeg": 358.0
+      }
+    },
+    {
+      "id": "gb174",
+      "name": "2010 GB174",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 94.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 360.0,
+        "e": 0.865,
+        "incDeg": 21.5,
+        "OmegaDeg": 131.0,
+        "omegaDeg": 347.0,
+        "MDeg": 3.92
+      }
+    },
+    {
+      "id": "kq14",
+      "name": "2023 KQ14 (Ammonite)",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 84.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 248.0,
+        "e": 0.734,
+        "incDeg": 11.0,
+        "OmegaDeg": 72.1,
+        "omegaDeg": 199.0,
+        "MDeg": 357.0
+      }
+    },
+    {
+      "id": "ft28",
+      "name": "2013 FT28",
+      "kind": "asteroid",
+      "massKg": 0.0,
+      "radiusKm": 76.0,
+      "init": {
+        "type": "keplerElements",
+        "center": "Sun",
+        "aAu": 288.0,
+        "e": 0.849,
+        "incDeg": 17.4,
+        "OmegaDeg": 218.0,
+        "omegaDeg": 40.5,
+        "MDeg": 358.0
+      }
+    }
+  ],
+  "maneuvers": [],
+  "view": {
+    "focus": "Sun",
+    "distanceMode": "linear",
+    "daysPerSecond": 365.25,
+    "forecastDays": 400,
+    "orbits": [
+      "Neptune",
+      "planet9",
+      "planetY",
+      "sedna",
+      "vp113",
+      "leleakuhonua",
+      "alicanto",
+      "sy99",
+      "sr349",
+      "gb174",
+      "kq14",
+      "ft28"
+    ],
+    "viewRadiusAu": 900
+  }
+}

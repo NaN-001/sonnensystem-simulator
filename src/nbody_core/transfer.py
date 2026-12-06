@@ -35,6 +35,7 @@ class Hohmann:
     phase: float              # benötigter Phasenwinkel φ0 in Grad (−180 … 180)
     v_arrival: float          # km/s relativ zum Ziel bei Ankunft (ohne dessen Anziehung)
     inner: bool               # Ziel innerhalb der Erdbahn
+    asymptote: tuple | None = None   # Lambert: Richtung von v∞ beim Abflug (heliozentrisch), sonst ±Erdbewegung
 
 
 def _kms(x_au_per_day: float) -> float:
@@ -89,8 +90,45 @@ def departure_longitude(earth_vel_rel_sun: np.ndarray, plan: Hohmann, mu_earth: 
     v_inf = plan.v_inf * DAY_S / AU_KM
     e = 1.0 + r_park * v_inf ** 2 / mu_earth
     nu_inf = math.degrees(math.acos(-1.0 / e))
+    if plan.asymptote is not None:                   # Lambert-Bahn: geneigte Parkbahn, siehe departure_geometry
+        return departure_geometry(plan, mu_earth, r_park)[0]
     v = -earth_vel_rel_sun if plan.inner else earth_vel_rel_sun
     return (math.degrees(math.atan2(v[1], v[0])) - nu_inf) % 360.0
+
+
+def departure_geometry(plan: Hohmann, mu_earth: float, r_park: float) -> tuple[float, float, float]:
+    """Parkbahn für einen Lambert-Plan: (θ*, Neigung, Knoten) in Grad, Ekliptik.
+
+    Die Asymptote der Fluchthyperbel muss in Richtung v∞ zeigen; v∞ liegt oft weit außerhalb der
+    Ekliptik (Mars 2028: 27°). Die Bahnebene mit der kleinsten Neigung, die diese Richtung enthält,
+    hat i = |δ| (Breite von v∞); die Richtung liegt dann im nördlichsten (bzw. südlichsten) Punkt,
+    Argument der Breite u = 90° (bzw. 270°), Knoten Ω = λ ∓ 90°. Gezündet wird ν∞ vor der Asymptote:
+    θ* = Ω + u − ν∞ (wahre Länge, wie REBOUND „theta“)."""
+    d = np.asarray(plan.asymptote, dtype=float)
+    d = d / np.linalg.norm(d)
+    lam = math.degrees(math.atan2(d[1], d[0]))
+    dec = math.degrees(math.asin(max(-1.0, min(1.0, d[2]))))
+    v_inf = plan.v_inf * DAY_S / AU_KM
+    e = 1.0 + r_park * v_inf ** 2 / mu_earth
+    nu_inf = math.degrees(math.acos(-1.0 / e))
+    if dec >= 0:
+        node, u = lam - 90.0, 90.0
+    else:
+        node, u = lam + 90.0, 270.0
+    return (node + u - nu_inf) % 360.0, abs(dec), node % 360.0
+
+
+def lambert_plan(target: str, pc, i: int, j: int, eph, r_park: float) -> Hohmann:
+    """Plan für Startpunkt und Feinabstimmung aus einem Porkchop-Punkt (Flugzeit-Index ``i``,
+    Abflug-Index ``j``): v∞ und seine Richtung aus der Lambert-Bahn statt aus der Lehrbuch-Hohmann."""
+    from .lambert import helio_state
+
+    vinf = np.asarray(pc.v_inf_dep[i, j], dtype=float)
+    earth = helio_state(eph, "Earth", float(pc.dep_jd[j]))
+    tgt = helio_state(eph, target, float(pc.dep_jd[j]) + float(pc.tof[i]))
+    return Hohmann(target, float(np.linalg.norm(earth[:3])), float(np.linalg.norm(tgt[:3])),
+                   _kms(float(np.linalg.norm(vinf))), float(pc.dv_dep[i, j]), float(pc.tof[i]), float("nan"),
+                   float(pc.v_inf_arr[i, j]), bool(vinf @ earth[3:] < 0), tuple(vinf))
 
 
 @dataclass
@@ -106,7 +144,7 @@ class AimResult:
 
 
 def aim(make_sim, ship: str, target: str, plan: Hohmann, r_park: float, distance_goal: float, days: float,
-        date_span: float = 30.0, max_evaluations: int = 300, progress=None) -> AimResult:
+        date_span: float = 30.0, max_evaluations: int = 300, progress=None, capture: bool = False) -> AimResult:
     """Schießverfahren wie in Notebook 03: Startdatum (± ``date_span`` Tage), Zündpunkt θ,
     Δv prograd und normal so wählen, dass das Schiff im vollen N-Körper-Modell im Abstand
     ``distance_goal`` (AE, vom Mittelpunkt) am Ziel vorbeifliegt – bei möglichst wenig Δv.
@@ -114,7 +152,9 @@ def aim(make_sim, ship: str, target: str, plan: Hohmann, r_park: float, distance
     ``make_sim(Δt)``: ``SolarSystemSimulation`` mit dem Startdatum um Δt Tage verschoben, das
     Schiff in seiner Kreisbahn um die Erde, ohne Manöver; gezündet wird sofort.
     Zielfunktion: |Δv| + ((d − d_Ziel)/s)² mit s = max(20 000 km, d_Ziel) – ein Fehlabstand
-    von s kostet so viel wie 1 km/s. Erst ein grobes Raster über Datum und θ (θ* je Datum aus
+    von s kostet so viel wie 1 km/s. ``capture``: das Einschwenken in eine Kreisbahn im Abstand
+    ``distance_goal`` zählt mit (Ankunftsgeschwindigkeit − Kreisbahngeschwindigkeit), sonst wiche das
+    Verfahren auf schnelle Bahnen aus, die beim Abflug sparen und am Ziel viel teurer sind. Erst ein grobes Raster über Datum und θ (θ* je Datum aus
     der Fluchthyperbel), dann Nelder-Mead. ``progress(k, d)`` darf ``False`` liefern (Abbruch)."""
     from scipy.optimize import minimize
 
@@ -161,10 +201,14 @@ def aim(make_sim, ship: str, target: str, plan: Hohmann, r_park: float, distance
                 d *= 3.0
         else:
             d, t = a.distance, a.t
+        arrive = 0.0
+        if capture and a is not None and fc.end_reason != "Kollision":
+            mu = s.particles[target].m
+            arrive = max(0.0, _kms(a.speed) - _kms(math.sqrt(mu / max(d, 1e-12))))
         if stage["polish"]:                               # 2. Stufe: nur noch treffen
             f = 1e3 if not math.isfinite(d) else abs(d - distance_goal) / distance_goal
         else:
-            f = 1e3 if not math.isfinite(d) else math.hypot(dvp, dvn) + ((d - distance_goal) / scale) ** 2
+            f = 1e3 if not math.isfinite(d) else math.hypot(dvp, dvn) + arrive + ((d - distance_goal) / scale) ** 2
         if f < best["f"]:
             best.update(f=f, x=np.array([dt, theta, dvp, dvn]), d=d, t=t)
         if progress is not None and progress(count["n"], best["d"]) is False:
@@ -224,4 +268,4 @@ def _copy_with_longitude(sim, ship: str, theta: float):
     return s
 
 
-__all__ = ["Hohmann", "hohmann", "phase_angle", "next_window", "departure_longitude", "AimResult", "aim"]
+__all__ = ["Hohmann", "hohmann", "lambert_plan", "departure_geometry", "phase_angle", "next_window", "departure_longitude", "AimResult", "aim"]

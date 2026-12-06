@@ -44,7 +44,8 @@ FORECAST_DAYS = 400                   # Standarddauer der Vorhersage
 FORECAST_NEAR_AU = 1.0                # Annäherungen nur bis zu diesem Abstand auflisten
 
 KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zwergplanet",
-               "spacecraft": "Raumschiff", "asteroid": "Asteroid", "comet": "Komet"}
+               "spacecraft": "Raumschiff", "asteroid": "Asteroid", "comet": "Komet",
+               "blackhole": "Schwarzes Loch"}
 
 
 def _mono_font(size: int | None = None, bold: bool = False) -> QFont:
@@ -305,7 +306,7 @@ class MainWindow(QMainWindow):
         view_row.addWidget(self.btn_top)
         view_row.addWidget(self.btn_side)
         form.addRow(view_row)
-        hint = QLabel(tr("Klick: auswählen · Doppelklick: Fokus\nZiehen: drehen · Scrollen: zoomen"))
+        hint = QLabel(tr("Klick: auswählen · Doppelklick: Fokus\nZiehen: drehen · Scrollen: zoomen\nRechtsklick: ganze Bahn ein/aus"))
         hint.setStyleSheet("color: #8a8f98; font-size: 11px;")
         form.addRow(hint)
         lay.addLayout(form)
@@ -753,7 +754,7 @@ class MainWindow(QMainWindow):
                 + tr(" – ab dem jetzigen Zustand, Referenz IAS15"), 8000)
 
     def _build_menu(self) -> None:
-        m_file = self.menuBar().addMenu(tr("Datei"))
+        m_file = self.file_menu = self.menuBar().addMenu(tr("Datei"))
 
         def action(text, slot, key=None, menu=m_file):
             act = QAction(text, self)
@@ -781,7 +782,7 @@ class MainWindow(QMainWindow):
         self.quit_action = action(tr("Beenden"), self.close, "Ctrl+Q")
         self.quit_action.setMenuRole(QAction.QuitRole)
         self.addAction(self.quit_action)
-        m_view = self.menuBar().addMenu(tr("Ansicht"))
+        m_view = self.view_menu = self.menuBar().addMenu(tr("Ansicht"))
         for dock in (self.time_dock, self.body_dock, self.display_dock, self.inspector_dock, self.maneuver_dock,
                      self.compare_dock):
             m_view.addAction(dock.toggleViewAction())
@@ -991,6 +992,8 @@ class MainWindow(QMainWindow):
         today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
         self._path, self._example, self._dirty = None, False, False
         self.scene.set_focus("Sun", animate=False)
+        self.scene.full_orbits = set()
+        self.scene.view_radius_au = None
         self.load(Scenario(epoch=today, name=tr("Sonnensystem heute")))
 
     @staticmethod
@@ -1005,9 +1008,18 @@ class MainWindow(QMainWindow):
                 "forecastDays": self.fc_days.value()}
         if self.fc_body.currentData():
             view["forecastBody"] = self.fc_body.currentData()
+        if self.scene.full_orbits:                     # per Rechtsklick gezeigte ganze Bahnen
+            view["orbits"] = sorted(self.scene.full_orbits)
+        if self.scene.view_radius_au:
+            view["viewRadiusAu"] = self.scene.view_radius_au
         return view
 
     def _apply_view(self, view: dict) -> None:
+        orbits = (view or {}).get("orbits")
+        self.scene.full_orbits = {str(n) for n in orbits} if isinstance(orbits, list) else set()
+        radius = (view or {}).get("viewRadiusAu")
+        self.scene.view_radius_au = float(radius) if isinstance(radius, (int, float)) and radius > 0 else None
+        self.scene._want_zoom = True
         if not view:
             return
         mode = view.get("distanceMode")
@@ -1560,7 +1572,7 @@ class MainWindow(QMainWindow):
         self.load(new)
         self._set_dirty()
         self._pending_select = ship.id
-        self.statusBar().showMessage(tr('„{0}“ in der Parkbahn – Start mit ▶; Abflug am {1}').format(ship.name, new.maneuvers[-1].time.replace('T', ' ').replace('Z', '')), 10000)
+        self.statusBar().showMessage(tr('„{0}“ in der Parkbahn – Start mit ▶; Abflug am {1}').format(ship.name, next(m for m in new.maneuvers if m.body == ship.id).time.replace('T', ' ').replace('Z', '')), 10000)
 
     def _remove_body(self) -> None:
         old = next((b for b in self.scenario.custom_bodies if b.id == self.selected), None)

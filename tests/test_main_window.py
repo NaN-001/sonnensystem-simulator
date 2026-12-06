@@ -128,15 +128,15 @@ def test_right_click_on_comet_name_toggles_full_orbit(win):
         trail = sc._actors[name]["trail"]
         QTest.mouseClick(sc, Qt.RightButton, Qt.NoModifier, QPoint(int(x), int(y)))
         QTest.qWait(300)
-        assert name in sc.full_orbit_comets
+        assert name in sc.full_orbits
         assert trail.n_points == 400 and trail.lines[0] == 401          # geschlossene Ellipse
         QTest.mouseClick(sc, Qt.RightButton, Qt.NoModifier, QPoint(int(x), int(y)))
         QTest.qWait(300)
-        assert name not in sc.full_orbit_comets
+        assert name not in sc.full_orbits
         assert trail.lines[0] == trail.n_points                          # wieder das kurze Bahnstück
     finally:
         win.chk_comets.setChecked(False)
-        win.scene.full_orbit_comets.clear()
+        win.scene.full_orbits.clear()
 
 
 def test_quit_in_file_menu_and_in_fullscreen(win):
@@ -146,8 +146,7 @@ def test_quit_in_file_menu_and_in_fullscreen(win):
     assert act.menuRole() == QAction.QuitRole                 # macOS: App-Menü, sonst Datei-Menü
     assert act.shortcut() == QKeySequence("Ctrl+Q")
     assert act in win.actions()                                # wirkt auch bei ausgeblendeter Menüleiste
-    file_menu = win.menuBar().actions()[0].menu()
-    assert act in file_menu.actions()
+    assert act in win.file_menu.actions()               # Referenz am Fenster: sonst löscht PySide das Menü-Objekt
     assert act.shortcut().toString(QKeySequence.NativeText) in win._hud_text(win.controller.latest())
 
 
@@ -162,4 +161,21 @@ def test_normal_window_leaves_fullscreen_and_maximized(win):
     hint = win.minimumSizeHint()                        # Offscreen-Bildschirm (800 px) ist schmaler als das Fenster
     assert win.width() <= max(avail.width() * 0.75, hint.width()) + 1
     assert win.height() <= max(avail.height() * 0.75, hint.height()) + 1
-    assert win.normal_window_action in win.menuBar().actions()[1].menu().actions()
+    assert win.normal_window_action in win.view_menu.actions()
+
+
+def test_right_click_orbit_for_any_body_and_from_scenario_view(win):
+    """Ganze Kepler-Bahn auch für Planeten und eigene Körper; ``view.orbits`` schaltet sie beim Öffnen ein."""
+    sc = win.scene
+    try:
+        assert sc.toggle_full_orbit("Mars")
+        QTest.qWait(400)
+        trail = sc._actors["Mars"]["trail"]
+        assert trail.n_points == 721 and trail.lines[0] == 721          # geschlossene Ellipse, fein
+        assert win._current_view()["orbits"] == ["Mars"]                 # wird mit dem Szenario gespeichert
+        win._apply_view({"orbits": ["Venus", "Earth"]})
+        assert sc.full_orbits == {"Venus", "Earth"}
+        win._apply_view({})
+        assert sc.full_orbits == set()
+    finally:
+        sc.full_orbits = set()

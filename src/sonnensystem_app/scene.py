@@ -51,7 +51,7 @@ MOON_MIN_FRACTION = 0.06      # Monde mindestens so groß (Anteil ihres Bildabst
 MOON_RESOLVE_PX = (8.0, 32.0)  # ab diesem Bildabstand Mond–Planet werden Planeten verkleinert / Bahnen gezeigt
 TRAIL_PERIOD_S = 0.5          # so oft werden die Umlaufzeiten (= Spurlängen) neu bestimmt
 LABEL_PX = 13                 # Schriftgröße in logischen Pixeln
-LABEL_PRIORITY = {"star": 0, "spacecraft": 1, "planet": 2, "dwarf": 3, "asteroid": 4, "comet": 4, "moon": 5}
+LABEL_PRIORITY = {"star": 0, "blackhole": 1, "spacecraft": 1, "planet": 2, "dwarf": 3, "asteroid": 4, "comet": 4, "moon": 5}
 MIN_PIXELS = 3.0
 TRANSITION_S = 0.9            # Dauer von Kamerafahrten
 FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
@@ -100,6 +100,7 @@ SYMBOL_FONT = Path(__file__).resolve().parent / "fonts" / "DejaVuSans-Planeten.t
 SYMBOL_PX = 20
 COMET_COLOR = "#bfe3f2"        # Kometenkern und -bahn (eisig hellblau)
 COMET_ORBIT_OPACITY = 0.55
+BLACK_HOLE_COLOR = "#b197fc"          # Spur und Name eines Schwarzen Lochs (Kugel schwarz)
 NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläche (Radius-Faktor)
 NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
@@ -344,7 +345,7 @@ class SceneView(QtInteractor):
         self._comets: set[str] = set()
         self._comet_set = None                     # comets.CometSet (Bahnellipsen)
         self._comet_radius_km: dict[str, float] = {}
-        self.full_orbit_comets: set[str] = set()   # Rechtsklick: ganze Bahnellipse statt Bahnstück
+        self.full_orbits: set[str] = set()   # Rechtsklick: ganze Kepler-Bahnellipse (Kometen: statt Bahnstück)
         self._tail_poly = None
         self._tail_actor = None
         self.show_city_lights = True
@@ -392,6 +393,7 @@ class SceneView(QtInteractor):
         self._origin_anim: dict | None = None      # Fokuswechsel: Ursprung gleitet zum neuen Körper
         self._cam_anim: dict | None = None         # Richtung/Entfernung/Brennpunkt der Kamera
         self._want_zoom = False                    # Entfernung beim nächsten Schnappschuss an Fokus anpassen
+        self.view_radius_au: float | None = None   # Szenario (view.viewRadiusAu): Bildradius bei Fokus Sonne
         self._want_dir: np.ndarray | None = None
         self._want_up: np.ndarray | None = None
         self._screen: dict[str, tuple] = {}       # Name -> (x, y, Namensfeld oder None) in Display-Pixeln
@@ -415,6 +417,8 @@ class SceneView(QtInteractor):
         self._set_sun_extras(False)
         self._label_shift: dict[str, int] = {}
         self._names = list(names)
+        if kinds is not None:
+            self._kinds = dict(zip(self._names, kinds))
         custom_index = 0
         for name in names:
             kind = kinds[names.index(name)] if kinds is not None else ""
@@ -422,6 +426,8 @@ class SceneView(QtInteractor):
                 color = BODY_COLORS[name]
             elif kind == "comet":
                 color = COMET_COLOR
+            elif kind == "blackhole":
+                color = BLACK_HOLE_COLOR                 # Spur und Name; die Kugel selbst bleibt schwarz
             else:
                 color = CUSTOM_COLORS[custom_index % len(CUSTOM_COLORS)]
                 custom_index += 1
@@ -436,6 +442,9 @@ class SceneView(QtInteractor):
             # gleichauf; bei der großen Tiefenspanne der Szene gewann dort sonst stellenweise die
             # (zweiseitig beleuchtete) Rückseite – einzelne helle Pixel, die beim Bewegen funkeln.
             actor.GetProperty().BackfaceCullingOn()
+            if kind == "blackhole":                      # kein Licht, keine Farbe: verdeckt nur die Sterne
+                actor.GetProperty().SetAmbient(0.0)
+                actor.GetProperty().SetDiffuse(0.0)
             if name == "Sun":
                 _set_sun_shader(actor, None)
             ring_actor = None
@@ -532,7 +541,8 @@ class SceneView(QtInteractor):
             actor.GetProperty().SetColor(1.0, 1.0, 1.0)      # Textur nicht einfärben
         else:
             actor.texture = None
-            actor.GetProperty().SetColor(*pv.Color(parts["color"]).float_rgb)
+            surface = "#000000" if self._kinds.get(name) == "blackhole" else parts["color"]
+            actor.GetProperty().SetColor(*pv.Color(surface).float_rgb)
         if actor.texture is None and self._relief.get(name, {}).get("state") == "on":
             self._set_relief(name, None)                  # siehe _update_relief
             del self._relief[name]
@@ -781,6 +791,8 @@ class SceneView(QtInteractor):
         if snap.kinds[f] == "comet" and "Sun" in self._names:     # Komet: Schweif ins Bild
             helio = snap.state[f] - snap.state[self._names.index("Sun")]
             r = cometmod.focus_radius(helio, self._comet_radius_km.get(self._names[f], 2.0))
+        if r is None and self.view_radius_au:
+            r = self.view_radius_au
         if r is None:
             return SYSTEM_DISTANCE[self.distance_mode]
         extent = float(np.linalg.norm(scale_distances(np.array([r, 0.0, 0.0]), self.distance_mode)))
@@ -875,7 +887,7 @@ class SceneView(QtInteractor):
             self._right_press_pos = None
             if math.hypot(x - x0, y - y0) < 5 * self._dpr():       # kein Zoomen mit gedrückter Taste
                 name = self.pick(x, y)
-                if name and self._kinds.get(name) == "comet":
+                if name and name not in self._parents:              # Monde zeigen ihre Bahn ohnehin
                     self.toggle_full_orbit(name)
         if ev.button() == Qt.LeftButton and self._press_pos is not None:
             x, y = self._display_xy(ev)
@@ -1631,12 +1643,12 @@ class SceneView(QtInteractor):
 
     # ------------------------------------------------------------ Kometen
     def toggle_full_orbit(self, name: str) -> bool:
-        """Ganze Bahnellipse eines Kometen ein- bzw. ausschalten (Rechtsklick); gibt den neuen Zustand zurück."""
-        on = name not in self.full_orbit_comets
+        """Ganze Bahnellipse eines Körpers ein- bzw. ausschalten (Rechtsklick); gibt den neuen Zustand zurück."""
+        on = name not in self.full_orbits
         if on:
-            self.full_orbit_comets.add(name)
+            self.full_orbits.add(name)
         else:
-            self.full_orbit_comets.discard(name)
+            self.full_orbits.discard(name)
         return on
 
     def set_comet_tails(self, on: bool) -> None:
@@ -1658,7 +1670,7 @@ class SceneView(QtInteractor):
         idx = {n: i for i, n in enumerate(self._names)}
         sun = idx["Sun"]
         orbits = cs.arcs(jd) if cs is not None and self.show_trails else None
-        full = self.full_orbit_comets & set(cs.names) if cs is not None else set()
+        full = self.full_orbits & set(cs.names) if cs is not None else set()
         ellipses = cs.orbit_points(jd) if full else None
         for k, name in enumerate(cs.names if cs is not None else []):
             parts = self._actors.get(name)
@@ -1891,10 +1903,10 @@ class SceneView(QtInteractor):
                 chosen.add(name)
         self.kepler_orbits = chosen
 
-    def _draw_kepler(self, parts: dict, i: int, snap, pos: np.ndarray, ref: np.ndarray) -> None:
+    def _draw_kepler(self, parts: dict, i: int, snap, pos: np.ndarray, ref: np.ndarray, n: int = 240) -> None:
         c = self._trail_centers[i]
         rel = snap.state[i] - snap.state[c]
-        rel_pts = conic_points(rel, float(snap.gm[c] + max(snap.gm[i], 0.0)), n=240)
+        rel_pts = conic_points(rel, float(snap.gm[c] + max(snap.gm[i], 0.0)), n=n)
         if len(rel_pts) == 0:
             parts["trail_actor"].SetVisibility(False)
             return
@@ -1903,6 +1915,14 @@ class SceneView(QtInteractor):
         trail.points = pts.astype(np.float32)
         trail.lines = np.concatenate([[len(pts)], np.arange(len(pts))])
         parts["trail_actor"].SetVisibility(True)
+
+    def _draw_full_orbit(self, i: int, name: str, snap, pos: np.ndarray, ref: np.ndarray) -> bool:
+        """Ganze Bahnellipse (Rechtsklick bzw. ``view.orbits``) statt der Spur; True, wenn gezeichnet."""
+        if (name not in self.full_orbits or name in self.hidden or snap is None
+                or i >= len(getattr(self, "_trail_centers", [])) or self._trail_centers[i] < 0):
+            return False
+        self._draw_kepler(self._actors[name], i, snap, pos, ref, n=720)
+        return True
 
     def _update_trails(self, pos: np.ndarray, focus_index: int, from_index: int, s: float, t: float,
                        snap=None) -> None:
@@ -1918,10 +1938,13 @@ class SceneView(QtInteractor):
             self._trail = TrailHistory(n)
         self._trail.append(t, pos)
         k = len(self._trail)
+        ref_now = pos[from_index] * (1 - s) + pos[focus_index] * s
         if k < 2 or not self.show_trails:
-            for name, parts in self._actors.items():
-                if name not in self._parents and name not in self._comets:
-                    parts["trail_actor"].SetVisibility(False)
+            for i, name in enumerate(self._names):
+                if name in self._parents or name in self._comets:
+                    continue
+                if not self._draw_full_orbit(i, name, snap, pos, ref_now):
+                    self._actors[name]["trail_actor"].SetVisibility(False)
             return
         visible = [i for i, name in enumerate(self._names)
                    if name not in self._parents and name not in self._comets and name not in self.hidden
@@ -1935,6 +1958,8 @@ class SceneView(QtInteractor):
             if name in self._parents or name in self._comets:   # Bahnellipse bzw. -stück: _update_moon_orbits, _update_comets
                 continue
             parts = self._actors[name]
+            if self._draw_full_orbit(i, name, snap, pos, ref_now):
+                continue
             if name in self.kepler_orbits and i in starts:
                 self._draw_kepler(parts, i, snap, pos, ref[-1, 0, :])
                 continue

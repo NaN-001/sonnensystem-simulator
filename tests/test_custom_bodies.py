@@ -68,7 +68,7 @@ def test_collision_warning_and_ids():
     el = cb.orbit_summary(rel, earth.gm)
     assert cb.describe(el, earth.radius, "Erde")[1]
     assert cb.new_id(["body1", "body3"]) == "body2"
-    assert cb.can_add(4) and not cb.can_add(5)
+    assert cb.can_add(11) and not cb.can_add(12)
 
 
 def test_describe_uses_decimal_comma():

@@ -31,6 +31,7 @@ KINDS = {                         # Szenario-Typ -> Anzeigename
     "asteroid": "Asteroid / Komet",
     "planet": "Planet (hypothetisch)",
     "star": "Stern",
+    "blackhole": "Schwarzes Loch",
     "spacecraft": "Raumschiff",
 }
 

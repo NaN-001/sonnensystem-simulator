@@ -29,7 +29,7 @@ from .ephemeris import MOON_PLANET, STANDARD_BODIES
 from .physics import PHYSICS_KEYS
 
 INIT_TYPES = ("circularOrbit", "keplerElements", "stateVector")
-BODY_KINDS = ("spacecraft", "asteroid", "planet", "star")
+BODY_KINDS = ("spacecraft", "asteroid", "planet", "star", "blackhole")
 MANEUVER_FRAMES = ("prograde-radial-normal",)
 
 

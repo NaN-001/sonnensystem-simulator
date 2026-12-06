@@ -6,6 +6,10 @@
    Zündpunkt θ*) und Feinabstimmung im vollen N-Körper-Modell (Schießverfahren).
 4. Vorhersage: wird bei jeder Änderung neu gerechnet und gestrichelt in der Szene gezeigt,
    dazu die nächste Annäherung an das Ziel und die Treibstoffbilanz.
+Meilenstein 5: Porkchop-Diagramm (Lambert-Bahnen, Abflugdatum × Flugzeit) statt Lehrbuch-Hohmann –
+dann mit geneigter Parkbahn, deren Ebene die Abflugrichtung enthält; Einschwenken in eine Kreisbahn
+am Ziel als zweites Manöver (genau im Perizentrum, beim Starten berechnet); mit „Große Monde als
+eigene Körper“ auch die 13 großen Monde als Ziele.
 
 Das Startdatum ist das des ganzen Szenarios: Übernehmen startet die Simulation dort neu.
 """
@@ -15,19 +19,22 @@ import dataclasses
 import math
 
 from PySide6.QtCore import Qt, QTimer, QTimeZone, Signal
-from PySide6.QtWidgets import (QApplication, QComboBox, QDateTimeEdit, QDialog, QDialogButtonBox, QDoubleSpinBox,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                QProgressDialog, QPushButton, QSpinBox, QVBoxLayout)
 
 from nbody_core import AU_KM, CustomBody, Maneuver, Scenario, iso_to_jd, jd_to_iso
 from nbody_core.constants import AU_PER_DAY_TO_KMS
-from nbody_core.ephemeris import Ephemeris
+from nbody_core.ephemeris import MOON_PLANET, Ephemeris
+from nbody_core.lambert import capture_burn
 from nbody_core.rocket import delta_v
 from nbody_core.simulation import CollisionError, SolarSystemSimulation
-from nbody_core.transfer import aim, departure_longitude, hohmann, next_window, phase_angle
+from nbody_core.transfer import (aim, departure_geometry, departure_longitude, hohmann, lambert_plan, next_window,
+                                 phase_angle)
 
 from . import custom_bodies as cb
 from .maneuver_dialog import de, fuel_text, jd_to_qdatetime, qdatetime_to_jd
+from .porkchop_dialog import PorkchopDialog
 from .scene import display_name
 from .i18n import thousands, tr
 
@@ -66,6 +73,9 @@ class LaunchWizard(QDialog):
         self._forecast = None
         self._plan = None
         self._theta_star = None
+        self._lambert = None                       # (Ziel, Plan) aus dem Porkchop-Diagramm
+        self._capture: Maneuver | None = None
+        self._capture_estimate = None
 
         grid = QGridLayout(self)
         # ------------------------------------------------------- Raumschiff
@@ -98,6 +108,10 @@ class LaunchWizard(QDialog):
         self.alt = _spin(120, 500_000, 300, suffix=" km", step=50)
         self.inc = _spin(0, 180, 0, decimals=2, suffix=" °")
         self.inc.setToolTip(tr("Gegen die Ekliptik (nicht den Erdäquator). 0°: Bahn in der Ekliptik, rechtläufig."))
+        self.node = _spin(0, 360, 0, decimals=3, suffix=" °")
+        self.node.setWrapping(True)
+        self.node.setToolTip(tr("Länge des aufsteigenden Knotens der Parkbahn (Ekliptik). Das Porkchop-Diagramm legt\n"
+                                "Neigung und Knoten so, dass die Abflugrichtung in der Bahnebene liegt."))
         self.theta = _spin(0, 360, 0, decimals=6, suffix=" °")
         self.theta.setWrapping(True)
         self.theta.setToolTip(tr("Bahnlänge des Schiffs zum Startdatum, gezählt ab der x-Achse (Frühlingspunkt)"))
@@ -105,6 +119,7 @@ class LaunchWizard(QDialog):
         f.addRow(tr("Startdatum (TDB):"), self.date)
         f.addRow(tr("Höhe:"), self.alt)
         f.addRow(tr("Inklination:"), self.inc)
+        f.addRow(tr("Knoten Ω:"), self.node)
         f.addRow(tr("Startpunkt θ:"), self.theta)
         f.addRow(self.park)
         self.epoch_note = QLabel()
@@ -133,6 +148,9 @@ class LaunchWizard(QDialog):
         self.target.addItem(tr("– ohne Ziel –"), NONE)
         for t in TARGETS:
             self.target.addItem(display_name(t), t)
+        if scenario.uses("moons"):                     # echte Mondteilchen: auch Monde als Ziel
+            for m in ephemeris.moons:
+                self.target.addItem(tr('{0} (Mond von {1})').format(display_name(m), display_name(MOON_PLANET[m])), m)
         self.target.setCurrentIndex(self.target.findData("Mars"))
         row.addWidget(QLabel(tr("Ziel:")))
         row.addWidget(self.target, 1)
@@ -143,19 +161,26 @@ class LaunchWizard(QDialog):
         v.addWidget(self.plan)
         self.btn_window = QPushButton(tr("Startdatum ins nächste Startfenster legen"))
         self.btn_take = QPushButton(tr("Lehrbuch-Δv und Zündpunkt θ* übernehmen"))
+        self.btn_pork = QPushButton(tr("Porkchop-Diagramm …"))
+        self.btn_pork.setToolTip(tr("Lambert-Bahnen für viele Abflugdaten und Flugzeiten: gesamtes Δv (Abflug und ggf.\n"
+                                    "Einschwenken) als Farbbild – günstigste Bahn wählen und übernehmen."))
         row = QHBoxLayout()
         self.goal_alt = _spin(0, 1e7, 500, suffix=" km", step=100)
         self.goal_alt.setToolTip(tr("Gewünschte Vorbeiflughöhe über der Oberfläche des Ziels"))
+        self.capture = QCheckBox(tr("Am Ziel einschwenken (Kreisbahn in dieser Höhe)"))
+        self.capture.setToolTip(tr("Zweites Manöver im Perizentrum: Bremsen auf Kreisbahngeschwindigkeit. Wird beim\n"
+                                   "Starten genau berechnet; Porkchop und Feinabstimmung zählen es mit."))
         self.btn_aim = QPushButton(tr("Feinabstimmung …"))
         self.btn_aim.setToolTip(tr("Schießverfahren: Startdatum (± 30 Tage), Zündpunkt, Δv prograd und normal so\n"
                                 "anpassen, dass das Schiff im vollen N-Körper-Modell mit möglichst wenig Δv in der\n"
                                 "gewünschten Höhe am Ziel vorbeifliegt (wie in Notebook 03). Dauert einige Sekunden."))
-        row.addWidget(QLabel(tr("Vorbeiflug in")))
+        row.addWidget(QLabel(tr("Höhe am Ziel:")))
         row.addWidget(self.goal_alt)
         row.addWidget(self.btn_aim, 1)
-        for b in (self.btn_window, self.btn_take):
+        for b in (self.btn_window, self.btn_take, self.btn_pork):
             v.addWidget(b)
         v.addLayout(row)
+        v.addWidget(self.capture)
         v.addStretch(1)
         grid.addWidget(box, 0, 1, 2, 1)
 
@@ -191,14 +216,17 @@ class LaunchWizard(QDialog):
         self._timer.setSingleShot(True)
         self._timer.setInterval(150)
         self._timer.timeout.connect(self._recompute)
-        for w in (self.dry, self.fuel, self.isp, self.alt, self.inc, self.theta, self.delay, *self.dv):
+        for w in (self.dry, self.fuel, self.isp, self.alt, self.inc, self.node, self.theta, self.delay, *self.dv,
+                  self.goal_alt):
             w.valueChanged.connect(self._schedule)
+        self.capture.toggled.connect(self._schedule)
         self._days_manual = False
         self.days.valueChanged.connect(lambda _v: (setattr(self, "_days_manual", True), self._schedule()))
         self.date.dateTimeChanged.connect(self._epoch_changed)
-        self.target.currentIndexChanged.connect(self._schedule)
+        self.target.currentIndexChanged.connect(self._target_changed)
         self.btn_window.clicked.connect(self._go_window)
         self.btn_take.clicked.connect(self._take_hohmann)
+        self.btn_pork.clicked.connect(self._porkchop)
         self.btn_aim.clicked.connect(self._aim)
         self._epoch_changed()
         self._take_hohmann()
@@ -215,7 +243,8 @@ class LaunchWizard(QDialog):
         return CustomBody(
             id=self._id, name=self.name.text().strip() or "Raumschiff", kind="spacecraft", mass_kg=0.0, radius_km=0.0,
             init={"type": "circularOrbit", "center": "Earth", "altitudeKm": self.alt.value(),
-                  "inclinationDeg": self.inc.value(), "ascendingNodeDeg": 0.0, "longitudeDeg": self.theta.value()},
+                  "inclinationDeg": self.inc.value(), "ascendingNodeDeg": self.node.value(),
+                  "longitudeDeg": self.theta.value()},
             dry_mass_kg=self.dry.value(), fuel_kg=self.fuel.value(), isp_s=self.isp.value())
 
     def maneuver(self) -> Maneuver:
@@ -230,15 +259,30 @@ class LaunchWizard(QDialog):
         jd = iso_to_jd(self.epoch())
         return [m for m in self.scenario.maneuvers if iso_to_jd(m.time) >= jd]
 
-    def new_scenario(self) -> Scenario:
+    def new_scenario(self, with_capture: bool = True) -> Scenario:
+        extra = [self._capture] if with_capture and self._capture is not None else []
         return dataclasses.replace(self.scenario, epoch=self.epoch(),
                                    custom_bodies=self.scenario.custom_bodies + [self.body()],
-                                   maneuvers=self.kept_maneuvers() + [self.maneuver()])
+                                   maneuvers=self.kept_maneuvers() + [self.maneuver()] + extra)
 
     def _base(self) -> SolarSystemSimulation:
         """Simulation zum Startdatum mit dem Schiff in der Parkbahn, ohne Manöver."""
-        sc = dataclasses.replace(self.new_scenario(), maneuvers=[], integrator={"type": "IAS15"})
+        sc = dataclasses.replace(self.new_scenario(False), maneuvers=[], integrator={"type": "IAS15"})
         return SolarSystemSimulation(sc, self.eph)
+
+    def _planet(self, tgt: str) -> str:
+        """Heliozentrisches Ziel: bei einem Mond sein Planet."""
+        return MOON_PLANET.get(tgt, tgt)
+
+    def _radius(self, tgt: str) -> float:
+        return self.eph.moons[tgt].radius if tgt in self.eph.moons else self.eph.bodies[tgt].radius
+
+    def _r_park(self) -> float:
+        return (self.eph.bodies["Earth"].radius * AU_KM + self.alt.value()) / AU_KM
+
+    def _target_changed(self, *_args) -> None:
+        self._lambert = None
+        self._schedule()
 
     # ------------------------------------------------------------ Anzeige
     def _schedule(self, *_args) -> None:
@@ -274,11 +318,13 @@ class LaunchWizard(QDialog):
             self._plan = None
             self.plan.setText(tr("Ohne Ziel: Δv frei wählen und die Vorhersage beobachten."))
             return
-        earth, target = self._helio(sim, "Earth"), self._helio(sim, tgt)
+        planet = self._planet(tgt)
+        earth, target = self._helio(sim, "Earth"), self._helio(sim, planet)
         mu_s = self.eph.bodies["Sun"].gm
-        plan = hohmann(tgt, earth, target, mu_s, mu_e, r_park)
+        plan = hohmann(planet, earth, target, mu_s, mu_e, r_park)
         self._plan = plan
-        self._theta_star = departure_longitude(earth[3:], plan, mu_e, r_park)
+        self._theta_star = th_hoh = departure_longitude(earth[3:], plan, mu_e, r_park)
+        lam = self._lambert[1] if self._lambert is not None and self._lambert[0] == tgt else None
         phi = phase_angle(earth, target)
         win = next_window(earth, target, mu_s, plan.phase, horizon_days=3 * 365 + 2 * 800)
         self._window = win
@@ -291,8 +337,17 @@ class LaunchWizard(QDialog):
             wtext = tr('{0} (in {1} Tagen)').format(jd_to_iso(epoch_jd + win)[:10], de(win, '.0f'))
         tof = plan.tof
         tof_text = tr('{0} Tage').format(de(tof, '.0f')) if tof < 1000 else tr('{0} Jahre').format(de(tof / 365.25, '.1f'))
-        self.plan.setText(
-            tr('<b>Lehrbuch-Hohmann</b> (Kreisbahnen in der Ekliptik)<br>Δv aus der Parkbahn <b>{0} km/s</b> · v∞ = {1} km/s<br>Flugzeit {2} · Ankunft mit {3} km/s relativ zum Ziel<br>Phasenwinkel nötig {4}°, jetzt {5}°<br>Nächstes Startfenster: {6}<br>Zündpunkt θ* = {7}° ({8})').format(de(plan.delta_v, '.3f'), de(plan.v_inf, '.2f'), tof_text, de(plan.v_arrival, '.2f'), de(plan.phase, '.1f'), de(phi, '.1f'), wtext, de(self._theta_star, '.1f'), tr('Abflug entgegen der Erdbewegung') if plan.inner else tr('Abflug in Richtung der Erdbewegung')))
+        lam_text = ""
+        if lam is not None:
+            self._plan = lam
+            self._theta_star, inc, node = departure_geometry(lam, mu_e, r_park)
+            lam_text = tr('<b>Porkchop-Bahn</b> (Lambert): Flugzeit {0} Tage · Δv aus der Parkbahn <b>{1} km/s</b> · '
+                          'Ankunft mit v∞ = {2} km/s<br>Parkbahn: Neigung {3}°, Knoten {4}°, Zündpunkt θ* = {5}°<br><br>').format(
+                de(lam.tof, '.0f'), de(lam.delta_v, '.3f'), de(lam.v_arrival, '.2f'), de(inc, '.1f'), de(node, '.1f'),
+                de(self._theta_star, '.1f'))
+            tof = lam.tof
+        self.plan.setText(lam_text +
+            tr('<b>Lehrbuch-Hohmann</b> (Kreisbahnen in der Ekliptik)<br>Δv aus der Parkbahn <b>{0} km/s</b> · v∞ = {1} km/s<br>Flugzeit {2} · Ankunft mit {3} km/s relativ zum Ziel<br>Phasenwinkel nötig {4}°, jetzt {5}°<br>Nächstes Startfenster: {6}<br>Zündpunkt θ* = {7}° ({8})').format(de(plan.delta_v, '.3f'), de(plan.v_inf, '.2f'), tof_text, de(plan.v_arrival, '.2f'), de(plan.phase, '.1f'), de(phi, '.1f'), wtext, de(th_hoh, '.1f'), tr('Abflug entgegen der Erdbewegung') if plan.inner else tr('Abflug in Richtung der Erdbewegung')))
         if not self._days_manual:                        # Dauer folgt der Flugzeit, bis man sie selbst setzt
             self.days.blockSignals(True)
             self.days.setValue(int(min(20 * 365, max(60, 1.3 * tof))))
@@ -301,8 +356,9 @@ class LaunchWizard(QDialog):
     def _recompute(self) -> None:
         dv = delta_v(self.dry.value(), self.fuel.value(), self.isp.value())
         self.dv_max.setText(tr('{0} km/s (Raketengleichung)').format(de(dv, '.3f')))
+        self._capture = None                               # Entwurf geändert: Einschwenken neu berechnen
         try:
-            sim = SolarSystemSimulation(self.new_scenario(), self.eph)
+            sim = SolarSystemSimulation(self.new_scenario(False), self.eph)
         except (ValueError, CollisionError) as e:
             self.result_label.setText(str(e))
             self.forecastChanged.emit(None)
@@ -332,13 +388,26 @@ class LaunchWizard(QDialog):
                 dist = (tr('{0} km ({1} km über der Oberfläche)').format(thousands(d_km), thousands((a.distance - r) * AU_KM))
                         if a.distance < 0.01 else de(a.distance, '.3f') + " " + tr("AE"))
                 lines.append(tr('Nächste Annäherung an {0}: <b>{1}</b> am {2} (nach {3} Tagen), {4} km/s').format(display_name(tgt), dist, jd_to_iso(sim.epoch_jd + a.t)[:10], de(a.t, '.0f'), de(a.speed * AU_PER_DAY_TO_KMS, '.2f')))
+        self._capture_estimate = None
+        if tgt != NONE and self.capture.isChecked():
+            a = fc.approaches.get(tgt)
+            if a is not None and a.distance > 0 and fc.end_reason != "Kollision":
+                mu = sim.sim.particles[tgt].m
+                est = (a.speed - math.sqrt(mu / a.distance)) * AU_PER_DAY_TO_KMS
+                self._capture_estimate = (a.t, est)
+                lines.append(tr('Einschwenken in die Kreisbahn: ≈ <b>{0} km/s</b> (genau beim Starten berechnet)').format(de(est, '.2f')))
+            else:
+                lines.append(tr("Einschwenken: erst möglich, wenn die Vorhersage am Ziel vorbeiführt."))
         moon = fc.approaches.get("Moon")
         if moon is not None and moon.distance < 0.0003:
             lines.append(tr('Nahe am Mond vorbei: {0} km').format(thousands(moon.distance * AU_KM)))
         self.result_label.setText("<br>".join(lines) or "–")
         total = math.sqrt(sum(w.value() ** 2 for w in self.dv))
-        text, ok = fuel_text(self.body(), total)
-        self.fuel_label.setText(tr('Abflug {0} km/s · ').format(de(total, '.3f')) + text)
+        cap = self._capture_estimate[1] if self._capture_estimate else 0.0
+        text, ok = fuel_text(self.body(), total + max(cap, 0.0))
+        head = (tr('Abflug {0} + Einschwenken {1} km/s · ').format(de(total, '.3f'), de(cap, '.3f')) if cap
+                else tr('Abflug {0} km/s · ').format(de(total, '.3f')))
+        self.fuel_label.setText(head + text)
         self.fuel_label.setStyleSheet("" if ok else "color: #eb6263;")
 
     # ------------------------------------------------------------ Knöpfe
@@ -346,15 +415,23 @@ class LaunchWizard(QDialog):
         win = getattr(self, "_window", None)
         if win is None:
             return
+        self._lambert = None
         jd = qdatetime_to_jd(self.date.dateTime()) + win
         self.date.setDateTime(jd_to_qdatetime(round(jd * 1440) / 1440))
         self._recompute()
         self._take_hohmann()
 
     def _take_hohmann(self) -> None:
+        if self._lambert is not None:                  # zurück zur Lehrbuchrechnung: Parkbahn in der Ekliptik
+            self._lambert = None
+            self._plan = None
+            for w in (self.inc, self.node):
+                w.blockSignals(True)
+                w.setValue(0.0)
+                w.blockSignals(False)
         if self._plan is None or self._theta_star is None:
             try:
-                self._update_plan(SolarSystemSimulation(self.new_scenario(), self.eph))
+                self._update_plan(SolarSystemSimulation(self.new_scenario(False), self.eph))
             except (ValueError, CollisionError):
                 return
             if self._plan is None:
@@ -372,14 +449,15 @@ class LaunchWizard(QDialog):
         if tgt == NONE or self._plan is None:
             return
         epoch_jd = qdatetime_to_jd(self.date.dateTime())
-        draft = dataclasses.replace(self.new_scenario(), maneuvers=[], integrator={"type": "IAS15"})
+        draft = dataclasses.replace(self.new_scenario(False), maneuvers=[], integrator={"type": "IAS15"})
 
         def make_sim(dt: float) -> SolarSystemSimulation:
             return SolarSystemSimulation(dataclasses.replace(draft, epoch=jd_to_iso(epoch_jd + dt)), self.eph)
 
-        r_park = (self.eph.bodies["Earth"].radius * AU_KM + self.alt.value()) / AU_KM
-        radius = self.eph.bodies[tgt].radius
+        r_park = self._r_park()
+        radius = self._radius(tgt)
         goal = radius + self.goal_alt.value() / AU_KM
+        lambert = self._lambert is not None
         # äußere Planeten: wirklicher Abstand ≠ Lehrbuch-Kreisbahn, Ankunft oft deutlich nach t_H,
         # und die Bahn reagiert empfindlicher – längeres Fenster, mehr Versuche
         far = self._plan.tof > 500
@@ -398,7 +476,8 @@ class LaunchWizard(QDialog):
             QApplication.processEvents()
             return not prog.wasCanceled()
 
-        res = aim(make_sim, self._id, tgt, self._plan, r_park, goal, days, max_evaluations=evals, progress=progress)
+        res = aim(make_sim, self._id, tgt, self._plan, r_park, goal, days, max_evaluations=evals, progress=progress,
+                  date_span=6.0 if lambert else 30.0, capture=self.capture.isChecked())
         prog.close()
         widgets = (self.date, self.delay, self.theta, *self.dv)
         for w in widgets:
@@ -422,6 +501,80 @@ class LaunchWizard(QDialog):
                 self, tr("Feinabstimmung"),
                 tr("Die gewünschte Höhe wurde nicht erreicht. Liegt das Startdatum nahe am Startfenster? "
                 "Sonst „Startdatum ins nächste Startfenster legen“ und erneut versuchen."))
+
+    def _porkchop(self) -> None:
+        tgt = self.target.currentData()
+        if tgt == NONE:
+            return
+        planet = self._planet(tgt)
+        moon = tgt if tgt != planet else None
+        mu_s = self.eph.bodies["Sun"].gm
+        r_park = self._r_park()
+        r_cap = self._radius(tgt) + self.goal_alt.value() / AU_KM if self.capture.isChecked() else None
+        try:
+            sim = SolarSystemSimulation(self.new_scenario(False), self.eph)
+        except (ValueError, CollisionError):
+            return
+        earth, target = self._helio(sim, "Earth"), self._helio(sim, planet)
+        plan = hohmann(planet, earth, target, mu_s, self.eph.bodies["Earth"].gm, r_park)
+        t_e = 2 * math.pi * math.sqrt(plan.r1 ** 3 / mu_s)
+        t_p = 2 * math.pi * math.sqrt(plan.r2 ** 3 / mu_s)
+        synodic = 1.0 / abs(1.0 / t_e - 1.0 / t_p)
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            dlg = PorkchopDialog(self, self.eph, planet, moon, qdatetime_to_jd(self.date.dateTime()), plan.tof, synodic,
+                                 r_park, r_cap)
+        finally:
+            QApplication.restoreOverrideCursor()
+        if dlg.exec() != QDialog.Accepted or dlg.choice is None or dlg.result is None:
+            return
+        i, j = dlg.choice
+        pc = dlg.result
+        lam = lambert_plan(planet, pc, i, j, self.eph, r_park)
+        theta, inc, node = departure_geometry(lam, self.eph.bodies["Earth"].gm, r_park)
+        self._lambert = (tgt, lam)
+        widgets = (self.date, self.delay, self.inc, self.node, self.theta, *self.dv)
+        for w in widgets:
+            w.blockSignals(True)
+        self.date.setDateTime(jd_to_qdatetime(round(float(pc.dep_jd[j]) * 1440) / 1440))
+        self.delay.setValue(0.0)
+        self.inc.setValue(inc)
+        self.node.setValue(node)
+        self.theta.setValue(theta)
+        self.dv[0].setValue(round(lam.delta_v, 4))
+        self.dv[1].setValue(0.0)
+        self.dv[2].setValue(0.0)
+        if not self._days_manual or self.days.value() < 1.15 * lam.tof:
+            self.days.blockSignals(True)
+            self.days.setValue(int(min(20 * 365, max(60, 1.3 * lam.tof))))
+            self.days.blockSignals(False)
+        for w in widgets:
+            w.blockSignals(False)
+        self._epoch_changed()
+        self._recompute()
+
+    def accept(self) -> None:
+        """Starten: mit Einschwenken erst das genaue Manöver im Perizentrum berechnen."""
+        self._capture = None
+        tgt = self.target.currentData()
+        if tgt != NONE and self.capture.isChecked():
+            est = self._capture_estimate
+            cap = None
+            if est is not None:
+                QApplication.setOverrideCursor(Qt.WaitCursor)
+                try:
+                    sim = SolarSystemSimulation(self.new_scenario(False), self.eph)
+                    cap = capture_burn(sim, self._id, tgt, est[0])
+                finally:
+                    QApplication.restoreOverrideCursor()
+            if cap is None:
+                QMessageBox.warning(self, tr("Einschwenken"), tr(
+                    "Das Einschwenken lässt sich nicht berechnen: Die Vorhersage führt nicht am Ziel vorbei. "
+                    "Feinabstimmung verwenden oder das Häkchen „Am Ziel einschwenken“ entfernen."))
+                return
+            jd = iso_to_jd(self.epoch()) + cap.t
+            self._capture = Maneuver(body=self._id, time=jd_to_iso(jd), delta_v_kms=(-cap.delta_v, 0.0, 0.0), center=tgt)
+        super().accept()
 
 
 __all__ = ["LaunchWizard", "TARGETS"]

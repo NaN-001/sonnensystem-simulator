@@ -34,10 +34,10 @@ def test_roundtrip(tmp_path):
     assert json.loads(p.read_text(encoding="utf-8"))["customBodies"][0]["massKg"] == 1e20
 
 
-def test_at_most_five_custom_bodies():
-    Scenario.from_dict({"epoch": "2030-01-01", "customBodies": [body(i) for i in range(5)]})
-    with pytest.raises(ScenarioError, match="Höchstens 5"):
-        Scenario.from_dict({"epoch": "2030-01-01", "customBodies": [body(i) for i in range(6)]})
+def test_at_most_twelve_custom_bodies():
+    Scenario.from_dict({"epoch": "2030-01-01", "customBodies": [body(i) for i in range(12)]})
+    with pytest.raises(ScenarioError, match="Höchstens 12"):
+        Scenario.from_dict({"epoch": "2030-01-01", "customBodies": [body(i) for i in range(13)]})
 
 
 @pytest.mark.parametrize("bad, msg", [
