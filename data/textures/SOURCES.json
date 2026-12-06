@@ -165,44 +165,48 @@
     ]
   },
   "moons/io.jpg": {
-    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
-    "license": "gemeinfrei (NASA)",
-    "info": "https://github.com/nasa/NASA-3D-Resources",
-    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Io%20%28A%29/Jupiter%20-%20Io%20%28A%29.jpg",
+    "credit": "NASA/JPL, USGS Astrogeology – Io Galileo SSI/Voyager Global Color Merge Mosaic",
+    "license": "gemeinfrei (NASA/USGS)",
+    "info": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km",
+    "download": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif",
     "size": [
-      1440,
-      720
-    ]
+      2048,
+      1024
+    ],
+    "note": "Farben an die normale Karte angeglichen (NASA 3D Resources); verkleinert"
   },
   "moons/europa.jpg": {
-    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
-    "license": "gemeinfrei (NASA)",
-    "info": "https://github.com/nasa/NASA-3D-Resources",
-    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Europa/Jupiter%20-%20Europa.jpg",
+    "credit": "NASA/JPL, USGS Astrogeology – Europa Voyager/Galileo SSI Global Mosaic",
+    "license": "gemeinfrei (NASA/USGS)",
+    "info": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+    "download": "https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
     "size": [
-      1440,
-      720
-    ]
+      2048,
+      1024
+    ],
+    "note": "Graustufenkarte, Farbe aus der normalen Karte (NASA 3D Resources); verkleinert"
   },
   "moons/ganymede.jpg": {
-    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
-    "license": "gemeinfrei (NASA)",
-    "info": "https://github.com/nasa/NASA-3D-Resources",
-    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Ganymede/Jupiter%20-%20Ganymede.jpg",
+    "credit": "NASA/JPL, USGS Astrogeology – Ganymede Voyager/Galileo SSI Color Global Mosaic",
+    "license": "gemeinfrei (NASA/USGS)",
+    "info": "https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_color_global_mosaic_1_4km",
+    "download": "https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif",
     "size": [
-      1440,
-      720
-    ]
+      2048,
+      1024
+    ],
+    "note": "Farben an die normale Karte angeglichen (NASA 3D Resources); verkleinert"
   },
   "moons/callisto.jpg": {
-    "credit": "NASA 3D Resources – Kartengrundlage Voyager, Galileo (NASA/JPL, USGS)",
-    "license": "gemeinfrei (NASA)",
-    "info": "https://github.com/nasa/NASA-3D-Resources",
-    "download": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Jupiter%20-%20Callisto/Jupiter%20-%20Callisto.jpg",
+    "credit": "NASA/JPL, USGS Astrogeology – Callisto Voyager/Galileo SSI Global Mosaic",
+    "license": "gemeinfrei (NASA/USGS)",
+    "info": "https://astrogeology.usgs.gov/search/map/callisto_voyager_galileossi_global_mosaic_1km",
+    "download": "https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
     "size": [
-      1440,
-      720
-    ]
+      2048,
+      1024
+    ],
+    "note": "Graustufenkarte, Farbe aus der normalen Karte (NASA 3D Resources); verkleinert"
   },
   "moons/mimas.jpg": {
     "credit": "NASA 3D Resources – Kartengrundlage Voyager, Cassini (NASA/JPL, USGS)",

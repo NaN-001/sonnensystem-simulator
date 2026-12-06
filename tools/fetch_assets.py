@@ -113,6 +113,10 @@ HD_SURVEY_ROLL = {"europa.jpg": 180, "ganymede.jpg": 180, "callisto.jpg": 180, "
 HD_SURVEY_UNCHECKED = {"titan.jpg"}
 # Titan: Oberfläche im nahen Infrarot; im sichtbaren Licht dämpft der Dunst die Kontraste
 HD_SURVEY_CONTRAST = {"titan.jpg": 0.5}
+# Normale Karten (im App-Paket), verkleinert aus der HD-Aufbereitung: ersetzen die NASA-3D-Karten der
+# Jupitermonde (helle Füllflächen, Kallisto ohne Süden). Farbbezug bleibt die NASA-3D-Karte (_reference).
+SURVEY_NORMAL = {"io.jpg": "Io", "europa.jpg": "Europa", "ganymede.jpg": "Ganymede", "callisto.jpg": "Callisto"}
+SURVEY_NORMAL_WIDTH = 2048
 HD_SURVEY_NOTE = {"color": "Farben an die normale Karte angeglichen",
                   "gray": "Graustufenkarte, Farbe aus der normalen Karte"}
 ASSET_CACHE = Path.home() / ".cache" / "sonnensystem-assets"
@@ -310,6 +314,45 @@ def _check_orientation(name: str, gray: np.ndarray, ref_gray: np.ndarray) -> Non
         raise RuntimeError(f"hd/{name}: Lage passt nicht zur normalen Karte ({text}) – Abbruch")
 
 
+def fill_nodata(a: np.ndarray, nodata: np.ndarray) -> np.ndarray:
+    """Lücken eines Mosaiks weich aus der Umgebung füllen (Pull-Push über eine Bildpyramide, in Länge
+    periodisch). Besser als die normale Karte, deren Füllflächen (Kallisto: weiß) sonst sichtbar würden."""
+    from PIL import Image
+
+    chans = a[..., None] if a.ndim == 2 else a
+    w = (~nodata).astype(np.float32)
+    levels = [(chans * w[..., None], w)]
+    while min(levels[-1][1].shape) > 4:                 # Pull: gewichtet verkleinern
+        c, ww = levels[-1]
+        h2, w2 = c.shape[0] // 2, c.shape[1] // 2
+        c = c[: 2 * h2, : 2 * w2].reshape(h2, 2, w2, 2, -1).sum(axis=(1, 3))
+        ww = ww[: 2 * h2, : 2 * w2].reshape(h2, 2, w2, 2).sum(axis=(1, 3))
+        levels.append((c, ww))
+    c, ww = levels[-1]
+    est = c / np.maximum(ww, 1e-6)[..., None]
+    est[ww <= 0] = (c.sum(axis=(0, 1)) / max(ww.sum(), 1e-6))
+    for c, ww in reversed(levels[:-1]):                 # Push: gröbere Schätzung einsetzen, wo Daten fehlen
+        up = np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(est[..., k], dtype=np.float32), "F")
+                                  .resize((c.shape[1], c.shape[0]), Image.BILINEAR)) for k in range(c.shape[-1])], -1)
+        own = c / np.maximum(ww, 1e-6)[..., None]
+        t = np.clip(ww, 0, 1)[..., None]
+        est = own * t + up * (1 - t)
+    out = np.where(nodata[..., None], est, chans)
+    return out[..., 0] if a.ndim == 2 else out
+
+
+def _reference(ref_name: str):
+    """Farb- und Lagebezug: die normale Karte – bei den Jupitermonden die ursprüngliche NASA-3D-Karte (die
+    normale Karte wird dort selbst aus der HD-Aufbereitung verkleinert, SURVEY_NORMAL)."""
+    from PIL import Image
+
+    moon = next((n for f, n in SURVEY_NORMAL.items() if ref_name == f"moons/{f}"), None)
+    if moon is None:
+        return Image.open(TEX / ref_name).convert("RGB")
+    folder = MOON_TEXTURES[moon][0]
+    return Image.open(_cached(NASA3D + urllib.parse.quote(f"{folder}/{folder}.jpg"))).convert("RGB")
+
+
 def _luma(rgb: np.ndarray) -> np.ndarray:
     return rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
 
@@ -333,7 +376,11 @@ def fetch_hd_survey(names: list[str] | None = None) -> None:
         a = np.roll(np.asarray(im, dtype=np.float32), HD_SURVEY_ROLL.get(name, 0) * w // 360, axis=1)
         nodata = ~np.isfinite(a) | (a <= 0) if a.ndim == 2 else (~np.isfinite(a) | (a <= 0)).all(axis=-1)
         a = np.nan_to_num(a)
-        ref_im = Image.open(TEX / ref_name).convert("RGB")
+        if nodata.any():                             # Saum großer Lücken: beim Verkleinern mit den Nullwerten
+            from scipy.ndimage import binary_dilation, binary_opening   # verschmiert (Schatten nicht)
+            big = binary_opening(nodata, iterations=4)
+            nodata |= binary_dilation(big, iterations=max(3, w // 1024))
+        ref_im = _reference(ref_name)
         ref = np.asarray(ref_im, dtype=np.float32)
         gray = a if a.ndim == 2 else _luma(a)
         if name not in HD_SURVEY_UNCHECKED:
@@ -361,7 +408,8 @@ def fetch_hd_survey(names: list[str] | None = None) -> None:
             ch, ch_ref = (out - y)[ok], (ref_up - y_ref)[ok]
             k = min(1.0, float(np.sqrt(ch_ref.var(axis=0).sum() / (ch.var(axis=0).sum() + 1e-6))))
             out = y + ch_ref.mean(axis=0) + (out - y - ch.mean(axis=0)) * k
-        out[nodata] = ref_up[nodata]                 # Lücken der Mosaike: normale Karte
+        if nodata.any():                             # Lücken der Mosaike: aus der Umgebung
+            out = fill_nodata(out, nodata)
         img = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
         target = HD_DIR / name
         img.save(target, quality=90)
@@ -369,6 +417,15 @@ def fetch_hd_survey(names: list[str] | None = None) -> None:
                      "info": info, "download": url, "size": list(img.size), "note": HD_SURVEY_NOTE[kind]}
         print(f"  {img.size[0]}×{img.size[1]}, {target.stat().st_size / 1e6:.1f} MB, Lücken {nodata.mean():.1%}")
         _write_sources(src, HD_DIR)
+        if name in SURVEY_NORMAL:                    # normale Karte im App-Paket
+            small = img.resize((SURVEY_NORMAL_WIDTH, SURVEY_NORMAL_WIDTH // 2), Image.LANCZOS)
+            key = f"moons/{name}"
+            small.save(TEX / key, quality=90)
+            main = _sources()
+            main[key] = {**src[name], "size": list(small.size),
+                         "note": HD_SURVEY_NOTE[kind] + " (NASA 3D Resources); verkleinert"}
+            _write_sources(main)
+            print(f"  {key}: {small.size[0]}×{small.size[1]}")
 
 
 def _read_lola(data: bytes) -> np.ndarray:
@@ -494,6 +551,8 @@ def fetch_moon_textures() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     src = _sources()
     for name, (folder, basis) in MOON_TEXTURES.items():
+        if f"{name.lower()}.jpg" in SURVEY_NORMAL:      # Jupitermonde: aus USGS-Mosaiken (fetch_hd_survey)
+            continue
         url = NASA3D + urllib.parse.quote(f"{folder}/{folder}.jpg")
         print(f"moons/{name.lower()}.jpg ← {folder}")
         im = Image.open(io.BytesIO(_get(url))).convert("RGB")

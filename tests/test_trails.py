@@ -122,3 +122,18 @@ def test_trail_starts_after_the_last_coarse_gap():
         fake._trail.append(t, circle(t, 88.0))
     k = len(fake._trail)
     assert fake._trail.t[fake._after_last_gap(1, 0, k)] == 50.0
+
+
+def test_spin_freezes_at_high_speed_and_resumes_when_paused():
+    """Ab 1 Tag/s steht die Eigendrehung still (Stroboskop), angehalten gilt wieder das aktuelle Datum."""
+    from types import SimpleNamespace
+
+    from sonnensystem_app.scene import SPIN_FREEZE_RATE, SceneView
+
+    fake = SimpleNamespace(_spin_jd=None)
+    spin = lambda jd, running, rate: SceneView._spin_date(fake, jd, running, rate)   # noqa: E731
+    assert spin(100.0, True, 0.25) == 100.0                 # 6 h/s: dreht mit
+    assert spin(101.0, True, SPIN_FREEZE_RATE) == 101.0 and spin(108.0, True, 7.0) == 101.0   # steht
+    assert spin(95.0, True, -7.0) == 101.0                  # rückwärts ebenso
+    assert spin(95.0, False, 7.0) == 95.0                   # Pause: wahre Drehung
+    assert spin(96.0, True, 7.0) == 96.0 and spin(120.0, True, 7.0) == 96.0

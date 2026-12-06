@@ -189,3 +189,15 @@ def test_galaxy_photos_are_placed_by_their_reference_points():
         fa.galaxy_fit(mirrored)
     a33, _ = fa.galaxy_fit(fa.GALAXIES["galaxy_m33"]["points"])
     assert 3600.0 / abs(a33) == pytest.approx(68.01 * 60 / 1526, rel=0.06)   # ESO: etwa 68′ auf 1526 px
+
+
+def test_mosaic_gaps_are_filled_from_their_surroundings():
+    """Lücken (Nullwerte) eines Mosaiks: weich aus der Umgebung gefüllt, Daten bleiben unverändert."""
+    fa = _fetch_assets()
+    x = np.linspace(0, 1, 256)[None, :] * np.ones((128, 1))
+    img = np.stack([100 + 50 * x, 80 + 0 * x, 60 + 20 * x], axis=-1).astype(np.float32)
+    gap = np.zeros((128, 256), bool)
+    gap[100:, 40:120] = True                          # Lücke am „Südpol“
+    filled = fa.fill_nodata(np.where(gap[..., None], 0.0, img), gap)
+    assert np.array_equal(filled[~gap], img[~gap])
+    assert np.abs(filled[gap] - img[gap]).max() < 12  # glatter Verlauf, kein Schwarz, kein Weiß

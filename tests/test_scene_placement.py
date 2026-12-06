@@ -27,3 +27,14 @@ def test_center_stays_at_position_while_rotating(jd):
     north = _world(actor, (0, 0, 1)) - pos                                  # Nordpol des Körpers
     assert np.allclose(north, scale * rot[:, 2], atol=1e-12)
     assert np.linalg.norm(_world(actor, (1, 0, 0)) - pos) == pytest.approx(scale)
+
+
+def test_labels_hide_behind_and_avoid_nearer_spheres():
+    """Namen verdeckter Körper erscheinen nicht über der Kugel davor (z. B. Kallisto hinter Europa)."""
+    from sonnensystem_app.scene import _box_hits_disc, _ray_hits_sphere
+
+    eye = np.zeros(3)
+    assert _ray_hits_sphere(eye, np.array([10.0, 0, 0]), np.array([5.0, 0.5, 0]), 1.0)    # dahinter
+    assert not _ray_hits_sphere(eye, np.array([4.0, 0, 0]), np.array([5.0, 0.5, 0]), 1.0)  # davor
+    assert not _ray_hits_sphere(eye, np.array([10.0, 3, 0]), np.array([5.0, 0, 0]), 1.0)   # daneben
+    assert _box_hits_disc((0, 0, 10, 4), (12, 2, 3)) and not _box_hits_disc((0, 0, 10, 4), (16, 2, 3))

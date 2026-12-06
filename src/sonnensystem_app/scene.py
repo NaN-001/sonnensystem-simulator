@@ -105,6 +105,7 @@ NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen die
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
 SATURN_RADIUS_KM = 60_268.0
 KEPLER_ON, KEPLER_OFF = 32, 48   # Spurpunkte je Umlauf: darunter Bahnellipse statt Spur, darüber wieder Spur
+SPIN_FREEZE_RATE = 1.0         # Tage/s: ab diesem Zeitraffer steht die Eigendrehung still (sonst Stroboskop)
 NEAR_MIN_RATIO = 1e-8          # vordere/hintere Schnittebene höchstens so weit gespreizt (scene._near_to_surface)
 
 
@@ -195,6 +196,28 @@ def _make_texture(image) -> pv.Texture:
     return tex
 
 
+def _box_hits_disc(box: tuple[float, float, float, float], disc: tuple[float, float, float]) -> bool:
+    """Überdeckt das Rechteck (x0, y0, x1, y1) die Kreisscheibe (x, y, r)?"""
+    x, y, r = disc
+    nx, ny = min(max(x, box[0]), box[2]), min(max(y, box[1]), box[3])
+    return (x - nx) ** 2 + (y - ny) ** 2 < r * r
+
+
+def _ray_hits_sphere(eye: np.ndarray, target: np.ndarray, center: np.ndarray, radius: float) -> bool:
+    """Trifft der Sehstrahl vom Auge zum Punkt ``target`` die Kugel, bevor er ``target`` erreicht?"""
+    v = target - eye
+    length = float(np.linalg.norm(v))
+    if length == 0.0:
+        return False
+    w = center - eye
+    tc = float(w @ v) / length
+    perp2 = float(w @ w) - tc * tc
+    if perp2 >= radius * radius:
+        return False
+    t_hit = tc - math.sqrt(radius * radius - perp2)
+    return 0.0 < t_hit < length
+
+
 def _place(actor, pos, scale: float, rot: np.ndarray | None) -> None:
     """Körper platzieren: x_welt = pos + scale · rot · x_körper.
 
@@ -270,6 +293,7 @@ class SceneView(QtInteractor):
         self._hd: dict[str, dict] = {}
         self._hd_pool = None
         self._relief: dict[str, dict] = {}           # Reliefkarten, Zustände wie bei _hd
+        self._spin_jd: float | None = None           # Datum, bei dem die Eigendrehung angehalten wurde
         self.sky_brightness = 0.6
         # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
         self._small: dict[str, dict] = {}
@@ -365,7 +389,7 @@ class SceneView(QtInteractor):
         self._sun_light.positional = True
         self._sun_light.cone_angle = 180
         self.add_light(self._sun_light)
-        self.add_light(pv.Light(light_type="headlight", intensity=0.15))
+        self.add_light(pv.Light(light_type="headlight", intensity=0.11))
 
     def _make_night_actor(self):
         """Stadtlichter (Black Marble) als selbstleuchtende Schale über der Erde.
@@ -678,6 +702,29 @@ class SceneView(QtInteractor):
         extent = float(np.linalg.norm(scale_distances(np.array([r, 0.0, 0.0]), self.distance_mode)))
         return extent / (FILL * math.tan(math.radians(self.camera.view_angle) / 2.0))
 
+    def _side_fit_distance(self, snap, f: int, d: np.ndarray, up: np.ndarray) -> float:
+        """Kameraabstand, bei dem in der Seitenansicht alle Planeten und Zwergplaneten im Bild liegen (die
+        Neigungen bis Pluto sind ihr Zweck); linear nur die, die auch die Draufsicht zeigt (sonst wären die
+        inneren winzig). Körper auf der Kameraseite der Bahn rücken nah heran und wandern perspektivisch
+        weit nach außen bzw. (geneigte Bahnen) nach oben und unten – darum die Rechnung je Körper."""
+        w, h = self.renderer.GetSize()
+        tan_v = FILL * math.tan(math.radians(self.camera.view_angle) / 2.0)
+        tan_h = tan_v * (w / h if h else 1.0)
+        reach = SYSTEM_DISTANCE[self.distance_mode] * math.tan(math.radians(self.camera.view_angle) / 2.0) \
+            * (w / h if h else 1.0)                      # halbe Bildbreite der Draufsicht (Weltmaß)
+        right = np.cross(up, d)
+        rel = snap.state[:, :3] - snap.state[f, :3]
+        need = 0.0
+        for j, name in enumerate(self._names):
+            if j == f or name in self.hidden or snap.kinds[j] not in ("planet", "dwarf"):
+                continue
+            p = scale_distances(rel[j:j + 1], self.distance_mode)[0]
+            if self.distance_mode == "linear" and float(np.hypot(p[0], p[1])) > reach:   # Draufsicht: außerhalb
+                continue
+            depth = float(p @ d)                         # Richtung Kamera positiv
+            need = max(need, depth + abs(float(p @ right)) / tan_h, depth + abs(float(p @ up)) / tan_v)
+        return need
+
     def _camera_state(self):
         cam = self.camera
         fp = np.array(cam.focal_point, dtype=float)
@@ -689,6 +736,8 @@ class SceneView(QtInteractor):
         d1 = self._want_dir if self._want_dir is not None else d0
         up1 = self._want_up if self._want_up is not None else up0
         dist1 = self._focus_distance(snap, f)
+        if abs(_unit(d1)[2]) < 0.5 and snap.kinds[f] == "star":   # Seitenansicht des ganzen Systems
+            dist1 = max(dist1, self._side_fit_distance(snap, f, _unit(d1), _unit(up1)))
         self._want_zoom, self._want_dir, self._want_up = False, None, None
         self._cam_anim = {"t0": time.perf_counter() - (TRANSITION_S if instant else 0.0),
                           "fp0": fp, "d0": d0, "d1": _unit(d1), "up0": up0, "up1": _unit(up1),
@@ -832,6 +881,7 @@ class SceneView(QtInteractor):
         self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world)
 
         jd = getattr(snap, "jd", None)
+        spin_jd = self._spin_date(jd, bool(getattr(snap, "running", False)), float(getattr(snap, "rate", 0.0)))
         cam_pos = np.array(cam.position, dtype=float)
         px_per_world_at_1 = height_px / math.tan(math.radians(cam.view_angle) / 2.0)   # Durchmesser 2r: r·h/(d·tan)
         for i, name in enumerate(self._names):
@@ -843,7 +893,7 @@ class SceneView(QtInteractor):
             if parent in self._names:                    # Mond: gebundene Rotation
                 rot = synchronous_rotation(snap.state[i] - snap.state[self._names.index(parent)], parent)
             else:
-                rot = display_rotation(name, jd) if jd is not None else None
+                rot = display_rotation(name, spin_jd) if spin_jd is not None else None
             _place(actor, disp[i], radii[i], rot)
             if name in hd.HD_FILES or name in hd.RELIEF_FILES:
                 cam_dist = float(np.linalg.norm(cam_pos - disp[i]))
@@ -890,6 +940,18 @@ class SceneView(QtInteractor):
         self._surfaces = (disp[visible].copy(), radii[visible].copy())
         self.renderer.ResetCameraClippingRange()
         self.render()
+
+    def _spin_date(self, jd: float | None, running: bool, rate: float) -> float | None:
+        """Datum für die Eigendrehung der Körper. Ab SPIN_FREEZE_RATE dreht sich die Erde einmal je Sekunde
+        und schneller – bei der Bildrate wirkt das wie ein Stroboskop (scheinbar langsam oder rückwärts).
+        Dann bleibt die Drehung beim Datum des Umschaltens stehen; angehalten zeigt die Szene sie wieder
+        zum aktuellen Datum. Gebundene Monde drehen weiter mit ihrer Bahn."""
+        if jd is None or not running or abs(rate) < SPIN_FREEZE_RATE:
+            self._spin_jd = None
+            return jd
+        if self._spin_jd is None:
+            self._spin_jd = jd
+        return self._spin_jd
 
     def _near_to_surface(self, *_args) -> None:
         """Vor jedem Bild (StartEvent): vordere Schnittebene bis knapp vor die nächste Körperoberfläche.
@@ -1501,6 +1563,7 @@ class SceneView(QtInteractor):
         cam = self.camera
         cam_pos = np.array(cam.position)
         px_per_world = ren.GetSize()[1] / (2.0 * math.tan(math.radians(cam.view_angle) / 2.0))
+        discs = self._screen_discs(disp, shown_radius, cam_pos, px_per_world)
         for i in order:
             name = self._names[i]
             label = self._actors[name]["label"]
@@ -1514,6 +1577,12 @@ class SceneView(QtInteractor):
                 label.SetVisibility(False)
                 continue
             self._screen[name] = (x, y, None)           # für Mausklicks
+            depth = float(np.linalg.norm(disp[i] - cam_pos))
+            front = [(cx, cy, r) for j, (cx, cy, r, d) in discs.items() if j != i and d < depth]
+            if any(_ray_hits_sphere(cam_pos, disp[i], disp[j], shown_radius[j]) for j in discs if j != i):
+                label.SetVisibility(False)              # Körper hinter einer Kugel
+                shifts_prev.pop(name, None)
+                continue
             parent = self._parents.get(name)
             if parent in names_idx and parent not in self.hidden and parent in self._screen:
                 px_, py_ = self._screen[parent][:2]       # Mond noch nicht vom Planeten getrennt
@@ -1544,7 +1613,8 @@ class SceneView(QtInteractor):
                 bx = min(max(bx, 2 * dpr), max(view_w - width - 2 * dpr, 2 * dpr))   # nie über den Rand
                 by = y + shift * line
                 box = (bx, by - line / 2, bx + width, by + line / 2)
-                if all(box[2] < o[0] or box[0] > o[2] or box[3] < o[1] or box[1] > o[3] for o in boxes):
+                if (all(box[2] < o[0] or box[0] > o[2] or box[3] < o[1] or box[1] > o[3] for o in boxes)
+                        and not any(_box_hits_disc(box, c) for c in front)):   # nicht über nähere Kugeln
                     boxes.append(box)
                     label.SetDisplayPosition(int(bx), int(by))
                     placed = True
@@ -1554,6 +1624,30 @@ class SceneView(QtInteractor):
             if not placed:
                 shifts_prev.pop(name, None)
             label.SetVisibility(placed)
+
+    def _screen_discs(self, disp: np.ndarray, shown_radius: np.ndarray | None, cam_pos: np.ndarray,
+                      px_per_world: float) -> dict[int, tuple[float, float, float, float]]:
+        """Bildscheiben der sichtbaren Körper, die groß genug sind, um Namen zu verdecken:
+        Index → (x, y, Radius in Bildpunkten, Abstand des Mittelpunkts zur Kamera)."""
+        discs: dict[int, tuple[float, float, float, float]] = {}
+        if shown_radius is None:
+            return discs
+        ren = self.renderer
+        for j, name in enumerate(self._names):
+            if name in self.hidden:
+                continue
+            dist = float(np.linalg.norm(disp[j] - cam_pos))
+            if dist <= shown_radius[j]:
+                continue
+            r_px = shown_radius[j] * px_per_world / dist
+            if r_px < LABEL_PX:
+                continue
+            ren.SetWorldPoint(*disp[j], 1.0)
+            ren.WorldToDisplay()
+            x, y, z = ren.GetDisplayPoint()
+            if 0.0 <= z <= 1.0:
+                discs[j] = (x, y, r_px, dist)
+        return discs
 
     def _orbit_spans(self, snap) -> list[float | None]:
         """Spurlänge je Körper: eine Umlaufzeit um seinen Zentralkörper (None = ganzer Verlauf,
