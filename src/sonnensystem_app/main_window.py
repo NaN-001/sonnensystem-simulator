@@ -332,12 +332,14 @@ class MainWindow(QMainWindow):
         form.addRow(self.chk_lights)
         # optionales HD-Paket (hd_textures.py): schärfere Karten, wenn ein Körper groß im Bild ist
         self.chk_hd = QCheckBox(tr("HD-Oberflächen beim Heranzoomen"))
-        self.chk_hd.setToolTip(tr("Erde, Mond, Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in bis zu\n"
-                                  "8192 Bildpunkten Breite, geladen erst, wenn der Körper groß im Bild ist,\n"
-                                  "und wieder freigegeben, wenn er klein wird.\n"
+        self.chk_hd.setToolTip(tr("Sonne, Erde, Mond, Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in\n"
+                                  "bis zu 8192 Bildpunkten Breite, geladen erst, wenn der Körper groß im Bild\n"
+                                  "ist, und wieder freigegeben, wenn er klein wird.\n"
                                   "Bedeckt Erde, Mond oder Mars etwa ein Fünftel des Fensters, kommt ein\n"
                                   "Höhenrelief dazu: Krater und Gebirge werfen Licht und Schatten (überhöht).\n"
-                                  "Braucht das HD-Paket (einmal herunterladen, etwa 80 MB)."))
+                                  "Die Sonne (SDO-Aufnahmen mit Sonnenflecken) zeigt dann Protuberanzen am\n"
+                                  "Rand und ganz nah eine Granulation (Modell).\n"
+                                  "Braucht das HD-Paket (einmal herunterladen, etwa 85 MB)."))
         self.chk_hd.toggled.connect(self._hd_toggled)
         self.btn_hd = QPushButton()
         self.btn_hd.clicked.connect(self._hd_button)
@@ -463,13 +465,32 @@ class MainWindow(QMainWindow):
             self._update_hd_widgets()
             return
         if QMessageBox.question(self, tr("HD-Paket"), tr(
-                "Das HD-Paket (etwa 80 MB) von GitHub herunterladen?\n\n"
-                "Es enthält Erde mit Stadtlichtern, Mond, Merkur, Mars, Io, Europa,\n"
-                "Ganymed, Kallisto und Titan in bis zu 8192 Bildpunkten Breite sowie\n"
-                "Höhenreliefs von Erde, Mond und Mars und wird im\n"
-                "Benutzerverzeichnis gespeichert:\n{0}").format(hd.user_dir())) != QMessageBox.Yes:
+                "Das HD-Paket (etwa 85 MB) von GitHub herunterladen?\n\n"
+                "Es enthält die Sonne (mit Protuberanzen), Erde mit Stadtlichtern, Mond,\n"
+                "Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in bis zu 8192\n"
+                "Bildpunkten Breite sowie Höhenreliefs von Erde, Mond und Mars und wird im\n"
+                "Benutzerverzeichnis gespeichert:\n{0}").format(hd.user_dir()) + "\n\n" + self._hd_gpu_note()
+                ) != QMessageBox.Yes:
             return
         self._download_hd()
+
+    def _hd_gpu_note(self) -> str:
+        """Hinweis zur Grafik: HD-Karten und Relief sind bis 8192 px breit; schafft die Grafik weniger
+        (``scene._max_texture``, z. B. Raspberry Pi: 4096), lädt die Szene sie verkleinert
+        (``scene._read_limited``), unter ``scene.RELIEF_MIN_TEXTURE`` gar nicht."""
+        from .scene import RELIEF_MIN_TEXTURE
+        limit = self.scene._max_texture
+        if limit is not None and limit < RELIEF_MIN_TEXTURE:
+            return tr("Achtung: Diese Grafik verarbeitet Texturen nur bis {0} Bildpunkte Breite –\n"
+                      "zu wenig für die HD-Karten und das Höhenrelief; es bleibt bei den\n"
+                      "normalen Karten.").format(limit)
+        if limit is not None and limit < 8192:
+            return tr("Hinweis: Diese Grafik verarbeitet Texturen nur bis {0} Bildpunkte Breite.\n"
+                      "Die HD-Karten und das Höhenrelief werden deshalb auf {0} verkleinert –\n"
+                      "schärfer als die normalen Karten, aber nicht ganz so scharf wie auf\n"
+                      "stärkerer Grafik.").format(limit)
+        return tr("Hinweis: Auf schwächerer Grafik (z. B. Raspberry Pi) werden die HD-Karten\n"
+                  "verkleinert geladen, auf sehr schwacher gar nicht.")
 
     def _download_hd(self) -> None:
         """Herunterladen in einem Hintergrund-Thread; der Fortschrittsdialog fragt den Stand ab."""
@@ -514,10 +535,13 @@ class MainWindow(QMainWindow):
             if err is not None:
                 QMessageBox.warning(self, tr("HD-Paket"), tr("Herunterladen fehlgeschlagen:\n{0}").format(err))
             else:
-                QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Erde, Mond, Merkur, Mars,\n"
-                                                                 "die vier großen Jupitermonde und Titan werden beim\n"
-                                                                 "Heranzoomen jetzt schärfer dargestellt,\n"
-                                                                 "Erde, Mond und Mars mit Höhenrelief."))
+                QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Sonne, Erde, Mond, Merkur,\n"
+                                                                 "Mars, die vier großen Jupitermonde und Titan werden\n"
+                                                                 "beim Heranzoomen jetzt schärfer dargestellt, Erde,\n"
+                                                                 "Mond und Mars mit Höhenrelief, die Sonne mit\n"
+                                                                 "Protuberanzen.")
+                                        + ("\n\n" + self._hd_gpu_note()
+                                           if (self.scene._max_texture or 8192) < 8192 else ""))
         timer.timeout.connect(poll)
         timer.start(100)
 
@@ -556,7 +580,8 @@ class MainWindow(QMainWindow):
             src["hd/" + k] = v
             names["hd/" + k] = names.get(k, names.get("moons/" + k, k)) + " (HD)"
         names.update({"hd/earth_relief.jpg": tr("Erde (Relief)"), "hd/moon_relief.jpg": tr("Mond (Relief)"),
-                      "hd/mars_relief.jpg": tr("Mars (Relief)")})
+                      "hd/mars_relief.jpg": tr("Mars (Relief)"), "hd/sun_granulation.png": tr("Sonne (Granulation)"),
+                      "hd/sun_prominences.png": tr("Sonne (Protuberanzen)")})
         rows = "".join(
             "<tr><td style='padding:4px 14px 4px 0; vertical-align:top'><b>{0}</b></td><td style='padding:4px 14px 4px 0; vertical-align:top'>{1}</td><td style='padding:4px 0; vertical-align:top'>{2}<br><a href='{3}'>{4}</a></td></tr>".format(names.get(k, k), v['credit'] + (f"<br><i>{v['note']}</i>" if v.get('note') else ""), v['license'], v['info'], v['info']) for k, v in src.items())
         text = (tr('<p>Die Oberflächen, der Sternhimmel und die Kleinkörperdaten stammen aus diesen Quellen. Für Inhalte unter CC BY ist bei Weitergabe die Quelle zu nennen.</p><table>{0}</table><p>Oortsche Wolke: schematisches Modell (nicht beobachtet).<br>Rotationsmodelle: IAU WGCCRE 2015 (Archinal et al. 2018); große Monde rotieren gebunden (Nullmeridian zum Planeten). Graue Flächen auf Uranus- und Neptunmonden: nie fotografiert.</p>').format(rows))

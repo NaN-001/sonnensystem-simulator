@@ -6,8 +6,8 @@ Ergebnis (im Projekt, damit die App offline läuft):
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
 
-Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites|comets|hd|relief]
-         (hd, relief: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites|comets|hd|relief|sun]
+         (hd, relief, sun: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
 Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
 """
 from __future__ import annotations
@@ -41,7 +41,8 @@ SSS = {"credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdat
 
 # Datei -> (Download-URL, Quelle/Urheber, Lizenz, Info-URL, maximale Breite)
 TEXTURES = {
-    "sun.jpg": (PYVISTA_DATA + "sun.jpg", SSS["credit"], SSS["license"], SSS["url"], 2048),
+    # sun.jpg: aus der HD-Sonne verkleinert (fetch_sun → normal_sun_from_hd), damit beim Heranzoomen
+    # nur die Schärfe wechselt, nicht das Aussehen
     "mercury.jpg": (PYVISTA_DATA + "mercury.jpg", SSS["credit"] + " (MESSENGER)", SSS["license"], SSS["url"], 2048),
     "venus.jpg": (PYVISTA_DATA + "venus_atmosphere.jpg", SSS["credit"] + " (Wolkendecke)", SSS["license"], SSS["url"], 2048),
     "earth.jpg": (BMNG + "july/world.topo.bathy.200407.3x5400x2700.jpg",
@@ -456,7 +457,7 @@ RELIEF_EARTH_SHAPE = (2700, 5400)                    # jeder 4. Wert des 1′-Gi
 # Höhendaten -> Reliefkarte (Normal-Map) für das HD-Paket. Datei -> (URL, Leser, Radius km, Überhöhung,
 # Quelle, Info). Die Überhöhung macht das Relief aus der Ferne sichtbar; sie steht im Fenster „Bildquellen“.
 RELIEF = {
-    "moon_relief.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_16.tif", _read_lola, 1737.4, 3.0,
+    "moon_relief.jpg": ("https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_16.tif", _read_lola, 1737.4, 2.0,
                         "NASA Goddard SVS – CGI Moon Kit, Höhenmodell LRO LOLA (16 Punkte/Grad)",
                         "https://svs.gsfc.nasa.gov/4720"),
     "mars_relief.jpg": ("https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/"
@@ -485,13 +486,205 @@ def relief_normals(h: np.ndarray, radius_km: float, exaggeration: float) -> np.n
     return np.round((n + 1.0) * 127.5).astype(np.uint8)
 
 
-def fetch_relief() -> None:
-    """Reliefkarten für das HD-Paket (data/textures/hd/<körper>_relief.jpg)."""
+# ------------------------------------------------------------------ HD-Sonne (SDO)
+# Vier Kontinuumsbilder von SDO/HMI im Abstand einer Viertelrotation (je 6,8 Tage): Jede Länge ist einmal
+# fast von vorn gesehen. Daraus eine Karte im körperfesten IAU-System der App (orientation.py), die
+# Randverdunkelung je Bild herausgerechnet (die App setzt sie im Shader wieder dazu). Protuberanzen: Rand
+# einer Aufnahme in der Helium-Linie 304 Å (SDO/AIA), Momentaufnahme. Granulation: berechnetes Modell
+# (in SDO-Bildern nur 1–2 Bildpunkte groß), als nahtlose Kachel.
+SDO = "https://sdo.gsfc.nasa.gov/assets/img/browse/"
+SDO_CREDIT = "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"
+SDO_INFO = "https://sdo.gsfc.nasa.gov/data/rules.php"
+SUN_HMI = ["2026/11/14/20261114_130000_4096_HMIIC.jpg", "2026/11/21/20261121_084500_4096_HMIIC.jpg",
+           "2026/11/28/20261128_040000_4096_HMIIC.jpg", "2026/12/05/20261205_000000_4096_HMIIC.jpg"]
+SUN_AIA = "2026/12/05/20261205_000830_4096_0304.jpg"
+SUN_COLOR = np.array([250.0, 150.0, 48.0])        # Scheibenmitte, wie die normale Karte (Mittel 241/136/40)
+SUN_SPOT_GAMMA = np.array([0.8, 1.1, 1.4])         # Flecken kühler: Blau/Grün fallen schneller ab als Rot
+SUN_PROM_EXTENT = 1.25                             # Saum bis 1,25 Sonnenradien (Bildrand der AIA-Aufnahme)
+
+
+def _sdo_jd(name: str) -> float:
+    """Julianisches Datum (TT, genähert) aus dem SDO-Dateinamen JJJJMMTT_hhmmss_…"""
+    from datetime import datetime, timezone
+    t = datetime.strptime(name.rsplit("/", 1)[-1][:15], "%Y%m%d_%H%M%S").replace(tzinfo=timezone.utc)
+    return 2440587.5 + (t.timestamp() + 69.2) / 86400.0
+
+
+def _earth_from_sun(jd: float) -> np.ndarray:
+    """Richtung Sonne → Erde (≈ SDO) in der Ekliptik J2000; Sonnenlänge nach Meeus (genau auf 0,01°)."""
+    n = jd - 2451545.0
+    g = math.radians(357.528 + 0.9856003 * n)
+    lam = 280.460 + 0.9856474 * n + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g)
+    lam = math.radians(lam - 0.013969 * n / 365.25 + 180.0)          # Ekliptik des Datums → J2000
+    return np.array([math.cos(lam), math.sin(lam), 0.0])
+
+
+def sdo_disc(lum: np.ndarray) -> tuple[float, float, float]:
+    """Mittelpunkt und Radius (Bildpunkte) der Sonnenscheibe; die Beschriftung unten links zählt nicht."""
+    m = lum > 0.25 * np.percentile(lum, 99)
+    m[int(0.93 * m.shape[0]):, :int(0.2 * m.shape[1])] = False
+    ys, xs = np.nonzero(m)
+    return float(xs.mean()), float(ys.mean()), math.sqrt(m.sum() / math.pi)
+
+
+def sun_view(jd: float, width: int):
+    """Für eine Karte (Zeile 0 = Norden, Spalte 0 = 180° W): Lage jedes Kartenpunkts auf dem Bild der
+    Sonne, wie SDO sie zur Zeit ``jd`` sieht – (rechts, oben) in Sonnenradien, dazu μ = cos(Blickwinkel).
+    Bildachsen: Sonnennorden oben (SDO-Vorschaubilder sind so gedreht), Westen rechts."""
+    from sonnensystem_app.orientation import body_rotation
+    rot = body_rotation("Sun", jd)
+    o = _earth_from_sun(jd)
+    up = rot[:, 2] - rot[:, 2].dot(o) * o
+    up /= np.linalg.norm(up)
+    right = np.cross(up, o)
+    h = width // 2
+    lon = np.deg2rad(-180 + (np.arange(width) + 0.5) * 360 / width)
+    lat = np.deg2rad(90 - (np.arange(h) + 0.5) * 180 / h)
+    v = np.stack(np.broadcast_arrays(np.cos(lat)[:, None] * np.cos(lon), np.cos(lat)[:, None] * np.sin(lon),
+                                     np.sin(lat)[:, None]), -1) @ rot.T
+    return v @ right, v @ up, v @ o
+
+
+def sun_flat_map(images: list[tuple[np.ndarray, float]], width: int) -> np.ndarray:
+    """Helligkeitskarte ohne Randverdunkelung (ruhige Photosphäre = 1) aus (Bild, jd)-Paaren."""
+    from scipy.ndimage import map_coordinates
+    acc = np.zeros((width // 2, width))
+    wsum = np.zeros_like(acc)
+    mu_max = np.zeros_like(acc)
+    for img, jd in images:
+        lum = img.astype(np.float64).mean(axis=2) if img.ndim == 3 else img.astype(np.float64)
+        cx, cy, r = sdo_disc(lum)
+        x, y, mu = sun_view(jd, width)
+        val = map_coordinates(lum, [cy - r * y, cx + r * x], order=1, mode="constant")
+        ok = mu > 0.05
+        edges = np.linspace(0.05, 1.0, 121)
+        k = np.digitize(mu, edges)
+        mids = 0.5 * (edges[:-1] + edges[1:])
+        prof = np.array([np.median(val[ok & (k == i + 1)]) if (ok & (k == i + 1)).any() else np.nan
+                         for i in range(len(mids))])
+        good = ~np.isnan(prof)
+        flat = val / np.interp(np.clip(mu, 0.05, 1.0), mids[good], prof[good])   # Randverdunkelung heraus
+        w = np.where(ok, np.clip(mu, 0, 1) ** 8, 0.0)                            # je Stelle das beste Bild
+        acc += w * flat
+        wsum += w
+        mu_max = np.maximum(mu_max, mu)
+    flat = np.where(wsum > 1e-9, acc / np.maximum(wsum, 1e-12), 1.0)
+    conf = np.clip((mu_max - 0.2) / 0.4, 0, 1) ** 2          # nur streifend gesehen (Pole): ruhig lassen
+    return 1.0 + conf * (flat - 1.0)
+
+
+def sun_colorize(flat: np.ndarray) -> np.ndarray:
+    """Helligkeit → Farbe der App-Sonne; Flecken rötlich-dunkel."""
+    f = np.clip(flat, 0.0, 1.3)[..., None]
+    return np.clip(SUN_COLOR * f ** SUN_SPOT_GAMMA, 0, 255).astype(np.uint8)
+
+
+def granulation_tile(n: int = 2048, cells: int = 3600, seed: int = 7) -> np.ndarray:
+    """Nahtlose Granulationskachel (Modell): helle, unregelmäßig runde Zellen (gerütteltes Gitter,
+    Koordinaten leicht verbogen), zum Rand weich dunkler, schmale dunkle Zwischenräume; Zellen
+    verschieden hell. Mittelwert 128 (die App rechnet Kachel/128 − 1)."""
+    from scipy.ndimage import gaussian_filter
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(seed)
+    k = int(round(math.sqrt(cells)))
+    spacing = n / k
+    gy, gx = np.mgrid[0:k, 0:k]
+    pts = (np.c_[gx.ravel(), gy.ravel()] + 0.5 + rng.uniform(-0.42, 0.42, (k * k, 2))) * spacing % n
+    tree = cKDTree(pts, boxsize=n)
+    yy, xx = np.mgrid[0:n, 0:n] + 0.5
+    warp = [gaussian_filter(rng.normal(0, 1, (n, n)), 0.35 * spacing, mode="wrap") for _ in range(2)]
+    warp = [w / w.std() * 0.22 * spacing for w in warp]
+    q = np.c_[((xx + warp[0]) % n).ravel(), ((yy + warp[1]) % n).ravel()]
+    d, idx = tree.query(q, k=2)
+    f1, f2 = d[:, 0].reshape(n, n), d[:, 1].reshape(n, n)
+    edge = np.clip(1.0 - f1 / np.maximum(f2, 1e-9), 0, 1)        # 1 in der Zellmitte, 0 am Zwischenraum
+    g = edge ** 0.5 * (1.0 + 0.2 * rng.normal(0, 1, k * k)[idx[:, 0]].reshape(n, n))
+    g = gaussian_filter(g, 2.5, mode="wrap")
+    g = (g - g.mean()) / g.std()
+    return np.clip(128 + 40 * g, 0, 255).astype(np.uint8)
+
+
+def prominence_ring(img: np.ndarray, extent: float = SUN_PROM_EXTENT, size: int = 2048) -> np.ndarray:
+    """RGBA-Bild des Saums um die Sonne aus einer AIA-304-Aufnahme: Bildmitte = Sonnenmitte, Kante =
+    ``extent`` Radien; innerhalb der Scheibe durchsichtig, außerhalb Deckkraft nach Helligkeit."""
+    from scipy.ndimage import map_coordinates
+    a = img.astype(np.float64)
+    lum = a.mean(axis=2)
+    lum[int(0.95 * lum.shape[0]):, :] = 0.0                       # Beschriftung am unteren Rand
+    cy0, cx0 = (np.array(lum.shape) - 1) / 2
+    yy, xx = np.indices(lum.shape)
+    rr = np.hypot(xx - cx0, yy - cy0).astype(int)
+    prof = np.bincount(rr.ravel(), lum.ravel()) / np.maximum(np.bincount(rr.ravel()), 1)
+    lo = int(0.3 * len(prof))
+    r_sun = lo + int(np.argmin(np.diff(prof[lo:int(0.7 * min(lum.shape))])))   # steilster Abfall = Rand
+    t = (np.arange(size) + 0.5) / size * 2 - 1
+    gx, gy = np.meshgrid(t, t)
+    rad = np.hypot(gx, gy) * extent
+    sx, sy = cx0 + gx * extent * r_sun, cy0 + gy * extent * r_sun
+    rgb = np.stack([map_coordinates(a[..., c], [sy, sx], order=1, mode="constant") for c in range(3)], -1)
+    l = np.clip(rgb.max(axis=2) / 255.0, 0, 1)
+    alpha = np.clip((l - 0.04) / 0.5, 0, 1) ** 0.8
+    alpha *= np.clip((rad - 1.0) / 0.01, 0, 1)                      # Scheibe selbst frei lassen
+    alpha *= np.clip((extent - rad) / 0.05, 0, 1)                   # zum Rand hin ausblenden
+    alpha[(sy >= int(0.95 * lum.shape[0]))] = 0.0
+    rgb[alpha <= 0] = 0                                            # klein im PNG
+    return np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8)
+
+
+def normal_sun_from_hd(width: int = 2048) -> None:
+    """Normale Sonnenkarte (data/textures/sun.jpg) = HD-Sonne verkleinert, Quellenangabe übernommen."""
+    from PIL import Image
+    im = Image.open(HD_DIR / "sun.jpg").convert("RGB")
+    im = im.resize((width, width * im.height // im.width), Image.LANCZOS)
+    im.save(TEX / "sun.jpg", quality=90)
+    src = _sources()
+    src["sun.jpg"] = dict(_sources(HD_DIR)["sun.jpg"], size=list(im.size))
+    _write_sources(src)
+
+
+def fetch_sun(width: int = HD_WIDTH) -> None:
+    """HD-Sonne: sun.jpg (Karte), sun_granulation.png (Modellkachel), sun_prominences.png (Saum)."""
+    from PIL import Image
+
+    HD_DIR.mkdir(parents=True, exist_ok=True)
+    src = _sources(HD_DIR)
+    images = []
+    for path in SUN_HMI:
+        print(f"hd/sun.jpg ← {SDO + path}")
+        images.append((np.asarray(Image.open(io.BytesIO(_get(SDO + path))).convert("RGB")), _sdo_jd(path)))
+    flat = sun_flat_map(images, width)
+    Image.fromarray(sun_colorize(flat)).save(HD_DIR / "sun.jpg", quality=92)
+    dates = ", ".join(f"{p[11:15]}-{p[15:17]}-{p[17:19]}" for p in SUN_HMI)
+    src["sun.jpg"] = {"credit": "NASA/SDO, HMI-Kontinuum (" + SDO_CREDIT + ")", "license": "frei (NASA/SDO)",
+                      "info": SDO_INFO, "download": SDO + SUN_HMI[-1], "size": [width, width // 2],
+                      "note": f"aus vier Aufnahmen ({dates}) zusammengesetzt, Randverdunkelung herausgerechnet, "
+                              "eingefärbt wie die normale Karte"}
+    Image.fromarray(granulation_tile(), "L").save(HD_DIR / "sun_granulation.png", optimize=True)
+    src["sun_granulation.png"] = {"credit": "berechnet (Modell, kein Foto)", "license": "GPL-3.0-or-later",
+                                  "info": "tools/fetch_assets.py: granulation_tile", "download": "",
+                                  "size": [2048, 2048],
+                                  "note": "Granulation als Modell: Zellen von etwa 1300 km, nahtlose Kachel"}
+    print(f"hd/sun_prominences.png ← {SDO + SUN_AIA}")
+    aia = np.asarray(Image.open(io.BytesIO(_get(SDO + SUN_AIA))).convert("RGB"))
+    Image.fromarray(prominence_ring(aia), "RGBA").save(HD_DIR / "sun_prominences.png", optimize=True)
+    src["sun_prominences.png"] = {"credit": "NASA/SDO, AIA 304 Å (" + SDO_CREDIT + ")", "license": "frei (NASA/SDO)",
+                                  "info": SDO_INFO, "download": SDO + SUN_AIA, "size": [2048, 2048],
+                                  "note": "Protuberanzen am Sonnenrand, Momentaufnahme vom 2026-12-05"}
+    _write_sources(src, HD_DIR)
+    normal_sun_from_hd()
+    for f in ("sun.jpg", "sun_granulation.png", "sun_prominences.png"):
+        print(f"  {f}: {(HD_DIR / f).stat().st_size / 1e6:.1f} MB")
+
+
+def fetch_relief(files: list[str] | None = None) -> None:
+    """Reliefkarten für das HD-Paket (data/textures/hd/<körper>_relief.jpg); ``files``: nur diese."""
     from PIL import Image
 
     HD_DIR.mkdir(parents=True, exist_ok=True)
     src = _sources(HD_DIR)
     for name, (url, reader, radius, exaggeration, credit, info) in RELIEF.items():
+        if files and name not in files:
+            continue
         print(f"hd/{name:21s} ← {url}")
         h = reader(_get(url, timeout=900))
         out = HD_DIR / name
@@ -1007,8 +1200,8 @@ def fetch_satellites() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd",
-                                       "hdsurvey", "relief", "galaxies"])
-    ap.add_argument("--files", nargs="*", help="mit --only hdsurvey: nur diese Dateien, z. B. mars.jpg")
+                                       "hdsurvey", "relief", "galaxies", "sun"])
+    ap.add_argument("--files", nargs="*", help="mit --only hdsurvey/relief: nur diese Dateien, z. B. mars.jpg")
     args = ap.parse_args()
     if args.only in (None, "textures"):
         fetch_textures()
@@ -1030,7 +1223,9 @@ def main() -> int:
     if args.only == "galaxies":                      # nur nötig, wenn die Sternkarten älter sind
         fetch_galaxies()
     if args.only == "relief":
-        fetch_relief()
+        fetch_relief(args.files)
+    if args.only == "sun":                           # HD-Sonne aus SDO-Aufnahmen
+        fetch_sun()
     return 0
 
 

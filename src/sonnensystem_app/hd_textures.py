@@ -26,11 +26,15 @@ from nbody_core.resources import DATA_DIR
 
 # Körper → Datei im Paket (tools/fetch_assets.py: HD_TEXTURES, HD_SURVEY). Es fehlen Jupiter, Uranus,
 # Neptun (keine freien Karten über 4k), Saturn (Lücken) und Venus (nur Radarkarte unter den Wolken).
-HD_FILES = {"Earth": "earth.jpg", "Moon": "moon.jpg", "Mercury": "mercury.jpg", "Mars": "mars.jpg",
+HD_FILES = {"Sun": "sun.jpg", "Earth": "earth.jpg", "Moon": "moon.jpg", "Mercury": "mercury.jpg",
+            "Mars": "mars.jpg",
             "Io": "io.jpg", "Europa": "europa.jpg", "Ganymede": "ganymede.jpg",
             "Callisto": "callisto.jpg", "Titan": "titan.jpg"}
 NIGHT_FILE = "earth_night.png"                            # Stadtlichter der Erde
 RELIEF_FILES = {"Earth": "earth_relief.jpg", "Moon": "moon_relief.jpg", "Mars": "mars_relief.jpg"}
+# Zur HD-Sonne (sun.jpg aus SDO-Aufnahmen): Granulation als Modell (nahtlose Kachel) und Protuberanzen-Saum
+SUN_GRANULATION = "sun_granulation.png"
+SUN_PROMINENCES = "sun_prominences.png"
 HD_PACKAGE = "Sonnensystem-HD-Texturen.zip"
 HD_URL = "https://github.com/NaN-001/sonnensystem-simulator/releases/latest/download/" + HD_PACKAGE
 MANIFEST = "MANIFEST.json"

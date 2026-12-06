@@ -160,9 +160,34 @@ def _load_texture(filename: str) -> pv.Texture | None:
     return tex
 
 
-def _read_hd_images(path, night_path):
+# Kleinste Texturgrenze der Grafik, ab der die Reliefkarten geladen werden (verkleinert, wenn die Grafik
+# weniger als ihre Breite schafft – z. B. Raspberry Pi: 4096). HD-Farbkarten kommen, sobald die Grenze über
+# der Breite der normalen Karte liegt (sonst brächten sie nichts).
+RELIEF_MIN_TEXTURE = 4096
+
+
+def _read_limited(path, limit: int | None = None):
+    """Im Hintergrund-Thread: Bilddatei lesen; ist sie breiter als ``limit`` (GL_MAX_TEXTURE_SIZE), auf
+    diese Breite verkleinern (Seitenverhältnis bleibt). Ergebnis wie ``pv.read``: Zeilen von unten nach oben."""
+    if limit is None:
+        return pv.read(str(path))
+    from PIL import Image
+    with Image.open(path) as im:
+        if im.width <= limit:
+            return pv.read(str(path))
+        size = (limit, max(1, round(im.height * limit / im.width)))
+        im.draft(im.mode, size)                  # JPEG: gleich verkleinert dekodieren (schnell auf dem Pi)
+        im = im.resize(size, Image.LANCZOS)
+        a = np.asarray(im)[::-1]
+    grid = pv.ImageData(dimensions=(a.shape[1], a.shape[0], 1))
+    grid.point_data["image"] = a.reshape(a.shape[0] * a.shape[1], -1)
+    return grid
+
+
+def _read_hd_images(path, night_path, limit: int | None = None):
     """Im Hintergrund-Thread: Bilddateien lesen (die Textur selbst entsteht im Hauptthread)."""
-    return pv.read(str(path)), (pv.read(str(night_path)) if night_path is not None else None)
+    return (_read_limited(path, limit),
+            _read_limited(night_path, limit) if night_path is not None else None)
 
 
 # Reliefkarte (Normal-Map, hd_textures.RELIEF_FILES) im Fragment-Shader: Die Karte speichert je Punkt die
@@ -184,9 +209,62 @@ RELIEF_SHADER = """//VTK::Normal::Impl
 """
 
 
-def _read_image(path):
-    """Im Hintergrund-Thread: eine Bilddatei lesen."""
-    return pv.read(str(path))
+# Sonne: Randverdunkelung I(μ)/I(1) = 1 − u·(1 − μ) (μ = cos Blickwinkel, linear genähert; u im Roten
+# kleiner als im Blauen, der Rand wird rötlicher). Die HD-Karte (SDO) ist ohne Randverdunkelung gebaut.
+# Mit HD-Sonne kommt die Granulation dazu (Modell, hd_textures.SUN_GRANULATION): nahtlose Kachel,
+# dreiachsig auf die Kugel gelegt (aus u, v = Länge/Breite rekonstruiert, keine Naht, kaum Verzerrung an
+# den Polen); die Mipmaps mitteln sie weg, sobald eine Zelle kleiner als ein Bildpunkt ist.
+SUN_LIMB_U = (0.50, 0.62, 0.75)
+PROM_FADE_PX = (520.0, 900.0)   # Protuberanzen einblenden: ab dem Umschalten auf die HD-Sonne (0,8 · 2048/π)
+PROM_EXTENT = 1.25         # Saumbild bis 1,25 Sonnenradien (tools/fetch_assets.py: SUN_PROM_EXTENT)
+GRAN_TEXTURE = "granTex"
+GRAN_SCALE = 8.9           # Kachelperioden je Sonnenradius: 60 Zellen je Kachel, Zellabstand ≈ 1300 km
+GRAN_STRENGTH = 0.3        # Kachel: Standardabweichung 0,31 → etwa ±9 % Helligkeit (Scheibenmitte)
+_SUN_LIMB = """
+    vec3 nS = normalize(normalVCVSOutput);
+    float muS = clamp(dot(nS, normalize(-vertexVC.xyz)), 0.0, 1.0);
+    fragOutput0.rgb *= vec3(1.0) - vec3(%.3f, %.3f, %.3f) * (1.0 - muS);
+""" % SUN_LIMB_U
+# Gegen sichtbare Wiederholung der Kachel (Streifen): je Projektionsebene zwei Abtastungen – die zweite
+# gedreht (37°), anders skaliert (×1,37) und verschoben –, gemischt nach einem unregelmäßigen, weichen
+# Muster aus nicht aufeinander abgestimmten Sinuswellen (nur je Ort fest, keine Textur nötig).
+_GRAN_PLANE = """
+    {
+      vec2 a = %(uv)s;
+      vec2 b = mat2(0.7986, -0.6018, 0.6018, 0.7986) * a * 1.37 + vec2(0.31, 0.77);
+      float m = sin(1.7 * a.x + 0.9 * sin(1.3 * a.y)) * sin(1.1 * a.y + 0.8 * sin(2.3 * a.x))
+              + 0.5 * sin(2.9 * a.x - 1.9 * a.y + 1.0);
+      m = smoothstep(-0.25, 0.25, m);
+      gG += %(w)s * mix(texture(granTex, a).r, texture(granTex, b).r, m);
+    }
+"""
+_SUN_GRAN = """
+    vec2 tcG = tcoordVCVSOutput;
+    float lamG = 6.28318530718 * tcG.x - 3.14159265359;
+    float phiG = 3.14159265359 * tcG.y - 1.57079632679;
+    vec3 pG = vec3(cos(phiG) * cos(lamG), cos(phiG) * sin(lamG), sin(phiG));
+    vec3 wG = pow(abs(pG), vec3(12.0));
+    wG /= wG.x + wG.y + wG.z;
+    vec3 qG = pG * %.3f;
+    float gG = 0.0;
+""" % GRAN_SCALE + "".join(_GRAN_PLANE % {"uv": uv, "w": w} for uv, w in
+                           (("qG.yz", "wG.x"), ("qG.xz", "wG.y"), ("qG.xy", "wG.z"))) + """
+    fragOutput0.rgb *= 1.0 + %.3f * muS * (gG * 255.0 / 128.0 - 1.0);
+""" % GRAN_STRENGTH
+SUN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + "  }\n"
+SUN_GRAN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + _SUN_GRAN + "  }\n"
+
+
+def _set_sun_shader(actor, granulation) -> None:
+    """Shader der Sonne setzen; ``granulation``: Kachel-Textur oder None."""
+    prop, shader = actor.GetProperty(), actor.GetShaderProperty()
+    shader.ClearAllFragmentShaderReplacements()
+    if granulation is None:
+        prop.RemoveTexture(GRAN_TEXTURE)
+        shader.AddFragmentShaderReplacement("//VTK::Light::Impl", True, SUN_SHADER, False)
+    else:
+        prop.SetTexture(GRAN_TEXTURE, granulation)
+        shader.AddFragmentShaderReplacement("//VTK::Light::Impl", True, SUN_GRAN_SHADER, False)
 
 
 def _make_texture(image) -> pv.Texture:
@@ -293,6 +371,8 @@ class SceneView(QtInteractor):
         self._hd: dict[str, dict] = {}
         self._hd_pool = None
         self._relief: dict[str, dict] = {}           # Reliefkarten, Zustände wie bei _hd
+        self._sun_extras_on = False                     # Granulation und Protuberanzen-Saum (HD-Sonne)
+        self._prom_actor = None
         self._spin_jd: float | None = None           # Datum, bei dem die Eigendrehung angehalten wurde
         self.sky_brightness = 0.6
         # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
@@ -331,6 +411,7 @@ class SceneView(QtInteractor):
         self._actors.clear()
         self._hd.clear()                               # neue Körper tragen erst die normale Karte
         self._relief.clear()
+        self._set_sun_extras(False)
         self._label_shift: dict[str, int] = {}
         self._names = list(names)
         custom_index = 0
@@ -354,6 +435,8 @@ class SceneView(QtInteractor):
             # gleichauf; bei der großen Tiefenspanne der Szene gewann dort sonst stellenweise die
             # (zweiseitig beleuchtete) Rückseite – einzelne helle Pixel, die beim Bewegen funkeln.
             actor.GetProperty().BackfaceCullingOn()
+            if name == "Sun":
+                _set_sun_shader(actor, None)
             ring_actor = None
             if name == "Saturn":
                 if "ring" not in self._textures:
@@ -884,6 +967,7 @@ class SceneView(QtInteractor):
         spin_jd = self._spin_date(jd, bool(getattr(snap, "running", False)), float(getattr(snap, "rate", 0.0)))
         cam_pos = np.array(cam.position, dtype=float)
         px_per_world_at_1 = height_px / math.tan(math.radians(cam.view_angle) / 2.0)   # Durchmesser 2r: r·h/(d·tan)
+        sun_px = 0.0
         for i, name in enumerate(self._names):
             parts = self._actors[name]
             visible = name not in self.hidden
@@ -900,6 +984,8 @@ class SceneView(QtInteractor):
                 d_px = (radii[i] * px_per_world_at_1 / cam_dist) if cam_dist > radii[i] else float("inf")
                 if not visible:
                     d_px = 0.0
+                if name == "Sun":
+                    sun_px = d_px
                 if name in hd.HD_FILES:
                     self._update_hd(name, d_px)
                 if name in hd.RELIEF_FILES:
@@ -919,7 +1005,11 @@ class SceneView(QtInteractor):
                 ring.SetVisibility(visible)
                 _place(ring, disp[i], radii[i], rot)
         if "Sun" in self._names:
-            self._sun_light.position = tuple(disp[self._names.index("Sun")])
+            k = self._names.index("Sun")
+            self._sun_light.position = tuple(disp[k])
+            if self._prom_actor is not None:
+                self._place_prominences(disp[k], radii[k], display_rotation("Sun", spin_jd) if spin_jd else None,
+                                        cam_pos, "Sun" not in self.hidden, sun_px)
 
         if jd is not None and "Sun" in self._names:
             self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
@@ -975,7 +1065,7 @@ class SceneView(QtInteractor):
         st = self._hd.get(name)
         base = self._textures.get(name)
         on = st is not None and st["state"] == "on"
-        want = (self.hd_enabled and base is not None and (self._max_texture or 0) >= 8192
+        want = (self.hd_enabled and base is not None and (self._max_texture or 0) > base.dimensions[0]
                 and hd.wants_hd(diameter_px, base.dimensions[0], on))
         if st is None:
             if not want:
@@ -985,7 +1075,8 @@ class SceneView(QtInteractor):
                 self._hd[name] = {"state": "missing"}
                 return
             night = hd.find(hd.NIGHT_FILE) if name == "Earth" else None
-            self._hd[name] = {"state": "loading", "future": self._hd_submit(_read_hd_images, path, night)}
+            self._hd[name] = {"state": "loading", "future": self._hd_submit(_read_hd_images, path, night,
+                                                                       self._max_texture)}
         elif st["state"] == "loading" and st["future"].done():
             if not want:
                 del self._hd[name]
@@ -998,9 +1089,13 @@ class SceneView(QtInteractor):
             self._set_body_texture(name, _make_texture(image),
                                    _make_texture(night_image) if night_image is not None else None)
             self._hd[name] = {"state": "on"}
+            if name == "Sun":
+                self._set_sun_extras(True)
         elif st["state"] == "on" and not want:
             self._set_body_texture(name, base, self._textures.get("night") if name == "Earth" else None)
             del self._hd[name]
+            if name == "Sun":
+                self._set_sun_extras(False)
         elif st["state"] in ("missing", "failed") and not want:
             del self._hd[name]                      # beim nächsten Heranzoomen erneut versuchen
 
@@ -1017,7 +1112,7 @@ class SceneView(QtInteractor):
         on = st is not None and st["state"] == "on"
         # nur mit Farbtextur: ohne sie nähme VTK die Reliefkarte selbst als Farbe (Integratorvergleich, Texturen aus)
         want = (self.hd_enabled and name in self._actors and self._actors[name]["actor"].texture is not None
-                and (self._max_texture or 0) >= 8192 and hd.wants_relief(diameter_px, window_px, on))
+                and (self._max_texture or 0) >= RELIEF_MIN_TEXTURE and hd.wants_relief(diameter_px, window_px, on))
         if st is None:
             if not want:
                 return
@@ -1025,7 +1120,8 @@ class SceneView(QtInteractor):
             if path is None:
                 self._relief[name] = {"state": "missing"}
                 return
-            self._relief[name] = {"state": "loading", "future": self._hd_submit(_read_image, path)}
+            self._relief[name] = {"state": "loading", "future": self._hd_submit(_read_limited, path,
+                                                                           self._max_texture)}
         elif st["state"] == "loading" and st["future"].done():
             if not want:
                 del self._relief[name]
@@ -1066,6 +1162,82 @@ class SceneView(QtInteractor):
         if night is not None and night_tex is not None:
             night.texture = night_tex
 
+    def _set_sun_extras(self, on: bool) -> None:
+        """Zur HD-Sonne: Granulation (Modell) im Shader und Protuberanzen-Saum ein-/ausschalten."""
+        parts = self._actors.get("Sun")
+        if on == self._sun_extras_on and (not on or parts is not None):
+            return
+        self._sun_extras_on = on and parts is not None
+        if parts is not None:
+            gran = None
+            if self._sun_extras_on and "granulation" not in self._textures:
+                path = hd.find(hd.SUN_GRANULATION)
+                self._textures["granulation"] = _make_texture(pv.read(str(path))) if path else None
+            if self._sun_extras_on:
+                gran = self._textures.get("granulation")
+            _set_sun_shader(parts["actor"], gran)
+        if self._sun_extras_on and self._prom_actor is None:
+            path = hd.find(hd.SUN_PROMINENCES)
+            if path is not None:
+                self._prom_actor = self._make_prominence_actor(path)
+        if self._prom_actor is not None:
+            self._prom_actor.SetVisibility(self._sun_extras_on)
+
+    def _make_prominence_actor(self, path):
+        """Quadrat mit dem Saumbild (Sonnenmitte in der Bildmitte, Kante bei PROM_EXTENT Radien); wird
+        in jedem Bild zur Kamera gedreht (``_place_prominences``)."""
+        from vtkmodules.vtkFiltersSources import vtkPlaneSource
+        from vtkmodules.vtkRenderingCore import vtkActor, vtkPolyDataMapper
+        e = PROM_EXTENT
+        src = vtkPlaneSource()
+        src.SetOrigin(-e, -e, 0.0)
+        src.SetPoint1(e, -e, 0.0)                       # Textur-u nach rechts (Westen)
+        src.SetPoint2(-e, e, 0.0)                       # Textur-v nach oben (Sonnennorden)
+        mapper = vtkPolyDataMapper()
+        mapper.SetInputConnection(src.GetOutputPort())
+        actor = vtkActor()
+        actor.SetMapper(mapper)
+        actor.SetTexture(_make_texture(pv.read(str(path))))
+        prop = actor.GetProperty()
+        prop.LightingOff()
+        prop.SetOpacity(0.999)                          # als durchscheinend zeichnen (nach den Körpern)
+        actor.PickableOff()
+        actor.SetVisibility(False)
+        self.renderer.AddActor(actor)
+        return actor
+
+    def _place_prominences(self, center, radius: float, rot, cam_pos, visible: bool, d_px: float) -> None:
+        """Saum zur Kamera drehen; „oben“ = Sonnennorden, wie er von der Kamera aus erscheint. Weich
+        eingeblendet, während der Sonnendurchmesser im Bild von PROM_FADE_PX[0] auf [1] wächst."""
+        actor = self._prom_actor
+        if actor is None:
+            return
+        n = np.asarray(cam_pos, dtype=float) - center
+        dist = float(np.linalg.norm(n))
+        lo, hi = PROM_FADE_PX
+        fade = min(max((d_px - lo) / (hi - lo), 0.0), 1.0)
+        fade = fade * fade * (3.0 - 2.0 * fade)
+        show = bool(self._sun_extras_on and visible and rot is not None and dist > radius and fade > 0.0)
+        actor.SetVisibility(show)
+        if not show:
+            return
+        actor.GetProperty().SetOpacity(min(fade, 0.999))   # < 1: als durchscheinend zeichnen
+        n /= dist
+        pole = np.asarray(rot)[:, 2]
+        up = pole - pole.dot(n) * n
+        if np.linalg.norm(up) < 1e-6:                   # genau über dem Pol
+            up = np.cross(n, [1.0, 0.0, 0.0])
+        up /= np.linalg.norm(up)
+        right = np.cross(up, n)
+        from vtkmodules.vtkCommonMath import vtkMatrix4x4
+        m = vtkMatrix4x4()
+        for r in range(3):
+            m.SetElement(r, 0, right[r] * radius)
+            m.SetElement(r, 1, up[r] * radius)
+            m.SetElement(r, 2, n[r] * radius)
+            m.SetElement(r, 3, center[r])
+        actor.SetUserMatrix(m)
+
     def reset_hd(self) -> None:
         """Alle HD-Karten freigeben (z. B. nach Installieren/Entfernen des Pakets oder Abschalten)."""
         for name, st in list(self._hd.items()):
@@ -1073,6 +1245,7 @@ class SceneView(QtInteractor):
                 self._set_body_texture(name, self._textures.get(name),
                                        self._textures.get("night") if name == "Earth" else None)
         self._hd.clear()
+        self._set_sun_extras(False)
         for name, st in list(self._relief.items()):
             if st["state"] == "on":
                 self._set_relief(name, None)

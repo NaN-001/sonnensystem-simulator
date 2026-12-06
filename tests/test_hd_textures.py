@@ -158,7 +158,7 @@ def _fetch_assets():
 
 def test_fetch_tool_builds_every_hd_map_the_app_uses():
     fa = _fetch_assets()
-    assert set(fa.HD_TEXTURES) | set(fa.HD_SURVEY) == set(hd.HD_FILES.values())
+    assert set(fa.HD_TEXTURES) | set(fa.HD_SURVEY) | {"sun.jpg"} == set(hd.HD_FILES.values())   # sun: fetch_sun
 
 
 def test_orientation_check_catches_mirrored_and_shifted_maps():
@@ -201,3 +201,72 @@ def test_mosaic_gaps_are_filled_from_their_surroundings():
     filled = fa.fill_nodata(np.where(gap[..., None], 0.0, img), gap)
     assert np.array_equal(filled[~gap], img[~gap])
     assert np.abs(filled[gap] - img[gap]).max() < 12  # glatter Verlauf, kein Schwarz, kein Weiß
+
+
+def test_hd_images_are_reduced_to_the_texture_limit(tmp_path):
+    """Raspberry Pi (GL_MAX_TEXTURE_SIZE 4096): HD-Karten verkleinert laden, gleich ausgerichtet wie pv.read."""
+    import numpy as np
+    import pyvista as pv
+    from PIL import Image
+
+    from sonnensystem_app.scene import _read_limited
+    a = np.zeros((64, 128, 3), np.uint8)
+    a[:16, :, 0] = 255                                     # oben rot (Norden)
+    a[:, :32, 2] = 255                                     # links blau (Westen)
+    path = tmp_path / "map.png"
+    Image.fromarray(a).save(path)
+    full = _read_limited(path, None)
+    assert full.dimensions == (128, 64, 1)
+    small = _read_limited(path, 64)
+    assert small.dimensions == (64, 32, 1)
+    img = small.point_data["image"].reshape(32, 64, 3)     # Zeile 0 = unten wie bei pv.read
+    ref = pv.read(str(path)).point_data[pv.read(str(path)).point_data.keys()[0]].reshape(64, 128, 3)
+    assert img[-1, 40, 0] > 200 and ref[-1, 40, 0] > 200   # Norden oben
+    assert img[0, 40, 0] < 50 and img[16, 2, 2] > 200       # unten nicht rot, links blau
+    assert _read_limited(path, 4096).dimensions == (128, 64, 1)
+
+
+def test_sun_map_puts_a_spot_where_sdo_saw_it():
+    """HD-Sonne: Ein Fleck im (künstlichen) SDO-Bild landet auf der Karte an seiner Länge/Breite, die
+    Randverdunkelung ist herausgerechnet (ruhige Photosphäre ≈ 1)."""
+    fa = _fetch_assets()
+    jd, width, n = 2461379.5, 512, 1024
+    x, y, mu = fa.sun_view(jd, width)
+    row, col = np.argwhere((mu > 0.75) & (mu < 0.8))[0]    # Kartenpunkt mit dem Fleck (vorn auf der Scheibe)
+    r = 0.47 * n
+    yy, xx = np.indices((n, n)) + 0.5
+    px, py = (xx - n / 2) / r, (n / 2 - yy) / r              # rechts, oben in Sonnenradien
+    rr = np.hypot(px, py)
+    img = np.where(rr < 1, 200 * (1 - 0.6 * (1 - np.sqrt(np.clip(1 - rr ** 2, 0, 1)))), 0.0)
+    spot = np.hypot(px - x[row, col], py - y[row, col]) < 0.03
+    img[spot] *= 0.3
+    flat = fa.sun_flat_map([(img, jd)], width)
+    ys, xs = np.nonzero((flat < 0.6) & (mu > 0.3))           # Fleck auf der Karte: Schwerpunkt
+    assert abs(ys.mean() - row) <= 1 and abs(xs.mean() - col) <= 1
+    quiet = (mu > 0.5) & (np.abs(np.arange(width)[None, :] - col) > 20)
+    assert abs(np.median(flat[quiet]) - 1.0) < 0.03
+
+
+def test_granulation_tile_is_seamless_and_centred():
+    fa = _fetch_assets()
+    g = fa.granulation_tile(n=256, cells=100).astype(float)
+    assert abs(g.mean() - 128) < 2
+    inner = np.abs(np.diff(g, axis=1)).mean()
+    seam = np.abs(g[:, 0] - g[:, -1]).mean()
+    assert seam < 1.5 * inner and np.abs(g[0] - g[-1]).mean() < 1.5 * np.abs(np.diff(g, axis=0)).mean()
+
+
+def test_prominence_ring_leaves_the_disc_clear():
+    fa = _fetch_assets()
+    n = 1024
+    yy, xx = np.indices((n, n))
+    rr = np.hypot(xx - (n - 1) / 2, yy - (n - 1) / 2) / 400.0
+    blob = (rr > 1.0) & (rr < 1.12) & (xx < n / 2 - 300)              # Protuberanz am Ostrand (links)
+    img = np.where(rr < 1, 150, np.where(blob, 180, 8)).astype(np.uint8)[..., None].repeat(3, axis=2)
+    ring = fa.prominence_ring(img, size=256)
+    t = (np.arange(256) + 0.5) / 256 * 2 - 1
+    gx, gy = np.meshgrid(t, t)
+    rad = np.hypot(gx, gy) * fa.SUN_PROM_EXTENT
+    assert ring[..., 3][rad < 0.97].max() == 0                      # Scheibe frei
+    assert ring[..., 3][(rad > 1.03) & (rad < 1.09) & (gx < -0.5)].mean() > 150   # Protuberanz deckt
+    assert ring[..., 3][(rad > 1.03) & (rad < 1.09) & (gx > 0.5)].mean() < 20      # schwacher Rand kaum

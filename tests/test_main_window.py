@@ -85,3 +85,16 @@ def test_fullscreen_ends_with_a_click_on_the_exit_label(win):
     y = win.scene.height() - (box[1] + box[3]) / 2 / dpr
     QTest.mouseClick(win.scene, Qt.LeftButton, Qt.NoModifier, QPoint(int(x), int(y)))
     assert _left(win)
+
+
+def test_hd_dialog_names_the_texture_limit(win):
+    """Rückmeldung Raspberry Pi 500+: kein HD/Relief zu sehen – der Dialog sagt, woran es liegen kann."""
+    old = win.scene._max_texture
+    try:
+        notes = []
+        for limit in (4096, 2048, None):                  # verkleinert / zu klein / noch unbekannt
+            win.scene._max_texture = limit
+            notes.append(win._hd_gpu_note())
+        assert "4096" in notes[0] and "2048" in notes[1] and len(set(notes)) == 3
+    finally:
+        win.scene._max_texture = old

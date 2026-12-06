@@ -22,11 +22,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sonnensystem_app.hd_textures import (DEV_DIR, HD_FILES, HD_PACKAGE, MANIFEST, NIGHT_FILE,  # noqa: E402
-                                          RELIEF_FILES)
+                                          RELIEF_FILES, SUN_GRANULATION, SUN_PROMINENCES)
 
 
 def main() -> int:
-    wanted = [*HD_FILES.values(), NIGHT_FILE, *RELIEF_FILES.values(), "SOURCES.json"]
+    wanted = [*HD_FILES.values(), NIGHT_FILE, *RELIEF_FILES.values(), SUN_GRANULATION, SUN_PROMINENCES,
+              "SOURCES.json"]
     missing = [f for f in wanted if not (DEV_DIR / f).is_file()]
     if missing:
         print(f"Fehlt in {DEV_DIR}: {missing} – erst tools/fetch_assets.py --only hd bzw. --only relief", file=sys.stderr)

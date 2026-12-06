@@ -1,13 +1,14 @@
 {
   "sun.jpg": {
-    "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten",
-    "license": "CC BY 4.0",
-    "info": "https://www.solarsystemscope.com/textures/",
-    "download": "https://github.com/pyvista/data/raw/master/Data/solar_textures/sun.jpg",
+    "credit": "NASA/SDO, HMI-Kontinuum (Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams)",
+    "license": "frei (NASA/SDO)",
+    "info": "https://sdo.gsfc.nasa.gov/data/rules.php",
+    "download": "https://sdo.gsfc.nasa.gov/assets/img/browse/2026/12/05/20261205_000000_4096_HMIIC.jpg",
     "size": [
       2048,
       1024
-    ]
+    ],
+    "note": "aus vier Aufnahmen (2026-11-14, 2026-11-21, 2026-11-28, 2026-12-05) zusammengesetzt, Randverdunkelung herausgerechnet, eingefärbt wie die normale Karte"
   },
   "mercury.jpg": {
     "credit": "Solar System Scope (INOVE), auf Grundlage von NASA-Missionsdaten (MESSENGER)",
