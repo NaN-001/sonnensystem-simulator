@@ -98,3 +98,68 @@ def test_hd_dialog_names_the_texture_limit(win):
         assert "4096" in notes[0] and "2048" in notes[1] and len(set(notes)) == 3
     finally:
         win.scene._max_texture = old
+
+
+def test_right_click_on_comet_name_toggles_full_orbit(win):
+    """Rechtsklick auf einen Kometennamen zeigt die ganze Bahnellipse, ein zweiter schaltet sie wieder ab."""
+    win.chk_comets.setChecked(True)
+    try:
+        sc = win.scene
+        dpr = sc.devicePixelRatioF()
+        w, h = sc.width() * dpr, sc.height() * dpr
+        for _ in range(40):                                  # warten, bis Kometen im Bild sind
+            QTest.qWait(100)
+            hits = []
+            for n, (bx, by, box) in sc._screen.items():
+                if sc._kinds.get(n) != "comet" or n in sc.hidden:
+                    continue
+                if box:                                          # lieber auf das Namensfeld
+                    hits.insert(0, (n, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
+                elif 20 < bx < w - 20 and 20 < by < h - 20:
+                    hits.append((n, bx, by))
+            hits = [t for t in hits if sc.pick(t[1], t[2]) == t[0]]
+            if hits:
+                break
+        if len({v[:2] for v in sc._screen.values()}) <= 1:
+            pytest.skip("3D-Ansicht projiziert nicht (QT_QPA_PLATFORM=offscreen aus einem anderen Test)")
+        assert hits
+        name, px, py = hits[0]
+        x, y = px / dpr, sc.height() - py / dpr
+        trail = sc._actors[name]["trail"]
+        QTest.mouseClick(sc, Qt.RightButton, Qt.NoModifier, QPoint(int(x), int(y)))
+        QTest.qWait(300)
+        assert name in sc.full_orbit_comets
+        assert trail.n_points == 400 and trail.lines[0] == 401          # geschlossene Ellipse
+        QTest.mouseClick(sc, Qt.RightButton, Qt.NoModifier, QPoint(int(x), int(y)))
+        QTest.qWait(300)
+        assert name not in sc.full_orbit_comets
+        assert trail.lines[0] == trail.n_points                          # wieder das kurze Bahnstück
+    finally:
+        win.chk_comets.setChecked(False)
+        win.scene.full_orbit_comets.clear()
+
+
+def test_quit_in_file_menu_and_in_fullscreen(win):
+    """Rückmeldung Raspberry Pi/Windows: im Vollbild fand sich kein Weg, das Programm zu beenden."""
+    from PySide6.QtGui import QAction, QKeySequence
+    act = win.quit_action
+    assert act.menuRole() == QAction.QuitRole                 # macOS: App-Menü, sonst Datei-Menü
+    assert act.shortcut() == QKeySequence("Ctrl+Q")
+    assert act in win.actions()                                # wirkt auch bei ausgeblendeter Menüleiste
+    file_menu = win.menuBar().actions()[0].menu()
+    assert act in file_menu.actions()
+    assert act.shortcut().toString(QKeySequence.NativeText) in win._hud_text(win.controller.latest())
+
+
+def test_normal_window_leaves_fullscreen_and_maximized(win):
+    """Rückmeldung Raspberry Pi: aus dem Vollbild bzw. bildschirmfüllenden Fenster zurück zum kleinen Fenster."""
+    _enter_fullscreen(win)
+    win.normal_window_action.trigger()
+    QTest.qWait(WAIT_FULLSCREEN + 1200)
+    assert not win._fullscreen and not win.isFullScreen() and not win.isMaximized()
+    assert win.menuBar().isNativeMenuBar() or win.menuBar().isVisible()
+    avail = win.screen().availableGeometry()
+    hint = win.minimumSizeHint()                        # Offscreen-Bildschirm (800 px) ist schmaler als das Fenster
+    assert win.width() <= max(avail.width() * 0.75, hint.width()) + 1
+    assert win.height() <= max(avail.height() * 0.75, hint.height()) + 1
+    assert win.normal_window_action in win.menuBar().actions()[1].menu().actions()

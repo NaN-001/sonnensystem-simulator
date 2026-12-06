@@ -402,7 +402,8 @@ class MainWindow(QMainWindow):
         self.chk_comets.setToolTip(tr("15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, "
                                       "Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\n"
                                       "Sie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der "
-                                      "Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden."))
+                                      "Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden. Ein Rechtsklick auf einen Kometen\n"
+                                      "zeigt seine ganze Bahn, ein zweiter blendet sie wieder aus."))
         self.chk_comets.toggled.connect(self._comets_toggled)
         row.addWidget(dot)
         row.addWidget(self.chk_comets, 1)
@@ -774,6 +775,12 @@ class MainWindow(QMainWindow):
         m_file.addSeparator()
         action(tr("Szenario-Eigenschaften …"), self._edit_properties)
         action(tr("Szenario neu starten"), self._restart, QKeySequence("Ctrl+R"))
+        m_file.addSeparator()
+        # Beenden: unter macOS wandert der Eintrag ins App-Menü (⌘Q), unter Windows und Linux steht er
+        # hier mit Strg+Q; das Kürzel wirkt auch im Vollbild, wenn die Menüleiste ausgeblendet ist.
+        self.quit_action = action(tr("Beenden"), self.close, "Ctrl+Q")
+        self.quit_action.setMenuRole(QAction.QuitRole)
+        self.addAction(self.quit_action)
         m_view = self.menuBar().addMenu(tr("Ansicht"))
         for dock in (self.time_dock, self.body_dock, self.display_dock, self.inspector_dock, self.maneuver_dock,
                      self.compare_dock):
@@ -785,6 +792,11 @@ class MainWindow(QMainWindow):
         self.fullscreen_action.setShortcuts([k for i, k in enumerate(keys) if k not in keys[:i] and not k.isEmpty()])
         self.fullscreen_action.toggled.connect(self._set_fullscreen)
         m_view.addAction(self.fullscreen_action)
+        # Zurück zum kleinen Fenster – auch wenn das Fenster selbst bildschirmfüllend oder maximiert ist
+        # (Raspberry Pi über Bildschirmfreigabe: ohne Titelleiste kein Knopf dafür).
+        self.normal_window_action = QAction(tr("Normales Fenster (verkleinern)"), self)
+        self.normal_window_action.triggered.connect(self._normal_window)
+        m_view.addAction(self.normal_window_action)
         m_view.addSeparator()
         for text, key, slot in ((tr("Draufsicht"), "T", self.scene.view_top),
                                 (tr("Seitenansicht"), "S", self.scene.view_side),
@@ -1186,6 +1198,25 @@ class MainWindow(QMainWindow):
         if self.fullscreen_action.isChecked() != on:
             self.fullscreen_action.setChecked(on)
 
+    def _normal_window(self) -> None:
+        """Vollbild verlassen und das Fenster auf eine handliche Größe in der Bildschirmmitte bringen."""
+        leaving = getattr(self, "_fullscreen", False) or self.isFullScreen()
+        if getattr(self, "_fullscreen", False):
+            self._set_fullscreen(False)
+        self.showNormal()
+        self._resize_handy()
+        if leaving:                                  # macOS: die Übergangsanimation setzt die Größe danach neu
+            QTimer.singleShot(1200, self._resize_handy)
+
+    def _resize_handy(self) -> None:
+        if self.isFullScreen() or self.isMaximized():
+            self.showNormal()
+        avail = self.screen().availableGeometry()
+        w = min(max(self.minimumSizeHint().width(), int(avail.width() * 0.75)), avail.width())
+        h = min(max(self.minimumSizeHint().height(), int(avail.height() * 0.75)), avail.height())
+        self.resize(w, h)
+        self.move(avail.x() + (avail.width() - w) // 2, avail.y() + (avail.height() - h) // 2)
+
     def _grab_keyboard_focus(self) -> None:
         if getattr(self, "_fullscreen", False):
             self.raise_()
@@ -1210,7 +1241,7 @@ class MainWindow(QMainWindow):
 
     def _hud_text(self, snap) -> str:
         rate = self.rate_combo.currentText() if snap.running else tr("angehalten")
-        return (tr('{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück').format(snap.date.replace('T', '  ').replace('Z', ' TDB'), rate))
+        return (tr('{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück · {2} beenden').format(snap.date.replace('T', '  ').replace('Z', ' TDB'), rate, self.quit_action.shortcut().toString(QKeySequence.NativeText)))
 
     def _toggle_run(self) -> None:
         self._running = not self._running

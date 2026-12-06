@@ -344,6 +344,7 @@ class SceneView(QtInteractor):
         self._comets: set[str] = set()
         self._comet_set = None                     # comets.CometSet (Bahnellipsen)
         self._comet_radius_km: dict[str, float] = {}
+        self.full_orbit_comets: set[str] = set()   # Rechtsklick: ganze Bahnellipse statt Bahnstück
         self._tail_poly = None
         self._tail_actor = None
         self.show_city_lights = True
@@ -854,6 +855,8 @@ class SceneView(QtInteractor):
         return p.x() * dpr, (self.height() - p.y() - 1) * dpr
 
     def mousePressEvent(self, ev) -> None:
+        if ev.button() == Qt.RightButton:
+            self._right_press_pos = self._display_xy(ev)
         if ev.button() == Qt.LeftButton:
             self._press_pos = self._display_xy(ev)
             if ev.type() == QEvent.Type.MouseButtonDblClick:
@@ -866,6 +869,14 @@ class SceneView(QtInteractor):
         self.mousePressEvent(ev)
 
     def mouseReleaseEvent(self, ev) -> None:
+        if ev.button() == Qt.RightButton and getattr(self, "_right_press_pos", None) is not None:
+            x, y = self._display_xy(ev)
+            x0, y0 = self._right_press_pos
+            self._right_press_pos = None
+            if math.hypot(x - x0, y - y0) < 5 * self._dpr():       # kein Zoomen mit gedrückter Taste
+                name = self.pick(x, y)
+                if name and self._kinds.get(name) == "comet":
+                    self.toggle_full_orbit(name)
         if ev.button() == Qt.LeftButton and self._press_pos is not None:
             x, y = self._display_xy(ev)
             box = getattr(self, "_exit_box", None)
@@ -1619,6 +1630,15 @@ class SceneView(QtInteractor):
             parts["trail_actor"].GetProperty().SetOpacity(0.45 * w)
 
     # ------------------------------------------------------------ Kometen
+    def toggle_full_orbit(self, name: str) -> bool:
+        """Ganze Bahnellipse eines Kometen ein- bzw. ausschalten (Rechtsklick); gibt den neuen Zustand zurück."""
+        on = name not in self.full_orbit_comets
+        if on:
+            self.full_orbit_comets.add(name)
+        else:
+            self.full_orbit_comets.discard(name)
+        return on
+
     def set_comet_tails(self, on: bool) -> None:
         self.show_tails = bool(on)
         if self._tail_actor is not None and not on:
@@ -1638,17 +1658,21 @@ class SceneView(QtInteractor):
         idx = {n: i for i, n in enumerate(self._names)}
         sun = idx["Sun"]
         orbits = cs.arcs(jd) if cs is not None and self.show_trails else None
+        full = self.full_orbit_comets & set(cs.names) if cs is not None else set()
+        ellipses = cs.orbit_points(jd) if full else None
         for k, name in enumerate(cs.names if cs is not None else []):
             parts = self._actors.get(name)
             if parts is None:
                 continue
-            show = orbits is not None and name not in self.hidden
+            closed = name in full                              # ganze Ellipse, auch ohne Spuren
+            show = (closed or orbits is not None) and name not in self.hidden
             parts["trail_actor"].SetVisibility(show)
             if show:
-                pts = pos[sun] + orbits[k] - origin
+                pts = pos[sun] + (ellipses[k] if closed else orbits[k]) - origin
                 trail = parts["trail"]
                 trail.points = scale_distances(pts, self.distance_mode).astype(np.float32)
-                trail.lines = np.concatenate([[len(pts)], np.arange(len(pts))])
+                ids = np.arange(len(pts))
+                trail.lines = np.concatenate([[len(pts) + 1], ids, [0]] if closed else [[len(pts)], ids])
                 parts["trail_actor"].GetProperty().SetOpacity(COMET_ORBIT_OPACITY)
         # Schweife: ein gemeinsames Netz für alle Kometen, Farbe und Deckkraft je Eckpunkt
         verts, faces, rgba = [], [], []

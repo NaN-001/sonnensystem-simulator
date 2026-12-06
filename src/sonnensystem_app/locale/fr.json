@@ -230,7 +230,7 @@
  "Zentauren: instabile Bahnen zwischen Jupiter und Neptun": "Centaures : orbites instables entre Jupiter et Neptune",
  "≈ 8 400 transneptunische Objekte (Kuipergürtel, gestreute Scheibe)": "≈ 8 400 objets transneptuniens (ceinture de Kuiper, disque des objets épars)",
  "Periodische Kometen": "Comètes périodiques",
- "15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\nSie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden.": "15 comètes périodiques connues (Halley, Encke, Tchourioumov-Guérassimenko, Swift-Tuttle …) sur des orbites de JPL Horizons, calculées avec les perturbations planétaires.\nElles ne font pas partie du calcul à N corps. Chaque comète peut être affichée ou masquée dans la liste des corps (groupe « Comètes périodiques »).",
+ "15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\nSie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden. Ein Rechtsklick auf einen Kometen\nzeigt seine ganze Bahn, ein zweiter blendet sie wieder aus.": "15 comètes périodiques connues (Halley, Encke, Tchourioumov-Guérassimenko, Swift-Tuttle …) sur des orbites de JPL Horizons, calculées avec les perturbations planétaires.\nElles ne font pas partie du calcul à N corps. Chaque comète peut être affichée ou masquée dans la liste des corps (groupe « Comètes périodiques »). Un clic droit sur une comète affiche\nson orbite complète, un second la masque.",
  "Schweife in Sonnennähe": "Queues près du Soleil",
  "Innerhalb von etwa 3 AE wachsen Koma und Schweife (schematisch, Länge ∝ 1/r²):\nblau der Ionenschweif – vom Sonnenwind gerade von der Sonne weggeblasen,\ngelblich der breitere Staubschweif – gekrümmt, bleibt hinter dem Kometen zurück.": "À moins d’environ 3 UA, la chevelure et les queues se développent (schématique, longueur ∝ 1/r²) :\nen bleu la queue ionique – soufflée droit à l’opposé du Soleil par le vent solaire,\nen jaunâtre la queue de poussières, plus large – courbée, elle reste en arrière de la comète.",
  "Oortsche Wolke (schematisch)": "Nuage d’Oort (schématique)",
@@ -343,7 +343,7 @@
  "Keine Beschreibung – siehe „Datei → Szenario-Eigenschaften“.": "Pas de description – voir « Fichier → Propriétés du scénario ».",
  "Der Ordner „scenarios“ enthält die mitgelieferten Beispiele – bitte einen anderen Ort wählen (z. B. Dokumente).": "Le dossier « scenarios » contient les exemples fournis – veuillez choisir un autre emplacement (p. ex. Documents).",
  "Zustand speichern": "Enregistrer l’état",
- "{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück": "{0}\nVitesse : {1}\nEspace lecture/pause · +/− vitesse · Échap retour",
+ "{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück · {2} beenden": "{0}\nVitesse : {1}\nEspace lecture/pause · +/− vitesse · Échap retour · {2} quitter",
  "Vorwärts laufen lassen": "Lecture avant",
  "Anfangsbedingung, Masse und Name ändern": "Modifier la condition initiale, la masse et le nom",
  "Körper und seine Manöver entfernen": "Supprimer le corps et ses manœuvres",
@@ -540,5 +540,7 @@
  "67P/Tschurjumow-Gerassimenko": "67P/Tchourioumov-Guérassimenko",
  "Komprimiert": "Compressé",
  "Logarithmisch": "Logarithmique",
- "Linear": "Linéaire"
+ "Linear": "Linéaire",
+ "Beenden": "Quitter",
+ "Normales Fenster (verkleinern)": "Fenêtre normale (réduire)"
 }

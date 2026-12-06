@@ -230,7 +230,7 @@
  "Zentauren: instabile Bahnen zwischen Jupiter und Neptun": "Centaurs: unstable orbits between Jupiter and Neptune",
  "≈ 8 400 transneptunische Objekte (Kuipergürtel, gestreute Scheibe)": "≈ 8,400 trans-Neptunian objects (Kuiper belt, scattered disk)",
  "Periodische Kometen": "Periodic comets",
- "15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\nSie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden.": "15 well-known periodic comets (Halley, Encke, Churyumov-Gerasimenko, Swift-Tuttle …) on orbits from JPL Horizons, computed with planetary perturbations.\nThey are not part of the N-body computation. Individual comets can be shown or hidden in the body list (group “Periodic comets”).",
+ "15 bekannte periodische Kometen (Halley, Encke, Tschurjumow-Gerassimenko, Swift-Tuttle …) auf Bahnen von JPL Horizons, mit Planetenstörungen gerechnet.\nSie sind nicht Teil der N-Körper-Rechnung. Einzelne Kometen lassen sich in der Körperliste (Gruppe „Periodische Kometen“) ein- und ausblenden. Ein Rechtsklick auf einen Kometen\nzeigt seine ganze Bahn, ein zweiter blendet sie wieder aus.": "15 well-known periodic comets (Halley, Encke, Churyumov-Gerasimenko, Swift-Tuttle …) on orbits from JPL Horizons, computed with planetary perturbations.\nThey are not part of the N-body computation. Individual comets can be shown or hidden in the body list (group “Periodic comets”). Right-click a comet to show its\nwhole orbit; right-click again to hide it.",
  "Schweife in Sonnennähe": "Tails near the Sun",
  "Innerhalb von etwa 3 AE wachsen Koma und Schweife (schematisch, Länge ∝ 1/r²):\nblau der Ionenschweif – vom Sonnenwind gerade von der Sonne weggeblasen,\ngelblich der breitere Staubschweif – gekrümmt, bleibt hinter dem Kometen zurück.": "Within about 3 AU, coma and tails grow (schematic, length ∝ 1/r²):\nblue the ion tail – blown straight away from the Sun by the solar wind,\nyellowish the broader dust tail – curved, lagging behind the comet.",
  "Oortsche Wolke (schematisch)": "Oort cloud (schematic)",
@@ -343,7 +343,7 @@
  "Keine Beschreibung – siehe „Datei → Szenario-Eigenschaften“.": "No description – see “File → Scenario properties”.",
  "Der Ordner „scenarios“ enthält die mitgelieferten Beispiele – bitte einen anderen Ort wählen (z. B. Dokumente).": "The “scenarios” folder contains the bundled examples – please choose another location (e.g. Documents).",
  "Zustand speichern": "Save state",
- "{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück": "{0}\nSpeed: {1}\nSpace start/pause · +/− speed · Esc back",
+ "{0}\nZeitraffer: {1}\nLeertaste Start/Pause · +/− Tempo · Esc zurück · {2} beenden": "{0}\nSpeed: {1}\nSpace start/pause · +/− speed · Esc back · {2} quit",
  "Vorwärts laufen lassen": "Run forward",
  "Anfangsbedingung, Masse und Name ändern": "Change initial condition, mass and name",
  "Körper und seine Manöver entfernen": "Remove body and its maneuvers",
@@ -540,5 +540,7 @@
  "67P/Tschurjumow-Gerassimenko": "67P/Churyumov-Gerasimenko",
  "Komprimiert": "Compressed",
  "Logarithmisch": "Logarithmic",
- "Linear": "Linear"
+ "Linear": "Linear",
+ "Beenden": "Quit",
+ "Normales Fenster (verkleinern)": "Normal window (restore)"
 }
