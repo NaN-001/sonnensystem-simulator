@@ -6,6 +6,7 @@ import pytest
 
 from nbody_core import (CollisionError, Ephemeris, Scenario, ScenarioError, SolarSystemSimulation,
                         load_scenario, save_scenario)
+from nbody_core.ephemeris import STANDARD_BODIES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +22,10 @@ def test_example_scenarios_load():
     files = sorted((ROOT / "scenarios").glob("*.json"))
     assert files
     for f in files:
-        load_scenario(f)
+        sc = load_scenario(f)
+        # mitgelieferte Szenarien haben alle Standardkörper (sonst fehlen z. B. neu hinzugekommene
+        # Kleinplaneten in der Körperliste)
+        assert sc.standard_bodies == list(STANDARD_BODIES), f.name
 
 
 def test_roundtrip(tmp_path):

@@ -47,6 +47,38 @@ DESCRIPTION = (
     "(Manöver leicht ändern und die Vorhersage beobachten)? Wie viel Treibstoff hätte die "
     "gleiche Geschwindigkeit gekostet?")
 
+TRANSLATIONS = {                                    # von Hand übersetzt; beim Neuerzeugen erhalten
+    "en": {
+        "name": "Jupiter swing-by 2027–2031",
+        "description": (
+            "A probe launches from Earth orbit (300 km) in the launch window at the end of 2027 toward "
+            "Jupiter. It reaches the planet after a little over 3.8 years near its point farthest from the "
+            "Sun – slower than Jupiter itself – and passes behind it, 200,000 km above its cloud tops.\n\n"
+            "Observe: Set the focus on Jupiter and watch the flyby (27 Sep 2031) at high speed. Relative to "
+            "Jupiter, the speed before and after is the same (v∞ ≈ 6.4 km/s), but its direction turns by "
+            "about 130°. As a result, the speed relative to the Sun rises from 7.4 to 17.9 km/s and the "
+            "orbital energy from −138 to about −10 km²/s²: the aphelion moves from 5.6 AU to about 70 AU, "
+            "far beyond Neptune's orbit (in the “Data” tab: orbital energy, apoapsis).\n\nQuestions: Where "
+            "does the energy come from? What happens if the probe passes in front of Jupiter (change the "
+            "maneuver slightly and watch the forecast)? How much propellant would the same speed have cost?"),
+    },
+    "fr": {
+        "name": "Assistance gravitationnelle de Jupiter 2027–2031",
+        "description": (
+            "Une sonde part d’une orbite terrestre (300 km) dans la fenêtre de lancement de fin 2027 vers "
+            "Jupiter. Elle l’atteint après un peu plus de 3,8 ans, près de son point le plus éloigné du "
+            "Soleil – plus lentement que Jupiter lui-même – et passe derrière lui à 200 000 km au-dessus du "
+            "sommet de ses nuages.\n\nÀ observer : centrer sur Jupiter et suivre le survol (27 septembre 2031) "
+            "en accéléré. Par rapport à Jupiter, la vitesse est la même avant et après (v∞ ≈ 6,4 km/s), mais "
+            "sa direction tourne d’environ 130°. Par rapport au Soleil, la vitesse passe ainsi de 7,4 à 17,9 "
+            "km/s, et l’énergie orbitale de −138 à environ −10 km²/s² : l’aphélie passe de 5,6 UA à environ "
+            "70 UA, bien au-delà de l’orbite de Neptune (dans l’onglet « Données » : énergie orbitale, "
+            "apoapside).\n\nQuestions : d’où vient l’énergie ? Que se passe-t-il si la sonde passe devant "
+            "Jupiter (modifier légèrement la manœuvre et observer la prévision) ? Combien de carburant "
+            "aurait coûté le même gain de vitesse ?"),
+    },
+}
+
 
 def ship(theta: float) -> CustomBody:
     return CustomBody(
@@ -94,7 +126,7 @@ def main() -> None:
     epoch = jd_to_iso(ep + res.date_shift)
     burn = Maneuver(body="probe", time=epoch, delta_v_kms=(res.prograde, 0.0, res.normal), center="Earth")
     sc = dataclasses.replace(
-        base, epoch=epoch, description=DESCRIPTION, custom_bodies=[ship(res.longitude)], maneuvers=[burn],
+        base, epoch=epoch, description=DESCRIPTION, translations=TRANSLATIONS, custom_bodies=[ship(res.longitude)], maneuvers=[burn],
         view={"focus": "Sun", "distanceMode": "komprimiert", "daysPerSecond": 30.0, "forecastDays": 2000,
               "forecastBody": "probe"})
     # Kontrolle im fertigen Szenario (Datum auf die Sekunde gerundet)

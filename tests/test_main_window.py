@@ -277,7 +277,12 @@ def test_ghost_earth_in_black_hole_scenario(win):
         win.load(load_scenario(example("schwarzes_loch_durchflug")))
         QTest.qWait(600)
         win.controller.jump_to(1461.0)                       # Start 2029-01-01 → Anfang 2033
-        QTest.qWait(2500)
+        for _ in range(150):                                 # langsame CI-Rechner: bis zu 30 s
+            QTest.qWait(200)
+            if win.timeline.now > 1400.0:
+                break
+        assert win.timeline.now > 1400.0
+        QTest.qWait(500)
         ghosts = win.scene._ghosts or {}
         assert "Earth" in ghosts and ghosts["Earth"]["sphere"].GetVisibility()
         assert ghosts["Earth"]["track_actor"].GetVisibility()

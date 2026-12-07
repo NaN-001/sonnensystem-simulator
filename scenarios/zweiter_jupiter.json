@@ -32,7 +32,17 @@
     "Saturn",
     "Uranus",
     "Neptune",
-    "Pluto"
+    "Pluto",
+    "Ceres",
+    "Vesta",
+    "Pallas",
+    "Hygiea",
+    "Interamnia",
+    "Eris",
+    "Haumea",
+    "Makemake",
+    "Gonggong",
+    "Quaoar"
   ],
   "customBodies": [
     {

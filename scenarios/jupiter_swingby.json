@@ -12,7 +12,7 @@
       "description": "Une sonde part d’une orbite terrestre (300 km) dans la fenêtre de lancement de fin 2027 vers Jupiter. Elle l’atteint après un peu plus de 3,8 ans, près de son point le plus éloigné du Soleil – plus lentement que Jupiter lui-même – et passe derrière lui à 200 000 km au-dessus du sommet de ses nuages.\n\nÀ observer : centrer sur Jupiter et suivre le survol (27 septembre 2031) en accéléré. Par rapport à Jupiter, la vitesse est la même avant et après (v∞ ≈ 6,4 km/s), mais sa direction tourne d’environ 130°. Par rapport au Soleil, la vitesse passe ainsi de 7,4 à 17,9 km/s, et l’énergie orbitale de −138 à environ −10 km²/s² : l’aphélie passe de 5,6 UA à environ 70 UA, bien au-delà de l’orbite de Neptune (dans l’onglet « Données » : énergie orbitale, apoapside).\n\nQuestions : d’où vient l’énergie ? Que se passe-t-il si la sonde passe devant Jupiter (modifier légèrement la manœuvre et observer la prévision) ? Combien de carburant aurait coûté le même gain de vitesse ?"
     }
   },
-  "epoch": "2027-12-10T20:59:11Z",
+  "epoch": "2027-12-10T20:53:50Z",
   "frame": "ICRF-ecliptic-J2000-barycentric",
   "units": {
     "length": "au",
@@ -32,7 +32,17 @@
     "Saturn",
     "Uranus",
     "Neptune",
-    "Pluto"
+    "Pluto",
+    "Ceres",
+    "Vesta",
+    "Pallas",
+    "Hygiea",
+    "Interamnia",
+    "Eris",
+    "Haumea",
+    "Makemake",
+    "Gonggong",
+    "Quaoar"
   ],
   "customBodies": [
     {
@@ -47,7 +57,7 @@
         "altitudeKm": 300.0,
         "inclinationDeg": 0.0,
         "ascendingNodeDeg": 0.0,
-        "longitudeDeg": 55.26827123429676
+        "longitudeDeg": 55.26662177914558
       },
       "dryMassKg": 2000.0,
       "fuelKg": 18000.0,
@@ -57,12 +67,12 @@
   "maneuvers": [
     {
       "body": "probe",
-      "time": "2027-12-10T20:59:11Z",
+      "time": "2027-12-10T20:53:50Z",
       "frame": "prograde-radial-normal",
       "deltaVKmS": [
-        6.37193722184877,
+        6.371918131944989,
         0.0,
-        -0.2218804526362494
+        -0.22218705756869186
       ],
       "center": "Earth"
     }
