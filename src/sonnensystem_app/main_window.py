@@ -941,6 +941,10 @@ class MainWindow(QMainWindow):
             group.addAction(act)
             m_lang.addAction(act)
         m_help = self.menuBar().addMenu(tr("Hilfe"))
+        tour = QAction(tr("Rundgang durch die App"), self)
+        tour.setToolTip(tr("Geführte Vorführung: Beispiele, Kamerafahrten und Erklärungen, Schritt für Schritt"))
+        tour.triggered.connect(self._start_tour)
+        m_help.addAction(tour)
         glossary = QAction(tr("Glossar …"), self)
         glossary.setShortcut(QKeySequence("F1"))
         glossary.triggered.connect(self._glossary)
@@ -954,6 +958,23 @@ class MainWindow(QMainWindow):
         about.setMenuRole(QAction.AboutRole)              # macOS: im App-Menü „Sonnensystem“
         about.triggered.connect(self._about)
         m_help.addAction(about)
+
+    def _start_tour(self) -> None:
+        """Rundgang starten (läuft er schon: von vorn). Ungespeicherte Änderungen vorher sichern."""
+        if getattr(self, "tour", None) is not None:
+            self.tour.goto(0)
+            return
+        if not self._maybe_save():
+            return
+        from .tour import TourPlayer
+
+        self.tour = TourPlayer(self)
+        self.tour.finished.connect(self._tour_finished)
+        self.tour.start()
+
+    def _tour_finished(self) -> None:
+        self.tour = None
+        self.statusBar().showMessage(tr("Rundgang beendet – „Hilfe › Rundgang durch die App“ startet ihn erneut"), 8000)
 
     def _glossary(self) -> None:
         from .glossary import GlossaryDialog
@@ -1116,14 +1137,19 @@ class MainWindow(QMainWindow):
             self.examples_menu.addAction(tr("(keine Beispiele gefunden)")).setEnabled(False)
 
     def _new_scenario(self) -> None:
-        if not self._maybe_save():
-            return
+        if self._maybe_save():
+            self._load_today()
+
+    def _load_today(self) -> None:
+        """„Sonnensystem heute“ laden (ohne Rückfrage; auch für den Rundgang)."""
         from datetime import datetime, timezone
 
         today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
         self._path, self._example, self._dirty = None, False, False
         self.scene.set_focus("Sun", animate=False)
         self.scene.full_orbits = set()
+        self.scene.no_labels = set()
+        self.scene.follow_sun = False
         self.scene.view_radius_au = None
         self.load(Scenario(epoch=today, name=tr("Sonnensystem heute")))
 
@@ -1148,11 +1174,18 @@ class MainWindow(QMainWindow):
             view["ghosts"] = list(ghosts)
         if self.chk_sky.isChecked():                   # Sternhimmel an: beim Laden wieder einschalten
             view["sky"] = True
+        if self.scene.no_labels:                       # einzeln ausgeblendete Namen
+            view["noLabels"] = sorted(self.scene.no_labels)
+        if self.scene.follow_sun:                      # Kamera dreht mit der Sonnenrichtung
+            view["followSun"] = True
         return view
 
     def _apply_view(self, view: dict) -> None:
         orbits = (view or {}).get("orbits")
         self.scene.full_orbits = {str(n) for n in orbits} if isinstance(orbits, list) else set()
+        labels = (view or {}).get("noLabels")
+        self.scene.no_labels = {str(n) for n in labels} if isinstance(labels, list) else set()
+        self.scene.follow_sun = (view or {}).get("followSun") is True
         radius = (view or {}).get("viewRadiusAu")
         self.scene.view_radius_au = float(radius) if isinstance(radius, (int, float)) and radius > 0 else None
         self.scene._want_zoom = True
@@ -1614,6 +1647,8 @@ class MainWindow(QMainWindow):
             self.scene.hidden.discard(name)
         else:
             self.scene.hidden.add(name)
+        for i in range(item.childCount()):              # Monde folgen ihrem Planeten
+            item.child(i).setCheckState(0, item.checkState(0))
 
     def _selection_changed(self, current: QTreeWidgetItem | None, _previous) -> None:
         self.selected = current.data(0, Qt.UserRole) if current else None
@@ -1644,6 +1679,10 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         if name:
             menu.addAction(tr("Fokus"), lambda: self._set_focus(name))
+            act = menu.addAction(tr("Name anzeigen"), lambda on: self._set_label(name, on))
+            act.setCheckable(True)
+            act.setChecked(name not in self.scene.no_labels)
+            act.setToolTip(tr("Namen dieses Körpers in der 3D-Ansicht zeigen (alle Namen: Reiter „Darstellung“)"))
         if name in self._custom_ids():
             menu.addAction(tr("Bearbeiten …"), self._edit_body)
             menu.addAction(tr("Entfernen"), self._remove_body)
@@ -1653,6 +1692,13 @@ class MainWindow(QMainWindow):
         act = menu.addAction(tr("Raumschiff starten …"), self._launch_wizard)
         act.setEnabled(self.btn_launch.isEnabled())
         menu.exec(self.body_tree.viewport().mapToGlobal(point))
+
+    def _set_label(self, name: str, on: bool) -> None:
+        """Namen eines einzelnen Körpers in der 3D-Ansicht zeigen oder verbergen (Teil der Szenario-Ansicht)."""
+        if on:
+            self.scene.no_labels.discard(name)
+        else:
+            self.scene.no_labels.add(name)
 
     def _body_dialog(self, body=None):
         dlg = BodyDialog(self, self.controller.ephemeris, self.scenario.body_names, self.scenario.epoch,
@@ -2097,6 +2143,8 @@ class MainWindow(QMainWindow):
         """Sprache umstellen und das Fenster neu aufbauen; die Simulation läuft weiter."""
         if code == language():
             return
+        if getattr(self, "tour", None) is not None:  # Texte des Rundgangs hängen an der Sprache
+            self.tour.stop()
         from PySide6.QtWidgets import QApplication
 
         app = QApplication.instance()
@@ -2140,6 +2188,8 @@ class MainWindow(QMainWindow):
         if not self._maybe_save():
             event.ignore()
             return
+        if getattr(self, "tour", None) is not None:
+            self.tour._timer.stop()
         self.timer.stop()
         self.controller.shutdown()
         self.scene.close()

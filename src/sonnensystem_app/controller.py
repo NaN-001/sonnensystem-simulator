@@ -437,14 +437,46 @@ def ghost_states(eph: Ephemeris, names: list[str], jd: float, t: float, sun: np.
         a = 1.0 / (2.0 / np.linalg.norm(rel[:3]) - float(rel[3:] @ rel[3:]) / mu)
         period = 2.0 * np.pi * np.sqrt(a**3 / mu) if a > 0 else 365.25
         span = min(abs(t), 0.85 * period)
-        times = jd - np.sign(t) * np.linspace(span, 0.0, GHOST_TRACK_POINTS)
         track = None
         if span > 0:
-            tr_b, tr_s = eph.interpolate(name, times), eph.interpolate("Sun", times)
-            if tr_b is not None and tr_s is not None:
-                track = sun + (tr_b - tr_s)[:, :3]
+            step = max(round(0.85 * period / GHOST_TRACK_POINTS, 1), 0.1)   # gerundet: festes Raster
+            rel_track = _ghost_track(eph, name, jd, t, span, step)
+            if rel_track is not None:
+                track = sun + np.vstack([rel_track, rel[None, :3]])
         out[name] = (sun + rel[:3], track if track is not None else np.empty((0, 3)))
     return out
+
+
+_GHOST_CACHE: dict = {}
+
+
+def _ghost_track(eph: Ephemeris, name: str, jd: float, t: float, span: float, h: float):
+    """Heliozentrisches Bahnstück von ``jd - span`` bis vor ``jd`` (Laufrichtung nach ``t``) auf einem
+    festen Zeitraster der Weite ``h`` ab dem Start ``jd - t``. Die Rasterpunkte werden zwischengespeichert:
+    sonst kostete jeder Schnappschuss Hunderte Kepler-Rechnungen, und die Oberfläche stockte."""
+    if h <= 0:
+        return None
+    jd0, sgn = jd - t, 1.0 if t >= 0 else -1.0
+    key = (id(eph), name, round(jd0, 6), round(h, 9))
+    cache = _GHOST_CACHE.get(key)
+    if cache is None:
+        if len(_GHOST_CACHE) > 32:
+            _GHOST_CACHE.clear()
+        cache = _GHOST_CACHE[key] = {}
+    k_end = int(np.floor((abs(t) - 1e-9) / h))                   # letzter Rasterpunkt vor jd
+    k_start = int(np.ceil((abs(t) - span) / h - 1e-9))
+    ks = range(max(k_start, 0), k_end + 1)
+    missing = [k for k in ks if k not in cache]
+    if missing:
+        times = jd0 + sgn * h * np.asarray(missing, dtype=float)
+        tr_b, tr_s = eph.interpolate(name, times), eph.interpolate("Sun", times)
+        if tr_b is None or tr_s is None:
+            return None
+        for k, row in zip(missing, (tr_b - tr_s)[:, :3]):
+            cache[k] = row
+    if not ks:
+        return np.empty((0, 3))
+    return np.array([cache[k] for k in ks])
 
 
 def add_comets(snap: Snapshot, comets) -> None:

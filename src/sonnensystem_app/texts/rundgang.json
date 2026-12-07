@@ -1,0 +1,598 @@
+{
+  "stations": [
+    {
+      "scenario": "today",
+      "title": {
+        "de": "Das Sonnensystem heute",
+        "en": "The solar system today",
+        "fr": "Le système solaire aujourd'hui"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "mode",
+              "komprimiert"
+            ],
+            [
+              "view",
+              "oblique"
+            ],
+            [
+              "focus",
+              "Sun"
+            ],
+            [
+              "rate",
+              30
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Willkommen! Das ist das Sonnensystem von heute: Sonne, acht Planeten, Mond, Pluto und die größten Kleinplaneten, berechnet aus den Bahndaten des JPL (NASA). Die Zeit läuft – ein Monat pro Sekunde. Der Rundgang geht von selbst weiter; „Weiter“ blättert sofort.",
+            "en": "Welcome! This is the solar system of today: the Sun, eight planets, the Moon, Pluto and the largest minor planets, computed from JPL (NASA) orbital data. Time is running – one month per second. The tour advances by itself; “Next” moves on at once.",
+            "fr": "Bienvenue ! Voici le système solaire d'aujourd'hui : le Soleil, huit planètes, la Lune, Pluton et les plus grandes petites planètes, calculés à partir des données orbitales du JPL (NASA). Le temps s'écoule – un mois par seconde. La visite avance d'elle-même ; « Suivant » passe tout de suite à l'étape suivante."
+          }
+        },
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "view",
+              "top"
+            ]
+          ],
+          "text": {
+            "de": "Draufsicht auf die Bahnebene der Erde (Ekliptik). Die Abstände sind gestaucht, damit Merkur und Neptun zugleich ins Bild passen, und die Körper sind stark vergrößert. Maßstabsgetreu wird es im Reiter „Darstellung“ unter „Abstände: Linear“.",
+            "en": "Top view of Earth's orbital plane (the ecliptic). Distances are compressed so that Mercury and Neptune fit into the picture at the same time, and the bodies are strongly enlarged. For true scale choose “Distances: Linear” in the “Display” tab.",
+            "fr": "Vue de dessus du plan de l'orbite terrestre (l'écliptique). Les distances sont comprimées pour que Mercure et Neptune tiennent ensemble dans l'image, et les corps sont fortement agrandis. Pour l'échelle réelle, choisir « Distances : Linéaire » dans l'onglet « Affichage »."
+          }
+        },
+        {
+          "seconds": 8,
+          "do": [
+            [
+              "view",
+              "side"
+            ]
+          ],
+          "text": {
+            "de": "Seitenansicht: Die Planeten laufen fast in einer Ebene. Pluto und viele Kleinplaneten haben deutlich geneigte Bahnen.",
+            "en": "Side view: the planets move almost in one plane. Pluto and many minor planets have clearly inclined orbits.",
+            "fr": "Vue de côté : les planètes se déplacent presque dans un même plan. Pluton et de nombreuses petites planètes ont des orbites nettement inclinées."
+          }
+        },
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "view",
+              "oblique"
+            ],
+            [
+              "rate",
+              365.25
+            ]
+          ],
+          "text": {
+            "de": "Ein Jahr pro Sekunde: Merkur umrundet die Sonne viermal im Jahr, Neptun braucht 165 Jahre. Die Linien zeigen die Bahnen – alles folgt allein aus der Schwerkraft, die die Körper aufeinander ausüben.",
+            "en": "One year per second: Mercury goes around the Sun four times a year, Neptune needs 165 years. The lines show the orbits – everything follows from the gravity the bodies exert on each other, nothing else.",
+            "fr": "Un an par seconde : Mercure fait le tour du Soleil quatre fois par an, Neptune met 165 ans. Les lignes montrent les orbites – tout découle uniquement de la gravitation que les corps exercent les uns sur les autres."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "today",
+      "title": {
+        "de": "Flug zur Erde und zum Mond",
+        "en": "Flight to Earth and the Moon",
+        "fr": "Vol vers la Terre et la Lune"
+      },
+      "steps": [
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "sky",
+              1.0
+            ],
+            [
+              "rate",
+              0.25
+            ],
+            [
+              "run",
+              true
+            ],
+            [
+              "focus",
+              "Earth"
+            ]
+          ],
+          "text": {
+            "de": "Ein Doppelklick auf einen Körper fliegt zu ihm hin – hier zur Erde. Die Kamera kommt von der Tagseite und folgt der Erde dann auf ihrer Bahn. Dazu ist jetzt der Sternhimmel in voller Helligkeit eingeschaltet (Reiter „Darstellung“ › „Sternhimmel“).",
+            "en": "A double click on a body flies to it – here to Earth. The camera approaches from the day side and then follows Earth along its orbit. The starry sky is now switched on at full brightness (“Display” tab › “Starry sky”).",
+            "fr": "Un double-clic sur un corps y conduit en vol – ici vers la Terre. La caméra arrive du côté jour, puis suit la Terre sur son orbite. Le ciel étoilé est maintenant activé à pleine luminosité (onglet « Affichage » › « Ciel étoilé »)."
+          }
+        },
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "select",
+              "Earth"
+            ]
+          ],
+          "text": {
+            "de": "Ein einfacher Klick zeigt rechts den Steckbrief: Größe, Masse, Umlaufzeit, Missionen. Die Zeit läuft jetzt mit 6 Stunden pro Sekunde – die Erde dreht sich alle 4 Sekunden einmal, auf der Nachtseite leuchten die Städte.",
+            "en": "A single click shows the fact sheet on the right: size, mass, orbital period, missions. Time now runs at 6 hours per second – Earth turns once every 4 seconds, and the cities light up on the night side.",
+            "fr": "Un simple clic affiche la fiche à droite : taille, masse, période orbitale, missions. Le temps passe maintenant à 6 heures par seconde – la Terre fait un tour toutes les 4 secondes, et les villes s'illuminent du côté nuit."
+          }
+        },
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "focus",
+              "Moon"
+            ],
+            [
+              "select",
+              "Moon"
+            ]
+          ],
+          "text": {
+            "de": "Weiter zum Mond. Er braucht gut 27 Tage für einen Umlauf und zeigt der Erde dabei immer dieselbe Seite: Er dreht sich genau einmal pro Umlauf um sich selbst (gebundene Rotation).",
+            "en": "On to the Moon. It takes a good 27 days for one orbit and always shows the same face to Earth: it turns exactly once about its axis per orbit (tidal locking).",
+            "fr": "Passons à la Lune. Elle met un peu plus de 27 jours pour une révolution et montre toujours la même face à la Terre : elle tourne exactement une fois sur elle-même par révolution (rotation synchrone)."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "sonnenlauf_tierkreis.json",
+      "title": {
+        "de": "Die Sonne wandert durch den Tierkreis",
+        "en": "The Sun moves through the zodiac",
+        "fr": "Le Soleil parcourt le zodiaque"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "sky",
+              1.0
+            ],
+            [
+              "follow",
+              true
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Der Sternhimmel bleibt in voller Helligkeit an – echte Himmelsaufnahmen, richtig ausgerichtet. Wir schauen auf die Tagseite der Erde, also ungefähr aus Richtung der Sonne, und die Kamera dreht mit. Hinter der Erde stehen die Sterne, die der Sonne gegenüberliegen – am 20. März Löwe und Jungfrau.",
+            "en": "The starry sky stays on at full brightness – real sky images, correctly aligned. We look at the day side of the Earth, roughly from the direction of the Sun, and the camera turns along. Behind the Earth are the stars opposite the Sun – on 20 March, Leo and Virgo.",
+            "fr": "Le ciel étoilé reste allumé à pleine luminosité – de vraies images du ciel, correctement orientées. Nous regardons la face éclairée de la Terre, à peu près depuis la direction du Soleil, et la caméra tourne avec elle. Derrière la Terre se trouvent les étoiles opposées au Soleil – le 20 mars, le Lion et la Vierge."
+          }
+        },
+        {
+          "seconds": 12,
+          "text": {
+            "de": "Eine Woche pro Sekunde: Die Richtung zur Sonne dreht sich etwa 1° pro Tag, die Kamera folgt ihr. So bleibt die Tagseite im Blick, und dahinter ziehen die Sterne vorbei – Ende Juni das helle Band der Milchstraße im Schützen.",
+            "en": "One week per second: the direction to the Sun turns by about 1° per day, and the camera follows it. The day side stays in view while the stars pass behind it – at the end of June, the bright band of the Milky Way in Sagittarius.",
+            "fr": "Une semaine par seconde : la direction du Soleil tourne d'environ 1° par jour, et la caméra la suit. La face éclairée reste en vue tandis que les étoiles défilent derrière – fin juin, la bande brillante de la Voie lactée dans le Sagittaire."
+          }
+        },
+        {
+          "seconds": 10,
+          "text": {
+            "de": "Ende September stehen die Fische hinter der Erde: Die Sonne ist am Himmel durch den Tierkreis weitergewandert. Darum sieht man im Winter andere Sternbilder als im Sommer. Das Szenario selbst startet mit fester Kamera – dann bleiben die Sterne stehen, und die Tag-Nacht-Grenze wandert.",
+            "en": "At the end of September, Pisces stands behind the Earth: the Sun has moved on through the zodiac. That is why we see different constellations in winter than in summer. The scenario itself starts with a fixed camera – then the stars stay put and the day–night boundary moves.",
+            "fr": "Fin septembre, les Poissons se trouvent derrière la Terre : le Soleil a poursuivi sa route à travers le zodiaque. C'est pourquoi on voit d'autres constellations en hiver qu'en été. Le scénario lui-même démarre avec une caméra fixe – les étoiles restent alors immobiles et la limite jour-nuit se déplace."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "hohmann_marsbahn.json",
+      "title": {
+        "de": "Mit dem Raumschiff zum Mars",
+        "en": "By spacecraft to Mars",
+        "fr": "En vaisseau vers Mars"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "zoom",
+              2.2
+            ],
+            [
+              "view",
+              "top"
+            ],
+            [
+              "rate",
+              7
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Das Raumschiff Ares-1 kreist um die Erde und zündet sein Triebwerk: 3,6 km/s mehr in Flugrichtung. Gestrichelt die vorausberechnete Bahn – eine halbe Ellipse von der Erdbahn bis zur Marsbahn (Hohmann-Transfer).",
+            "en": "The spacecraft Ares-1 orbits Earth and fires its engine: 3.6 km/s more along its direction of flight. Dashed: the predicted path – half an ellipse from Earth's orbit to the orbit of Mars (Hohmann transfer).",
+            "fr": "Le vaisseau Ares-1 tourne autour de la Terre et allume son moteur : 3,6 km/s de plus dans le sens du vol. En pointillés, la trajectoire prévue – une demi-ellipse de l'orbite terrestre à celle de Mars (transfert de Hohmann)."
+          }
+        },
+        {
+          "seconds": 8,
+          "do": [
+            [
+              "rate",
+              30
+            ]
+          ],
+          "text": {
+            "de": "Ein Monat pro Sekunde: Nach 260 Tagen erreicht Ares-1 die Marsbahn – doch Mars ist noch weit entfernt. Der Start lag sechs Wochen vor dem Startfenster.",
+            "en": "One month per second: after 260 days Ares-1 reaches the orbit of Mars – but Mars is still far away. The launch was six weeks before the launch window.",
+            "fr": "Un mois par seconde : au bout de 260 jours, Ares-1 atteint l'orbite de Mars – mais Mars est encore loin. Le départ a eu lieu six semaines avant la fenêtre de lancement."
+          }
+        },
+        {
+          "seconds": 9,
+          "do": [
+            [
+              "run",
+              false
+            ],
+            [
+              "jump",
+              "2029-07-18T00:00:00Z"
+            ],
+            [
+              "select",
+              "ship1"
+            ]
+          ],
+          "text": {
+            "de": "Das Beispiel „Mars-Vorbeiflug 2029“ startet im richtigen Fenster. In der vollen Oberfläche berechnet der Assistent „Raumschiff starten …“ Startfenster selbst; Manöver lassen sich auf der Zeitleiste verschieben.",
+            "en": "The example “Mars flyby 2029” launches in the right window. In the full interface the assistant “Launch spacecraft …” finds launch windows by itself; manoeuvres can be moved on the timeline.",
+            "fr": "L'exemple « Survol de Mars 2029 » part dans la bonne fenêtre. Dans l'interface complète, l'assistant « Lancer un vaisseau spatial… » calcule lui-même les fenêtres de lancement ; les manœuvres se déplacent sur la ligne de temps."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "jupiter_swingby.json",
+      "title": {
+        "de": "Schwung holen am Jupiter",
+        "en": "A swing-by at Jupiter",
+        "fr": "Assistance gravitationnelle de Jupiter"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "hide",
+              [
+                "Moon",
+                "Mercury",
+                "Venus"
+              ]
+            ],
+            [
+              "zoom",
+              6.5
+            ],
+            [
+              "rate",
+              91.3
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Eine Sonde fliegt knapp vier Jahre lang zum Jupiter. Dort soll sie Schwung holen – ohne einen Tropfen Treibstoff. Mond, Merkur und Venus sind hier ausgeblendet (Häkchen in der Körperliste), damit das Bild ruhig bleibt.",
+            "en": "A probe flies to Jupiter for almost four years. There it is to gain speed – without a drop of fuel. The Moon, Mercury and Venus are hidden here (checkboxes in the body list) to keep the picture calm.",
+            "fr": "Une sonde vole pendant près de quatre ans vers Jupiter. Là, elle doit prendre de l'élan – sans une goutte de carburant. La Lune, Mercure et Vénus sont masquées ici (cases de la liste des corps) pour que l'image reste calme."
+          }
+        },
+        {
+          "seconds": 12,
+          "do": [
+            [
+              "rate",
+              1
+            ],
+            [
+              "focus",
+              "Jupiter"
+            ],
+            [
+              "jump",
+              "2031-09-21T00:00:00Z"
+            ]
+          ],
+          "text": {
+            "de": "Vorbeiflug am 27. 9. 2031, 200 000 km hinter Jupiter. Von Jupiter aus gesehen fliegt die Sonde so schnell wieder weg, wie sie kam – aber in eine um 130° gedrehte Richtung.",
+            "en": "Flyby on 27 Sept 2031, 200,000 km behind Jupiter. Seen from Jupiter, the probe leaves as fast as it came – but in a direction turned by 130°.",
+            "fr": "Survol le 27 septembre 2031, à 200 000 km derrière Jupiter. Vu de Jupiter, la sonde repart aussi vite qu'elle est venue – mais dans une direction tournée de 130°."
+          }
+        },
+        {
+          "seconds": 11,
+          "do": [
+            [
+              "focus",
+              "Sun"
+            ],
+            [
+              "zoom",
+              0
+            ],
+            [
+              "nolabel",
+              [
+                "Earth",
+                "Mars"
+              ]
+            ],
+            [
+              "rate",
+              365.25
+            ]
+          ],
+          "text": {
+            "de": "Gegenüber der Sonne ist sie jetzt mehr als doppelt so schnell (7,4 → 17,9 km/s). Ihr sonnenfernster Punkt rückt von 5,6 auf rund 70 AE, weit über Neptun hinaus. Die Energie stammt aus Jupiters Bahnbewegung. Die Namen der schnellen inneren Planeten sind ausgeblendet – einzeln per Rechtsklick in der Körperliste („Name anzeigen“).",
+            "en": "Relative to the Sun it is now more than twice as fast (7.4 → 17.9 km/s). Its farthest point from the Sun moves from 5.6 to about 70 AU, far beyond Neptune. The energy comes from Jupiter's orbital motion. The names of the fast inner planets are hidden – individually by right-clicking in the body list (“Show name”).",
+            "fr": "Par rapport au Soleil, elle va maintenant plus de deux fois plus vite (7,4 → 17,9 km/s). Son point le plus éloigné du Soleil passe de 5,6 à environ 70 UA, bien au-delà de Neptune. L'énergie provient du mouvement orbital de Jupiter. Les noms des planètes intérieures rapides sont masqués – un par un par clic droit dans la liste des corps (« Afficher le nom »)."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "schwarzes_loch_durchflug.json",
+      "title": {
+        "de": "Ein Schwarzes Loch fliegt vorbei",
+        "en": "A black hole flies by",
+        "fr": "Un trou noir passe"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "hide",
+              [
+                "Moon"
+              ]
+            ],
+            [
+              "nolabel",
+              [
+                "Mercury"
+              ]
+            ],
+            [
+              "zoom",
+              2.5
+            ],
+            [
+              "rate",
+              30
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Ein Gedankenexperiment: Ein Schwarzes Loch mit der Masse Jupiters (schwarze Kugel, violette Spur) durchquert mit 30 km/s das innere Sonnensystem. Sein Ereignishorizont misst nur 2,8 m.",
+            "en": "A thought experiment: a black hole with the mass of Jupiter (black sphere, violet track) crosses the inner solar system at 30 km/s. Its event horizon measures only 2.8 m.",
+            "fr": "Une expérience de pensée : un trou noir de la masse de Jupiter (sphère noire, trace violette) traverse le système solaire intérieur à 30 km/s. Son horizon des événements ne mesure que 2,8 m."
+          }
+        },
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "rate",
+              7
+            ],
+            [
+              "jump",
+              "2030-08-20T00:00:00Z"
+            ]
+          ],
+          "text": {
+            "de": "Am 29. 9. 2030 passiert es die Erde in 17,6 Millionen km Abstand, 46-mal so weit wie der Mond. Das genügt schon: Die Erdbahn schrumpft, das Jahr wird rund 10 Tage kürzer.",
+            "en": "On 29 Sept 2030 it passes Earth at a distance of 17.6 million km, 46 times as far as the Moon. That is enough: Earth's orbit shrinks, and the year becomes about 10 days shorter.",
+            "fr": "Le 29 septembre 2030, il passe à 17,6 millions de km de la Terre, 46 fois la distance de la Lune. Cela suffit : l'orbite terrestre rétrécit, l'année raccourcit d'environ 10 jours."
+          }
+        },
+        {
+          "seconds": 11,
+          "do": [
+            [
+              "view",
+              "top"
+            ],
+            [
+              "hide",
+              [
+                "Mercury",
+                "Venus"
+              ]
+            ],
+            [
+              "zoom",
+              1.6
+            ],
+            [
+              "select",
+              "Earth"
+            ],
+            [
+              "rate",
+              91.3
+            ]
+          ],
+          "text": {
+            "de": "Blick von oben, Merkur, Venus und Mond ausgeblendet. Halb durchsichtig: wo die Erde ohne das Schwarze Loch wäre. Die echte Erde läuft ihr davon – eine kleine Bahnänderung wächst mit der Zeit zu einem großen Abstand.",
+            "en": "View from above, with Mercury, Venus and the Moon hidden. Semi-transparent: where Earth would be without the black hole. The real Earth runs ahead of it – a small change of orbit grows into a large distance over time.",
+            "fr": "Vue de dessus, Mercure, Vénus et la Lune masquées. En semi-transparence : là où serait la Terre sans le trou noir. La vraie Terre prend de l'avance – une petite modification d'orbite devient avec le temps un grand écart."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "today",
+      "title": {
+        "de": "Wie genau ist die Rechnung?",
+        "en": "How accurate is the computation?",
+        "fr": "Quelle est la précision du calcul ?"
+      },
+      "steps": [
+        {
+          "seconds": 12,
+          "do": [
+            [
+              "mode",
+              "komprimiert"
+            ],
+            [
+              "focus",
+              "Sun"
+            ],
+            [
+              "view",
+              "top"
+            ],
+            [
+              "hide",
+              [
+                "Mercury",
+                "Venus",
+                "Moon",
+                "Mars",
+                "Jupiter",
+                "Saturn",
+                "Uranus",
+                "Neptune",
+                "Pluto",
+                "Ceres",
+                "Vesta",
+                "Pallas",
+                "Hygiea",
+                "Interamnia",
+                "Eris",
+                "Haumea",
+                "Makemake",
+                "Gonggong",
+                "Quaoar"
+              ]
+            ],
+            [
+              "zoom",
+              1.6
+            ],
+            [
+              "compare",
+              {
+                "a": [
+                  "EULER",
+                  1
+                ],
+                "b": [
+                  "LEAPFROG",
+                  1
+                ],
+                "body": "Earth"
+              }
+            ],
+            [
+              "rate",
+              91.3
+            ],
+            [
+              "run",
+              true
+            ]
+          ],
+          "text": {
+            "de": "Nur Sonne und Erde, Blick von oben. Der Integratorvergleich rechnet dasselbe System zusätzlich mit zwei einfachen Verfahren: Euler (orange) und Leapfrog (blau), beide mit 1 Tag Schrittweite. Hellgrau die genaue Referenzrechnung (IAS15).",
+            "en": "Only the Sun and the Earth, seen from above. The integrator comparison additionally computes the same system with two simple methods: Euler (orange) and leapfrog (blue), both with a step of 1 day. Light grey: the accurate reference computation (IAS15).",
+            "fr": "Seuls le Soleil et la Terre, vus d'en haut. La comparaison d'intégrateurs calcule en plus le même système avec deux méthodes simples : Euler (orange) et Leapfrog (saute-mouton, bleu), toutes deux avec un pas d'un jour. En gris clair, le calcul de référence précis (IAS15)."
+          }
+        },
+        {
+          "seconds": 12,
+          "text": {
+            "de": "Euler gewinnt bei jedem Umlauf Energie: Die orange Erde entfernt sich spiralförmig von der Sonne, die Kurven unten steigen. Leapfrog bleibt auf der Bahn, sein Energiefehler schwankt nur. Mehr dazu im Handbuch und in den Jupyter-Notebooks.",
+            "en": "Euler gains energy on every orbit: the orange Earth spirals away from the Sun, and the curves below rise. Leapfrog stays on the orbit; its energy error only oscillates. More about this in the handbook and the Jupyter notebooks.",
+            "fr": "Euler gagne de l'énergie à chaque révolution : la Terre orange s'éloigne du Soleil en spirale, les courbes en bas montent. Leapfrog reste sur l'orbite ; son erreur d'énergie ne fait qu'osciller. Plus de détails dans le manuel et les notebooks Jupyter."
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "keep",
+      "title": {
+        "de": "Selbst ausprobieren",
+        "en": "Try it yourself",
+        "fr": "À vous de jouer"
+      },
+      "steps": [
+        {
+          "seconds": 20,
+          "do": [
+            [
+              "compare",
+              false
+            ],
+            [
+              "show",
+              "all"
+            ],
+            [
+              "zoom",
+              0
+            ],
+            [
+              "focus",
+              "Sun"
+            ],
+            [
+              "view",
+              "oblique"
+            ],
+            [
+              "sky",
+              1.0
+            ]
+          ],
+          "text": {
+            "de": "Im Hintergrund die Milchstraße: Wir blicken Richtung Schütze, zum Zentrum unserer Galaxis. Das war der Rundgang. Weitere Beispiele stehen unter „Datei › Beispiele“: die Missionen Voyager, Galileo, Cassini und New Horizons, ʻOumuamua, Planet Neun und mehr. F1 öffnet das Glossar, „Ansicht › Einsteigeransicht“ wechselt zwischen einfacher und voller Oberfläche. Handbuch und Notebooks: „Hilfe › Kurzanleitung und Handbuch“.",
+            "en": "In the background, the Milky Way: we are looking towards Sagittarius, the centre of our galaxy. That was the tour. More examples are under “File › Examples”: the Voyager, Galileo, Cassini and New Horizons missions, ʻOumuamua, Planet Nine and more. F1 opens the glossary, “View › Beginner view” switches between the simple and the full interface. Handbook and notebooks: “Help › Quick start guide and handbook”.",
+            "fr": "À l'arrière-plan, la Voie lactée : nous regardons vers le Sagittaire, le centre de notre galaxie. C'était la visite. D'autres exemples se trouvent sous « Fichier › Exemples » : les missions Voyager, Galileo, Cassini et New Horizons, ʻOumuamua, la planète Neuf et d'autres. F1 ouvre le glossaire, « Affichage › Vue débutant » bascule entre l'interface simple et complète. Manuel et notebooks : « Aide › Guide de démarrage et manuel »."
+          }
+        }
+      ]
+    }
+  ]
+}

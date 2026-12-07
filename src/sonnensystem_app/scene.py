@@ -61,12 +61,21 @@ TRANSITION_S = 0.9            # Dauer von Kamerafahrten
 FLY_S = 2.6                   # Anflug auf einen Körper (Doppelklick): langsamer, zur Tagseite
 BODY_AMBIENT = 0.24           # Grundhelligkeit der Nachtseiten (Erde: Stadtlichter, daher dunkler)
 EARTH_AMBIENT = 0.06
+# Belichtung der beleuchteten Körper (Fragment-Shader nach der VTK-Beleuchtung): Helligkeit × Faktor, darüber
+# eine weiche Schulter ab TONE_KNEE – helle Stellen laufen nicht mehr ins reine Weiß (Mondhochland, Saturnbänder,
+# Wolken), die Tagseiten werden trotzdem heller. Erde heller (ihre Karte ist dunkel), Mond und Saturn dunkler.
+TONE_KNEE = 0.62
+BODY_EXPOSURE = {"Earth": 1.6, "Moon": 0.9, "Saturn": 0.92}
+DEFAULT_EXPOSURE = 1.2
+RING_EXPOSURE = 0.9
 FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
 PICK_PX = 18                  # Fangradius für Mausklicks (logische Pixel)
 PICK_PENALTY_PX = {"moon": 6, "spacecraft": 10}   # bei Überlappung gewinnen Sonne/Planeten
 TOP_DIR = np.array([0.0, -0.35, 3.2]) / np.linalg.norm([0.0, -0.35, 3.2])
-SIDE_DIR = np.array([0.0, -1.0, 0.06]) / np.linalg.norm([0.0, -1.0, 0.06])
-OBLIQUE_DIR = np.array([0.0, -math.cos(math.radians(30.0)), math.sin(math.radians(30.0))])   # 30° über der Ekliptik
+# Seiten- und Schrägansicht blicken aus +y, also in Richtung ekliptikale Länge 270°: Dort liegt das Zentrum
+# der Milchstraße (Schütze, Länge 266°, Breite −5,6°) – mit Sternhimmel steht ihr hellster Teil im Hintergrund.
+SIDE_DIR = np.array([0.0, 1.0, 0.06]) / np.linalg.norm([0.0, 1.0, 0.06])
+OBLIQUE_DIR = np.array([0.0, math.cos(math.radians(30.0)), math.sin(math.radians(30.0))])   # 30° über der Ekliptik
 GHOST_LABEL_APART_PX = 80     # Name des Geisterkörpers erst, wenn er so weit neben dem echten Körper steht
 FAR_DWARFS = set(TRANS_NEPTUNIAN)   # bestimmen den Bildausschnitt nicht (Eris bis 98 AE, Bahnneigung 44°)
 SYSTEM_DISTANCE = {"komprimiert": 7.1, "logarithmisch": 10.3, "linear": 6.4}   # Sonne im Fokus
@@ -167,10 +176,38 @@ def _load_texture(filename: str) -> pv.Texture | None:
     path = TEXTURE_DIR / filename
     if not path.exists():
         return None
+    if filename == TEXTURE_FILES["Earth"]:
+        return _make_texture(_lift_ocean(pv.read(str(path))))
     tex = pv.read_texture(str(path))
     tex.mipmap = True
     tex.interpolate = True
     return tex
+
+
+# Erdkarte: Die Tiefsee ist fast schwarzblau (Blauanteil ≈ 0,1), der Kontrast zu Schelf und Küste ginge
+# verloren. Blau dominierte Punkte bekommen darum als hellsten Kanal OCEAN_SCALE · max^OCEAN_GAMMA (Farbton
+# bleibt): die dunkelste Stufe etwa doppelt so hell, das hellste Meeresblau (≈ 0,56) kaum verändert – es wird
+# nicht weiß. Land, Wolken und Eis (nicht blau dominiert) bleiben, wie sie sind.
+OCEAN_GAMMA = 0.6
+OCEAN_BRIGHTEST = 0.6
+
+
+def _lift_ocean(image):
+    """Meeresblau der Erdkarte aufhellen (siehe OCEAN_GAMMA); ``image`` wie ``pv.read`` (uint8, RGB[A])."""
+    name = "image" if "image" in image.point_data else image.point_data.keys()[0]
+    data = image.point_data[name]
+    rgb = np.asarray(data[:, :3], dtype=np.float32) / 255.0
+    mx = rgb.max(axis=1)
+    dom = (rgb[:, 2] - np.maximum(rgb[:, 0], rgb[:, 1])) / (rgb[:, 2] + 0.01)
+    w = np.clip((dom - 0.15) / 0.2, 0.0, 1.0)
+    w = w * w * (3.0 - 2.0 * w)                    # weicher Übergang an den Küsten
+    scale = OCEAN_BRIGHTEST / OCEAN_BRIGHTEST ** OCEAN_GAMMA
+    gain = np.minimum(scale * np.maximum(mx, 1e-3) ** (OCEAN_GAMMA - 1.0), 3.0)
+    gain = 1.0 + w * np.maximum(gain - 1.0, 0.0)  # nur aufhellen
+    out = np.asarray(data).copy()
+    out[:, :3] = np.clip(rgb * gain[:, None] * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    image.point_data[name] = out
+    return image
 
 
 # Kleinste Texturgrenze der Grafik, ab der die Reliefkarten geladen werden (verkleinert, wenn die Grafik
@@ -198,8 +235,10 @@ def _read_limited(path, limit: int | None = None):
 
 
 def _read_hd_images(path, night_path, limit: int | None = None):
-    """Im Hintergrund-Thread: Bilddateien lesen (die Textur selbst entsteht im Hauptthread)."""
-    return (_read_limited(path, limit),
+    """Im Hintergrund-Thread: Bilddateien lesen (die Textur selbst entsteht im Hauptthread); mit Nachtkarte
+    ist es die Erde – deren Meer wird aufgehellt (_lift_ocean)."""
+    image = _read_limited(path, limit)
+    return (_lift_ocean(image) if night_path is not None else image,
             _read_limited(night_path, limit) if night_path is not None else None)
 
 
@@ -266,6 +305,22 @@ _SUN_GRAN = """
 """ % GRAN_STRENGTH
 SUN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + "  }\n"
 SUN_GRAN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + _SUN_GRAN + "  }\n"
+
+
+def _tone_shader(exposure: float) -> str:
+    room = 1.0 - TONE_KNEE
+    return f"""//VTK::Light::Impl
+  {{
+    vec3 cT = fragOutput0.rgb * {exposure:.3f};
+    vec3 overT = max(cT - vec3({TONE_KNEE:.3f}), vec3(0.0));
+    fragOutput0.rgb = min(cT, vec3({TONE_KNEE:.3f})) + {room:.3f} * (vec3(1.0) - exp(-overT / {room:.3f}));
+  }}
+"""
+
+
+def _set_tone(actor, exposure: float) -> None:
+    """Belichtung mit weicher Schulter (TONE_KNEE) für einen beleuchteten Körper oder Ring."""
+    actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::Light::Impl", True, _tone_shader(exposure), False)
 
 
 def _set_sun_shader(actor, granulation) -> None:
@@ -362,6 +417,9 @@ class SceneView(QtInteractor):
         self._tail_actor = None
         self.show_city_lights = True
         self.show_labels = True
+        self.no_labels: set[str] = set()           # einzelne Körper ohne Namen (Körperliste, Rechtsklick)
+        self.follow_sun = False                    # Kamera dreht mit der Sonnenrichtung (Ansicht „followSun“)
+        self._follow_az: float | None = None
         self.hidden: set[str] = set()
         self._names: list[str] = []
         self._actors: dict[str, dict] = {}
@@ -466,6 +524,8 @@ class SceneView(QtInteractor):
                 actor.GetProperty().SetDiffuse(0.0)
             if name == "Sun":
                 _set_sun_shader(actor, None)
+            elif not is_sun and kind != "blackhole":
+                _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE))
             ring_actor = None
             if name == "Saturn":
                 if "ring" not in self._textures:
@@ -474,6 +534,7 @@ class SceneView(QtInteractor):
                                            diffuse=0.8, specular=0.0, name="ring:Saturn", render=False,
                                            texture=self._textures["ring"], opacity=0.9 if self._textures["ring"] is None else 1.0)
                 ring_actor.GetProperty().BackfaceCullingOff()
+                _set_tone(ring_actor, RING_EXPOSURE)
             trail = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
             trail_actor = self.add_mesh(trail, color=color, line_width=1.5, opacity=0.55,
                                         reset_camera=False, name=f"trail:{name}", render=False,
@@ -918,12 +979,34 @@ class SceneView(QtInteractor):
                 d1, up1 = day, np.array([0.0, 0.0, 1.0])
             dur = FLY_S
         self._fly = False
-        if abs(_unit(d1)[2]) < 0.5 and snap.kinds[f] == "star":   # Seitenansicht des ganzen Systems
+        if abs(_unit(d1)[2]) < 0.5 and snap.kinds[f] == "star" and not self.view_radius_au:   # Seitenansicht des ganzen Systems
             dist1 = max(dist1, self._side_fit_distance(snap, f, _unit(d1), _unit(up1)))
         self._want_zoom, self._want_dir, self._want_up = False, None, None
         self._cam_anim = {"t0": time.perf_counter() - (dur if instant else 0.0), "dur": dur,
                           "fp0": fp, "d0": d0, "d1": _unit(d1), "up0": up0, "up1": _unit(up1),
                           "dist0": max(dist0, 1e-9), "dist1": dist1}
+
+    def _follow_sun(self, rel: np.ndarray, f: int) -> None:
+        """Mit ``follow_sun`` dreht die Kamera um die Ekliptik-Achse des Fokus mit, so weit sich die
+        Sonnenrichtung seit dem letzten Bild gedreht hat: Der Blick auf die Tagseite (etwa im Tierkreis-
+        Szenario) bleibt, der Sternhimmel dahinter wandert. Eigenes Drehen mit der Maus bleibt erhalten."""
+        if not self.follow_sun or "Sun" not in self._names or self._names[f] == "Sun":
+            self._follow_az = None
+            return
+        sun = rel[self._names.index("Sun")] - rel[f]
+        az = math.atan2(float(sun[1]), float(sun[0]))
+        prev, self._follow_az = self._follow_az, az
+        if prev is None or self._cam_anim is not None:    # Kamerafahrt: deren Ziel gilt
+            return
+        da = (az - prev + math.pi) % (2.0 * math.pi) - math.pi
+        if da == 0.0:
+            return
+        c, s_ = math.cos(da), math.sin(da)
+        rot = np.array([[c, -s_, 0.0], [s_, c, 0.0], [0.0, 0.0, 1.0]])
+        cam = self.camera
+        fp = np.array(cam.focal_point, dtype=float)
+        cam.position = tuple(fp + rot @ (np.array(cam.position, dtype=float) - fp))
+        cam.up = tuple(rot @ np.array(cam.up, dtype=float))
 
     def _apply_camera(self, now: float) -> None:
         a = self._cam_anim
@@ -1058,6 +1141,7 @@ class SceneView(QtInteractor):
         elif self._want_zoom:
             self._start_camera_move(snap, f, instant=False)
         self._apply_camera(now)
+        self._follow_sun(rel, f)
 
         # Mindestgröße: MIN_PIXELS Bildpunkte bei der aktuellen Kameraentfernung
         cam = self.camera
@@ -1074,7 +1158,7 @@ class SceneView(QtInteractor):
         radii[snap.radius <= 0] = min_world * 1.5           # Raumschiffe ohne Radius
         parents = getattr(snap, "parents", {}) or {}
         self._parents = parents
-        self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world)
+        self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world, rel)
 
         jd = getattr(snap, "jd", None)
         spin_jd = self._spin_date(jd, bool(getattr(snap, "running", False)), float(getattr(snap, "rate", 0.0)))
@@ -1262,6 +1346,7 @@ class SceneView(QtInteractor):
         if tex is None:
             prop.RemoveTexture(RELIEF_TEXTURE)
             shader.ClearAllFragmentShaderReplacements()
+            _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE))
         else:
             prop.SetTexture(RELIEF_TEXTURE, tex)
             shader.AddFragmentShaderReplacement("//VTK::Normal::Impl", True, RELIEF_SHADER, False)
@@ -1371,14 +1456,22 @@ class SceneView(QtInteractor):
     def relief_status(self) -> dict[str, str]:
         return {name: st["state"] for name, st in self._relief.items()}
 
-    def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world) -> dict[str, float]:
+    def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world, rel=None) -> dict[str, float]:
         """Planeten mit Monden so weit verkleinern, dass der innerste sichtbare Mond außerhalb
         liegt: mindestens MOON_MIN_RATIO Planetenradien, bei Phobos/Mimas der echte Abstand.
 
         Die Monde werden im selben Verhältnis verkleinert. Wirkt erst, wenn die Monde im Bild
         vom Planeten getrennt sind (weicher Übergang). Damit die Monde dabei nicht zu Punkten
         schrumpfen, bleiben sie mindestens MOON_MIN_FRACTION ihres Bildabstands zum Planeten groß. Ändert ``radii`` an Ort und Stelle und
-        gibt je Planet das Übergangsgewicht 0 … 1 zurück."""
+        gibt je Planet das Übergangsgewicht 0 … 1 zurück.
+
+        Liegt der Planet weit vom Fokus (``rel``: Orte relativ zum Fokus), staucht die Abstandsskala dort radial
+        stärker als quer; der Bildabstand eines Mondes schwankte dann mit seinem Umlauf (Io: viermal je Sekunde
+        bei 1 Woche/s), und mit ihm die Größe des Planeten – er „pulsierte“. Darum zählt dort der wahre Abstand
+        mal dem kleineren der beiden Stauchungsfaktoren (unabhängig vom Umlauf), und die Bildpunkte werden in
+        der Entfernung des Planeten von der Kamera gemessen."""
+        cam_pos = np.array(self.camera.position, dtype=float)
+        cam_dist = float(np.linalg.norm(cam_pos - np.array(self.camera.focal_point, dtype=float))) or 1.0
         idx = {n: i for i, n in enumerate(self._names)}
         weights: dict[str, float] = {}
         groups: dict[str, list[int]] = {}
@@ -1388,8 +1481,15 @@ class SceneView(QtInteractor):
         for planet, moons in groups.items():
             p = idx[planet]
             dd = np.linalg.norm(disp[moons] - disp[p], axis=1)
+            true = np.linalg.norm(pos[moons] - pos[p], axis=1)
+            r_p = float(np.linalg.norm(rel[p])) if rel is not None else 0.0
+            if r_p > 0 and self.distance_mode != "linear" and r_p > 20.0 * float(true.max()):
+                d_p = float(np.linalg.norm(disp[p]))
+                outer = float(np.linalg.norm(scale_distances(rel[p:p + 1] * (1.0 + 1e-4), self.distance_mode)[0]))
+                dd = true * min(d_p / r_p, (outer - d_p) / (1e-4 * r_p))
             j = int(np.argmin(dd))
-            px = dd[j] / max(world_per_px, 1e-30)
+            depth = max(float(np.linalg.norm(disp[p] - cam_pos)), 1e-30)
+            px = dd[j] / max(world_per_px * depth / cam_dist, 1e-30)
             lo, hi = MOON_RESOLVE_PX
             w = smoothstep((px - lo) / (hi - lo))
             weights[planet] = w
@@ -1968,7 +2068,7 @@ class SceneView(QtInteractor):
                 too_close = math.hypot(x - px_, y - py_) < MOON_RESOLVE_PX[1] * dpr
             else:
                 too_close = False
-            if not self.show_labels or name in no_label or too_close:
+            if not self.show_labels or name in no_label or name in self.no_labels or too_close:
                 label.SetVisibility(False)
                 shifts_prev.pop(name, None)
                 continue

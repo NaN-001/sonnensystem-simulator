@@ -311,3 +311,57 @@ def test_scenario_view_switches_on_starry_sky(win, monkeypatch):
         win._dirty = False
         win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
         QTest.qWait(300)
+
+
+def test_guided_tour_steps_and_restores_the_window(win):
+    """Rundgang: lädt die Beispiele der Stationen, führt die Befehle aus (auch Sprung und Integratorvergleich)
+    und stellt beim Beenden Docks und Sternhimmel wieder her."""
+    from sonnensystem_app.tour import load_tour
+
+    def settle(timeout_s=30):
+        for _ in range(int(timeout_s * 10)):
+            QTest.qWait(100)
+            if win.tour._pending is None and win.tour._wait_t is None:
+                return
+        raise AssertionError("Schritt wurde nicht ausgeführt")
+
+    docks_before = {d.objectName(): d.isVisible() for d in _docks(win)}
+    win._kepler_warned = False
+    win._dirty = False
+    win._start_tour()
+    try:
+        tour = win.tour
+        tour.set_auto(False)
+        assert tour.dock is not None and tour.dock.isVisible()
+        assert win._kepler_warned                            # kein Hinweisfenster mitten im Rundgang
+        settle()
+        stations = load_tour()
+        mars = next(i for i, s in enumerate(stations) if s.scenario == "hohmann_marsbahn.json")
+        tour.goto(mars)
+        settle()
+        assert win.scenario.localized("name", "de").startswith("Erde–Mars")
+        for _ in range(len(stations[mars].steps) - 1):
+            tour.next()
+            settle()
+        assert abs(win.timeline.now - 259.0) < 1.0           # Sprung auf die Ankunft an der Marsbahn
+        assert not win._running
+        compare = next(i for i, s in enumerate(stations)
+                       if any(v == "compare" and a for st in s.steps for v, a in st.actions))
+        tour.goto(compare)
+        settle()
+        assert win.compare_panel.is_active() and win.compare_dock.isVisible()
+        tour.goto(len(stations) - 1)
+        settle()
+        assert tour.is_last() and not tour.btn_next.isEnabled()
+        assert not win.compare_panel.is_active()
+    finally:
+        if win.tour is not None:
+            win.tour.stop()
+        QTest.qWait(300)
+    assert win.tour is None
+    assert not QApplication.activeModalWidget()
+    assert {d.objectName(): d.isVisible() for d in _docks(win)} == docks_before
+    assert not win.chk_sky.isChecked()
+    win._dirty = False
+    win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
+    QTest.qWait(300)

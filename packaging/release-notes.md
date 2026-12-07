@@ -5,12 +5,13 @@
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
 **New in {VERSION}:**
-- **New scenario “The Sun moves through the zodiac”:** a view of Earth's day side against the starry sky. With the camera held still, the stars stay fixed while the day–night boundary moves across Earth; double-clicking Earth again shows the day side in front of different constellations – the direction to the Sun turns once around in a year.
-- Scenarios can switch on the starry sky when opened (`"sky": true` in the view).
-- **Jupyter notebooks as a download:** `Sonnensystem-Notebooks.zip` contains all notebooks (English and German) with start files; the new two-page *notebook quick start guide* (`Sonnensystem-Notebooks-Quick-Start-en.pdf`) shows students how to run them on their own computer.
-- The English documents now have English names: `Sonnensystem-Handbook-en.pdf` and `Sonnensystem-Quick-Start-en.pdf`.
+- **Guided tour:** *Help → Guided tour of the app* plays a self-running demo of about four minutes in eight stations – the solar system from above, from the side and at an angle, a flight to Earth and Moon, the Sun moving through the zodiac, a Hohmann transfer to Mars, the Jupiter swing-by, the black hole flyby and the integrator comparison. A panel at the bottom explains each step; *Back*, *Next*, the station list and Page Up/Down (presentation remote) control it, and ending the tour restores your window.
+- **Views from +y:** the oblique and side views now look towards ecliptic longitude 270° – with the starry sky switched on, the centre of the Milky Way in Sagittarius is in the background.
+- **Brighter day sides** without blown-out highlights; Earth's deep oceans are brighter and show more contrast, the Moon and Saturn no longer look overexposed.
+- **Hide individual labels:** right-click in the body list → *Show name*. Hiding a planet now hides its moons as well.
+- Fixed: Jupiter seemed to “pulse” when far from the focus (the moon-fitting followed Io's orbit); the ghost Earth of the black hole scenario no longer slows down the display.
 
-**Since 0.12:** a beginner view (only the 3D view, time controls, body list and fact sheet; *Show all tools …* at the bottom left adds the rest), fact sheets for all major bodies, a searchable glossary (*Help → Glossary …*, F1) with tooltips for all controls, the ten largest minor planets as real bodies, and a fix for Linux systems such as Ubuntu 24.04 that crashed with “Could not initialize GLX”.
+**Since 0.12:** the scenario “The Sun moves through the zodiac”, the Jupyter notebooks as a download with their own quick start guide, a beginner view (only the 3D view, time controls, body list and fact sheet; *Show all tools …* at the bottom left adds the rest), fact sheets for all major bodies, a searchable glossary (*Help → Glossary …*, F1) with tooltips for all controls, the ten largest minor planets as real bodies, and a fix for Linux systems such as Ubuntu 24.04 that crashed with “Could not initialize GLX”.
 
 **Getting started:** download the file for your system from the table below and read the two-page *Quick start guide* (`Sonnensystem-Quick-Start-en.pdf`); the *Handbook* (`Sonnensystem-Handbook-en.pdf`) explains everything in detail.
 
@@ -43,10 +44,11 @@
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
 **Neu in {VERSION}:**
-- **Neues Szenario „Die Sonne wandert durch den Tierkreis“:** Blick auf die Tagseite der Erde vor dem Sternhimmel. Bei fester Kamera bleiben die Sterne stehen, die Tag-Nacht-Grenze wandert über die Erde; ein erneuter Doppelklick auf die Erde zeigt die Tagseite vor anderen Sternbildern – die Richtung zur Sonne dreht sich in einem Jahr einmal herum.
-- Szenarien können beim Öffnen den Sternhimmel einschalten (`"sky": true` in der Ansicht).
-- **Jupyter-Notebooks als Download:** `Sonnensystem-Notebooks.zip` enthält alle Notebooks (deutsch und englisch) mit Startdateien; die neue zweiseitige *Notebook-Kurzanleitung* (`Sonnensystem-Notebooks-Kurzanleitung-de.pdf`) zeigt Studierenden, wie sie sie auf dem eigenen Rechner starten.
-- Die englischen Dokumente heißen jetzt auch englisch: `Sonnensystem-Handbook-en.pdf` und `Sonnensystem-Quick-Start-en.pdf`.
+- **Rundgang durch die App:** *Hilfe → Rundgang durch die App* spielt eine selbstlaufende Vorführung von etwa vier Minuten in acht Stationen ab – das Sonnensystem von oben, von der Seite und schräg, der Flug zu Erde und Mond, die Sonne im Tierkreis, ein Hohmann-Transfer zum Mars, der Jupiter-Swing-by, der Durchflug des Schwarzen Lochs und der Integratorvergleich. Eine Leiste unten erklärt jeden Schritt; *Zurück*, *Weiter*, die Stationsliste und Bild auf/ab (Präsentations-Fernbedienung) steuern ihn, beim Beenden ist das Fenster wieder wie vorher.
+- **Blick aus +y:** Schräg- und Seitenansicht schauen jetzt zur ekliptikalen Länge 270° – mit Sternhimmel liegt das Zentrum der Milchstraße im Schützen im Hintergrund.
+- **Hellere Tagseiten** ohne ausgefressene Lichter; die Tiefsee der Erde ist heller und kontrastreicher, Mond und Saturn wirken nicht mehr überbelichtet.
+- **Namen einzeln ausblenden:** Rechtsklick in der Körperliste → *Name anzeigen*. Ein ausgeblendeter Planet blendet jetzt auch seine Monde aus.
+- Behoben: Jupiter schien fern vom Fokus zu „pulsieren“ (die Mond-Einpassung folgte Ios Umlauf); die Geistererde im Szenario „Schwarzes Loch“ bremst die Darstellung nicht mehr.
 
 **Erste Schritte:** Datei für das eigene System aus der Tabelle oben laden, dann die Kurzanleitung (`Sonnensystem-Kurzanleitung-de.pdf`, 2 Seiten); ausführlich im Handbuch, Kapitel 4 und 5.
 
@@ -57,6 +59,12 @@
 
 <details>
 <summary><b>Frühere Versionen / Earlier versions</b> (deutsch / in German)</summary>
+
+**0.12.2:**
+- **Neues Szenario „Die Sonne wandert durch den Tierkreis“:** Blick auf die Tagseite der Erde vor dem Sternhimmel. Bei fester Kamera bleiben die Sterne stehen, die Tag-Nacht-Grenze wandert über die Erde; ein erneuter Doppelklick auf die Erde zeigt die Tagseite vor anderen Sternbildern – die Richtung zur Sonne dreht sich in einem Jahr einmal herum.
+- Szenarien können beim Öffnen den Sternhimmel einschalten (`"sky": true` in der Ansicht).
+- **Jupyter-Notebooks als Download:** `Sonnensystem-Notebooks.zip` enthält alle Notebooks (deutsch und englisch) mit Startdateien; die zweiseitige *Notebook-Kurzanleitung* zeigt Studierenden, wie sie sie auf dem eigenen Rechner starten.
+- Die englischen Dokumente heißen jetzt auch englisch: `Sonnensystem-Handbook-en.pdf` und `Sonnensystem-Quick-Start-en.pdf`.
 
 **0.12.1:** Alle mitgelieferten Szenarien (Missionen, Mondflug, Schwarzes Loch, Planet Neun …) enthalten jetzt auch die zehn größten Kleinplaneten – bisher fehlten sie dort in der Körperliste. Die Bahnkorrekturen der Missionen, des Mondflugs und des Jupiter-Swing-bys sind dafür neu berechnet; alle Vorbeiflüge treffen wie zuvor.
 
