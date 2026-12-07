@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Die Sonne wandert durch den Tierkreis",
+  "description": "Start am 20. März 2027, Frühlingsanfang. Die Kamera blickt auf die Tagseite der Erde, also ungefähr aus Richtung der Sonne, und der Sternhimmel ist eingeschaltet. Hinter der Erde stehen damit die Sterne, die der Sonne gegenüberliegen – genau die, die man um Mitternacht im Süden sieht: im März Löwe und Jungfrau, fern der Milchstraße.\n\nBeobachten: Laufen lassen (1 Woche/s), ohne die Kamera zu bewegen. Die Sterne bleiben stehen – durch den Umlauf der Erde ändert sich ihre Richtung um weniger als eine Bogensekunde. Dafür wandert die Tag-Nacht-Grenze über die Erde: Ende Juni ist sie zur Hälfte beleuchtet, Ende September sieht man die Nachtseite mit den Stadtlichtern. Die Richtung zur Sonne dreht sich in einem Jahr einmal ganz herum, etwa 1° pro Tag.\n\nDann anhalten und doppelt auf die Erde klicken: Die Kamera fliegt wieder zur Tagseite, und dahinter stehen andere Sterne – Ende Juni das helle Band der Milchstraße im Schützen (Richtung Milchstraßenzentrum), Ende September die Fische, Ende Dezember Stier und Zwillinge neben dem Orion.\n\nFragen: Warum sieht man den Orion im Winter am Abendhimmel, im Sommer aber nicht? In welchem Sternbild steht die Sonne an Ihrem Geburtstag – und warum passt das nicht zum Tierkreiszeichen (die Erdachse präzediert, etwa 1° in 72 Jahren)? Nach wie vielen Tagen stehen wieder dieselben Sterne hinter der Tagseite?",
+  "translations": {
+    "en": {
+      "name": "The Sun moves through the zodiac",
+      "description": "Start on 20 March 2027, the March equinox. The camera looks at Earth's day side, i.e. roughly from the direction of the Sun, and the starry sky is switched on. Behind Earth are therefore the stars opposite the Sun – exactly those seen in the south at midnight: in March Leo and Virgo, far from the Milky Way.\n\nObserve: let it run (1 week/s) without moving the camera. The stars stay fixed – Earth's orbital motion changes their direction by less than one arcsecond. Instead the day–night boundary moves across Earth: at the end of June it is half lit, at the end of September you see the night side with the city lights. The direction to the Sun turns once around in a year, about 1° per day.\n\nThen pause and double-click Earth: the camera flies back to the day side, and different stars are behind it – at the end of June the bright band of the Milky Way in Sagittarius (towards the galactic centre), at the end of September Pisces, at the end of December Taurus and Gemini next to Orion.\n\nQuestions: Why is Orion in the evening sky in winter but not in summer? In which constellation is the Sun on your birthday – and why does that not match the zodiac sign (Earth's axis precesses, about 1° in 72 years)? After how many days are the same stars behind the day side again?"
+    },
+    "fr": {
+      "name": "Le Soleil parcourt le zodiaque",
+      "description": "Départ le 20 mars 2027, équinoxe de printemps. La caméra regarde la face éclairée de la Terre, donc à peu près depuis la direction du Soleil, et le ciel étoilé est activé. Derrière la Terre se trouvent donc les étoiles opposées au Soleil – exactement celles que l’on voit au sud à minuit : en mars le Lion et la Vierge, loin de la Voie lactée.\n\nObserver : laisser tourner (1 semaine/s) sans bouger la caméra. Les étoiles restent fixes – le mouvement orbital de la Terre change leur direction de moins d’une seconde d’arc. En revanche, la limite jour–nuit se déplace sur la Terre : fin juin, elle est à moitié éclairée, fin septembre on voit la face nocturne avec les lumières des villes. La direction du Soleil fait un tour complet en un an, environ 1° par jour.\n\nEnsuite, mettre en pause et double-cliquer sur la Terre : la caméra revient vers la face éclairée, et d’autres étoiles se trouvent derrière – fin juin la bande brillante de la Voie lactée dans le Sagittaire (vers le centre galactique), fin septembre les Poissons, fin décembre le Taureau et les Gémeaux à côté d’Orion.\n\nQuestions : pourquoi voit-on Orion le soir en hiver, mais pas en été ? Dans quelle constellation se trouve le Soleil le jour de votre anniversaire – et pourquoi cela ne correspond-il pas au signe du zodiaque (l’axe de la Terre précesse, environ 1° en 72 ans) ? Au bout de combien de jours les mêmes étoiles se retrouvent-elles derrière la face éclairée ?"
+    }
+  },
+  "epoch": "2027-03-20T12:00:00Z",
+  "frame": "ICRF-ecliptic-J2000-barycentric",
+  "units": {
+    "length": "au",
+    "time": "day"
+  },
+  "integrator": {
+    "type": "IAS15"
+  },
+  "standardBodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto",
+    "Ceres",
+    "Vesta",
+    "Pallas",
+    "Hygiea",
+    "Interamnia",
+    "Eris",
+    "Haumea",
+    "Makemake",
+    "Gonggong",
+    "Quaoar"
+  ],
+  "customBodies": [],
+  "maneuvers": [],
+  "view": {
+    "focus": "Earth",
+    "distanceMode": "komprimiert",
+    "daysPerSecond": 7.0,
+    "sky": true
+  }
+}

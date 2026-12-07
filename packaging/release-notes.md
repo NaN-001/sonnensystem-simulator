@@ -1,0 +1,132 @@
+**[English](#english) · [Deutsch](#deutsch)**
+
+## English
+
+**Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
+
+**New in {VERSION}:**
+- **New scenario “The Sun moves through the zodiac”:** a view of Earth's day side against the starry sky. With the camera held still, the stars stay fixed while the day–night boundary moves across Earth; double-clicking Earth again shows the day side in front of different constellations – the direction to the Sun turns once around in a year.
+- Scenarios can switch on the starry sky when opened (`"sky": true` in the view).
+- **Jupyter notebooks as a download:** `Sonnensystem-Notebooks.zip` contains all notebooks (English and German) with start files; the new two-page *notebook quick start guide* (`Sonnensystem-Notebooks-Quick-Start-en.pdf`) shows students how to run them on their own computer.
+- The English documents now have English names: `Sonnensystem-Handbook-en.pdf` and `Sonnensystem-Quick-Start-en.pdf`.
+
+**Since 0.12:** a beginner view (only the 3D view, time controls, body list and fact sheet; *Show all tools …* at the bottom left adds the rest), fact sheets for all major bodies, a searchable glossary (*Help → Glossary …*, F1) with tooltips for all controls, the ten largest minor planets as real bodies, and a fix for Linux systems such as Ubuntu 24.04 that crashed with “Could not initialize GLX”.
+
+**Getting started:** download the file for your system from the table below and read the two-page *Quick start guide* (`Sonnensystem-Quick-Start-en.pdf`); the *Handbook* (`Sonnensystem-Handbook-en.pdf`) explains everything in detail.
+
+- **macOS:** the app is not notarized by Apple. On first start click “Open Anyway” under *System Settings → Privacy & Security*, or run `xattr -dr com.apple.quarantine /Applications/Sonnensystem.app` in the Terminal.
+- **Windows:** the program is not signed. If SmartScreen reports “Windows protected your PC”, click “More info” → “Run anyway”.
+- **Linux / Raspberry Pi:** make the AppImage executable (`chmod +x …`); if FUSE is missing: `sudo apt install libfuse2`. Or unpack the tar.gz and run `./install.sh`.
+- **Jupyter notebooks:** download `Sonnensystem-Notebooks.zip` and follow the *notebook quick start guide* (`Sonnensystem-Notebooks-Quick-Start-en.pdf`); the English notebooks are in the folder `english`.
+
+## Downloads / Herunterladen
+
+| File / Datei | For / für |
+|---|---|
+| `Sonnensystem-{VERSION}.dmg` | macOS 13 or later on Apple silicon (M1 and newer) / macOS ab 13 auf Apple Silicon |
+| `Sonnensystem-{VERSION}-windows-x64-setup.exe` / `Sonnensystem-{VERSION}-windows-x64.zip` | Windows 10/11 (64-bit): installer or ZIP folder / Installer oder ZIP-Ordner |
+| `Sonnensystem-{VERSION}-linux-x86_64.tar.gz` / `Sonnensystem-{VERSION}-x86_64.AppImage` | Linux PC (Ubuntu 22.04, Debian 12 or newer / oder neuer) |
+| `Sonnensystem-{VERSION}-linux-aarch64.tar.gz` / `Sonnensystem-{VERSION}-aarch64.AppImage` | Raspberry Pi 4/5/400/500/500+ with 64-bit Raspberry Pi OS (Bookworm) / mit 64-Bit-Raspberry-Pi-OS |
+| `nbody_core-{VERSION}-py3-none-any.whl` | Python package for notebooks and JupyterHub (no 3D interface) / Python-Paket für Notebooks und JupyterHub (ohne 3D-Oberfläche) |
+| `Sonnensystem-Notebooks.zip` | Jupyter notebooks, English and German, with start files / Jupyter-Notebooks, englisch und deutsch, mit Startdateien |
+| `Sonnensystem-Notebooks-Quick-Start-en.pdf` | How to run the notebooks (English, 2 pages) |
+| `Sonnensystem-Notebooks-Kurzanleitung-de.pdf` | So startet man die Notebooks (deutsch, 2 Seiten) |
+| `Sonnensystem-HD-Texturen.zip` | optional HD package (maps up to 8192 px, relief); the app downloads it itself – do not unpack by hand / optionales HD-Paket; die App lädt es selbst herunter – nicht von Hand entpacken |
+| `Sonnensystem-Quick-Start-en.pdf` | Quick start guide (English, 2 pages): installation, first start, essential controls |
+| `Sonnensystem-Handbook-en.pdf` | Handbook (English): physics, integrators, installation, usage, sources |
+| `Sonnensystem-Kurzanleitung-de.pdf` | Kurzanleitung (deutsch, 2 Seiten): Installation, erster Start, wichtigste Handgriffe |
+| `Sonnensystem-Handbuch-de.pdf` | Handbuch (deutsch): Physik, Integratoren, Installation, Bedienung, Quellen |
+| Source code (zip / tar.gz) | complete source code / vollständiger Quelltext |
+
+## Deutsch
+
+**Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
+
+**Neu in {VERSION}:**
+- **Neues Szenario „Die Sonne wandert durch den Tierkreis“:** Blick auf die Tagseite der Erde vor dem Sternhimmel. Bei fester Kamera bleiben die Sterne stehen, die Tag-Nacht-Grenze wandert über die Erde; ein erneuter Doppelklick auf die Erde zeigt die Tagseite vor anderen Sternbildern – die Richtung zur Sonne dreht sich in einem Jahr einmal herum.
+- Szenarien können beim Öffnen den Sternhimmel einschalten (`"sky": true` in der Ansicht).
+- **Jupyter-Notebooks als Download:** `Sonnensystem-Notebooks.zip` enthält alle Notebooks (deutsch und englisch) mit Startdateien; die neue zweiseitige *Notebook-Kurzanleitung* (`Sonnensystem-Notebooks-Kurzanleitung-de.pdf`) zeigt Studierenden, wie sie sie auf dem eigenen Rechner starten.
+- Die englischen Dokumente heißen jetzt auch englisch: `Sonnensystem-Handbook-en.pdf` und `Sonnensystem-Quick-Start-en.pdf`.
+
+**Erste Schritte:** Datei für das eigene System aus der Tabelle oben laden, dann die Kurzanleitung (`Sonnensystem-Kurzanleitung-de.pdf`, 2 Seiten); ausführlich im Handbuch, Kapitel 4 und 5.
+
+- **macOS:** Die App ist nicht von Apple beglaubigt. Beim ersten Start unter *Systemeinstellungen → Datenschutz & Sicherheit* auf „Trotzdem öffnen“ klicken oder im Terminal `xattr -dr com.apple.quarantine /Applications/Sonnensystem.app` ausführen.
+- **Windows:** Das Programm ist nicht signiert. Meldet SmartScreen „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ → „Trotzdem ausführen“ klicken.
+- **Linux/Raspberry Pi:** AppImage ausführbar machen (`chmod +x …`); fehlt FUSE: `sudo apt install libfuse2`. Oder das tar.gz entpacken und `./install.sh` ausführen.
+- **Jupyter-Notebooks:** `Sonnensystem-Notebooks.zip` laden und der *Notebook-Kurzanleitung* (`Sonnensystem-Notebooks-Kurzanleitung-de.pdf`) folgen; die deutschen Notebooks liegen im Ordner `deutsch`.
+
+<details>
+<summary><b>Frühere Versionen / Earlier versions</b> (deutsch / in German)</summary>
+
+**0.12.1:** Alle mitgelieferten Szenarien (Missionen, Mondflug, Schwarzes Loch, Planet Neun …) enthalten jetzt auch die zehn größten Kleinplaneten – bisher fehlten sie dort in der Körperliste. Die Bahnkorrekturen der Missionen, des Mondflugs und des Jupiter-Swing-bys sind dafür neu berechnet; alle Vorbeiflüge treffen wie zuvor.
+
+**0.12.0** (nach Rückmeldungen von Nutzern):
+- **Einsteigeransicht:** Beim ersten Start zeigt die App nur die 3D-Ansicht, die Zeitsteuerung, die Körperliste mit der Darstellung und den Steckbrief. *Alle Werkzeuge zeigen …* (links unten) oder *Ansicht → Einsteigeransicht* schaltet Manöver, Raumschiffe, Integratoren und den Integratorvergleich dazu; die App merkt sich die Wahl.
+- **Kurzanleitung** (deutsch und englisch, 2 Seiten): Installation auf jedem System, erster Start, die wichtigsten Handgriffe. *Hilfe → Kurzanleitung und Handbuch* öffnet die Download-Seite.
+- **Steckbriefe:** Der neue Reiter *Steckbrief* beschreibt den ausgewählten Körper kurz und allgemeinverständlich und nennt seine Eckdaten (Durchmesser, Masse, Umlaufzeit, Temperatur, Monde, Raumsonden …) – für Sonne, Planeten, Zwergplaneten, große Monde, Kometen und Kleinkörpergruppen, in drei Sprachen. Die bisherigen Bahndaten stehen im Reiter *Daten*.
+- **Glossar:** *Hilfe → Glossar* (F1) erklärt rund 100 Fachbegriffe der App, durchsuchbar in allen drei Sprachen; auch als letztes Kapitel im Handbuch. Dazu Hilfeblasen für alle Bedienelemente.
+- **Die zehn größten Kleinplaneten** als echte, mitgerechnete Körper: Ceres, Vesta, Pallas, Hygiea und Interamnia im Asteroidengürtel, Eris, Haumea, Makemake, Gonggong und Quaoar jenseits des Neptuns (Bahnen von JPL Horizons). Ceres und Vesta tragen die Karten der Raumsonde Dawn. In der Körperliste bilden sie eine eigene Gruppe, die wie die Kometen zunächst ausgeblendet ist.
+- **Geistererde im Szenario „Schwarzes Loch“:** Halb durchsichtig zeigt die App, wo die Erde ohne das Schwarze Loch wäre, mit ihrer ungestörten Bahn. Bis zum Vorbeiflug decken sich beide, danach läuft die echte Erde davon – Mitte 2034 ist sie fast 0,7 AE voraus.
+- **Klarere 3D-Ansicht:** Die Nachtseiten sind heller (bei der Erde leuchten weiter die Städte), Planeten und Monde standardmäßig doppelt so groß. Die neue **Schrägansicht** (30° über der Ekliptik, Taste O) zeigt die räumliche Lage am besten und ist jetzt die Startansicht. Ein Doppelklick fliegt langsamer zum Körper, nähert sich von der Tagseite und zeigt ihn möglichst mit Nachbarn im Hintergrund.
+- **Linux:** Das Programm stürzte auf neueren Systemen (z. B. Ubuntu 24.04 mit aktueller Intel-Grafik) beim Start mit „Could not initialize GLX“ ab. Ursache waren mitgelieferte ältere Systembibliotheken; das Paket nutzt jetzt die des Rechners.
+
+**0.11.4:**
+- **Porkchop-Diagramm im Startassistenten:** Für viele Abflugdaten und Flugzeiten rechnet die App die Transferbahn (Lambert-Problem) und zeigt das gesamte Δv als Farbbild mit Höhenlinien. Ein Klick wählt eine Bahn; *Übernehmen* setzt Startdatum, eine passend geneigte Parkbahn (neues Feld *Knoten Ω*), Zündpunkt und Δv.
+- **Am Ziel einschwenken:** Auf Wunsch legt der Startassistent ein zweites Manöver an – Bremsen im Perizentrum auf eine Kreisbahn in der gewählten Höhe, im vollen N-Körper-Modell berechnet. Porkchop, Feinabstimmung und Treibstoffanzeige zählen es mit. Beispiel Mars: Abflug 22. 11. 2028, 301 Tage, 3,62 + 2,23 km/s, Kreisbahn in 500 km Höhe.
+- **Monde als Ziel:** Rechnet das Szenario Monde, stehen auch die großen Monde (z. B. Titan, Ganymed) als Ziel zur Wahl.
+- **Neues Szenario „Planet Neun und Planet Y“:** die heutigen Vermutungen über weitere Planeten im äußeren Sonnensystem (Brown & Batygin 2021; Siraj, Chyba & Tremaine 2025) zusammen mit neun extremen transneptunischen Objekten wie Sedna, deren gebündelte Bahnen die Hypothese begründen.
+- **Neues Szenario „Durchflug eines kleinen Schwarzen Lochs“:** ein Schwarzes Loch mit Jupitermasse, nur etwa 3 m groß, fliegt 2030 in 0,12 AE an der Erde vorbei – das Jahr wird rund 10 Tage kürzer. Der Text erklärt auch, warum man optisch fast nichts sähe.
+- **Ganze Bahn für alle Körper:** Der Rechtsklick auf einen Körper oder seinen Namen blendet jetzt bei allen Körpern (außer Monden) die ganze Bahnellipse ein und aus.
+- Bis zu 12 eigene Körper (bisher 5); neue Körperart *Schwarzes Loch*.
+
+**0.11.3:**
+- **Programm beenden:** *Datei → Beenden* mit Strg+Q (macOS: wie üblich im Menü „Sonnensystem“, ⌘Q). Das Kürzel wirkt auch im Vollbild, wenn die Menüleiste ausgeblendet ist; der Hinweis oben links nennt es.
+- **Normales Fenster:** *Ansicht → Normales Fenster (verkleinern)* verlässt das Vollbild und holt auch ein bildschirmfüllendes oder maximiertes Fenster auf eine handliche Größe zurück – nützlich, wenn keine Titelleiste zu sehen ist (etwa über Bildschirmfreigabe auf dem Raspberry Pi).
+- **Ganze Kometenbahn:** Ein Rechtsklick auf einen Kometen oder seinen Namen blendet seine ganze Bahnellipse ein, ein zweiter wieder aus.
+
+**0.11.2:**
+- **Sonne in HD:** Das HD-Paket enthält jetzt eine Sonnenkarte aus Aufnahmen des Solar Dynamics Observatory (SDO/HMI, NASA) mit echten Sonnenflecken. Beim Heranzoomen kommen eine Modell-Granulation auf der Oberfläche und Protuberanzen am Rand (aus SDO/AIA 304 Å, statisch) hinzu; sie blenden weich ein. Auch die normale Sonne ohne HD-Paket stammt jetzt aus den SDO-Aufnahmen, mit Randverdunkelung, sodass der Übergang beim Heranzoomen kaum noch springt.
+- **HD auf schwächerer Grafik:** Kann die Grafik nur kleinere Texturen (z. B. Raspberry Pi mit 4 096 px), lädt die App die HD-Karten verkleinert, statt sie wegzulassen – Mond, Merkur, Mars, Jupitermonde und Titan werden auch dort schärfer, das Mondrelief erscheint ebenfalls.
+- **Mondrelief:** Überhöhung zweifach statt dreifach, natürlicherer Eindruck.
+- **HD-Dialog:** nennt die Texturgrenze der eigenen Grafik und was davon zu erwarten ist.
+- Wer das HD-Paket schon hat: *Darstellung → HD-Oberflächen beim Heranzoomen → Entfernen*, dann erneut *Herunterladen …* (jetzt etwa 84 MB).
+
+**0.11.1:**
+- **Jupitermonde schärfer:** Io, Europa, Ganymed und Kallisto zeigen jetzt auch ohne HD-Paket Karten aus den USGS-Mosaiken (Voyager/Galileo, gemeinfrei) – deutlich mehr Einzelheiten als bisher.
+- **Ruhige Eigendrehung:** Ab einem Zeitraffer von 1 Tag/s halten die Körper ihre Drehung an; vorher flackerte etwa die Erde, weil sie sich zwischen zwei Bildern fast einmal ganz drehte.
+- **Namen:** Ein Name liegt nicht mehr über der Scheibe eines näheren Körpers, und Körper hinter einer Kugel verlieren ihren Namen.
+- **Seitenansicht:** In der komprimierten und der logarithmischen Darstellung zeigt die Seitenansicht jetzt das ganze System bis Pluto.
+- **Nachtseite:** Das Kameralicht ist etwas schwächer, die Nachtseiten wirken dunkler.
+- **HD-Paket:** Lücken in den Mosaiken werden glatter aufgefüllt. Wer das HD-Paket schon hat: *Darstellung → HD-Oberflächen beim Heranzoomen → Entfernen*, dann erneut *Herunterladen …*.
+
+**0.11.0:**
+- **Mehr HD-Oberflächen (optional, HD-Paket jetzt etwa 80 MB):** Neben Erde und Mond jetzt auch Merkur, Mars, die vier großen Jupitermonde Io, Europa, Ganymed und Kallisto sowie Titan in bis zu 8 192 Pixeln Breite – gemeinfreie Kartenwerke von NASA und USGS Astrogeology, Farben an die normalen Karten angeglichen. Bei Titan zeigt die HD-Karte die Oberfläche, die Cassini im nahen Infrarot durch den Dunst sah. Wer das HD-Paket schon hat: *Darstellung → HD-Oberflächen beim Heranzoomen → Entfernen*, dann erneut *Herunterladen …*.
+- **Nachbargalaxien im Sternhimmel:** Die Andromedagalaxie (mit ihren Begleitern M32 und M110) und die Dreiecksgalaxie M33 stehen jetzt an ihrer wahren Stelle am Himmel – dezent, etwa so, wie man sie unter dunklem Himmel sieht (Fotos: Taavi Niittee, CC0; ESO, CC BY 4.0).
+
+**0.10.0:**
+- **HD-Paket mit Höhenrelief (optional):** Erde mit Stadtlichtern und Mond in 8 192 Pixeln Breite, dazu ein Höhenrelief für Erde, Mond und Mars (aus NASA LRO LOLA, NASA MGS MOLA und NOAA ETOPO 2022): Bedeckt einer dieser Körper etwa ein Fünftel des Fensters, werfen Krater, Vulkane und Gebirge Licht und Schatten (Mond und Mars dreifach, Erde sechsfach überhöht). Das Paket steckt nicht in den Programmpaketen, sondern liegt als `Sonnensystem-HD-Texturen.zip` in diesem Release; die App lädt es auf Wunsch selbst herunter (*Darstellung → HD-Oberflächen beim Heranzoomen → Herunterladen …*).
+- **Tiefflug:** Die Kamera kommt jetzt auch in wahrer Größe dicht an eine Oberfläche heran, ohne dass sie abgeschnitten wird.
+- **Saubere Bahnen bei hohem Zeitraffer:** Wäre eine Spur nur noch ein eckiger Linienzug (weniger als 32 Punkte je Umlauf, etwa Merkur und Venus bei 1 Jahr/s), zeigt die App stattdessen die Kepler-Bahnellipse des Körpers und weist einmal darauf hin.
+- **Windows:** Das Fenster passt jetzt auch auf niedrige Bildschirme (z. B. mit 150 % Skalierung) – maximiert überlappen keine Bedienelemente mehr. Das Vollbild lässt sich zuverlässig verlassen: mit Esc, F11 oder per Klick auf „✕ Vollbild beenden“ oben rechts. Im ZIP-Paket weist eine Datei darauf hin, es vor dem Start zu entpacken.
+
+**0.9.4:** Szenario-Dateien mit fehlerhaften Feldern (z. B. eine Liste, wo ein Objekt stehen muss, oder ein ungültiges Datum) führen jetzt zu einer verständlichen Fehlermeldung statt zu einem Programmfehler. Intern: automatische Code-Prüfung (Ruff, mypy) und zusätzliche Tests.
+
+**0.9.3:** Schärferer Sternhimmel: Wo die Grafik es kann (die meisten Macs und PCs), zeigt die App die Sternkarte jetzt mit 16 384 × 8 192 Pixeln – vor allem im Vollbild deutlich schärfer, mit gleichen Sternfarben. Auf schwächerer Grafik (z. B. Raspberry Pi) wählt sie selbst die kleinere Karte.
+
+**0.9.2:** Jupiters Großer Roter Fleck steht jetzt zu jedem Datum an seiner beobachteten Stelle (Messungen 1938–2025 von JUPOS, ALPO und B. Peek; danach geschätzt).
+
+**0.9.1:** Autorenangabe im Handbuch und im Dialog „Über Sonnensystem“: J. Michael Fried, entwickelt durch Vibe Coding mit Hilfe von Claude Code (Anthropic).
+
+**0.9.0** (alles neu seit der letzten öffentlichen Version 0.6.2):
+- **Windows-Paket:** Installer (ohne Administratorrechte) oder ZIP-Ordner.
+- **Zusätzliche Physik**, je Szenario wählbar: 13 große Monde als eigene Körper, Relativität (Sonne), Abplattung (J2, J4).
+- **Integratorvergleich:** Mehrschrittverfahren Adams-Bashforth 2 und 4; Diagramme wahlweise über Zeit oder Rechenaufwand (Kraftauswertungen); Drehimpulsfehler neben dem Energiefehler; Knopf „B = A, halber Schritt“ mit gemessener Ordnung; Planeten und Pluto der Läufe als astronomische Symbole in der Farbe ihrer Bahn; eigene Integratoren als Python-Datei (Menü „Integratoren“).
+- **15 periodische Kometen** (Halley, Encke, Tschurjumow-Gerassimenko, Swift-Tuttle u. a.), zuschaltbar, mit Ionen- und Staubschweif in Sonnennähe.
+- **Beispiel „Mondflug“:** vom Erdorbit in eine 100-km-Mondumlaufbahn.
+- **Notebook-Serie „Einstieg“** (5 Notebooks, deutsch/englisch) für Studierende mit Numerik-Grundvorlesung, mit aufklappbaren Lösungen; Fassung ohne Lösungen in `notebooks/ohne_loesungen/`.
+
+</details>
+
+## License / Lizenz
+
+Free software under the GNU General Public License, version 3 or later. Image and data sources are listed in the handbook, chapter 7. / Freie Software unter der GNU General Public License, Version 3 oder neuer. Bilder und Höhendaten: NASA, USGS und NOAA (gemeinfrei; Ceres und Vesta: Dawn, NASA/JPL-Caltech/UCLA/MPS/DLR/IDA), Sonne: NASA/SDO und die AIA-, EVE- und HMI-Teams, Solar System Scope (CC BY 4.0), Gaia-Sterndaten (CC BY-SA 3.0 IGO); Planetensymbole: Schrift DejaVu Sans (Bitstream-Vera-Lizenz) – Einzelheiten im Handbuch, Kapitel 7; die Quellen des HD-Pakets nennt die App im Fenster „Bildquellen“.

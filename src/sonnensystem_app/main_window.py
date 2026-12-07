@@ -1146,6 +1146,8 @@ class MainWindow(QMainWindow):
         ghosts = (self.scenario.view or {}).get("ghosts") if isinstance(self.scenario.view, dict) else None
         if ghosts:                                     # Geisterkörper bleiben beim Bearbeiten erhalten
             view["ghosts"] = list(ghosts)
+        if self.chk_sky.isChecked():                   # Sternhimmel an: beim Laden wieder einschalten
+            view["sky"] = True
         return view
 
     def _apply_view(self, view: dict) -> None:
@@ -1167,6 +1169,8 @@ class MainWindow(QMainWindow):
         days = view.get("forecastDays")
         if isinstance(days, (int, float)):
             self.fc_days.setValue(int(days))
+        if view.get("sky") is True and not self.chk_sky.isChecked():
+            self.chk_sky.setChecked(True)
         self._pending_view = {k: view[k] for k in ("focus", "forecastBody") if k in view}
 
     def _write(self, scenario: Scenario, path: Path) -> bool:

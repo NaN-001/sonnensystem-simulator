@@ -290,3 +290,24 @@ def test_ghost_earth_in_black_hole_scenario(win):
         win._dirty = False
         win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
         QTest.qWait(400)
+
+
+def test_scenario_view_switches_on_starry_sky(win, monkeypatch):
+    """„sky“: true in der Szenario-Ansicht schaltet beim Öffnen den Sternhimmel ein; beim Speichern bleibt es
+    erhalten (Beispiel sonnenlauf_tierkreis)."""
+    from nbody_core.resources import example
+
+    calls = []
+    monkeypatch.setattr(win.scene, "set_sky", lambda on, brightness=None: calls.append(on) or True)
+    try:
+        assert win._open_path(example("sonnenlauf_tierkreis"))
+        QTest.qWait(300)
+        assert win.chk_sky.isChecked() and calls == [True]
+        assert win._current_view().get("sky") is True
+        win.chk_sky.setChecked(False)
+        assert "sky" not in win._current_view()
+    finally:
+        win.chk_sky.setChecked(False)
+        win._dirty = False
+        win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
+        QTest.qWait(300)

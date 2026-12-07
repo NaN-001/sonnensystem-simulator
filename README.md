@@ -1,13 +1,25 @@
 # Sonnensystem – interaktiver N-Körper-Simulator
 
+> **English:** *Sonnensystem* (German for “solar system”) is an interactive N-body simulator of the
+> Solar System for teaching – planets, moons, minor planets, comets, spacecraft with manoeuvres and a
+> comparison of numerical integrators. The app starts in the language of your operating system
+> (English, German or French). **Download** for macOS, Windows, Linux and Raspberry Pi:
+> <https://github.com/NaN-001/sonnensystem-simulator/releases/latest> (instructions in English at the
+> top of the page). Start with the two-page [quick start guide](docs/handbuch/quick-start-en.pdf);
+> everything else is in the [handbook](docs/handbuch/handbook-en.pdf). Jupyter notebooks: download
+> `Sonnensystem-Notebooks.zip` and follow the [notebook quick start guide](docs/handbuch/notebooks-quick-start-en.pdf)
+> (English notebooks also in [`notebooks/en/`](notebooks/en/)). The rest of this page is in German and mainly for developers.
+
 Simuliert das Sonnensystem (Sonne, 8 Planeten, Mond, Pluto, 10 Kleinplaneten) als N-Körper-Problem,
 erlaubt bis zu 12 eigene Körper – etwa ein Raumschiff, das aus einer
 Erdumlaufbahn startet – und ist für die Lehre gedacht.
 
 Handbuch (Physik, Integratoren, Bedienung, Quellen):
-[deutsch](docs/handbuch/handbuch-de.pdf), [English](docs/handbuch/handbuch-en.pdf).
+[deutsch](docs/handbuch/handbuch-de.pdf), [English](docs/handbuch/handbook-en.pdf).
 Zum Einstieg (Installation, erster Start, wichtigste Handgriffe auf zwei Seiten): Kurzanleitung
-[deutsch](docs/handbuch/kurzanleitung-de.pdf), [English](docs/handbuch/kurzanleitung-en.pdf).
+[deutsch](docs/handbuch/kurzanleitung-de.pdf), [English](docs/handbuch/quick-start-en.pdf).
+Jupyter-Notebooks selbst starten (`Sonnensystem-Notebooks.zip` von der Download-Seite): Anleitung
+[deutsch](docs/handbuch/notebooks-kurzanleitung-de.pdf), [English](docs/handbuch/notebooks-quick-start-en.pdf).
 
 **Download** (macOS, Windows, Linux, Raspberry Pi, Python-Paket, Handbuch): <https://github.com/NaN-001/sonnensystem-simulator/releases/latest>
 
@@ -245,7 +257,7 @@ Handbuch, Kapitel 7.
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |
 | `tools/build_windows.sh`, `packaging/windows/`, `.github/workflows/windows.yml` | Windows-Paket (Installer, zip), gebaut in GitHub Actions |
 | `docs/JUPYTERHUB.md` | Anleitung: Kern und Notebooks auf einem JupyterHub |
-| `docs/handbuch/handbuch-de.pdf`, `handbuch-en.pdf`, `kurzanleitung-de.pdf`, `kurzanleitung-en.pdf` | Handbuch und Kurzanleitung deutsch/englisch: Physik, Integratoren, Bedienung, Quellen; Installation und erster Start |
+| `docs/handbuch/handbuch-de.pdf`, `handbook-en.pdf`, `kurzanleitung-de.pdf`, `quick-start-en.pdf`, `notebooks-kurzanleitung-de.pdf`, `notebooks-quick-start-en.pdf` | Handbuch, Kurzanleitung und Notebook-Anleitung deutsch/englisch: Physik, Integratoren, Bedienung, Quellen; Installation und erster Start |
 | `notebooks/` | Jupyter-Notebooks für die Lehre: `01_energiedrift_euler_leapfrog`, `02_genauigkeit_gegen_aufwand`, `03_hohmann_erde_mars`; englische Fassungen in `notebooks/en/` |
 | `notebooks/einstieg/` | Einstiegsserie in fünf Notebooks: von Gleichungen erster Ordnung in 1D über Schwingungen und Kepler-Bahnen zum Mondflug und zu eigenen Integratoren in der App; Lösungen eingeklappt, Fassung ohne Lösungen in `notebooks/ohne_loesungen/`, englisch in `notebooks/en/getting_started/` |
 | `tools/make_einstieg.py` | erzeugt die Einstiegsserie aus `tools/einstieg/*.py` (de und en, ausgeführt); `tools/strip_solutions.py` entfernt Lösungszellen |
