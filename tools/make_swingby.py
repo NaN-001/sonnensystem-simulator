@@ -42,7 +42,7 @@ DESCRIPTION = (
     "Relativ zu Jupiter ist die Geschwindigkeit vorher und nachher gleich (v∞ ≈ 6,4 km/s), ihre Richtung "
     "dreht sich aber um rund 130°. Relativ zur Sonne steigt die Geschwindigkeit dadurch von 7,4 auf "
     "17,9 km/s, die Bahnenergie von −138 auf etwa −10 km²/s²: Das Aphel wandert von 5,6 AE auf rund "
-    "70 AE, weit jenseits der Neptunbahn (im Inspektor: Bahnenergie, Apoapsis).\n\n"
+    "70 AE, weit jenseits der Neptunbahn (im Reiter „Daten“: Bahnenergie, Apoapsis).\n\n"
     "Fragen: Woher kommt die Energie? Was passiert, wenn die Sonde vor Jupiter vorbeifliegt "
     "(Manöver leicht ändern und die Vorhersage beobachten)? Wie viel Treibstoff hätte die "
     "gleiche Geschwindigkeit gekostet?")

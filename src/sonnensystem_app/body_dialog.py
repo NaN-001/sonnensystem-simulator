@@ -89,6 +89,7 @@ class BodyDialog(QDialog):
                 self.preset.addItem(tr(p.label), i)
                 self.preset.setItemData(i + 1, tr(p.tip), Qt.ToolTipRole)
             self.preset.currentIndexChanged.connect(self._preset_chosen)
+            self.preset.setToolTip(tr("Fertige Beispiele, die alle Felder ausfüllen – danach frei änderbar"))
             row.addWidget(QLabel(tr("Vorlage:")))
             row.addWidget(self.preset, 1)
             lay.addLayout(row)
@@ -102,6 +103,7 @@ class BodyDialog(QDialog):
         for key, label in cb.KINDS.items():
             self.kind.addItem(tr(label), key)
         form.addRow(tr("Typ:"), self.kind)
+        self.kind.setToolTip(tr("Art des Körpers: bestimmt Darstellung, Farbe und den Steckbrief"))
         mrow = QHBoxLayout()
         self.massless = QCheckBox(tr("masselos (Testteilchen)"))
         self.massless.setToolTip(tr("Wird angezogen, zieht aber selbst nichts an – wie ein Raumschiff.\n"
@@ -114,6 +116,7 @@ class BodyDialog(QDialog):
         mrow.addWidget(self.mass, 1)
         mrow.addWidget(self.mass_unit)
         form.addRow(tr("Masse:"), mrow)
+        self.mass_unit.setToolTip(tr("Einheit der Masse"))
         self.radius = _Num(1000.0, tr("Radius in km (für Darstellung und Kollisionen)"))
         form.addRow(tr("Radius (km):"), self.radius)
         lay.addWidget(box)
@@ -126,6 +129,7 @@ class BodyDialog(QDialog):
         for name in standard_bodies:
             self.center.addItem(display_name(name), name)
         self.center.addItem(tr("Baryzentrum (nur Zustandsvektor)"), BARY)
+        self.center.setToolTip(tr("Zentralkörper: Um ihn herum gelten die Bahnelemente bzw. der Zustandsvektor"))
         crow.addWidget(QLabel(tr("Zentralkörper:")))
         crow.addWidget(self.center, 1)
         olay.addLayout(crow)

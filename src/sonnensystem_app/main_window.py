@@ -2,21 +2,23 @@
 from __future__ import annotations
 
 import dataclasses
+import os
 import time
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QDateTime, QEvent, Qt, QTimer, QTimeZone
-from PySide6.QtGui import QAction, QActionGroup, QFont, QFontMetrics, QKeySequence
+from PySide6.QtCore import QDateTime, QEvent, Qt, QTimer, QTimeZone, QUrl
+from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QFont, QFontMetrics, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDateTimeEdit, QDockWidget, QFileDialog, QFormLayout, QFrame, QGroupBox, QHBoxLayout,
-    QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QTableWidget,
-    QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QSplitter, QTableWidget,
+    QTableWidgetItem, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from nbody_core import (AU_KM, Scenario, ScenarioError, elements_from_state, iso_to_jd, jd_to_iso, load_scenario,
                         save_scenario)
 from nbody_core.constants import AU_PER_DAY_TO_KMS
+from nbody_core.ephemeris import MINOR_PLANETS
 from nbody_core.forecast import Forecast
 from nbody_core.rocket import propellant_used
 from nbody_core.simulation import FIXED_STEP
@@ -29,6 +31,7 @@ from .geometry import DISTANCE_LABELS, DISTANCE_MODES, natural_center
 from .smallbodies import GROUPS
 from .scene import COMET_COLOR, SceneView, display_name
 from . import custom_bodies as cb
+from . import factsheets
 from .body_dialog import BodyDialog, replace_body
 from .launch_wizard import LaunchWizard
 from .maneuver_dialog import ManeuverDialog, fuel_text, replace_maneuver
@@ -46,6 +49,28 @@ FORECAST_NEAR_AU = 1.0                # Annäherungen nur bis zu diesem Abstand 
 KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zwergplanet",
                "spacecraft": "Raumschiff", "asteroid": "Asteroid", "comet": "Komet",
                "blackhole": "Schwarzes Loch"}
+
+
+RELEASES_URL = "https://github.com/NaN-001/sonnensystem-simulator/releases/latest"
+
+
+def beginner_preference() -> bool:
+    """Einsteigeransicht? Beim allerersten Start ja; danach die gespeicherte Wahl. Die Umgebungsvariable
+    ``SONNENSYSTEM_UI`` (``beginner``/``expert``) geht vor und verhindert das Speichern (Tests, Bildschirmfotos)."""
+    env = os.environ.get("SONNENSYSTEM_UI")
+    if env in ("beginner", "expert"):
+        return env == "beginner"
+    from PySide6.QtCore import QSettings
+
+    return bool(QSettings("Sonnensystem", "Sonnensystem").value("ui/beginner", True, type=bool))
+
+
+def save_beginner_preference(on: bool) -> None:
+    if os.environ.get("SONNENSYSTEM_UI") in ("beginner", "expert"):
+        return
+    from PySide6.QtCore import QSettings
+
+    QSettings("Sonnensystem", "Sonnensystem").setValue("ui/beginner", bool(on))
 
 
 def _mono_font(size: int | None = None, bold: bool = False) -> QFont:
@@ -103,6 +128,7 @@ class MainWindow(QMainWindow):
         self.scene.bodyClicked.connect(self._select_body)
         self.scene.bodyDoubleClicked.connect(lambda n: (self._select_body(n), self._set_focus(n)))
         self.scene.exitClicked.connect(lambda: self._set_fullscreen(False))
+        self._beginner = beginner_preference()
         self._build_time_dock()
         self._build_body_dock()
         self._build_inspector_dock()
@@ -115,6 +141,7 @@ class MainWindow(QMainWindow):
         if not attach:
             self.controller.start(scenario)
         self._apply_scenario(scenario)
+        self.set_beginner(self._beginner, save=False)
         if self._integrator_errors:
             QTimer.singleShot(800, lambda: self._report_integrators([], self._integrator_errors))
         snap = self.controller.latest() if attach else None
@@ -131,6 +158,32 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(FRAME_MS)
+
+    # ======================================================= Einsteigeransicht
+    def set_beginner(self, on: bool, save: bool = True) -> None:
+        """Einsteigeransicht: Manöver, Integratorvergleich, Bahndaten, Integratoren, eigene Körper und der
+        Startassistent verschwinden; 3D-Ansicht, Zeit, Körperliste, Darstellung und Steckbrief bleiben.
+        Die Wahl wird gespeichert (``save``) und gilt beim nächsten Start."""
+        on = bool(on)
+        self._beginner = on
+        if self.beginner_action.isChecked() != on:
+            self.beginner_action.blockSignals(True)
+            self.beginner_action.setChecked(on)
+            self.beginner_action.blockSignals(False)
+        if not getattr(self, "_fullscreen", False):
+            for dock in (self.maneuver_dock, self.compare_dock, self.inspector_dock):
+                dock.setVisible(not on)
+            if not on:
+                self.maneuver_dock.raise_()
+                self.factsheet_dock.raise_()
+        for w in (self.integrator_combo, self.step_combo, self._physics_box):
+            self._body_form.setRowVisible(w, not on)
+        for w in (self.btn_add, self.btn_edit, self.btn_remove, self.btn_launch, self.energy_label):
+            w.setVisible(not on)
+        self.btn_expert.setVisible(on)
+        self.integrator_menu.menuAction().setVisible(not on)
+        if save:
+            save_beginner_preference(on)
 
     # ================================================================ Docks
     def _dock(self, title: str, widget: QWidget, area, scroll: bool = True) -> QDockWidget:
@@ -169,11 +222,14 @@ class MainWindow(QMainWindow):
         for label, _ in RATE_PRESETS:
             self.rate_combo.addItem(tr(label))
         self.rate_combo.setCurrentIndex(DEFAULT_RATE_INDEX)
+        self.rate_combo.setToolTip(tr("Zeitraffer: wie viel Simulationszeit je Sekunde vergeht (Tasten + und −).\n"
+                                      "Bei hohem Zeitraffer werden Spuren zu Bahnellipsen."))
         self.date_label = _fixed_label(tr("2028-12-12  19:13:27 TDB"), _mono_font(15, bold=True), Qt.AlignCenter)
         self.jump_edit = QDateTimeEdit()
         self.jump_edit.setDisplayFormat("yyyy-MM-dd HH:mm")
         self.jump_edit.setTimeZone(QTimeZone.utc())
         self.jump_edit.setCalendarPopup(True)
+        self.jump_edit.setToolTip(tr("Zieldatum (Weltzeit) für „Springen“"))
         self.btn_jump = QPushButton(tr("Springen"))
         self.btn_jump.setToolTip(
             tr("Rechnet vom aktuellen Zustand mit dem eingestellten Integrator bis zu diesem Datum –\n"
@@ -218,6 +274,8 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(w)
         self.body_tree = QTreeWidget()
         self.body_tree.setHeaderLabels([tr("Körper"), tr("Art")])
+        self.body_tree.setToolTip(tr("Klick: auswählen (Steckbrief) · Doppelklick: hinfliegen\n"
+                                     "Häkchen: ein-/ausblenden · Rechtsklick: weitere Befehle"))
         self.body_tree.setRootIsDecorated(True)          # Monde als Unterpunkte ihres Planeten
         self.body_tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
         self.body_tree.itemChanged.connect(self._visibility_changed)
@@ -243,11 +301,12 @@ class MainWindow(QMainWindow):
         self.btn_launch.clicked.connect(self._launch_wizard)
         lay.addWidget(self.btn_launch)
 
-        form = QFormLayout()
+        form = self._body_form = QFormLayout()
         self.focus_combo = QComboBox()
         self.focus_combo.currentIndexChanged.connect(
             lambda i: self._set_focus(self.focus_combo.itemData(i)) if i >= 0 else None)
         form.addRow(tr("Fokus:"), self.focus_combo)
+        self.focus_combo.setToolTip(tr("Körper in der Bildmitte: Die Ansicht folgt ihm (wie Doppelklick)"))
         dform = QFormLayout()                       # → Reiter „Darstellung“
         self._dform = dform
         self.mode_combo = QComboBox()
@@ -258,18 +317,22 @@ class MainWindow(QMainWindow):
         dform.addRow(tr("Abstände:"), self.mode_combo)
         self.size_slider = QSlider(Qt.Horizontal)
         self.size_slider.setRange(0, 40)            # 10^(v/10): 1 … 10 000
-        self.size_slider.setValue(25)
+        self.size_slider.setValue(28)               # ×631
         self.size_label = QLabel()
         self.size_slider.valueChanged.connect(self._size_changed)
+        self.size_slider.setToolTip(tr("Körper vergrößert zeichnen: In wahrer Größe wären Planeten und Monde\n"
+                                       "neben ihren Bahnen unsichtbar klein. Die Sonne wird höchstens 20-fach vergrößert."))
         size_row = QHBoxLayout()
         size_row.addWidget(self.size_slider, 1)
         size_row.addWidget(self.size_label)
         dform.addRow(tr("Größe:"), size_row)
         self.chk_trails = QCheckBox(tr("Spuren"))
         self.chk_trails.setChecked(True)
+        self.chk_trails.setToolTip(tr("Zurückgelegten Weg als Linie zeigen (etwa ein Umlauf)"))
         self.chk_trails.toggled.connect(lambda v: setattr(self.scene, "show_trails", v))
         self.chk_labels = QCheckBox(tr("Namen"))
         self.chk_labels.setChecked(True)
+        self.chk_labels.setToolTip(tr("Namen neben den Körpern; bei Überlappung bleibt der wichtigere stehen"))
         self.chk_labels.toggled.connect(lambda v: setattr(self.scene, "show_labels", v))
         chk_row = QHBoxLayout()
         chk_row.addWidget(self.chk_trails)
@@ -289,26 +352,38 @@ class MainWindow(QMainWindow):
         self.physics_checks: dict[str, QCheckBox] = {}
         phys_col = QVBoxLayout()
         phys_col.setSpacing(2)
+        phys_col.setContentsMargins(0, 0, 0, 0)
         for key, label, tip in PHYSICS_CHOICES:
             chk = QCheckBox(tr(label))
             chk.setToolTip(tr(tip))
             chk.toggled.connect(self._physics_changed)
             self.physics_checks[key] = chk
             phys_col.addWidget(chk)
-        form.addRow(tr("Physik:"), phys_col)
+        self._physics_box = QWidget()
+        self._physics_box.setLayout(phys_col)
+        form.addRow(tr("Physik:"), self._physics_box)
         self.btn_top = QPushButton(tr("Draufsicht"))
         self.btn_top.setToolTip(tr("Blick senkrecht auf die Ekliptik (T)"))
         self.btn_top.clicked.connect(self.scene.view_top)
         self.btn_side = QPushButton(tr("Seitenansicht"))
         self.btn_side.setToolTip(tr("Blick in der Ekliptikebene – Bahnneigungen werden sichtbar (S)"))
         self.btn_side.clicked.connect(self.scene.view_side)
+        self.btn_oblique = QPushButton(tr("Schräg"))
+        self.btn_oblique.setToolTip(tr("Blick schräg von oben (30° über der Ekliptik) – zeigt die räumliche Lage am besten (O)"))
+        self.btn_oblique.clicked.connect(self.scene.view_oblique)
         view_row = QHBoxLayout()
         view_row.addWidget(self.btn_top)
+        view_row.addWidget(self.btn_oblique)
         view_row.addWidget(self.btn_side)
         form.addRow(view_row)
         hint = QLabel(tr("Klick: auswählen · Doppelklick: Fokus\nZiehen: drehen · Scrollen: zoomen\nRechtsklick: ganze Bahn ein/aus"))
         hint.setStyleSheet("color: #8a8f98; font-size: 11px;")
         form.addRow(hint)
+        self.btn_expert = QPushButton(tr("Alle Werkzeuge zeigen …"))
+        self.btn_expert.setToolTip(tr("Einsteigeransicht verlassen: Manöver, Raumschiffe, Integratoren, Integratorvergleich\n"
+                                      "und die Bahndaten einblenden (Ansicht → Einsteigeransicht)"))
+        self.btn_expert.clicked.connect(lambda: self.set_beginner(False))
+        form.addRow(self.btn_expert)
         lay.addLayout(form)
         self._size_changed(self.size_slider.value())
         self.body_dock = self._dock(tr("Körper"), w, Qt.LeftDockWidgetArea)
@@ -344,6 +419,7 @@ class MainWindow(QMainWindow):
         self.chk_hd.toggled.connect(self._hd_toggled)
         self.btn_hd = QPushButton()
         self.btn_hd.clicked.connect(self._hd_button)
+        self.btn_hd.setToolTip(tr("HD-Paket herunterladen oder entfernen"))
         hd_row = QHBoxLayout()
         hd_row.addWidget(self.chk_hd, 1)
         hd_row.addWidget(self.btn_hd)
@@ -559,6 +635,10 @@ class MainWindow(QMainWindow):
             self.chk_small[key].setChecked(False)
             QMessageBox.information(self, tr("Kleinkörper"), tr("Die Bahndaten fehlen. Bitte einmal\n"
                                     "  .venv/bin/python tools/fetch_assets.py --only smallbodies\nausführen."))
+            return
+        if on:                                           # Steckbrief der Gruppe zeigen, bis wieder ein Körper gewählt wird
+            title = tr(GROUPS[key][0]) if key in GROUPS else tr("Oortsche Wolke (schematisch)")
+            self.factsheet.setHtml(factsheets.to_html(f"group:{key}", None, title, tr("Kleinkörper")))
 
     def _show_sources(self) -> None:
         import json
@@ -576,7 +656,7 @@ class MainWindow(QMainWindow):
                  "comets.npz": tr("Periodische Kometen (Bahnen)"),
                  "galaxy_m31": tr("Andromedagalaxie (im Sternhimmel)"), "galaxy_m33": tr("Dreiecksgalaxie (im Sternhimmel)")}
         from .scene import display_name as _dn
-        names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith("moons/")})
+        names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith(("moons/", "minor/"))})
         from . import hd_textures as hd
         for k, v in hd.sources().items():                  # optionales HD-Paket
             src["hd/" + k] = v
@@ -587,7 +667,7 @@ class MainWindow(QMainWindow):
         rows = "".join(
             "<tr><td style='padding:4px 14px 4px 0; vertical-align:top'><b>{0}</b></td><td style='padding:4px 14px 4px 0; vertical-align:top'>{1}</td><td style='padding:4px 0; vertical-align:top'>{2}<br><a href='{3}'>{4}</a></td></tr>".format(names.get(k, k), v['credit'] + (f"<br><i>{v['note']}</i>" if v.get('note') else ""), v['license'], v['info'], v['info']) for k, v in src.items())
         text = (tr('<p>Die Oberflächen, der Sternhimmel und die Kleinkörperdaten stammen aus diesen Quellen. Für Inhalte unter CC BY ist bei Weitergabe die Quelle zu nennen.</p><table>{0}</table><p>Oortsche Wolke: schematisches Modell (nicht beobachtet).<br>Rotationsmodelle: IAU WGCCRE 2015 (Archinal et al. 2018); große Monde rotieren gebunden (Nullmeridian zum Planeten). Graue Flächen auf Uranus- und Neptunmonden: nie fotografiert.</p>').format(rows))
-        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox
         dlg = QDialog(self)
         dlg.setWindowTitle(tr("Bildquellen"))
         dlg.resize(940, 640)
@@ -620,11 +700,25 @@ class MainWindow(QMainWindow):
             self.insp_labels[key] = lab
             self.insp_form.addRow(title + ":", lab)
         w.setMinimumWidth(400)
+        w.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        data = QWidget()
+        dv = QVBoxLayout(data)
+        dv.setContentsMargins(0, 0, 0, 0)
+        dv.addWidget(w)
+        dv.addStretch(1)
+        # Reiter „Steckbrief“: Beschreibung des ausgewählten Körpers und der Lehrtext des Szenarios
         outer = QWidget()
         v = QVBoxLayout(outer)
         v.setContentsMargins(0, 0, 0, 0)
-        w.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
-        v.addWidget(w)
+        self.factsheet = QTextBrowser()
+        self.factsheet.setOpenLinks(False)
+        self.factsheet.setFrameShape(QFrame.NoFrame)
+        self.factsheet.setMinimumHeight(80)          # niedrige Bildschirme: Fenster muss in ≈ 600 Punkte passen
+        self._factsheet_key = None
+        split = QSplitter(Qt.Vertical)              # Steckbrief oben, Szenario-Text unten; Teiler verschiebbar
+        split.setChildrenCollapsible(False)
+        split.addWidget(self.factsheet)
+        v.addWidget(split, 1)
         box = QGroupBox(tr("Szenario"))
         bl = QVBoxLayout(box)
         self.info_name = QLabel()
@@ -645,8 +739,13 @@ class MainWindow(QMainWindow):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(self.info_text)
         bl.addWidget(scroll, 1)
-        v.addWidget(box, 1)
-        self.inspector_dock = self._dock(tr("Inspektor"), outer, Qt.RightDockWidgetArea)
+        split.addWidget(box)
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 1)
+        self.factsheet_dock = self._dock(tr("Steckbrief"), outer, Qt.RightDockWidgetArea)
+        self.inspector_dock = self._dock(tr("Daten"), data, Qt.RightDockWidgetArea)
+        self.tabifyDockWidget(self.factsheet_dock, self.inspector_dock)
+        self.factsheet_dock.raise_()
 
     def _build_maneuver_dock(self) -> None:
         w = QWidget()
@@ -682,6 +781,9 @@ class MainWindow(QMainWindow):
         self.btn_man_add.clicked.connect(self._add_maneuver)
         self.btn_man_edit.clicked.connect(self._edit_maneuver)
         self.btn_man_del.clicked.connect(self._delete_maneuver)
+        self.btn_man_add.setToolTip(tr("Ein Triebwerksmanöver planen: Zeitpunkt, Körper und Δv (prograd, radial, normal)"))
+        self.btn_man_edit.setToolTip(tr("Ausgewähltes Manöver ändern (auch Doppelklick in der Tabelle)"))
+        self.btn_man_del.setToolTip(tr("Ausgewähltes Manöver löschen"))
         for b in (self.btn_man_add, self.btn_man_edit, self.btn_man_del):
             row.addWidget(b)
         row.addStretch(1)
@@ -700,6 +802,8 @@ class MainWindow(QMainWindow):
         self.fc_days.setValue(FORECAST_DAYS)
         self.fc_days.setSuffix(tr(" Tage"))
         self.fc_days.setKeyboardTracking(False)
+        self.fc_body.setToolTip(tr("Körper, dessen künftige Bahn vorausgerechnet wird"))
+        self.fc_days.setToolTip(tr("Wie weit die Vorhersage in die Zukunft reicht"))
         row.addWidget(self.chk_forecast)
         row.addWidget(self.fc_body, 1)
         row.addWidget(QLabel(tr("über")))
@@ -783,7 +887,14 @@ class MainWindow(QMainWindow):
         self.quit_action.setMenuRole(QAction.QuitRole)
         self.addAction(self.quit_action)
         m_view = self.view_menu = self.menuBar().addMenu(tr("Ansicht"))
-        for dock in (self.time_dock, self.body_dock, self.display_dock, self.inspector_dock, self.maneuver_dock,
+        self.beginner_action = QAction(tr("Einsteigeransicht"), self)
+        self.beginner_action.setCheckable(True)
+        self.beginner_action.setChecked(self._beginner)
+        self.beginner_action.setToolTip(tr("Nur 3D-Ansicht, Zeit, Körperliste, Darstellung und Steckbrief"))
+        self.beginner_action.toggled.connect(lambda on: self.set_beginner(on))
+        m_view.addAction(self.beginner_action)
+        m_view.addSeparator()
+        for dock in (self.time_dock, self.body_dock, self.display_dock, self.factsheet_dock, self.inspector_dock, self.maneuver_dock,
                      self.compare_dock):
             m_view.addAction(dock.toggleViewAction())
         m_view.addSeparator()
@@ -800,6 +911,7 @@ class MainWindow(QMainWindow):
         m_view.addAction(self.normal_window_action)
         m_view.addSeparator()
         for text, key, slot in ((tr("Draufsicht"), "T", self.scene.view_top),
+                                (tr("Schrägansicht"), "O", self.scene.view_oblique),
                                 (tr("Seitenansicht"), "S", self.scene.view_side),
                                 (tr("Fokus auf ausgewählten Körper"), "F", self._focus_selected),
                                 (tr("Fokus auf die Sonne"), "H", lambda: self._set_focus("Sun"))):
@@ -817,7 +929,7 @@ class MainWindow(QMainWindow):
             act.triggered.connect(slot)
             self.addAction(act)
         self.addAction(self.fullscreen_action)        # Tastenkürzel auch bei ausgeblendeter Menüleiste
-        m_int = self.menuBar().addMenu(tr("Integratoren"))
+        m_int = self.integrator_menu = self.menuBar().addMenu(tr("Integratoren"))
         action(tr("Ordner für eigene Integratoren öffnen"), self._open_integrator_folder, menu=m_int)
         action(tr("Eigene Integratoren neu laden"), self._reload_integrators, menu=m_int)
         m_lang = self.menuBar().addMenu(tr("Sprache"))
@@ -829,10 +941,29 @@ class MainWindow(QMainWindow):
             group.addAction(act)
             m_lang.addAction(act)
         m_help = self.menuBar().addMenu(tr("Hilfe"))
+        glossary = QAction(tr("Glossar …"), self)
+        glossary.setShortcut(QKeySequence("F1"))
+        glossary.triggered.connect(self._glossary)
+        m_help.addAction(glossary)
+        docs = QAction(tr("Kurzanleitung und Handbuch (Download-Seite) …"), self)
+        docs.setToolTip(tr("Öffnet die Download-Seite im Browser: Kurzanleitung und Handbuch als PDF"))
+        docs.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)))
+        m_help.addAction(docs)
+        m_help.addSeparator()
         about = QAction(tr("Über Sonnensystem"), self)
         about.setMenuRole(QAction.AboutRole)              # macOS: im App-Menü „Sonnensystem“
         about.triggered.connect(self._about)
         m_help.addAction(about)
+
+    def _glossary(self) -> None:
+        from .glossary import GlossaryDialog
+
+        dlg = getattr(self, "_glossary_dlg", None)
+        if dlg is None:                                # nicht modal: neben der Arbeit offen lassen
+            dlg = self._glossary_dlg = GlossaryDialog(self)
+        dlg.show()
+        dlg.raise_()
+        dlg.activateWindow()
 
     def _about(self) -> None:
         import rebound
@@ -847,7 +978,7 @@ class MainWindow(QMainWindow):
             box.setIconPixmap(QPixmap(str(icon)).scaled(96, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         box.setText(tr('Sonnensystem {0}').format(__version__))
         box.setInformativeText(
-            tr('Interaktiver N-Körper-Simulator für die Lehre: Sonne, Planeten, Mond und Pluto, eigene Körper, Raumschiffe mit Manövern und ein Integratorvergleich.\n\nRechnung mit REBOUND {0} (IAS15 u.\xa0a.), Anfangsdaten aus den JPL-Ephemeriden DE440. Bildquellen: Reiter „Darstellung“ → „Bildquellen …“.').format(rebound.__version__)
+            tr('Interaktiver N-Körper-Simulator für die Lehre: Sonne, Planeten, Mond, Pluto und die größten Kleinplaneten, eigene Körper, Raumschiffe mit Manövern und ein Integratorvergleich.\n\nRechnung mit REBOUND {0} (IAS15 u.\xa0a.), Anfangsdaten aus den JPL-Ephemeriden DE440. Bildquellen: Reiter „Darstellung“ → „Bildquellen …“.').format(rebound.__version__)
             + "\n\n" + tr("Von J. Michael Fried, entwickelt durch Vibe Coding mit Hilfe von Claude Code (Anthropic).")
             + "\n\n" + tr("Freie Software unter der GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later) – ohne jede Gewährleistung."))
         box.exec()
@@ -1012,6 +1143,9 @@ class MainWindow(QMainWindow):
             view["orbits"] = sorted(self.scene.full_orbits)
         if self.scene.view_radius_au:
             view["viewRadiusAu"] = self.scene.view_radius_au
+        ghosts = (self.scenario.view or {}).get("ghosts") if isinstance(self.scenario.view, dict) else None
+        if ghosts:                                     # Geisterkörper bleiben beim Bearbeiten erhalten
+            view["ghosts"] = list(ghosts)
         return view
 
     def _apply_view(self, view: dict) -> None:
@@ -1127,6 +1261,7 @@ class MainWindow(QMainWindow):
         self.body_tree.clear()
         self._items: dict[str, QTreeWidgetItem] = {}
         self._comet_group = None
+        self._minor_group = None
         for name, kind in zip(names, kinds):
             item = QTreeWidgetItem([display_name(name, self._custom_names), tr(KIND_LABELS.get(kind, kind))])
             item.setData(0, Qt.UserRole, name)
@@ -1134,6 +1269,8 @@ class MainWindow(QMainWindow):
             if name in self._parents and not self.chk_moons.isChecked():
                 self.scene.hidden.add(name)
             if kind == "comet" and not self.chk_comets.isChecked():
+                self.scene.hidden.add(name)
+            if name in MINOR_PLANETS and not getattr(self, "_show_minor", False):   # wie Kometen: erst auf Wunsch
                 self.scene.hidden.add(name)
             item.setCheckState(0, Qt.Unchecked if name in self.scene.hidden else Qt.Checked)
             parent = self._items.get(self._parents.get(name, ""))
@@ -1145,6 +1282,16 @@ class MainWindow(QMainWindow):
                     self._comet_group.setCheckState(0, Qt.Unchecked)
                     self.body_tree.addTopLevelItem(self._comet_group)
                 parent = self._comet_group
+            elif name in MINOR_PLANETS:                   # zugeklappte Gruppe: die Liste bleibt kurz
+                if self._minor_group is None:
+                    self._minor_group = QTreeWidgetItem([tr("Größte Kleinplaneten"), ""])
+                    self._minor_group.setToolTip(0, tr("Die fünf größten Körper des Asteroidengürtels und fünf "
+                                                       "große Körper jenseits des Neptuns"))
+                    self._minor_group.setFlags(self._minor_group.flags() | Qt.ItemIsUserCheckable
+                                               | Qt.ItemIsAutoTristate)
+                    self._minor_group.setCheckState(0, Qt.Unchecked)
+                    self.body_tree.addTopLevelItem(self._minor_group)
+                parent = self._minor_group
             if parent is not None:
                 parent.addChild(item)
             else:
@@ -1282,7 +1429,7 @@ class MainWindow(QMainWindow):
         if not name:
             return
         if name == self.scene.focus:
-            self.scene.refocus()
+            self.scene.refocus(fly=True)
         else:
             self.scene.set_focus(name)
         i = self.focus_combo.findData(name)
@@ -1455,7 +1602,9 @@ class MainWindow(QMainWindow):
 
     def _visibility_changed(self, item: QTreeWidgetItem, column: int) -> None:
         name = item.data(0, Qt.UserRole)
-        if not name:                                     # Gruppeneintrag „Periodische Kometen“
+        if not name:                                     # Gruppeneintrag (Kometen, Kleinplaneten)
+            if item is getattr(self, "_minor_group", None):
+                self._show_minor = item.checkState(0) != Qt.Unchecked
             return
         if item.checkState(0) == Qt.Checked:
             self.scene.hidden.discard(name)
@@ -1877,7 +2026,27 @@ class MainWindow(QMainWindow):
         self._tick_forecast(snap)
         self._update_inspector(snap)
 
+    def _update_factsheet(self, snap) -> None:
+        """Steckbrief neu setzen, wenn sich Auswahl, Art oder Name geändert haben."""
+        if self.selected not in snap.names:
+            key = None
+        else:
+            kind = snap.kinds[snap.names.index(self.selected)]
+            key = (self.selected, kind, display_name(self.selected, self._custom_names))
+        if key == self._factsheet_key:                  # nur bei Änderung (eine Gruppe darf stehen bleiben)
+            return
+        self._factsheet_key = key
+        if key is None:
+            self.factsheet.setHtml("<p style='color:#8a8f98'>" + tr("Einen Körper in der Liste oder in der 3D-Ansicht "
+                                                                    "anklicken – hier steht dann sein Steckbrief.") + "</p>")
+            return
+        name, kind, title = key
+        custom = name in self._custom_names
+        self.factsheet.setHtml(factsheets.to_html("" if custom else name, kind, title,
+                                                  tr(KIND_LABELS.get(kind, kind))))
+
     def _update_inspector(self, snap) -> None:
+        self._update_factsheet(snap)
         L = self.insp_labels
         if self.selected not in snap.names:
             for lab in L.values():

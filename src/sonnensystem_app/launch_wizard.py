@@ -152,6 +152,8 @@ class LaunchWizard(QDialog):
             for m in ephemeris.moons:
                 self.target.addItem(tr('{0} (Mond von {1})').format(display_name(m), display_name(MOON_PLANET[m])), m)
         self.target.setCurrentIndex(self.target.findData("Mars"))
+        self.target.setToolTip(tr("Ziel der Reise: Der Assistent rechnet dafür die Lehrbuch-Werte, das Startfenster\n"
+                                  "und auf Wunsch ein Porkchop-Diagramm"))
         row.addWidget(QLabel(tr("Ziel:")))
         row.addWidget(self.target, 1)
         v.addLayout(row)
@@ -161,6 +163,10 @@ class LaunchWizard(QDialog):
         v.addWidget(self.plan)
         self.btn_window = QPushButton(tr("Startdatum ins nächste Startfenster legen"))
         self.btn_take = QPushButton(tr("Lehrbuch-Δv und Zündpunkt θ* übernehmen"))
+        self.btn_window.setToolTip(tr("Startdatum auf den nächsten Tag legen, an dem der Phasenwinkel für den\n"
+                                      "Hohmann-Transfer passt"))
+        self.btn_take.setToolTip(tr("Δv und Zündpunkt aus der Lehrbuchrechnung (Kreisbahnen in der Ekliptik)\n"
+                                    "eintragen; „Feinabstimmung“ korrigiert sie danach im vollen Modell"))
         self.btn_pork = QPushButton(tr("Porkchop-Diagramm …"))
         self.btn_pork.setToolTip(tr("Lambert-Bahnen für viele Abflugdaten und Flugzeiten: gesamtes Δv (Abflug und ggf.\n"
                                     "Einschwenken) als Farbbild – günstigste Bahn wählen und übernehmen."))
@@ -190,6 +196,7 @@ class LaunchWizard(QDialog):
         self.days = QSpinBox()
         self.days.setRange(10, 20 * 365)
         self.days.setValue(400)
+        self.days.setToolTip(tr("Zeitraum der Vorhersage im Assistenten"))
         self.days.setSuffix(tr(" Tage"))
         self.days.setKeyboardTracking(False)
         self.result_label = QLabel()

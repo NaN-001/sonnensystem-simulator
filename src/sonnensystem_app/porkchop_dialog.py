@@ -77,6 +77,8 @@ class PorkchopDialog(QDialog):
         f2.addRow(tr("Flugzeit von:"), self.tof_lo)
         f2.addRow(tr("bis:"), self.tof_hi)
         self.btn_calc = QPushButton(tr("Berechnen"))
+        self.btn_calc.setToolTip(tr("Diagramm für Zeitraum und Flugzeiten neu rechnen"))
+        self.date0.setToolTip(tr("Frühestes Abflugdatum im Diagramm"))
         form.addLayout(f1)
         form.addLayout(f2)
         form.addWidget(self.btn_calc, 0, Qt.AlignBottom)

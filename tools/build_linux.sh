@@ -17,6 +17,10 @@ $PY tools/build_forces.py                    # Zusatzkräfte in C (physics.py)
 $PY -m PyInstaller --noconfirm --clean --log-level WARN --distpath dist --workpath build packaging/sonnensystem.spec
 APP=dist/Sonnensystem
 echo "Größe Programmordner: $(du -sh $APP | cut -f1)"
+# Systembibliotheken dürfen nicht im Paket liegen (siehe LINUX_SYSTEM_LIBS in packaging/sonnensystem.spec): Eine
+# alte libstdc++ vom Bausystem lässt neuere Mesa-Treiber scheitern („Could not initialize GLX“).
+BAD=$(ls $APP/_internal | grep -E '^lib(stdc\+\+|gcc_s|glib-2\.0|gio-2\.0|gobject-2\.0|expat|z|ffi|dbus-1|X11|xcb|xcb-glx|drm|GL|GLX|EGL)\.so' || true)
+if [[ -n "$BAD" ]]; then echo "Systembibliotheken im Paket – bitte LINUX_SYSTEM_LIBS prüfen:" $BAD >&2; exit 1; fi
 
 # Selbsttest: 4 s rechnen, Bildschirmfoto nach dist/selftest-linux.png
 run() { if [[ -n "${DISPLAY:-}" ]]; then "$@"; else xvfb-run -a -s "-screen 0 1600x1000x24" "$@"; fi; }

@@ -6,7 +6,7 @@ Ergebnis (im Projekt, damit die App offline läuft):
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
 
-Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|stars|smallbodies|satellites|comets|hd|relief|sun]
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|minortextures|stars|smallbodies|satellites|comets|hd|relief|sun]
          (hd, relief, sun: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
 Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
 """
@@ -1197,16 +1197,72 @@ def fetch_satellites() -> None:
     _write_sources(src)
 
 
+# Kleinplaneten mit Dawn-Karten (USGS Astrogeology, gemeinfrei): Graustufenmosaik, eingefärbt mit der
+# mittleren Farbe des Körpers. Die übrigen acht Kleinplaneten sind nie aus der Nähe fotografiert worden
+# und erscheinen einfarbig. Breitengrenzen: jenseits davon lag die Oberfläche bei den Aufnahmen im
+# Schatten (Vesta: Nordwinter) – dort wird aus der Umgebung gefüllt.
+USGS_INFO = "https://astrogeology.usgs.gov/search/map/{0}"
+MINOR_TEXTURES = {
+    "ceres.jpg": ("https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif",
+                  "ceres_dawn_fc_global_mosaic_400m", (0.80, 0.77, 0.72), (86.0, -72.0),
+                  "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA – Dawn Framing Camera, globales Mosaik (DLR, USGS Astrogeology)"),
+    "vesta.jpg": ("https://astrogeology.usgs.gov/ckan/dataset/ec63e420-a8bd-4a90-9341-a5754b551574/resource/"
+                  "9306febf-0c7a-49ee-b7b0-a1f043297bf7/download/vesta_dawn_fc_hamo_mosaic_global_1024.jpg",
+                  "vesta_dawn_fc_hamo_global_mosaic_60m", (0.86, 0.80, 0.71), (55.0, -89.0),
+                  "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA – Dawn Framing Camera, HAMO-Mosaik (DLR, USGS Astrogeology)"),
+}
+
+
+# Karten von 0° bis 360° Ost (Ceres: Krater Occator bei 239° Ost liegt bei 2/3 der Bildbreite); Vesta
+# läuft laut PDS-Label von −180° bis 180°.
+MINOR_LON_0_360 = {"ceres.jpg"}
+
+
+def fetch_minor_textures() -> None:
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = None
+    out_dir = TEX / "minor"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = _sources()
+    for name, (url, page, tint, (lat_n, lat_s), credit) in MINOR_TEXTURES.items():
+        print(f"minor/{name} ← {url}")
+        im = Image.open(_cached(url))
+        gray = np.asarray(im.convert("F") if im.mode not in ("L", "I;16") else im, dtype=np.float32)
+        if gray.ndim == 3:
+            gray = gray.mean(axis=2)
+        lat = 90.0 - (np.arange(gray.shape[0]) + 0.5) * 180.0 / gray.shape[0]
+        nodata = ~np.isfinite(gray) | (gray <= 3) | ((lat > lat_n) | (lat < lat_s))[:, None]
+        gray = np.where(nodata, 0.0, gray)
+        if nodata.any():
+            gray = fill_nodata(gray, nodata)
+        lo, hi = np.percentile(gray[~nodata], (0.5, 99.7))
+        g = np.clip((gray - lo) / max(hi - lo, 1e-6), 0.0, 1.0) * 0.8 + 0.2
+        width = min(2048, gray.shape[1])
+        g = np.asarray(Image.fromarray(g.astype(np.float32), "F").resize((width, width // 2), Image.LANCZOS))
+        rgb = np.clip(g[..., None] * np.array(tint)[None, None, :] * 255.0, 0, 255).astype(np.uint8)
+        if name in MINOR_LON_0_360:                     # 0° in die Bildmitte (wie alle Karten der App)
+            rgb = np.roll(rgb, width // 2, axis=1)
+        Image.fromarray(rgb).save(out_dir / name, quality=90)
+        src[f"minor/{name}"] = {"credit": credit, "license": "gemeinfrei (NASA)", "info": USGS_INFO.format(page),
+                                "download": url, "size": [width, width // 2],
+                                "note": "Graustufenmosaik, gleichmäßig eingefärbt; im Schatten gelegene Polgebiete "
+                                        "aus der Umgebung gefüllt"}
+    _write_sources(src)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd",
-                                       "hdsurvey", "relief", "galaxies", "sun"])
+                                       "hdsurvey", "relief", "galaxies", "sun", "minortextures"])
     ap.add_argument("--files", nargs="*", help="mit --only hdsurvey/relief: nur diese Dateien, z. B. mars.jpg")
     args = ap.parse_args()
     if args.only in (None, "textures"):
         fetch_textures()
     if args.only in (None, "moontextures"):
         fetch_moon_textures()
+    if args.only in (None, "minortextures"):
+        fetch_minor_textures()
     if args.only in (None, "smallbodies"):
         fetch_small_bodies()
     if args.only in (None, "satellites"):

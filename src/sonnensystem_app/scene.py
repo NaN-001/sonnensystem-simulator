@@ -22,6 +22,7 @@ from . import comets as cometmod
 from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
+from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
 from . import hd_textures as hd
@@ -32,6 +33,9 @@ BODY_COLORS = {
     "Sun": "#ffcc33", "Mercury": "#a8a29e", "Venus": "#e8d3a2", "Earth": "#3b82f6",
     "Moon": "#cbd5e1", "Mars": "#e2603a", "Jupiter": "#d6b48c", "Saturn": "#e9cf8a",
     "Uranus": "#7dd3fc", "Neptune": "#4f6ff0", "Pluto": "#bfa58a",
+    # Kleinplaneten: Gürtel grau bis bräunlich, Eris und Haumea eishell, Makemake bis Quaoar rötlich
+    "Ceres": "#a39d94", "Vesta": "#b8ab98", "Pallas": "#8f8b86", "Hygiea": "#77726c", "Interamnia": "#857e75",
+    "Eris": "#ece8e2", "Haumea": "#dfe2e6", "Makemake": "#d9a27c", "Gonggong": "#c0705a", "Quaoar": "#b07a62",
 }
 # Große Planetenmonde (kinematisch, satellites.py): ungefähre Farbe der Oberfläche
 BODY_COLORS.update({
@@ -54,11 +58,17 @@ LABEL_PX = 13                 # Schriftgröße in logischen Pixeln
 LABEL_PRIORITY = {"star": 0, "blackhole": 1, "spacecraft": 1, "planet": 2, "dwarf": 3, "asteroid": 4, "comet": 4, "moon": 5}
 MIN_PIXELS = 3.0
 TRANSITION_S = 0.9            # Dauer von Kamerafahrten
+FLY_S = 2.6                   # Anflug auf einen Körper (Doppelklick): langsamer, zur Tagseite
+BODY_AMBIENT = 0.24           # Grundhelligkeit der Nachtseiten (Erde: Stadtlichter, daher dunkler)
+EARTH_AMBIENT = 0.06
 FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
 PICK_PX = 18                  # Fangradius für Mausklicks (logische Pixel)
 PICK_PENALTY_PX = {"moon": 6, "spacecraft": 10}   # bei Überlappung gewinnen Sonne/Planeten
 TOP_DIR = np.array([0.0, -0.35, 3.2]) / np.linalg.norm([0.0, -0.35, 3.2])
 SIDE_DIR = np.array([0.0, -1.0, 0.06]) / np.linalg.norm([0.0, -1.0, 0.06])
+OBLIQUE_DIR = np.array([0.0, -math.cos(math.radians(30.0)), math.sin(math.radians(30.0))])   # 30° über der Ekliptik
+GHOST_LABEL_APART_PX = 80     # Name des Geisterkörpers erst, wenn er so weit neben dem echten Körper steht
+FAR_DWARFS = set(TRANS_NEPTUNIAN)   # bestimmen den Bildausschnitt nicht (Eris bis 98 AE, Bahnneigung 44°)
 SYSTEM_DISTANCE = {"komprimiert": 7.1, "logarithmisch": 10.3, "linear": 6.4}   # Sonne im Fokus
 
 
@@ -76,7 +86,9 @@ TEXTURE_FILES = {"Sun": "sun.jpg", "Mercury": "mercury.jpg", "Venus": "venus.jpg
                  **{n: f"moons/{n.lower()}.jpg" for n in (
                      "Phobos", "Deimos", "Io", "Europa", "Ganymede", "Callisto", "Mimas", "Enceladus",
                      "Tethys", "Dione", "Rhea", "Titan", "Iapetus", "Miranda", "Ariel", "Umbriel",
-                     "Titania", "Oberon", "Triton", "Charon")}}
+                     "Titania", "Oberon", "Triton", "Charon")},
+                 # Dawn-Karten (tools/fetch_assets.py --only minortextures); die übrigen Kleinplaneten einfarbig
+                 "Ceres": "minor/ceres.jpg", "Vesta": "minor/vesta.jpg"}
 FORECAST_COLOR = "#67e8f9"     # Vorhersagebahn eines Raumschiffs (gestrichelt)
 BURN_COLOR = "#fb923c"         # geplante Manöver auf der Vorhersagebahn
 FORECAST_DASH_PX = 14          # Strichlänge + Lücke in Bildpunkten
@@ -338,7 +350,7 @@ class SceneView(QtInteractor):
         super().__init__(parent)
         self.set_background(BACKGROUND)
         self.distance_mode = "komprimiert"
-        self.size_factor = 300.0
+        self.size_factor = 631.0
         self.focus = "Sun"
         self.show_trails = True
         self.show_tails = True                     # Kometenschweife
@@ -395,6 +407,7 @@ class SceneView(QtInteractor):
         self._want_zoom = False                    # Entfernung beim nächsten Schnappschuss an Fokus anpassen
         self.view_radius_au: float | None = None   # Szenario (view.viewRadiusAu): Bildradius bei Fokus Sonne
         self._want_dir: np.ndarray | None = None
+        self._fly = False                            # nächste Kamerafahrt: Anflug zur Tagseite
         self._want_up: np.ndarray | None = None
         self._screen: dict[str, tuple] = {}       # Name -> (x, y, Namensfeld oder None) in Display-Pixeln
         self._press_pos: tuple[int, int] | None = None
@@ -412,6 +425,11 @@ class SceneView(QtInteractor):
                     self.remove_actor(parts[key], render=False)
             self.renderer.RemoveViewProp(parts["label"])
         self._actors.clear()
+        for parts in (self._ghosts or {}).values():
+            for key in ("sphere", "track_actor", "link_actor"):
+                self.remove_actor(parts[key], render=False)
+            self.renderer.RemoveViewProp(parts["label"])
+        self._ghosts = {}
         self._hd.clear()                               # neue Körper tragen erst die normale Karte
         self._relief.clear()
         self._set_sun_extras(False)
@@ -436,7 +454,8 @@ class SceneView(QtInteractor):
                 self._textures[name] = _load_texture(TEXTURE_FILES[name])
             tex = self._textures.get(name)
             actor = self.add_mesh(self._sphere, color=color, smooth_shading=True, reset_camera=False,
-                                  ambient=1.0 if is_sun else 0.06, diffuse=0.0 if is_sun else 1.0,
+                                  ambient=1.0 if is_sun else (EARTH_AMBIENT if name == "Earth" else BODY_AMBIENT),
+                                  diffuse=0.0 if is_sun else 1.0,
                                   specular=0.0, name=f"body:{name}", render=False)
             # Rückseiten nicht zeichnen: Am Rand der Kugel liegen Vorder- und Rückseite in der Tiefe fast
             # gleichauf; bei der großen Tiefenspanne der Szene gewann dort sonst stellenweise die
@@ -766,19 +785,28 @@ class SceneView(QtInteractor):
 
     # --------------------------------------------------------------- Kamera
     def set_focus(self, name: str, animate: bool = True) -> None:
-        """Fokus wechseln: Ursprung gleitet zum neuen Körper, Entfernung passt sich an."""
+        """Fokus wechseln: Ursprung gleitet zum neuen Körper, Entfernung passt sich an. Mit ``animate``
+        ein Anflug (FLY_S): Die Kamera dreht zur Tagseite und kommt von dort heran."""
         if name != self.focus and animate and self._names:
-            self._origin_anim = {"t0": time.perf_counter(), "from": self.focus}
+            self._origin_anim = {"t0": time.perf_counter(), "from": self.focus, "dur": FLY_S}
+            self._fly = True
         self.focus = name
         self._want_zoom = True
 
-    def refocus(self) -> None:
-        """Entfernung neu an den Fokus anpassen (z. B. nach Wechsel des Abstandsmodus)."""
+    def refocus(self, fly: bool = False) -> None:
+        """Entfernung neu an den Fokus anpassen (z. B. nach Wechsel des Abstandsmodus); ``fly``: erneut
+        zur Tagseite drehen (zweiter Doppelklick)."""
         self._want_zoom = True
+        self._fly = self._fly or fly
 
     def view_top(self) -> None:
         """Draufsicht auf die Ekliptik (Entfernung passend zum Fokus)."""
         self._want_dir, self._want_up = TOP_DIR, np.array([0.0, 1.0, 0.0])
+        self._want_zoom = True
+
+    def view_oblique(self) -> None:
+        """Schrägansicht: 30° über der Ekliptik – zeigt die räumliche Lage am besten (Startansicht)."""
+        self._want_dir, self._want_up = OBLIQUE_DIR, np.array([0.0, 0.0, 1.0])
         self._want_zoom = True
 
     def view_side(self) -> None:
@@ -812,7 +840,7 @@ class SceneView(QtInteractor):
         rel = snap.state[:, :3] - snap.state[f, :3]
         need = 0.0
         for j, name in enumerate(self._names):
-            if j == f or name in self.hidden or snap.kinds[j] not in ("planet", "dwarf"):
+            if j == f or name in self.hidden or snap.kinds[j] not in ("planet", "dwarf") or name in FAR_DWARFS:
                 continue
             p = scale_distances(rel[j:j + 1], self.distance_mode)[0]
             if self.distance_mode == "linear" and float(np.hypot(p[0], p[1])) > reach:   # Draufsicht: außerhalb
@@ -827,15 +855,73 @@ class SceneView(QtInteractor):
         off = np.array(cam.position, dtype=float) - fp
         return fp, _unit(off), _unit(cam.up), float(np.linalg.norm(off))
 
+    def _day_side_dir(self, snap, f: int, dist: float) -> np.ndarray | None:
+        """Blickrichtung (Fokus → Kamera) für den Anflug: Tagseite schräg von oben, und möglichst so, dass
+        andere Körper (beim Mond sein Planet) im Hintergrund im Bild stehen. Bewertet ein Raster von
+        Richtungen um die Sonnenrichtung; None ohne Sonne oder bei einem Stern im Fokus."""
+        names, kinds = self._names, snap.kinds
+        if "Sun" not in names or kinds[f] in ("star", "blackhole"):
+            return None
+        rel = scale_distances(snap.state[:, :3] - snap.state[f, :3], self.distance_mode)
+        sun = _unit(rel[names.index("Sun")])
+        az0 = math.atan2(sun[1], sun[0])
+        w, h = self.renderer.GetSize()
+        half = 0.85 * math.radians(self.camera.view_angle) / 2.0 * min(1.0, (w / h) if h else 1.0)
+        parent = (getattr(snap, "parents", {}) or {}).get(names[f])
+        weights = {}
+        for j, n in enumerate(names):
+            if j == f or n in self.hidden:
+                continue
+            if n == parent:
+                weights[j] = 3.0
+            elif kinds[j] in ("planet", "dwarf"):
+                weights[j] = 1.0
+            elif kinds[j] == "moon":
+                weights[j] = 0.6
+        best, best_score = None, -1e9
+        for daz in range(-75, 76, 15):
+            for el in (12.0, 22.0, 32.0):
+                a, e = az0 + math.radians(daz), math.radians(el)
+                d = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])
+                light = float(d @ sun)
+                if light < 0.35:                          # Tagseite muss gut zu sehen sein
+                    continue
+                cam = d * dist
+                score = 2.5 * (1.0 - abs(light - 0.87))  # ≈ 30° neben der Sonne: etwas Schatten, wirkt räumlich
+                for j, wgt in weights.items():
+                    v = rel[j] - cam
+                    nv = float(np.linalg.norm(v))
+                    if nv == 0 or float(v @ -d) <= 0:
+                        continue
+                    ang = math.acos(min(1.0, float(v @ -d) / nv))
+                    if 0.04 < ang < half:                 # im Bild, aber nicht genau hinter dem Körper
+                        score += wgt
+                if score > best_score:
+                    best, best_score = d, score
+        return best
+
     def _start_camera_move(self, snap, f: int, instant: bool) -> None:
         fp, d0, up0, dist0 = self._camera_state()
         d1 = self._want_dir if self._want_dir is not None else d0
         up1 = self._want_up if self._want_up is not None else up0
         dist1 = self._focus_distance(snap, f)
+        dur = TRANSITION_S
+        if self._fly and not instant:
+            r_f = float(display_radius(snap.radius[f], self.size_factor, self.distance_mode, 0.0))
+            if r_f > 0 and snap.kinds[f] not in ("star", "spacecraft"):
+                # kleines Ziel (z. B. der Mond neben der Erde): so nah heran, dass es ≈ 1/5 der Bildhöhe füllt
+                tan_half = math.tan(math.radians(self.camera.view_angle) / 2.0)
+                if r_f / (dist1 * tan_half) < 0.08:
+                    dist1 = r_f / (0.2 * tan_half)
+            day = self._day_side_dir(snap, f, dist1)
+            if day is not None:
+                d1, up1 = day, np.array([0.0, 0.0, 1.0])
+            dur = FLY_S
+        self._fly = False
         if abs(_unit(d1)[2]) < 0.5 and snap.kinds[f] == "star":   # Seitenansicht des ganzen Systems
             dist1 = max(dist1, self._side_fit_distance(snap, f, _unit(d1), _unit(up1)))
         self._want_zoom, self._want_dir, self._want_up = False, None, None
-        self._cam_anim = {"t0": time.perf_counter() - (TRANSITION_S if instant else 0.0),
+        self._cam_anim = {"t0": time.perf_counter() - (dur if instant else 0.0), "dur": dur,
                           "fp0": fp, "d0": d0, "d1": _unit(d1), "up0": up0, "up1": _unit(up1),
                           "dist0": max(dist0, 1e-9), "dist1": dist1}
 
@@ -843,11 +929,15 @@ class SceneView(QtInteractor):
         a = self._cam_anim
         if a is None:
             return
-        s = smoothstep((now - a["t0"]) / TRANSITION_S)
-        d = _unit(a["d0"] * (1 - s) + a["d1"] * s)
+        t = (now - a["t0"]) / a["dur"]
+        s = smoothstep(t)
+        # Beim Anflug ist die Richtung früher erreicht als die Entfernung: das letzte Stück geht
+        # geradewegs auf die Tagseite zu.
+        sd = smoothstep(t / 0.7) if a["dur"] > TRANSITION_S else s
+        d = _unit(a["d0"] * (1 - sd) + a["d1"] * sd)
         if np.linalg.norm(d) == 0:                 # entgegengesetzte Richtungen: direkt springen
             d = a["d1"]
-        up = _unit(a["up0"] * (1 - s) + a["up1"] * s)
+        up = _unit(a["up0"] * (1 - sd) + a["up1"] * sd)
         up = _unit(up - np.dot(up, d) * d) if abs(np.dot(up, d)) < 0.999 else a["up1"]
         dist = math.exp(math.log(a["dist0"]) * (1 - s) + math.log(a["dist1"]) * s)
         fp = a["fp0"] * (1 - s)                    # Brennpunkt zurück auf den Fokus (Ursprung)
@@ -952,7 +1042,7 @@ class SceneView(QtInteractor):
         g, s_origin = f, 1.0
         if self._origin_anim is not None:
             src = self._origin_anim["from"]
-            s_origin = smoothstep((now - self._origin_anim["t0"]) / TRANSITION_S)
+            s_origin = smoothstep((now - self._origin_anim["t0"]) / self._origin_anim.get("dur", TRANSITION_S))
             if s_origin >= 1.0 or src not in self._names:
                 self._origin_anim, s_origin = None, 1.0
             else:
@@ -963,7 +1053,7 @@ class SceneView(QtInteractor):
 
         if not self._camera_initialized:
             self._camera_initialized = True
-            self._want_dir, self._want_up = TOP_DIR, np.array([0.0, 1.0, 0.0])
+            self._want_dir, self._want_up = OBLIQUE_DIR, np.array([0.0, 0.0, 1.0])
             self._start_camera_move(snap, f, instant=True)
         elif self._want_zoom:
             self._start_camera_move(snap, f, instant=False)
@@ -1049,6 +1139,7 @@ class SceneView(QtInteractor):
         self._update_preview(pos, origin, min_world)
         self._update_forecast(pos, f, origin, world_per_px, snap.t)
         self._update_comparison(getattr(snap, "comparison", None), pos, origin, snap.t)
+        self._update_ghosts(getattr(snap, "ghosts", None) or {}, pos, origin, radii, world_per_px)
         visible = [i for i, n in enumerate(self._names) if n not in self.hidden]
         self._surfaces = (disp[visible].copy(), radii[visible].copy())
         self.renderer.ResetCameraClippingRange()
@@ -1355,6 +1446,85 @@ class SceneView(QtInteractor):
         m = scale_distances((c + start - origin)[None, :], self.distance_mode)[0]
         _place(self._preview_marker, m, 4.0 * min_world, None)
         self._preview_marker.SetVisibility(True)
+
+    # ------------------------------------------------------------ Geisterkörper
+    _ghosts: dict | None = None
+
+    def _update_ghosts(self, ghosts: dict, pos: np.ndarray, origin: np.ndarray, radii: np.ndarray,
+                       world_per_px: float) -> None:
+        """Ungestörte Körper (Snapshot.ghosts): durchscheinende Kugel in der Körperfarbe, gestrichelte
+        ungestörte Bahn, dünne Linie zum echten Körper und der Name mit „(ungestört)“."""
+        if self._ghosts is None:
+            self._ghosts = {}
+        for name, parts in self._ghosts.items():
+            if name not in ghosts or name not in self._names or name in self.hidden:
+                for key in ("sphere", "track_actor", "link_actor", "label"):
+                    parts[key].SetVisibility(False)
+        for name, (gpos, track) in ghosts.items():
+            if name not in self._names or name in self.hidden:
+                continue
+            i = self._names.index(name)
+            parts = self._ghosts.get(name)
+            color = self._actors[name]["color"]
+            if parts is None:
+                sphere = self.add_mesh(self._sphere, color=color, opacity=0.35, ambient=0.6, diffuse=0.5,
+                                       specular=0.0, reset_camera=False, name=f"ghost:{name}", render=False)
+                sphere.PickableOff()
+                track_mesh = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+                track_actor = self.add_mesh(track_mesh, color=color, line_width=1.5, opacity=0.6, lighting=False,
+                                            reset_camera=False, name=f"ghost-track:{name}", render=False)
+                link_mesh = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
+                link_actor = self.add_mesh(link_mesh, color="#e5e7eb", line_width=1.0, opacity=0.5,
+                                           lighting=False, reset_camera=False, name=f"ghost-link:{name}",
+                                           render=False)
+                for a in (track_actor, link_actor):
+                    a.PickableOff()
+                label = vtkTextActor()
+                label.SetInput(tr("{0} (ungestört)").format(display_name(name)))
+                prop = label.GetTextProperty()
+                prop.SetFontSize(LABEL_PX)
+                prop.SetItalic(True)
+                prop.SetColor(0.70, 0.73, 0.78)
+                prop.ShadowOn()
+                prop.SetShadowOffset(1, -1)
+                prop.SetVerticalJustificationToCentered()
+                label.PickableOff()
+                self.renderer.AddViewProp(label)
+                parts = self._ghosts[name] = {"sphere": sphere, "track": track_mesh, "track_actor": track_actor,
+                                              "link": link_mesh, "link_actor": link_actor, "label": label}
+            d = scale_distances((gpos - origin)[None, :], self.distance_mode)[0]
+            _place(parts["sphere"], d, radii[i], None)
+            parts["sphere"].SetVisibility(True)
+            if len(track) >= 2:
+                dt = scale_distances(track - origin, self.distance_mode)
+                dpts, lines = dash_polyline(dt, FORECAST_DASH_PX * world_per_px)
+                parts["track"].points = dpts.astype(np.float32)
+                parts["track"].lines = lines
+                parts["track_actor"].SetVisibility(len(lines) > 0)
+            else:
+                parts["track_actor"].SetVisibility(False)
+            body = scale_distances((pos[i] - origin)[None, :], self.distance_mode)[0]
+            parts["link"].points = np.array([body, d], dtype=np.float32)
+            parts["link_actor"].SetVisibility(True)
+            ren = self.renderer
+            ren.SetWorldPoint(*d, 1.0)
+            ren.WorldToDisplay()
+            x, y, z = ren.GetDisplayPoint()
+            label = parts["label"]
+            ren.SetWorldPoint(*body, 1.0)
+            ren.WorldToDisplay()
+            bx, by, _bz = ren.GetDisplayPoint()
+            apart = math.hypot(x - bx, y - by) > GHOST_LABEL_APART_PX * self._dpr()   # sonst über den Namen
+            if self.show_labels and apart and 0.0 <= z <= 1.0:
+                cam_pos = np.array(self.camera.position)
+                focal = float(np.linalg.norm(cam_pos - np.array(self.camera.focal_point)))
+                cam_dist = max(float(np.linalg.norm(cam_pos - d)), 1e-30)
+                r_px = radii[i] * focal / (world_per_px * cam_dist)   # world_per_px gilt im Fokusabstand
+                dx = 9 * self._dpr() + min(r_px, 0.25 * ren.GetSize()[0])
+                label.SetDisplayPosition(int(x + dx), int(y - (LABEL_PX + 4) * self._dpr()))
+                label.SetVisibility(True)
+            else:
+                label.SetVisibility(False)
 
     # ------------------------------------------------------------ Integratorvergleich
     show_comparison = True

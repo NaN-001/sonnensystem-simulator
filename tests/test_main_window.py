@@ -179,3 +179,109 @@ def test_right_click_orbit_for_any_body_and_from_scenario_view(win):
         assert sc.full_orbits == set()
     finally:
         sc.full_orbits = set()
+
+
+def test_oblique_view_and_fly_to_day_side(win):
+    """Rückmeldung 2026-12-07: Schrägansicht als dritter Blickwinkel; Doppelklick fliegt zur Tagseite."""
+    import numpy as np
+
+    from sonnensystem_app import scene as scmod
+    from sonnensystem_app.geometry import scale_distances
+
+    sc = win.scene
+    assert win.btn_oblique.text() and win.size_slider.value() == 28
+    win.btn_oblique.click()
+    assert sc._want_zoom and np.allclose(sc._want_dir, scmod.OBLIQUE_DIR)
+    seen = {}
+    orig = sc._start_camera_move
+
+    def spy(snap, f, instant):
+        seen["snap"], seen["f"] = snap, f
+        orig(snap, f, instant)
+    sc._start_camera_move = spy
+    try:
+        win._set_focus("Mars")
+        QTest.qWait(600)
+        assert sc._cam_anim is None or sc._cam_anim["dur"] == scmod.FLY_S
+        snap = seen["snap"]
+        f = sc._names.index("Mars")
+        d = sc._day_side_dir(snap, f, 1.0)
+        rel = scale_distances(snap.state[:, :3] - snap.state[f, :3], sc.distance_mode)
+        sun = rel[sc._names.index("Sun")] / np.linalg.norm(rel[sc._names.index("Sun")])
+        assert d is not None and d @ sun > 0.35 and d[2] > 0          # Tagseite, von schräg oben
+    finally:
+        sc._start_camera_move = orig
+        win._set_focus("Sun")
+        QTest.qWait(300)
+
+
+def test_factsheet_tab_and_glossary(win):
+    """Rückmeldung 2026-12-07: Reiter „Steckbrief“ vor den Daten; Hilfe → Glossar durchsuchbar."""
+    win._select_body("Mars")
+    QTest.qWait(500)
+    text = win.factsheet.toPlainText()
+    assert "Mars" in text and "687" in text                         # Eckdaten und Beschreibung
+    assert not win.factsheet_dock.visibleRegion().isEmpty() or win.factsheet_dock.isVisible()
+    win._small_toggled("kuiper", True)                              # Gruppe eingeschaltet: deren Steckbrief
+    QTest.qWait(300)
+    assert "Kuiper" in win.factsheet.toPlainText()
+    win._small_toggled("kuiper", False)
+    win._glossary()
+    dlg = win._glossary_dlg
+    dlg.search.setText("Hohmann")
+    assert dlg.list.count() >= 1 and "Hohmann" in dlg.view.toPlainText()
+    dlg.close()
+
+
+def test_beginner_view_hides_advanced_tools(win):
+    """Einsteigeransicht: weniger Fenster; die Umgebungsvariable der Tests verhindert das Speichern."""
+    try:
+        win.set_beginner(True)
+        QTest.qWait(200)
+        assert not win.maneuver_dock.isVisible() and not win.compare_dock.isVisible()
+        assert not win.inspector_dock.isVisible() and win.factsheet_dock.isVisible()
+        assert not win.integrator_combo.isVisible() and not win.btn_launch.isVisible()
+        assert win.btn_expert.isVisible() and win.beginner_action.isChecked()
+        assert not win.integrator_menu.menuAction().isVisible()
+        win.btn_expert.click()
+        QTest.qWait(200)
+        assert win.maneuver_dock.isVisible() and win.integrator_combo.isVisible() and not win.beginner_action.isChecked()
+    finally:
+        win.set_beginner(False)
+
+
+def test_minor_planets_are_bodies_with_factsheets(win):
+    """Die zehn größten Kleinplaneten: Körper in der Liste, Ceres/Vesta mit Karte, Steckbrief."""
+    sc = win.scene
+    for name in ("Ceres", "Vesta", "Eris", "Quaoar"):
+        assert name in sc._names
+    assert sc._actors["Ceres"]["texture"] is not None and sc._actors["Eris"]["texture"] is None
+    assert "Ceres" in sc.hidden and "Quaoar" in sc.hidden            # wie Kometen: erst auf Wunsch
+    win._minor_group.setCheckState(0, Qt.Checked)
+    QTest.qWait(200)
+    assert "Ceres" not in sc.hidden and "Quaoar" not in sc.hidden and win._show_minor
+    win._select_body("Haumea")
+    QTest.qWait(400)
+    assert "Haumea" in win.factsheet.toPlainText() and "Zwergplanet" in win.factsheet.toPlainText()
+    win._minor_group.setCheckState(0, Qt.Unchecked)
+    QTest.qWait(200)
+    assert "Ceres" in sc.hidden and not win._show_minor
+
+
+def test_ghost_earth_in_black_hole_scenario(win):
+    """Schwarzloch-Szenario: die ungestörte Erde läuft nach dem Vorbeiflug sichtbar neben der echten."""
+    from nbody_core.resources import example
+    from nbody_core.scenario import load_scenario
+
+    try:
+        win.load(load_scenario(example("schwarzes_loch_durchflug")))
+        QTest.qWait(600)
+        win.controller.jump_to(1461.0)                       # Start 2029-01-01 → Anfang 2033
+        QTest.qWait(2500)
+        ghosts = win.scene._ghosts or {}
+        assert "Earth" in ghosts and ghosts["Earth"]["sphere"].GetVisibility()
+        assert ghosts["Earth"]["track_actor"].GetVisibility()
+    finally:
+        win._dirty = False
+        win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
+        QTest.qWait(400)

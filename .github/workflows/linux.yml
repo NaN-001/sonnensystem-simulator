@@ -77,3 +77,36 @@ jobs:
           TAG=${GITHUB_REF#refs/tags/}
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sonnensystem ${TAG#v}" --notes "Automatisch gebaut."
           gh release upload "$TAG" dist/*.tar.gz dist/*.AppImage --clobber
+
+  # Das fertige x86_64-Paket auf einem neueren System starten: Ubuntu 24.04 hat neuere Mesa-Treiber und eine
+  # neuere libstdc++. Ein Paket, das alte Systembibliotheken vom Bausystem mitbringt, scheitert dort
+  # („Could not initialize GLX“, Rückmeldung 2026-12-07) – der Selbsttest auf 22.04 sieht das nicht. Geprüft am
+  # 2026-12-07: das veröffentlichte 0.11.4 stürzte hier genau so ab, das korrigierte Paket lief.
+  test-newer:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonnensystem-linux-x86_64
+          path: dist
+      - name: Systembibliotheken (wie auf einem Desktop)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xauth libgl1 libegl1 libgl1-mesa-dri libglx-mesa0 \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xfixes0 \
+            libxcb-xkb1 libdbus-1-3 libfontconfig1 libglib2.0-0t64
+      - name: Selbsttest des tar.gz-Pakets
+        run: |
+          tar -xzf dist/*.tar.gz -C dist
+          APP=$(ls -d dist/Sonnensystem-*-linux-x86_64)
+          echo '{"version":1,"epoch":"2026-12-07T00:00:00Z","name":"Test"}' > /tmp/test.json
+          xvfb-run -a -s "-screen 0 1600x1000x24" "$APP/Sonnensystem" /tmp/test.json --selftest "$PWD/selftest-24.04.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-ubuntu-24.04
+          path: selftest-24.04.png
+          retention-days: 3

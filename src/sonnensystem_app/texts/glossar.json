@@ -1,0 +1,2023 @@
+[
+ {
+  "id": "oblateness",
+  "symbol": "J2",
+  "de": {
+   "term": "Abplattung (J2, J4)",
+   "text": "Rotierende Himmelskörper sind an den Polen abgeplattet; die Erde ist am Äquator rund 21 km dicker. Ihr Schwerefeld weicht deshalb vom Feld einer Punktmasse ab, beschrieben durch die Koeffizienten J2 und J4 (Erde: J2 ≈ 0,00108). Folge: Die Bahnebenen naher Monde und Satelliten drehen sich langsam um die Polachse, ihre Perizentren wandern. Die Option unter „Physik“ berücksichtigt das für Sonne, Erde, Mond, Mars und die Riesenplaneten."
+  },
+  "en": {
+   "term": "Oblateness (J2, J4)",
+   "text": "Rotating bodies are flattened at the poles; Earth is about 21 km thicker at the equator. Their gravity field therefore differs from that of a point mass, described by the coefficients J2 and J4 (Earth: J2 ≈ 0.00108). As a result, the orbital planes of nearby moons and satellites slowly rotate about the polar axis and their periapses advance. The option under “Physics” includes this for the Sun, Earth, Moon, Mars and the giant planets."
+  },
+  "fr": {
+   "term": "Aplatissement (J2, J4)",
+   "text": "Les corps en rotation sont aplatis aux pôles ; la Terre est plus épaisse d’environ 21 km à l’équateur. Leur champ de gravité s’écarte donc de celui d’une masse ponctuelle, ce que décrivent les coefficients J2 et J4 (Terre : J2 ≈ 0,00108). Conséquence : les plans orbitaux des lunes et satellites proches tournent lentement autour de l’axe polaire et leurs péricentres avancent. L’option sous « Physique » en tient compte pour le Soleil, la Terre, la Lune, Mars et les planètes géantes."
+  },
+  "see": [
+   "sun_synchronous",
+   "ascending_node",
+   "major_moons",
+   "general_relativity"
+  ]
+ },
+ {
+  "id": "absolute_magnitude",
+  "symbol": "H",
+  "de": {
+   "term": "Absolute Helligkeit H",
+   "text": "Maß für die wahre Helligkeit eines Kleinkörpers: So hell würde er erscheinen, stünde er 1 AE von Sonne und Erde entfernt und wäre voll beleuchtet. Wie bei Sternhelligkeiten gilt: kleinere Zahl = heller. Weil hellere Körper meist größer sind, dient H als Größenmaß. Die App zeigt rund 20 000 Asteroiden mit H < 14 – grob Körper ab etwa 5 bis 10 km Durchmesser, je nach Rückstrahlvermögen."
+  },
+  "en": {
+   "term": "Absolute magnitude H",
+   "text": "A measure of the true brightness of a small body: how bright it would appear if it were 1 AU from both the Sun and Earth and fully lit. As with star magnitudes, a smaller number means brighter. Since brighter bodies are usually larger, H serves as a size indicator. The app shows about 20,000 asteroids with H < 14 – roughly bodies larger than 5 to 10 km across, depending on their reflectivity."
+  },
+  "fr": {
+   "term": "Magnitude absolue H",
+   "text": "Mesure de la luminosité intrinsèque d’un petit corps : l’éclat qu’il aurait s’il se trouvait à 1 UA du Soleil et de la Terre, entièrement éclairé. Comme pour les étoiles, un nombre plus petit signifie plus brillant. Les corps brillants étant en général plus grands, H sert d’indicateur de taille. L’application montre environ 20 000 astéroïdes avec H < 14, soit grosso modo des corps de plus de 5 à 10 km de diamètre, selon leur pouvoir réfléchissant."
+  },
+  "see": [
+   "asteroid",
+   "main_belt",
+   "small_bodies"
+  ]
+ },
+ {
+  "id": "distance_modes",
+  "de": {
+   "term": "Abstände: Komprimiert, Logarithmisch, Linear",
+   "text": "Das Sonnensystem ist zu groß für einen maßstabsgetreuen Bildschirm: Neptun ist rund 78-mal weiter von der Sonne entfernt als Merkur. „Linear“ zeigt die Abstände maßstabsgetreu, „Komprimiert“ staucht sie mit r^0,4, „Logarithmisch“ mit log(1 + r/0,01 AE), sodass innere und äußere Planeten zugleich sichtbar sind. Die Rechnung selbst bleibt unverändert; nur die Darstellung wird verzerrt."
+  },
+  "en": {
+   "term": "Distances: Compressed, Logarithmic, Linear",
+   "text": "The solar system is too large for a true-to-scale screen: Neptune is about 78 times farther from the Sun than Mercury. “Linear” shows distances to scale, “Compressed” squeezes them with r^0.4, “Logarithmic” with log(1 + r/0.01 AU), so that inner and outer planets are visible at the same time. The computation itself is unchanged; only the display is distorted."
+  },
+  "fr": {
+   "term": "Distances : Compressé, Logarithmique, Linéaire",
+   "text": "Le Système solaire est trop vaste pour un écran à l’échelle : Neptune est environ 78 fois plus loin du Soleil que Mercure. « Linéaire » montre les distances à l’échelle, « Compressé » les resserre selon r^0,4, « Logarithmique » selon log(1 + r/0,01 UA), de sorte que planètes intérieures et extérieures soient visibles en même temps. Le calcul lui-même n’est pas modifié ; seule la représentation est déformée."
+  },
+  "see": [
+   "astronomical_unit",
+   "oort_cloud"
+  ]
+ },
+ {
+  "id": "adams_bashforth",
+  "de": {
+   "term": "Adams-Bashforth (AB2, AB4)",
+   "text": "Explizite Mehrschrittverfahren: Statt in jedem Schritt mehrere neue Zwischenwerte zu berechnen, verwenden sie die Steigungen der vorigen Schritte wieder. AB4 hat dieselbe Ordnung wie RK4, braucht aber nur eine Kraftauswertung je Schritt. Nachteile: ein Anlauf mit RK4 nach Start, Manöver oder Sprung und ein kleines Stabilitätsgebiet – mit AB4 verträgt der Mond höchstens etwa einen halben Tag Schrittweite, sonst wird er aus der Erdbahn geschleudert."
+  },
+  "en": {
+   "term": "Adams-Bashforth (AB2, AB4)",
+   "text": "Explicit multistep methods: instead of computing several new intermediate values in each step, they reuse the slopes of previous steps. AB4 has the same order as RK4 but needs only one force evaluation per step. Drawbacks: a start-up with RK4 after the start, a maneuver or a jump, and a small stability region – with AB4 the Moon tolerates a step size of at most about half a day, otherwise it is flung out of its orbit around Earth."
+  },
+  "fr": {
+   "term": "Adams-Bashforth (AB2, AB4)",
+   "text": "Méthodes explicites à pas multiples : au lieu de calculer plusieurs valeurs intermédiaires à chaque pas, elles réutilisent les pentes des pas précédents. AB4 a le même ordre que RK4 mais ne demande qu’une évaluation des forces par pas. Inconvénients : un démarrage avec RK4 après le départ, une manœuvre ou un saut, et un petit domaine de stabilité ; avec AB4, la Lune supporte au plus un pas d’environ une demi-journée, sinon elle est éjectée de son orbite autour de la Terre."
+  },
+  "see": [
+   "runge_kutta_4",
+   "order",
+   "force_evaluation",
+   "step_size"
+  ]
+ },
+ {
+  "id": "adaptive_step",
+  "de": {
+   "term": "Adaptive Schrittweite",
+   "text": "Ein adaptives Verfahren schätzt in jedem Schritt seinen eigenen Fehler und wählt die Schrittweite so, dass dieser unter einer Toleranz bleibt. Wo sich wenig ändert, macht es lange Schritte, bei einem Kometen im Perihel oder einem Raumschiff kurz vor dem Vorbeiflug sehr kurze – in einer niedrigen Erdumlaufbahn nur wenige Minuten. In der App arbeiten IAS15 und Bulirsch-Stoer adaptiv; die Einstellung „Schritt“ gilt für sie nicht."
+  },
+  "en": {
+   "term": "Adaptive step size",
+   "text": "An adaptive method estimates its own error at every step and chooses the step size so that the error stays below a tolerance. Where little changes it takes long steps; for a comet at perihelion or a spacecraft just before a flyby it takes very short ones – only a few minutes in a low Earth orbit. In the app, IAS15 and Bulirsch-Stoer are adaptive; the “Step” setting does not apply to them."
+  },
+  "fr": {
+   "term": "Pas adaptatif",
+   "text": "Une méthode adaptative estime à chaque pas sa propre erreur et choisit le pas de sorte que celle-ci reste sous une tolérance. Là où peu de choses changent, elle fait de grands pas ; pour une comète au périhélie ou un vaisseau juste avant un survol, de très petits, à peine quelques minutes en orbite terrestre basse. Dans l’application, IAS15 et Bulirsch-Stoer sont adaptatifs ; le réglage « Pas » ne les concerne pas."
+  },
+  "see": [
+   "step_size",
+   "ias15",
+   "bulirsch_stoer"
+  ]
+ },
+ {
+  "id": "apoapsis",
+  "de": {
+   "term": "Apoapsis (Apozentrum, Aphel)",
+   "text": "Der Punkt einer Ellipsenbahn, der am weitesten vom Zentralkörper entfernt ist; dort bewegt sich der Körper am langsamsten. Allgemein heißt er Apoapsis oder Apozentrum, bei der Sonne Aphel, bei der Erde Apogäum. Sein Abstand ist a·(1 + e). Die Erde erreicht ihr Aphel Anfang Juli in 1,017 AE. Hyperbelbahnen haben keine Apoapsis, weil der Körper nicht zurückkehrt."
+  },
+  "en": {
+   "term": "Apoapsis (apocenter, aphelion)",
+   "text": "The point of an elliptical orbit farthest from the central body; there the body moves most slowly. In general it is called apoapsis or apocenter, for the Sun aphelion, for Earth apogee. Its distance is a·(1 + e). Earth reaches aphelion in early July at 1.017 AU. Hyperbolic trajectories have no apoapsis because the body never returns."
+  },
+  "fr": {
+   "term": "Apoapside (apocentre, aphélie)",
+   "text": "Point d’une orbite elliptique le plus éloigné du corps central ; le corps s’y déplace le plus lentement. On parle en général d’apoapside ou d’apocentre, d’aphélie pour le Soleil, d’apogée pour la Terre. Sa distance vaut a·(1 + e). La Terre passe à l’aphélie début juillet, à 1,017 UA. Les trajectoires hyperboliques n’ont pas d’apoapside, car le corps ne revient pas."
+  },
+  "see": [
+   "periapsis",
+   "eccentricity",
+   "semi_major_axis"
+  ]
+ },
+ {
+  "id": "argument_of_periapsis",
+  "symbol": "ω",
+  "de": {
+   "term": "Argument des Perizentrums",
+   "text": "Bahnelement ω: der Winkel in der Bahnebene vom aufsteigenden Knoten bis zum Perizentrum, gemessen in Bewegungsrichtung. Er legt fest, wie die Ellipse innerhalb ihrer Ebene gedreht ist. Zusammen mit Knoten Ω und Inklination i bestimmt er die räumliche Lage der Bahn. Bei Kreisbahnen ist ω nicht definiert; die App fragt dann nur eine Startlänge ab dem Knoten ab."
+  },
+  "en": {
+   "term": "Argument of periapsis",
+   "text": "Orbital element ω: the angle in the orbital plane from the ascending node to the periapsis, measured in the direction of motion. It fixes how the ellipse is rotated within its plane. Together with the node Ω and the inclination i it determines the orientation of the orbit in space. For circular orbits ω is undefined; the app then only asks for an initial longitude from the node."
+  },
+  "fr": {
+   "term": "Argument du péricentre",
+   "text": "Élément orbital ω : angle mesuré dans le plan de l’orbite, dans le sens du mouvement, du nœud ascendant jusqu’au péricentre. Il fixe l’orientation de l’ellipse dans son plan. Avec le nœud Ω et l’inclinaison i, il détermine la position de l’orbite dans l’espace. Pour une orbite circulaire, ω n’est pas défini ; l’application demande alors seulement une longitude initiale depuis le nœud."
+  },
+  "see": [
+   "orbital_elements",
+   "ascending_node",
+   "periapsis",
+   "inclination"
+  ]
+ },
+ {
+  "id": "asteroid",
+  "de": {
+   "term": "Asteroid",
+   "text": "Kleiner, meist felsiger oder metallischer Himmelskörper ohne Koma, der die Sonne umläuft. Die meisten Asteroiden kreisen im Hauptgürtel zwischen Mars und Jupiter; erdbahnkreuzende Asteroiden wie die der Apollo-Gruppe kommen der Sonne näher als die Erde. Die Größen reichen von Metern bis rund 500 km (Vesta, Pallas). In der App lässt sich ein Asteroid als eigener Körper anlegen – mit Masse oder masselos als Testteilchen."
+  },
+  "en": {
+   "term": "Asteroid",
+   "text": "A small, mostly rocky or metallic body without a coma that orbits the Sun. Most asteroids circle in the main belt between Mars and Jupiter; Earth-crossing asteroids such as those of the Apollo group come closer to the Sun than Earth does. Sizes range from metres to about 500 km (Vesta, Pallas). In the app an asteroid can be added as a custom body – with mass, or massless as a test particle."
+  },
+  "fr": {
+   "term": "Astéroïde",
+   "text": "Petit corps, le plus souvent rocheux ou métallique et dépourvu de chevelure, en orbite autour du Soleil. La plupart des astéroïdes circulent dans la ceinture principale entre Mars et Jupiter ; les astéroïdes géocroiseurs, comme ceux du groupe Apollo, s’approchent davantage du Soleil que la Terre. Leur taille va de quelques mètres à environ 500 km (Vesta, Pallas). Dans l’application, on peut ajouter un astéroïde comme corps personnalisé, avec masse ou sans masse comme particule test."
+  },
+  "see": [
+   "main_belt",
+   "small_bodies",
+   "comet",
+   "test_particle"
+  ]
+ },
+ {
+  "id": "astronomical_unit",
+  "de": {
+   "term": "Astronomische Einheit (AE)",
+   "text": "Längeneinheit der Astronomie, ursprünglich der mittlere Abstand Erde–Sonne, heute festgelegt auf genau 149 597 870,7 km. Licht braucht für diese Strecke gut 8 Minuten. Jupiter steht bei etwa 5,2 AE, Neptun bei 30 AE. Die App rechnet intern in AE und Tagen; Abstände, große Halbachsen und Positionen werden meist in AE angezeigt."
+  },
+  "en": {
+   "term": "Astronomical unit (AU)",
+   "text": "The astronomer’s unit of length, originally the mean Earth–Sun distance, now fixed at exactly 149,597,870.7 km. Light needs just over 8 minutes to travel this distance. Jupiter is at about 5.2 AU, Neptune at 30 AU. Internally the app computes in AU and days; distances, semi-major axes and positions are mostly displayed in AU."
+  },
+  "fr": {
+   "term": "Unité astronomique (UA)",
+   "text": "Unité de longueur de l’astronomie, à l’origine la distance moyenne Terre–Soleil, aujourd’hui fixée à exactement 149 597 870,7 km. La lumière met un peu plus de 8 minutes pour la parcourir. Jupiter se trouve à environ 5,2 UA, Neptune à 30 UA. En interne, l’application calcule en UA et en jours ; distances, demi-grands axes et positions sont le plus souvent affichés en UA."
+  },
+  "see": [
+   "semi_major_axis",
+   "keplers_laws",
+   "distance_modes"
+  ]
+ },
+ {
+  "id": "orbital_elements",
+  "de": {
+   "term": "Bahnelemente",
+   "text": "Sechs Zahlen, die eine Kepler-Bahn und die Position darauf vollständig beschreiben: große Halbachse a (Größe), Exzentrizität e (Form), Inklination i und Knoten Ω (Lage der Bahnebene), Argument des Perizentrums ω (Drehung der Ellipse in ihrer Ebene) und eine Anomalie (wo sich der Körper gerade befindet). Sie sind anschaulicher als ein Zustandsvektor; die App rechnet beide ineinander um."
+  },
+  "en": {
+   "term": "Orbital elements",
+   "text": "Six numbers that fully describe a Kepler orbit and the position on it: semi-major axis a (size), eccentricity e (shape), inclination i and node Ω (orientation of the orbital plane), argument of periapsis ω (rotation of the ellipse within its plane) and an anomaly (where the body currently is). They are more intuitive than a state vector; the app converts between the two."
+  },
+  "fr": {
+   "term": "Éléments orbitaux",
+   "text": "Six nombres qui décrivent entièrement une orbite képlérienne et la position sur celle-ci : demi-grand axe a (taille), excentricité e (forme), inclinaison i et nœud Ω (orientation du plan orbital), argument du péricentre ω (rotation de l’ellipse dans son plan) et une anomalie (où se trouve le corps). Ils sont plus parlants qu’un vecteur d’état ; l’application convertit l’un en l’autre."
+  },
+  "see": [
+   "semi_major_axis",
+   "eccentricity",
+   "inclination",
+   "ascending_node",
+   "argument_of_periapsis",
+   "mean_anomaly",
+   "state_vector",
+   "kepler_orbit"
+  ]
+ },
+ {
+  "id": "orbital_energy",
+  "symbol": "ε",
+  "de": {
+   "term": "Bahnenergie",
+   "text": "Die spezifische Bahnenergie ε = v²/2 − μ/r ist die Summe aus Bewegungs- und Lageenergie je Kilogramm, bezogen auf den Zentralkörper. Ohne Störungen bleibt sie konstant. Ist sie negativ, ist die Bahn gebunden (Ellipse, ε = −μ/(2a)); ist sie positiv, ist der Körper ungebunden und entweicht auf einer Hyperbel. Der Reiter „Daten“ zeigt sie an – ein prograder Schub erhöht sie, ein Bremsmanöver senkt sie."
+  },
+  "en": {
+   "term": "Orbital energy",
+   "text": "The specific orbital energy ε = v²/2 − μ/r is the sum of kinetic and potential energy per kilogram, relative to the central body. Without perturbations it stays constant. If it is negative, the orbit is bound (ellipse, ε = −μ/(2a)); if it is positive, the body is unbound and escapes on a hyperbola. The Data tab displays it – a prograde burn raises it, a braking maneuver lowers it."
+  },
+  "fr": {
+   "term": "Énergie orbitale",
+   "text": "L’énergie orbitale spécifique ε = v²/2 − μ/r est la somme des énergies cinétique et potentielle par kilogramme, rapportée au corps central. Sans perturbation, elle reste constante. Négative, l’orbite est liée (ellipse, ε = −μ/(2a)) ; positive, le corps est non lié et s’échappe sur une hyperbole. L’onglet « Données » l’affiche : une poussée prograde l’augmente, un freinage la diminue."
+  },
+  "see": [
+   "conic_sections",
+   "gravitational_parameter",
+   "escape_velocity",
+   "central_body"
+  ]
+ },
+ {
+  "id": "orbital_resonance",
+  "de": {
+   "term": "Bahnresonanz",
+   "text": "Zwei Körper stehen in Resonanz, wenn ihre Umlaufzeiten im Verhältnis kleiner ganzer Zahlen stehen, etwa 2 : 1. Dann wiederholen sich ihre gegenseitigen Stellungen, und kleine Störungen summieren sich auf. Das kann Bahnen stabilisieren (Pluto und Neptun 3 : 2; Io, Europa und Ganymed 1 : 2 : 4) oder leer räumen (Kirkwood-Lücken im Hauptgürtel). Resonanzen der Saturnmonde erklären einen Teil der Restabweichungen in der App."
+  },
+  "en": {
+   "term": "Orbital resonance",
+   "text": "Two bodies are in resonance when their orbital periods are in a ratio of small whole numbers, such as 2:1. Their relative positions then repeat, and small perturbations add up. This can stabilize orbits (Pluto and Neptune 3:2; Io, Europa and Ganymede 1:2:4) or clear them out (Kirkwood gaps in the main belt). Resonances among Saturn’s moons explain part of the remaining deviations in the app."
+  },
+  "fr": {
+   "term": "Résonance orbitale",
+   "text": "Deux corps sont en résonance lorsque leurs périodes orbitales sont dans un rapport de petits nombres entiers, par exemple 2 : 1. Leurs positions relatives se répètent alors et de petites perturbations s’additionnent. Cela peut stabiliser des orbites (Pluton et Neptune 3 : 2 ; Io, Europe et Ganymède 1 : 2 : 4) ou au contraire les vider (lacunes de Kirkwood dans la ceinture principale). Des résonances entre lunes de Saturne expliquent une partie des écarts résiduels dans l’application."
+  },
+  "see": [
+   "kirkwood_gaps",
+   "orbital_period",
+   "trojans"
+  ]
+ },
+ {
+  "id": "barycenter",
+  "de": {
+   "term": "Baryzentrum (Schwerpunkt)",
+   "text": "Der gemeinsame Massenmittelpunkt mehrerer Körper; um ihn bewegen sich alle, auch die Sonne. Wegen Jupiter liegt das Baryzentrum des Sonnensystems oft knapp außerhalb der Sonnenoberfläche. Die App rechnet baryzentrisch: Der Ursprung der Koordinaten ist der Schwerpunkt des Sonnensystems. Eigene Körper lassen sich relativ zum Baryzentrum nur per Zustandsvektor angeben, denn Bahnelemente brauchen einen Zentralkörper."
+  },
+  "en": {
+   "term": "Barycenter (center of mass)",
+   "text": "The common center of mass of several bodies; all of them, including the Sun, move around it. Because of Jupiter, the barycenter of the solar system often lies just outside the Sun’s surface. The app computes barycentrically: the coordinate origin is the center of mass of the solar system. Custom bodies can be given relative to the barycenter only as a state vector, because orbital elements need a central body."
+  },
+  "fr": {
+   "term": "Barycentre (centre de masse)",
+   "text": "Centre de masse commun de plusieurs corps ; tous tournent autour, y compris le Soleil. À cause de Jupiter, le barycentre du Système solaire se trouve souvent juste au-delà de la surface solaire. L’application calcule en coordonnées barycentriques : l’origine est le centre de masse du Système solaire. Un corps personnalisé ne peut être défini par rapport au barycentre que par un vecteur d’état, car les éléments orbitaux exigent un corps central."
+  },
+  "see": [
+   "central_body",
+   "state_vector",
+   "n_body_problem"
+  ]
+ },
+ {
+  "id": "reference_plane",
+  "de": {
+   "term": "Bezugsebene",
+   "text": "Die Ebene, gegen die Inklination und Knoten einer Bahn gemessen werden. Für Planeten und Kleinkörper ist das die Ekliptik; für Satelliten ist oft der Äquator des Zentralkörpers praktischer: Ein Start von Cape Canaveral ergibt 28,5°, die ISS fliegt mit 51,6°, sonnensynchrone Bahnen mit etwa 98°. Beim Anlegen eines Körpers lässt sich die Bezugsebene wählen."
+  },
+  "en": {
+   "term": "Reference plane",
+   "text": "The plane against which an orbit’s inclination and node are measured. For planets and small bodies it is the ecliptic; for satellites the equator of the central body is often more practical: a launch from Cape Canaveral gives 28.5°, the ISS flies at 51.6°, sun-synchronous orbits at about 98°. The reference plane can be chosen when adding a body."
+  },
+  "fr": {
+   "term": "Plan de référence",
+   "text": "Plan par rapport auquel on mesure l’inclinaison et le nœud d’une orbite. Pour les planètes et les petits corps, c’est l’écliptique ; pour les satellites, l’équateur du corps central est souvent plus pratique : un lancement depuis Cap Canaveral donne 28,5°, l’ISS vole à 51,6°, les orbites héliosynchrones à environ 98°. On choisit le plan de référence lors de l’ajout d’un corps."
+  },
+  "see": [
+   "ecliptic",
+   "inclination",
+   "ascending_node",
+   "sun_synchronous"
+  ]
+ },
+ {
+  "id": "reference_body",
+  "de": {
+   "term": "Bezugskörper",
+   "text": "Der Körper, auf den sich die Richtungen eines Manövers beziehen: Prograd, radial und normal werden aus Ort und Geschwindigkeit relativ zu ihm bestimmt. Beim Start aus der Erdumlaufbahn ist das die Erde, im Flug zwischen den Planeten die Sonne, beim Einschwenken der Zielplanet. Mit einem falsch gewählten Bezugskörper wirkt derselbe Schub in eine ganz andere Richtung."
+  },
+  "en": {
+   "term": "Reference body",
+   "text": "The body to which the directions of a maneuver refer: prograde, radial and normal are determined from position and velocity relative to it. When departing from Earth orbit it is Earth, during interplanetary flight the Sun, during capture the target planet. With the wrong reference body, the same burn acts in a completely different direction."
+  },
+  "fr": {
+   "term": "Corps de référence",
+   "text": "Corps auquel se rapportent les directions d’une manœuvre : prograde, radial et normal sont déterminés à partir de la position et de la vitesse par rapport à lui. Au départ d’une orbite terrestre, c’est la Terre ; en vol interplanétaire, le Soleil ; lors de l’insertion, la planète visée. Avec un mauvais corps de référence, la même poussée agit dans une tout autre direction."
+  },
+  "see": [
+   "maneuver_directions",
+   "maneuver",
+   "central_body"
+  ]
+ },
+ {
+  "id": "bulirsch_stoer",
+  "de": {
+   "term": "Bulirsch-Stoer",
+   "text": "Adaptives Extrapolationsverfahren: Ein großer Schritt wird mehrmals mit immer feineren Teilschritten gerechnet, dann werden die Ergebnisse zur Schrittweite null hin extrapoliert. Jede Stufe erhöht die Ordnung um zwei; der Unterschied der letzten Stufen dient als Fehlerschätzung. So passt das Verfahren Schrittweite und Ordnung an. In der App ist es genau (Toleranz 10⁻⁸), aber nicht symplektisch und meist langsamer als IAS15."
+  },
+  "en": {
+   "term": "Bulirsch-Stoer",
+   "text": "An adaptive extrapolation method: one large step is computed several times with ever finer substeps, and the results are then extrapolated to zero step size. Each stage raises the order by two; the difference between the last stages serves as an error estimate. In this way the method adapts both step size and order. In the app it is accurate (tolerance 10⁻⁸) but not symplectic and usually slower than IAS15."
+  },
+  "fr": {
+   "term": "Bulirsch-Stoer",
+   "text": "Méthode d’extrapolation adaptative : un grand pas est calculé plusieurs fois avec des sous-pas de plus en plus fins, puis les résultats sont extrapolés vers un pas nul. Chaque étape augmente l’ordre de deux ; l’écart entre les dernières étapes sert d’estimation de l’erreur. La méthode adapte ainsi le pas et l’ordre. Dans l’application, elle est précise (tolérance 10⁻⁸), mais non symplectique et en général plus lente qu’IAS15."
+  },
+  "see": [
+   "adaptive_step",
+   "ias15",
+   "order",
+   "integrator"
+  ]
+ },
+ {
+  "id": "delta_v",
+  "symbol": "Δv",
+  "de": {
+   "term": "Δv (Delta-v)",
+   "text": "Die Geschwindigkeitsänderung, die ein Manöver bewirkt, in km/s. Δv ist die eigentliche „Währung“ der Raumfahrt: Jede Mission hat ein Δv-Budget, und über die Raketengleichung bestimmt es den Treibstoffbedarf. Typische Werte: von der Erdoberfläche in eine niedrige Umlaufbahn etwa 9,4 km/s, aus einer Parkbahn zum Mars rund 3,6 km/s. Die App zeigt Δv-Vorrat, verbrauchtes Δv und das gesamte Δv aller Manöver."
+  },
+  "en": {
+   "term": "Δv (delta-v)",
+   "text": "The change in velocity produced by a maneuver, in km/s. Δv is the real “currency” of spaceflight: every mission has a Δv budget, and via the rocket equation it determines the propellant needed. Typical values: from Earth’s surface to a low orbit about 9.4 km/s, from a parking orbit to Mars around 3.6 km/s. The app shows the Δv budget, the Δv used and the total Δv of all maneuvers."
+  },
+  "fr": {
+   "term": "Δv (delta-v)",
+   "text": "Variation de vitesse produite par une manœuvre, en km/s. Le Δv est la véritable « monnaie » du vol spatial : chaque mission dispose d’un budget de Δv qui, par l’équation de la fusée, détermine le carburant nécessaire. Valeurs typiques : de la surface terrestre à une orbite basse, environ 9,4 km/s ; d’une orbite de parking vers Mars, environ 3,6 km/s. L’application affiche la réserve de Δv, le Δv consommé et le Δv total de toutes les manœuvres."
+  },
+  "see": [
+   "rocket_equation",
+   "maneuver",
+   "specific_impulse",
+   "hohmann_transfer"
+  ]
+ },
+ {
+  "id": "angular_momentum",
+  "symbol": "L",
+  "de": {
+   "term": "Drehimpuls",
+   "text": "Der Drehimpuls L = m·(r × v) misst die „Drehbewegung“ eines Körpers um einen Punkt; er steht senkrecht auf der Bahnebene. Für das ganze Sonnensystem ist der Gesamtdrehimpuls eine Erhaltungsgröße. Der Integratorvergleich kann statt des Energiefehlers den relativen Drehimpulsfehler |ΔL|/|L₀| zeigen: Symplektische Verfahren erhalten ihn bis auf Rundungsfehler. Mit eingeschalteter Abplattung ist er auch in der Natur nicht streng erhalten."
+  },
+  "en": {
+   "term": "Angular momentum",
+   "text": "Angular momentum L = m·(r × v) measures the “rotational motion” of a body about a point; it is perpendicular to the orbital plane. For the whole solar system the total angular momentum is a conserved quantity. Instead of the energy error, the integrator comparison can show the relative angular momentum error |ΔL|/|L₀|: symplectic methods conserve it up to rounding errors. With oblateness switched on, it is not strictly conserved even in nature."
+  },
+  "fr": {
+   "term": "Moment cinétique",
+   "text": "Le moment cinétique L = m·(r × v) mesure le « mouvement de rotation » d’un corps autour d’un point ; il est perpendiculaire au plan orbital. Pour l’ensemble du Système solaire, le moment cinétique total est une grandeur conservée. Au lieu de l’erreur d’énergie, la comparaison d’intégrateurs peut afficher l’erreur relative du moment cinétique |ΔL|/|L₀| : les méthodes symplectiques le conservent aux erreurs d’arrondi près. Avec l’aplatissement activé, il n’est pas strictement conservé, même dans la nature."
+  },
+  "see": [
+   "conserved_quantities",
+   "energy_error",
+   "symplectic",
+   "oblateness"
+  ]
+ },
+ {
+  "id": "sphere_of_influence",
+  "symbol": "r_SOI",
+  "de": {
+   "term": "Einflussbereich (SOI)",
+   "text": "Der Bereich, in dem ein Planet die Bewegung eines Raumschiffs stärker bestimmt als die Sonne (englisch sphere of influence). Nach Laplace ist sein Radius r_SOI = a·(m/M)^(2/5), mit dem Abstand a zum schwereren Körper der Masse M. Für die Erde sind das etwa 925 000 km, für Jupiter rund 48 Millionen km. Innerhalb rechnet man näherungsweise mit einer Bahn um den Planeten, außerhalb mit einer Bahn um die Sonne."
+  },
+  "en": {
+   "term": "Sphere of influence (SOI)",
+   "text": "The region within which a planet governs a spacecraft’s motion more strongly than the Sun does. Following Laplace, its radius is r_SOI = a·(m/M)^(2/5), with the distance a from the heavier body of mass M. For Earth that is about 925,000 km, for Jupiter around 48 million km. Inside it, the trajectory is approximated as an orbit around the planet; outside, as an orbit around the Sun."
+  },
+  "fr": {
+   "term": "Sphère d’influence (SOI)",
+   "text": "Région à l’intérieur de laquelle une planète gouverne le mouvement d’un vaisseau plus fortement que le Soleil (en anglais sphere of influence). D’après Laplace, son rayon vaut r_SOI = a·(m/M)^(2/5), où a est la distance au corps plus massif de masse M. Pour la Terre, cela fait environ 925 000 km, pour Jupiter environ 48 millions de km. À l’intérieur, on assimile la trajectoire à une orbite autour de la planète ; à l’extérieur, à une orbite autour du Soleil."
+  },
+  "see": [
+   "central_body",
+   "v_infinity",
+   "swing_by"
+  ]
+ },
+ {
+  "id": "capture",
+  "de": {
+   "term": "Einschwenken",
+   "text": "Das Bremsmanöver am Ziel, mit dem ein Raumschiff aus seiner Vorbeiflug-Hyperbel in eine Umlaufbahn um den Zielplaneten übergeht. Es ist im Perizentrum am wirkungsvollsten; für eine Kreisbahn mit Radius r_c gilt Δv = √(v∞² + 2μ/r_c) − √(μ/r_c). Ohne Einschwenken fliegt das Schiff vorbei und verlässt den Planeten wieder. Im Startassistenten zählen Porkchop-Diagramm und Feinabstimmung es auf Wunsch mit."
+  },
+  "en": {
+   "term": "Capture",
+   "text": "The braking maneuver at the target with which a spacecraft goes from its flyby hyperbola into an orbit around the target planet. It is most effective at periapsis; for a circular orbit of radius r_c, Δv = √(v∞² + 2μ/r_c) − √(μ/r_c). Without capture the spacecraft flies past and leaves the planet again. In the launch assistant, the porkchop plot and fine-tuning include it on request."
+  },
+  "fr": {
+   "term": "Insertion",
+   "text": "Manœuvre de freinage à l’arrivée par laquelle un vaisseau passe de son hyperbole de survol à une orbite autour de la planète visée. Elle est la plus efficace au péricentre ; pour une orbite circulaire de rayon r_c, Δv = √(v∞² + 2μ/r_c) − √(μ/r_c). Sans insertion, le vaisseau passe et quitte à nouveau la planète. Dans l’assistant de lancement, le diagramme porkchop et l’ajustement fin en tiennent compte sur demande."
+  },
+  "see": [
+   "v_infinity",
+   "periapsis",
+   "delta_v",
+   "launch_assistant"
+  ]
+ },
+ {
+  "id": "ecliptic",
+  "de": {
+   "term": "Ekliptik",
+   "text": "Die Ebene der Erdbahn um die Sonne; am Himmel die scheinbare Jahresbahn der Sonne durch die Tierkreissternbilder. Die anderen Planeten laufen fast in derselben Ebene, am stärksten geneigt ist Merkur mit 7°. Die Erdachse steht um 23,4° schief dazu. Die App bezieht ihre Koordinaten auf die Ekliptik J2000; die Draufsicht blickt senkrecht auf sie, die Seitenansicht liegt in ihr und macht Bahnneigungen sichtbar."
+  },
+  "en": {
+   "term": "Ecliptic",
+   "text": "The plane of Earth’s orbit around the Sun; in the sky, the Sun’s apparent yearly path through the zodiac constellations. The other planets move almost in the same plane; Mercury is the most inclined at 7°. Earth’s axis is tilted by 23.4° relative to it. The app refers its coordinates to the ecliptic J2000; the top view looks perpendicular onto it, the side view lies within it and reveals orbital inclinations."
+  },
+  "fr": {
+   "term": "Écliptique",
+   "text": "Plan de l’orbite terrestre autour du Soleil ; dans le ciel, la trajectoire annuelle apparente du Soleil à travers les constellations du zodiaque. Les autres planètes se déplacent presque dans ce même plan ; Mercure est la plus inclinée, avec 7°. L’axe de la Terre est incliné de 23,4° par rapport à lui. L’application rapporte ses coordonnées à l’écliptique J2000 ; la vue de dessus regarde perpendiculairement à celle-ci, la vue de côté se place dans son plan et fait apparaître les inclinaisons des orbites."
+  },
+  "see": [
+   "vernal_equinox",
+   "inclination",
+   "reference_plane"
+  ]
+ },
+ {
+  "id": "conic_sections",
+  "symbol": "e",
+  "de": {
+   "term": "Ellipse, Parabel, Hyperbel",
+   "text": "Die möglichen Formen einer Kepler-Bahn, unterschieden durch die Exzentrizität e: Kreis (e = 0) und Ellipse (e < 1) sind geschlossen und gebunden, die Hyperbel (e > 1) ist offen – der Körper kommt einmal vorbei und entweicht. Die Parabel (e = 1) ist der Grenzfall genau mit Fluchtgeschwindigkeit; die App unterstützt sie nicht, man wählt e etwas kleiner oder größer. Bei Hyperbeln ist die große Halbachse negativ."
+  },
+  "en": {
+   "term": "Ellipse, parabola, hyperbola",
+   "text": "The possible shapes of a Kepler orbit, distinguished by the eccentricity e: circle (e = 0) and ellipse (e < 1) are closed and bound, the hyperbola (e > 1) is open – the body passes by once and escapes. The parabola (e = 1) is the borderline case at exactly escape velocity; the app does not support it, so choose e slightly smaller or larger. For hyperbolas the semi-major axis is negative."
+  },
+  "fr": {
+   "term": "Ellipse, parabole, hyperbole",
+   "text": "Formes possibles d’une orbite képlérienne, distinguées par l’excentricité e : le cercle (e = 0) et l’ellipse (e < 1) sont fermés et liés, l’hyperbole (e > 1) est ouverte : le corps passe une fois puis s’échappe. La parabole (e = 1) est le cas limite à la vitesse de libération exacte ; l’application ne la prend pas en charge, on choisit donc e un peu plus petit ou plus grand. Pour une hyperbole, le demi-grand axe est négatif."
+  },
+  "see": [
+   "eccentricity",
+   "kepler_orbit",
+   "orbital_energy",
+   "escape_velocity"
+  ]
+ },
+ {
+  "id": "energy_drift",
+  "de": {
+   "term": "Energiedrift",
+   "text": "Systematisches Anwachsen des Energiefehlers mit der Zeit. Nicht symplektische Verfahren wie Euler, RK4 oder Adams-Bashforth zeigen sie: Der Fehler wächst etwa proportional zur gerechneten Zeit, Bahnen spiralen langsam nach außen oder innen. Symplektische Verfahren haben keine Drift; ihr Energiefehler schwankt nur. Im Integratorvergleich erkennt man Drift daran, dass die Fehlerkurve stetig steigt, statt um einen festen Wert zu pendeln."
+  },
+  "en": {
+   "term": "Energy drift",
+   "text": "A systematic growth of the energy error over time. Non-symplectic methods such as Euler, RK4 or Adams-Bashforth show it: the error grows roughly in proportion to the simulated time, and orbits slowly spiral outward or inward. Symplectic methods have no drift; their energy error only oscillates. In the integrator comparison, drift shows up as an error curve that rises steadily instead of swinging around a fixed value."
+  },
+  "fr": {
+   "term": "Dérive de l’énergie",
+   "text": "Croissance systématique de l’erreur d’énergie au fil du temps. Les méthodes non symplectiques comme Euler, RK4 ou Adams-Bashforth la présentent : l’erreur croît à peu près proportionnellement au temps simulé, et les orbites spiralent lentement vers l’extérieur ou l’intérieur. Les méthodes symplectiques n’ont pas de dérive ; leur erreur d’énergie ne fait qu’osciller. Dans la comparaison d’intégrateurs, on reconnaît la dérive à une courbe d’erreur qui monte régulièrement au lieu d’osciller autour d’une valeur fixe."
+  },
+  "see": [
+   "energy_error",
+   "symplectic",
+   "euler_method",
+   "runge_kutta_4"
+  ]
+ },
+ {
+  "id": "energy_error",
+  "symbol": "ΔE/E",
+  "de": {
+   "term": "Energiefehler (ΔE/E)",
+   "text": "Der relative Fehler der Gesamtenergie |ΔE/E₀| seit dem Start. In der exakten Lösung bleibt die Energie des Sonnensystems konstant; jede Abweichung stammt vom Rechenverfahren. Deshalb ist ΔE/E das einfachste Gütemaß einer Integration, und die App zeigt es ständig an. Richtwerte nach 10 Jahren mit 1 Tag Schrittweite: Euler 3·10⁻², RK4 10⁻⁷, WHFast (5 Tage) 2·10⁻⁹, IAS15 10⁻¹⁵ – das ist Rundungsniveau."
+  },
+  "en": {
+   "term": "Energy error (ΔE/E)",
+   "text": "The relative error of the total energy |ΔE/E₀| since the start. In the exact solution the energy of the solar system stays constant; any deviation comes from the numerical method. That is why ΔE/E is the simplest quality measure of an integration, and the app displays it at all times. Typical values after 10 years with a 1-day step: Euler 3·10⁻², RK4 10⁻⁷, WHFast (5 days) 2·10⁻⁹, IAS15 10⁻¹⁵ – the rounding level."
+  },
+  "fr": {
+   "term": "Erreur d’énergie (ΔE/E)",
+   "text": "Erreur relative de l’énergie totale |ΔE/E₀| depuis le départ. Dans la solution exacte, l’énergie du Système solaire reste constante ; tout écart provient de la méthode de calcul. C’est pourquoi ΔE/E est la mesure de qualité la plus simple d’une intégration, et l’application l’affiche en permanence. Valeurs indicatives après 10 ans avec un pas d’un jour : Euler 3·10⁻², RK4 10⁻⁷, WHFast (5 jours) 2·10⁻⁹, IAS15 10⁻¹⁵, soit le niveau des arrondis."
+  },
+  "see": [
+   "energy_drift",
+   "conserved_quantities",
+   "integrator_comparison",
+   "rounding_error"
+  ]
+ },
+ {
+  "id": "ephemeris",
+  "de": {
+   "term": "Ephemeride",
+   "text": "Eine Tabelle oder ein Rechenmodell, das Positionen und Geschwindigkeiten von Himmelskörpern für beliebige Zeitpunkte angibt. Moderne Ephemeriden entstehen durch Anpassung einer N-Körper-Rechnung an Radar-, Laser- und Raumsondendaten und sind auf Kilometer genau. Die App startet aus der JPL-Ephemeride DE440 und kann ihre eigene Rechnung daran messen: Mit Relativität und Abplattung liegt die Erde nach 50 Jahren weniger als 20 km daneben."
+  },
+  "en": {
+   "term": "Ephemeris",
+   "text": "A table or computational model that gives the positions and velocities of celestial bodies for any time. Modern ephemerides are produced by fitting an N-body computation to radar, laser and spacecraft data and are accurate to kilometres. The app starts from the JPL ephemeris DE440 and can measure its own computation against it: with relativity and oblateness, Earth is off by less than 20 km after 50 years."
+  },
+  "fr": {
+   "term": "Éphéméride",
+   "text": "Table ou modèle de calcul qui donne les positions et vitesses des corps célestes à n’importe quel instant. Les éphémérides modernes sont obtenues en ajustant un calcul à N corps à des données radar, laser et de sondes spatiales, et sont précises au kilomètre près. L’application part de l’éphéméride DE440 du JPL et peut comparer son propre calcul à celle-ci : avec la relativité et l’aplatissement, la Terre s’en écarte de moins de 20 km après 50 ans."
+  },
+  "see": [
+   "jpl_de440",
+   "epoch",
+   "tdb"
+  ]
+ },
+ {
+  "id": "conserved_quantities",
+  "de": {
+   "term": "Erhaltungsgrößen",
+   "text": "Größen, die sich in einem abgeschlossenen System nie ändern: Gesamtenergie, Gesamtimpuls und Gesamtdrehimpuls. Für das N-Körper-Problem folgen sie direkt aus Newtons Gesetzen. Ein numerisches Verfahren hält sie nur näherungsweise fest – gerade deshalb eignen sie sich als Prüfstein: Wie stark Energie oder Drehimpuls in der Simulation wandern, zeigt, wie gut der Integrator rechnet, ohne dass man die exakte Lösung kennen muss."
+  },
+  "en": {
+   "term": "Conserved quantities",
+   "text": "Quantities that never change in a closed system: total energy, total momentum and total angular momentum. For the N-body problem they follow directly from Newton’s laws. A numerical method keeps them fixed only approximately – which is exactly why they make a good test: how far energy or angular momentum wander in the simulation shows how well the integrator performs, without having to know the exact solution."
+  },
+  "fr": {
+   "term": "Grandeurs conservées",
+   "text": "Grandeurs qui ne changent jamais dans un système isolé : énergie totale, quantité de mouvement totale et moment cinétique total. Pour le problème à N corps, elles découlent directement des lois de Newton. Une méthode numérique ne les maintient qu’approximativement, et c’est justement pourquoi elles font un bon test : la façon dont l’énergie ou le moment cinétique dérivent dans la simulation montre la qualité de l’intégrateur, sans qu’il faille connaître la solution exacte."
+  },
+  "see": [
+   "energy_error",
+   "angular_momentum",
+   "n_body_problem"
+  ]
+ },
+ {
+  "id": "euler_method",
+  "de": {
+   "term": "Euler-Verfahren",
+   "text": "Das einfachste Integrationsverfahren: Ort und Geschwindigkeit werden mit der jeweils aktuellen Steigung um einen Schritt fortgeschrieben. Es hat die Ordnung 1, braucht eine Kraftauswertung je Schritt und ist nicht symplektisch. Die Energie nimmt bei jedem Schritt zu, Bahnen spiralen nach außen; bei 1 Tag Schrittweite wird der Mond aus der Erdbahn geschleudert. In der App ist es bewusst als schlechtes Lehrverfahren enthalten."
+  },
+  "en": {
+   "term": "Euler method",
+   "text": "The simplest integration method: position and velocity are advanced by one step using the current slope. It is of order 1, needs one force evaluation per step and is not symplectic. The energy increases with every step and orbits spiral outward; with a 1-day step the Moon is flung out of its orbit around Earth. The app includes it deliberately as a poor teaching method."
+  },
+  "fr": {
+   "term": "Méthode d’Euler",
+   "text": "La méthode d’intégration la plus simple : position et vitesse sont avancées d’un pas avec la pente actuelle. Elle est d’ordre 1, demande une évaluation des forces par pas et n’est pas symplectique. L’énergie augmente à chaque pas, les orbites spiralent vers l’extérieur ; avec un pas d’un jour, la Lune est éjectée de son orbite autour de la Terre. L’application l’inclut délibérément comme mauvaise méthode pédagogique."
+  },
+  "see": [
+   "order",
+   "energy_drift",
+   "runge_kutta_4",
+   "time_reversibility"
+  ]
+ },
+ {
+  "id": "eccentricity",
+  "symbol": "e",
+  "de": {
+   "term": "Exzentrizität",
+   "text": "Bahnelement e: beschreibt, wie stark eine Bahn vom Kreis abweicht. e = 0 ist ein Kreis, 0 < e < 1 eine Ellipse, e > 1 eine Hyperbel. Beispiele: Erde 0,017 (fast kreisförmig), Merkur 0,21, Pluto 0,25, Halleyscher Komet 0,97, ʻOumuamua etwa 1,2. Aus großer Halbachse a und e folgen der Perizentrumsabstand a·(1 − e) und der Apozentrumsabstand a·(1 + e)."
+  },
+  "en": {
+   "term": "Eccentricity",
+   "text": "Orbital element e: describes how much an orbit deviates from a circle. e = 0 is a circle, 0 < e < 1 an ellipse, e > 1 a hyperbola. Examples: Earth 0.017 (almost circular), Mercury 0.21, Pluto 0.25, Halley’s Comet 0.97, ʻOumuamua about 1.2. From the semi-major axis a and e follow the periapsis distance a·(1 − e) and the apoapsis distance a·(1 + e)."
+  },
+  "fr": {
+   "term": "Excentricité",
+   "text": "Élément orbital e : indique à quel point une orbite s’écarte d’un cercle. e = 0 correspond à un cercle, 0 < e < 1 à une ellipse, e > 1 à une hyperbole. Exemples : Terre 0,017 (presque circulaire), Mercure 0,21, Pluton 0,25, comète de Halley 0,97, ʻOumuamua environ 1,2. Du demi-grand axe a et de e découlent la distance au péricentre a·(1 − e) et la distance à l’apocentre a·(1 + e)."
+  },
+  "see": [
+   "semi_major_axis",
+   "conic_sections",
+   "periapsis",
+   "apoapsis"
+  ]
+ },
+ {
+  "id": "shooting_method",
+  "de": {
+   "term": "Feinabstimmung (Schießverfahren)",
+   "text": "Ein Raumschiff, das mit Lehrbuchwerten startet, verfehlt sein Ziel meist, weil echte Bahnen elliptisch und geneigt sind und alle Planeten mitziehen. Das Schießverfahren probiert deshalb wie beim Zielschießen: Es rechnet die Bahn im vollen N-Körper-Modell, misst die Abweichung am Ziel und korrigiert Startdatum (± 30 Tage), Zündpunkt sowie Δv prograd und normal, bis der Vorbeiflug mit möglichst wenig Δv in der gewünschten Höhe liegt."
+  },
+  "en": {
+   "term": "Fine-tuning (shooting method)",
+   "text": "A spacecraft launched with textbook values usually misses its target, because real orbits are elliptical and inclined and all planets pull on it. The shooting method therefore works like target practice: it computes the trajectory in the full N-body model, measures the miss at the target and corrects the start date (± 30 days), the burn point and the prograde and normal Δv until the flyby passes at the desired altitude with as little Δv as possible."
+  },
+  "fr": {
+   "term": "Ajustement fin (méthode de tir)",
+   "text": "Un vaisseau lancé avec les valeurs théoriques manque généralement sa cible, car les orbites réelles sont elliptiques et inclinées et toutes les planètes l’attirent. La méthode de tir procède donc comme au tir sur cible : elle calcule la trajectoire dans le modèle complet à N corps, mesure l’écart à l’arrivée et corrige la date de départ (± 30 jours), le point de poussée ainsi que le Δv prograde et normal, jusqu’à ce que le survol se fasse à l’altitude voulue avec le moins de Δv possible."
+  },
+  "see": [
+   "launch_assistant",
+   "burn_point",
+   "hohmann_transfer",
+   "forecast"
+  ]
+ },
+ {
+  "id": "escape_velocity",
+  "symbol": "v_esc",
+  "de": {
+   "term": "Fluchtgeschwindigkeit",
+   "text": "Die Geschwindigkeit, ab der ein Körper dem Schwerefeld eines anderen ohne weiteren Antrieb entkommt: v_esc = √(2μ/r), das √2-Fache der Kreisbahngeschwindigkeit. An der Erdoberfläche sind das 11,2 km/s, in 300 km Höhe 10,9 km/s. Erreicht ein Raumschiff sie nicht, bleibt es in einer Umlaufbahn; liegt es darüber, verlässt es die Erde auf einer Hyperbel mit der Überschussgeschwindigkeit v∞."
+  },
+  "en": {
+   "term": "Escape velocity",
+   "text": "The speed at which a body escapes another body’s gravity without further propulsion: v_esc = √(2μ/r), √2 times the circular orbital speed. At Earth’s surface that is 11.2 km/s, at an altitude of 300 km 10.9 km/s. If a spacecraft does not reach it, it stays in orbit; if it exceeds it, it leaves Earth on a hyperbola with the excess velocity v∞."
+  },
+  "fr": {
+   "term": "Vitesse de libération",
+   "text": "Vitesse à partir de laquelle un corps échappe au champ de gravité d’un autre sans propulsion supplémentaire : v_esc = √(2μ/r), soit √2 fois la vitesse sur orbite circulaire. À la surface de la Terre, elle vaut 11,2 km/s, à 300 km d’altitude 10,9 km/s. Si un vaisseau ne l’atteint pas, il reste en orbite ; s’il la dépasse, il quitte la Terre sur une hyperbole avec la vitesse d’excès v∞."
+  },
+  "see": [
+   "v_infinity",
+   "orbital_energy",
+   "circular_orbit",
+   "conic_sections"
+  ]
+ },
+ {
+  "id": "vernal_equinox",
+  "symbol": "♈",
+  "de": {
+   "term": "Frühlingspunkt",
+   "text": "Der Punkt am Himmel, an dem die Sonne zu Frühlingsbeginn (um den 20. März) den Himmelsäquator von Süd nach Nord überquert – einer der beiden Schnittpunkte von Ekliptik und Äquator. Er ist die Nullrichtung für Knoten und Längen: In der App zeigt die x-Achse der Ekliptik J2000 zum Frühlingspunkt. Weil die Erdachse präzediert, wandert er langsam; J2000 meint seine Lage am 1. Januar 2000."
+  },
+  "en": {
+   "term": "Vernal equinox",
+   "text": "The point in the sky where the Sun crosses the celestial equator from south to north at the beginning of spring (around 20 March) – one of the two intersections of the ecliptic and the equator. It is the zero direction for nodes and longitudes: in the app, the x-axis of the ecliptic J2000 frame points to the vernal equinox. Because Earth’s axis precesses, it moves slowly; J2000 refers to its position on 1 January 2000."
+  },
+  "fr": {
+   "term": "Point vernal",
+   "text": "Point du ciel où le Soleil traverse l’équateur céleste du sud vers le nord au début du printemps (vers le 20 mars), l’une des deux intersections de l’écliptique et de l’équateur. C’est la direction origine des nœuds et des longitudes : dans l’application, l’axe x du repère de l’écliptique J2000 pointe vers le point vernal. Comme l’axe terrestre précesse, il se déplace lentement ; J2000 désigne sa position au 1ᵉʳ janvier 2000."
+  },
+  "see": [
+   "ecliptic",
+   "ascending_node",
+   "state_vector"
+  ]
+ },
+ {
+  "id": "gravitational_parameter",
+  "symbol": "μ",
+  "de": {
+   "term": "Gravitationsparameter μ",
+   "text": "Das Produkt μ = G·m aus Gravitationskonstante und Masse. Es ist aus Bahnbeobachtungen viel genauer bekannt als G und m einzeln, deshalb rechnen Ephemeriden und die App direkt mit μ. Sonne: μ ≈ 1,327·10¹¹ km³/s², Erde: 398 600 km³/s². Die meisten Formeln der Bahnmechanik enthalten μ, etwa die Kreisbahngeschwindigkeit v = √(μ/r)."
+  },
+  "en": {
+   "term": "Gravitational parameter μ",
+   "text": "The product μ = G·m of the gravitational constant and the mass. It is known far more precisely from orbital observations than G and m separately, which is why ephemerides and the app compute directly with μ. Sun: μ ≈ 1.327·10¹¹ km³/s², Earth: 398,600 km³/s². Most formulas of orbital mechanics contain μ, for example the circular orbital speed v = √(μ/r)."
+  },
+  "fr": {
+   "term": "Paramètre gravitationnel μ",
+   "text": "Produit μ = G·m de la constante de gravitation et de la masse. Il est connu bien plus précisément grâce aux observations d’orbites que G et m séparément ; c’est pourquoi les éphémérides et l’application calculent directement avec μ. Soleil : μ ≈ 1,327·10¹¹ km³/s², Terre : 398 600 km³/s². La plupart des formules de la mécanique orbitale contiennent μ, par exemple la vitesse sur orbite circulaire v = √(μ/r)."
+  },
+  "see": [
+   "circular_orbit",
+   "keplers_laws",
+   "n_body_problem",
+   "ephemeris"
+  ]
+ },
+ {
+  "id": "semi_major_axis",
+  "symbol": "a",
+  "de": {
+   "term": "Große Halbachse",
+   "text": "Bahnelement a: die halbe Länge der längsten Achse einer Ellipse, zugleich das Mittel aus Perizentrums- und Apozentrumsabstand. Sie bestimmt die Größe der Bahn und über das dritte Keplersche Gesetz die Umlaufzeit sowie die Bahnenergie. Erde: 1 AE, Mars: 1,52 AE, Jupiter: 5,2 AE. Bei Hyperbeln ist a negativ; die App ergänzt das Vorzeichen selbst."
+  },
+  "en": {
+   "term": "Semi-major axis",
+   "text": "Orbital element a: half the length of the longest axis of an ellipse, which is also the average of the periapsis and apoapsis distances. It determines the size of the orbit and, via Kepler’s third law, the orbital period as well as the orbital energy. Earth: 1 AU, Mars: 1.52 AU, Jupiter: 5.2 AU. For hyperbolas a is negative; the app adds the sign itself."
+  },
+  "fr": {
+   "term": "Demi-grand axe",
+   "text": "Élément orbital a : la moitié du plus grand axe d’une ellipse, qui est aussi la moyenne des distances au péricentre et à l’apocentre. Il détermine la taille de l’orbite et, par la troisième loi de Kepler, la période orbitale ainsi que l’énergie orbitale. Terre : 1 UA, Mars : 1,52 UA, Jupiter : 5,2 UA. Pour une hyperbole, a est négatif ; l’application ajoute le signe d’elle-même."
+  },
+  "see": [
+   "eccentricity",
+   "keplers_laws",
+   "orbital_period",
+   "orbital_elements"
+  ]
+ },
+ {
+  "id": "major_moons",
+  "de": {
+   "term": "Große Monde als eigene Körper",
+   "text": "Option unter „Physik“. Normalerweise steckt die Masse der Monde von Jupiter bis Pluto im jeweiligen Planeten, und die Monde laufen nur zur Anschauung auf Kepler-Bahnen. Mit der Option werden 13 große Monde – etwa Io, Ganymed, Titan, Triton und Charon – echte Körper der N-Körper-Rechnung: Sie ziehen an Raumschiffen und aneinander. Weil Io Jupiter in 1,8 Tagen umrundet, brauchen Verfahren mit fester Schrittweite dann Schritte von höchstens etwa 1 Stunde."
+  },
+  "en": {
+   "term": "Major moons as separate bodies",
+   "text": "An option under “Physics”. Normally the mass of the moons from Jupiter to Pluto is included in their planet, and the moons move on Kepler orbits for illustration only. With this option, 13 major moons – such as Io, Ganymede, Titan, Triton and Charon – become real bodies of the N-body computation: they pull on spacecraft and on each other. Because Io circles Jupiter in 1.8 days, fixed-step methods then need steps of at most about 1 hour."
+  },
+  "fr": {
+   "term": "Grandes lunes comme corps à part entière",
+   "text": "Option sous « Physique ». Normalement, la masse des lunes de Jupiter à Pluton est comptée dans leur planète, et les lunes suivent des orbites képlériennes à titre illustratif seulement. Avec cette option, 13 grandes lunes, comme Io, Ganymède, Titan, Triton et Charon, deviennent de vrais corps du calcul à N corps : elles attirent les vaisseaux et s’attirent entre elles. Comme Io fait le tour de Jupiter en 1,8 jour, les méthodes à pas fixe demandent alors des pas d’au plus une heure environ."
+  },
+  "see": [
+   "n_body_problem",
+   "oblateness",
+   "step_size",
+   "kepler_orbit"
+  ]
+ },
+ {
+  "id": "main_belt",
+  "de": {
+   "term": "Hauptgürtel",
+   "text": "Die Zone zwischen Mars und Jupiter, etwa 2,1 bis 3,3 AE von der Sonne entfernt, in der die meisten Asteroiden kreisen. Der größte Körper ist der Zwergplanet Ceres; zusammen haben alle Asteroiden nur rund 3 % der Mondmasse. Jupiters Schwerkraft verhinderte hier die Bildung eines Planeten und räumte über Resonanzen die Kirkwood-Lücken frei. Die App zeigt rund 20 000 Asteroiden auf Kepler-Bahnen."
+  },
+  "en": {
+   "term": "Main belt",
+   "text": "The zone between Mars and Jupiter, about 2.1 to 3.3 AU from the Sun, in which most asteroids orbit. The largest body is the dwarf planet Ceres; all asteroids together have only about 3% of the Moon’s mass. Jupiter’s gravity prevented a planet from forming here and cleared out the Kirkwood gaps through resonances. The app shows about 20,000 asteroids on Kepler orbits."
+  },
+  "fr": {
+   "term": "Ceinture principale",
+   "text": "Zone située entre Mars et Jupiter, à environ 2,1 à 3,3 UA du Soleil, où circulent la plupart des astéroïdes. Le plus grand corps est la planète naine Cérès ; tous les astéroïdes réunis ne représentent qu’environ 3 % de la masse de la Lune. La gravité de Jupiter a empêché la formation d’une planète à cet endroit et a dégagé les lacunes de Kirkwood par des résonances. L’application montre environ 20 000 astéroïdes sur des orbites képlériennes."
+  },
+  "see": [
+   "asteroid",
+   "kirkwood_gaps",
+   "dwarf_planet",
+   "small_bodies"
+  ]
+ },
+ {
+  "id": "hohmann_transfer",
+  "de": {
+   "term": "Hohmann-Transfer",
+   "text": "Der energetisch günstigste Weg mit zwei Zündungen zwischen zwei Kreisbahnen: eine halbe Ellipse, die die innere Bahn im Perihel und die äußere im Aphel berührt. Ihre große Halbachse ist a = (r₁ + r₂)/2, die Flugzeit die halbe Umlaufzeit dieser Ellipse – von der Erde zum Mars etwa 260 Tage. Der Startassistent berechnet die Lehrbuchwerte; echte Bahnen sind elliptisch und geneigt, deshalb folgt meist eine Feinabstimmung."
+  },
+  "en": {
+   "term": "Hohmann transfer",
+   "text": "The most energy-efficient two-burn path between two circular orbits: half an ellipse that touches the inner orbit at perihelion and the outer one at aphelion. Its semi-major axis is a = (r₁ + r₂)/2, and the flight time is half the period of this ellipse – from Earth to Mars about 260 days. The launch assistant computes the textbook values; real orbits are elliptical and inclined, so fine-tuning usually follows."
+  },
+  "fr": {
+   "term": "Transfert de Hohmann",
+   "text": "Le chemin le plus économe en énergie à deux poussées entre deux orbites circulaires : une demi-ellipse qui touche l’orbite intérieure au périhélie et l’orbite extérieure à l’aphélie. Son demi-grand axe vaut a = (r₁ + r₂)/2, et la durée du vol est la moitié de la période de cette ellipse, soit environ 260 jours de la Terre à Mars. L’assistant de lancement calcule les valeurs théoriques ; les orbites réelles étant elliptiques et inclinées, un ajustement fin suit généralement."
+  },
+  "see": [
+   "launch_window",
+   "phase_angle",
+   "lambert_problem",
+   "shooting_method"
+  ]
+ },
+ {
+  "id": "ias15",
+  "de": {
+   "term": "IAS15",
+   "text": "Standardverfahren der App (Integrator with Adaptive Step-size control, 15th order): ein implizites Runge-Kutta-Verfahren 15. Ordnung mit Schrittweitensteuerung. Es hält den Fehler unter der Rundungsgenauigkeit (Energiefehler um 10⁻¹⁵) und rechnet enge Vorbeiflüge, exzentrische Bahnen und Raumschiffe im Erdorbit ohne besondere Einstellungen. Pro Schritt braucht es etwa 30 Kraftauswertungen. Vorhersage, Feinabstimmung und Referenzrechnung verwenden immer IAS15."
+  },
+  "en": {
+   "term": "IAS15",
+   "text": "The app’s default method (Integrator with Adaptive Step-size control, 15th order): an implicit Runge-Kutta method of order 15 with step-size control. It keeps the error below rounding precision (energy error around 10⁻¹⁵) and handles close flybys, eccentric orbits and spacecraft in Earth orbit without special settings. It needs about 30 force evaluations per step. The forecast, fine-tuning and reference run always use IAS15."
+  },
+  "fr": {
+   "term": "IAS15",
+   "text": "Méthode par défaut de l’application (Integrator with Adaptive Step-size control, 15th order) : une méthode de Runge-Kutta implicite d’ordre 15 avec contrôle du pas. Elle maintient l’erreur sous la précision d’arrondi (erreur d’énergie autour de 10⁻¹⁵) et traite sans réglage particulier les survols rapprochés, les orbites excentriques et les vaisseaux en orbite terrestre. Elle demande environ 30 évaluations des forces par pas. La prévision, l’ajustement fin et le calcul de référence utilisent toujours IAS15."
+  },
+  "see": [
+   "adaptive_step",
+   "reference_run",
+   "order",
+   "rounding_error"
+  ]
+ },
+ {
+  "id": "inclination",
+  "symbol": "i",
+  "de": {
+   "term": "Inklination (Bahnneigung)",
+   "text": "Bahnelement i: der Winkel zwischen der Bahnebene und der Bezugsebene, meist der Ekliptik. i = 0° bedeutet eine rechtläufige Bahn in der Ekliptik; Werte über 90° bedeuten rückläufige Bahnen. Merkur ist um 7° geneigt, Pluto um 17°, der Halleysche Komet um 162°. Für Satelliten bezieht man i oft auf den Äquator des Planeten. Die Seitenansicht der App macht Bahnneigungen sichtbar."
+  },
+  "en": {
+   "term": "Inclination",
+   "text": "Orbital element i: the angle between the orbital plane and the reference plane, usually the ecliptic. i = 0° means a prograde orbit in the ecliptic; values above 90° mean retrograde orbits. Mercury is inclined by 7°, Pluto by 17°, Halley’s Comet by 162°. For satellites, i is often measured against the planet’s equator. The app’s side view makes orbital inclinations visible."
+  },
+  "fr": {
+   "term": "Inclinaison",
+   "text": "Élément orbital i : angle entre le plan de l’orbite et le plan de référence, le plus souvent l’écliptique. i = 0° signifie une orbite directe dans l’écliptique ; au-delà de 90°, l’orbite est rétrograde. Mercure est inclinée de 7°, Pluton de 17°, la comète de Halley de 162°. Pour les satellites, on rapporte souvent i à l’équateur de la planète. La vue de côté de l’application rend les inclinaisons visibles."
+  },
+  "see": [
+   "reference_plane",
+   "ascending_node",
+   "retrograde",
+   "ecliptic"
+  ]
+ },
+ {
+  "id": "integrator",
+  "de": {
+   "term": "Integrator",
+   "text": "Ein Rechenverfahren, das die Bewegungsgleichungen Schritt für Schritt löst: Aus Orten und Geschwindigkeiten zu einem Zeitpunkt berechnet es den Zustand einen Zeitschritt später. Weil das N-Körper-Problem keine geschlossene Lösung hat, braucht jede Simulation einen Integrator. Die App bietet Lehrverfahren (Euler, Adams-Bashforth, RK4), symplektische (Leapfrog, WHFast) und adaptive Verfahren (Bulirsch-Stoer, IAS15) sowie eigene Integratoren aus Python-Dateien."
+  },
+  "en": {
+   "term": "Integrator",
+   "text": "A numerical method that solves the equations of motion step by step: from positions and velocities at one moment it computes the state one time step later. Because the N-body problem has no closed-form solution, every simulation needs an integrator. The app offers teaching methods (Euler, Adams-Bashforth, RK4), symplectic methods (leapfrog, WHFast) and adaptive methods (Bulirsch-Stoer, IAS15), as well as custom integrators from Python files."
+  },
+  "fr": {
+   "term": "Intégrateur",
+   "text": "Méthode de calcul qui résout les équations du mouvement pas à pas : à partir des positions et des vitesses à un instant, elle calcule l’état un pas de temps plus tard. Comme le problème à N corps n’a pas de solution analytique, toute simulation a besoin d’un intégrateur. L’application propose des méthodes pédagogiques (Euler, Adams-Bashforth, RK4), symplectiques (Leapfrog, WHFast) et adaptatives (Bulirsch-Stoer, IAS15), ainsi que des intégrateurs personnels écrits en Python."
+  },
+  "see": [
+   "step_size",
+   "order",
+   "integrator_comparison",
+   "ias15"
+  ]
+ },
+ {
+  "id": "integrator_comparison",
+  "de": {
+   "term": "Integratorvergleich",
+   "text": "Reiter der App, in dem zwei Läufe A und B mit verschiedenen Verfahren oder Schrittweiten vom selben Anfangszustand aus gerechnet werden, zusammen mit einer Referenzrechnung mit IAS15. Diagramme zeigen den Energie- oder Drehimpulsfehler sowie den Abstand eines gewählten Körpers zur Referenz, wahlweise über der Zeit oder über dem Aufwand. Mit „B = A, halber Schritt“ misst man die Ordnung eines Verfahrens."
+  },
+  "en": {
+   "term": "Integrator comparison",
+   "text": "A tab of the app in which two runs A and B with different methods or step sizes are computed from the same initial state, together with a reference run using IAS15. Charts show the energy or angular momentum error and the distance of a chosen body from the reference, plotted either against time or against cost. With “B = A, half step” you can measure the order of a method."
+  },
+  "fr": {
+   "term": "Comparaison d’intégrateurs",
+   "text": "Onglet de l’application dans lequel deux simulations A et B, avec des méthodes ou des pas différents, partent du même état initial, accompagnées d’un calcul de référence avec IAS15. Des diagrammes montrent l’erreur d’énergie ou de moment cinétique ainsi que l’écart d’un corps choisi par rapport à la référence, en fonction du temps ou du coût. Avec « B = A, demi-pas », on mesure l’ordre d’une méthode."
+  },
+  "see": [
+   "reference_run",
+   "energy_error",
+   "force_evaluation",
+   "order"
+  ]
+ },
+ {
+  "id": "interstellar_object",
+  "de": {
+   "term": "Interstellarer Besucher",
+   "text": "Ein Körper, der nicht aus unserem Sonnensystem stammt und es auf einer Hyperbelbahn durchquert. Der erste bekannte war 1I/ʻOumuamua, entdeckt am 19. Oktober 2017: Exzentrizität etwa 1,2, Perihel in 0,256 AE, v∞ rund 26 km/s. Es folgten 2I/Borisov (2019) und 3I/ATLAS (2025). In der App gibt es ʻOumuamua als Vorlage für eigene Körper und als Beispielszenario."
+  },
+  "en": {
+   "term": "Interstellar visitor",
+   "text": "A body that does not originate from our solar system and crosses it on a hyperbolic trajectory. The first known one was 1I/ʻOumuamua, discovered on 19 October 2017: eccentricity about 1.2, perihelion at 0.256 AU, v∞ about 26 km/s. It was followed by 2I/Borisov (2019) and 3I/ATLAS (2025). In the app, ʻOumuamua is available as a template for custom bodies and as an example scenario."
+  },
+  "fr": {
+   "term": "Visiteur interstellaire",
+   "text": "Corps qui ne provient pas de notre Système solaire et le traverse sur une trajectoire hyperbolique. Le premier connu fut 1I/ʻOumuamua, découvert le 19 octobre 2017 : excentricité d’environ 1,2, périhélie à 0,256 UA, v∞ d’environ 26 km/s. Ont suivi 2I/Borissov (2019) et 3I/ATLAS (2025). Dans l’application, ʻOumuamua est disponible comme modèle de corps personnalisé et comme scénario d’exemple."
+  },
+  "see": [
+   "conic_sections",
+   "v_infinity",
+   "eccentricity"
+  ]
+ },
+ {
+  "id": "jpl_de440",
+  "de": {
+   "term": "JPL DE440 (Horizons)",
+   "text": "Die aktuelle Planetenephemeride des Jet Propulsion Laboratory der NASA, veröffentlicht 2021. Sie berücksichtigt Hunderte Asteroiden, Relativität und Abplattung und deckt die Jahre 1550 bis 2650 ab. Die App enthält daraus Zustandsvektoren für den Ersten jedes Monats von 1950 bis 2100, abgefragt über die Horizons-Schnittstelle; für ein beliebiges Startdatum integriert sie vom nächstgelegenen Monatsanfang aus."
+  },
+  "en": {
+   "term": "JPL DE440 (Horizons)",
+   "text": "The current planetary ephemeris of NASA’s Jet Propulsion Laboratory, published in 2021. It accounts for hundreds of asteroids, relativity and oblateness and covers the years 1550 to 2650. The app contains state vectors from it for the first of every month from 1950 to 2100, retrieved via the Horizons interface; for any start date it integrates from the nearest start of a month."
+  },
+  "fr": {
+   "term": "JPL DE440 (Horizons)",
+   "text": "Éphéméride planétaire actuelle du Jet Propulsion Laboratory de la NASA, publiée en 2021. Elle tient compte de centaines d’astéroïdes, de la relativité et de l’aplatissement, et couvre les années 1550 à 2650. L’application en contient des vecteurs d’état pour le premier de chaque mois de 1950 à 2100, obtenus via l’interface Horizons ; pour une date de départ quelconque, elle intègre à partir du début de mois le plus proche."
+  },
+  "see": [
+   "ephemeris",
+   "epoch",
+   "state_vector"
+  ]
+ },
+ {
+  "id": "trojans",
+  "de": {
+   "term": "Jupiter-Trojaner",
+   "text": "Über 10 000 bekannte Asteroiden, die Jupiter auf seiner Bahn begleiten, in zwei Schwärmen um die Lagrange-Punkte L4 (60° voraus) und L5 (60° hinterher). Sie sind nach Helden des Trojanischen Krieges benannt. Die 2021 gestartete Sonde Lucy ist zu mehreren von ihnen unterwegs. Die App zeigt etwa 4 500 Trojaner; im Zeitraffer sieht man, wie die Schwärme mit Jupiter um die Sonne ziehen."
+  },
+  "en": {
+   "term": "Jupiter Trojans",
+   "text": "More than 10,000 known asteroids that accompany Jupiter along its orbit, in two swarms around the Lagrange points L4 (60° ahead) and L5 (60° behind). They are named after heroes of the Trojan War. The Lucy probe, launched in 2021, is on its way to several of them. The app shows about 4,500 Trojans; at high speed you can see the swarms travelling around the Sun with Jupiter."
+  },
+  "fr": {
+   "term": "Troyens de Jupiter",
+   "text": "Plus de 10 000 astéroïdes connus qui accompagnent Jupiter sur son orbite, en deux essaims autour des points de Lagrange L4 (60° en avant) et L5 (60° en arrière). Ils portent les noms de héros de la guerre de Troie. La sonde Lucy, lancée en 2021, est en route vers plusieurs d’entre eux. L’application montre environ 4 500 Troyens ; en accéléré, on voit les essaims tourner autour du Soleil avec Jupiter."
+  },
+  "see": [
+   "lagrange_points",
+   "orbital_resonance",
+   "small_bodies"
+  ]
+ },
+ {
+  "id": "kepler_orbit",
+  "de": {
+   "term": "Kepler-Bahn",
+   "text": "Die Bahn eines Körpers, der nur von einem einzigen Zentralkörper angezogen wird (Zweikörperproblem). Sie ist ein Kegelschnitt – Kreis, Ellipse, Parabel oder Hyperbel – und lässt sich exakt berechnen. Im echten Sonnensystem stören die anderen Körper diese Bahn ein wenig. Die App nutzt Kepler-Bahnen für die zur Anschauung gezeigten Kleinkörper, Monde und Kometen, für die gestrichelte Vorschau beim Anlegen eines Körpers und bei hohem Zeitraffer statt der Spuren."
+  },
+  "en": {
+   "term": "Kepler orbit",
+   "text": "The orbit of a body attracted by a single central body only (two-body problem). It is a conic section – circle, ellipse, parabola or hyperbola – and can be computed exactly. In the real solar system the other bodies perturb this orbit slightly. The app uses Kepler orbits for the small bodies, moons and comets shown for illustration, for the dashed preview when adding a body and, at high speed, instead of the trails."
+  },
+  "fr": {
+   "term": "Orbite képlérienne",
+   "text": "Orbite d’un corps attiré par un seul corps central (problème à deux corps). C’est une conique (cercle, ellipse, parabole ou hyperbole) que l’on peut calculer exactement. Dans le Système solaire réel, les autres corps la perturbent légèrement. L’application utilise des orbites képlériennes pour les petits corps, lunes et comètes affichés à titre illustratif, pour l’aperçu en pointillés lors de l’ajout d’un corps et, en mode très accéléré, à la place des traces."
+  },
+  "see": [
+   "conic_sections",
+   "keplers_laws",
+   "orbital_elements",
+   "n_body_problem"
+  ]
+ },
+ {
+  "id": "keplers_laws",
+  "de": {
+   "term": "Keplersche Gesetze",
+   "text": "Drei Gesetze, die Johannes Kepler 1609–1619 aus Marsbeobachtungen fand: 1. Planeten laufen auf Ellipsen, in deren einem Brennpunkt die Sonne steht. 2. Die Verbindungslinie Sonne–Planet überstreicht in gleichen Zeiten gleiche Flächen – im Perihel ist der Planet am schnellsten. 3. T² ∝ a³: Mit T in Jahren und a in AE gilt für Sonnenumläufe T² = a³. Newton leitete sie später aus seinem Gravitationsgesetz ab."
+  },
+  "en": {
+   "term": "Kepler’s laws",
+   "text": "Three laws Johannes Kepler derived in 1609–1619 from observations of Mars: 1. Planets move on ellipses with the Sun at one focus. 2. The line from the Sun to a planet sweeps out equal areas in equal times – the planet is fastest at perihelion. 3. T² ∝ a³: with T in years and a in AU, T² = a³ for orbits around the Sun. Newton later derived them from his law of gravitation."
+  },
+  "fr": {
+   "term": "Lois de Kepler",
+   "text": "Trois lois que Johannes Kepler a établies entre 1609 et 1619 à partir d’observations de Mars : 1. Les planètes décrivent des ellipses dont le Soleil occupe un foyer. 2. Le segment Soleil–planète balaie des aires égales en des temps égaux ; la planète est la plus rapide au périhélie. 3. T² ∝ a³ : avec T en années et a en UA, on a T² = a³ pour les orbites autour du Soleil. Newton les a ensuite déduites de sa loi de la gravitation."
+  },
+  "see": [
+   "kepler_orbit",
+   "orbital_period",
+   "semi_major_axis",
+   "periapsis"
+  ]
+ },
+ {
+  "id": "kirkwood_gaps",
+  "de": {
+   "term": "Kirkwood-Lücken",
+   "text": "Lücken im Hauptgürtel, in denen kaum Asteroiden kreisen. Sie liegen dort, wo die Umlaufzeit in einfachem Verhältnis zur Umlaufzeit Jupiters stünde, etwa 3 : 1 bei 2,5 AE oder 2 : 1 bei 3,3 AE. Jupiters regelmäßig wiederkehrende Störungen haben diese Bahnen exzentrisch gemacht und leer geräumt. In der App sieht man die Lücken, wenn die Kleinkörper eingeblendet sind, am besten in der Draufsicht."
+  },
+  "en": {
+   "term": "Kirkwood gaps",
+   "text": "Gaps in the main belt where hardly any asteroids orbit. They lie where the orbital period would be in a simple ratio to Jupiter’s period, for example 3:1 at 2.5 AU or 2:1 at 3.3 AU. Jupiter’s regularly recurring perturbations have made these orbits eccentric and cleared them out. In the app the gaps are visible when the small bodies are shown, best in the top view."
+  },
+  "fr": {
+   "term": "Lacunes de Kirkwood",
+   "text": "Vides de la ceinture principale où ne circulent presque pas d’astéroïdes. Elles se trouvent là où la période orbitale serait dans un rapport simple avec celle de Jupiter, par exemple 3 : 1 à 2,5 UA ou 2 : 1 à 3,3 UA. Les perturbations régulièrement répétées de Jupiter ont rendu ces orbites excentriques et les ont vidées. Dans l’application, on voit les lacunes lorsque les petits corps sont affichés, de préférence en vue de dessus."
+  },
+  "see": [
+   "orbital_resonance",
+   "main_belt",
+   "asteroid"
+  ]
+ },
+ {
+  "id": "small_bodies",
+  "de": {
+   "term": "Kleinkörper",
+   "text": "Sammelbegriff für alles, was die Sonne umläuft und weder Planet noch Zwergplanet noch Mond ist: Asteroiden, Kometen, Trojaner, Zentauren und transneptunische Objekte. In der App laufen über 30 000 Kleinkörper nach Bahnelementen der JPL Small-Body Database auf Kepler-Bahnen. Sie dienen der Anschauung; ihre Massen fehlen in der N-Körper-Rechnung – die größten Asteroiden verschieben die Marsbahn um einige Kilometer pro Jahrzehnt."
+  },
+  "en": {
+   "term": "Small bodies",
+   "text": "A collective term for everything orbiting the Sun that is neither a planet nor a dwarf planet nor a moon: asteroids, comets, Trojans, centaurs and trans-Neptunian objects. In the app more than 30,000 small bodies move on Kepler orbits using orbital elements from the JPL Small-Body Database. They serve for illustration; their masses are missing from the N-body computation – the largest asteroids shift Mars’s orbit by a few kilometres per decade."
+  },
+  "fr": {
+   "term": "Petits corps",
+   "text": "Terme générique désignant tout ce qui tourne autour du Soleil sans être ni planète, ni planète naine, ni lune : astéroïdes, comètes, Troyens, Centaures et objets transneptuniens. Dans l’application, plus de 30 000 petits corps suivent des orbites képlériennes d’après les éléments orbitaux de la JPL Small-Body Database. Ils servent à l’illustration ; leurs masses manquent dans le calcul à N corps, alors que les plus gros astéroïdes déplacent l’orbite de Mars de quelques kilomètres par décennie."
+  },
+  "see": [
+   "asteroid",
+   "comet",
+   "main_belt",
+   "trojans",
+   "centaurs",
+   "kuiper_belt"
+  ]
+ },
+ {
+  "id": "ascending_node",
+  "symbol": "Ω",
+  "de": {
+   "term": "Knoten Ω (Länge des aufsteigenden Knotens)",
+   "text": "Bahnelement Ω: Die Bahnebene schneidet die Bezugsebene in der Knotenlinie. Am aufsteigenden Knoten kreuzt der Körper die Ebene von Süd nach Nord. Ω ist der Winkel vom Frühlingspunkt bis zu diesem Knoten, gemessen in der Bezugsebene. Zusammen mit der Inklination legt er die Lage der Bahnebene im Raum fest. Bezogen auf den Erdäquator heißt er Rektaszension des aufsteigenden Knotens."
+  },
+  "en": {
+   "term": "Node Ω (longitude of the ascending node)",
+   "text": "Orbital element Ω: the orbital plane intersects the reference plane along the line of nodes. At the ascending node the body crosses the plane from south to north. Ω is the angle from the vernal equinox to this node, measured in the reference plane. Together with the inclination it fixes the orientation of the orbital plane in space. Relative to Earth’s equator it is called the right ascension of the ascending node."
+  },
+  "fr": {
+   "term": "Nœud Ω (longitude du nœud ascendant)",
+   "text": "Élément orbital Ω : le plan de l’orbite coupe le plan de référence selon la ligne des nœuds. Au nœud ascendant, le corps traverse ce plan du sud vers le nord. Ω est l’angle entre le point vernal et ce nœud, mesuré dans le plan de référence. Avec l’inclinaison, il fixe l’orientation du plan orbital dans l’espace. Rapporté à l’équateur terrestre, on parle d’ascension droite du nœud ascendant."
+  },
+  "see": [
+   "inclination",
+   "vernal_equinox",
+   "argument_of_periapsis",
+   "orbital_elements"
+  ]
+ },
+ {
+  "id": "comet",
+  "de": {
+   "term": "Komet",
+   "text": "Kleinkörper aus Eis und Staub, oft auf stark exzentrischen Bahnen. In Sonnennähe verdampft Eis und bildet eine leuchtende Hülle, die Koma, sowie Schweife. Kurzperiodische Kometen wie Encke (3,3 Jahre) stammen meist aus dem Kuipergürtel, langperiodische aus der Oortschen Wolke. Die App zeigt 15 periodische Kometen wie Halley und 67P/Tschurjumow-Gerassimenko; eigene Kometen lassen sich als Körper anlegen."
+  },
+  "en": {
+   "term": "Comet",
+   "text": "A small body made of ice and dust, often on a highly eccentric orbit. Near the Sun, ice evaporates and forms a glowing envelope, the coma, as well as tails. Short-period comets such as Encke (3.3 years) mostly come from the Kuiper belt, long-period ones from the Oort cloud. The app shows 15 periodic comets such as Halley and 67P/Churyumov-Gerasimenko; custom comets can be added as bodies."
+  },
+  "fr": {
+   "term": "Comète",
+   "text": "Petit corps de glace et de poussière, souvent sur une orbite très excentrique. Près du Soleil, la glace se sublime et forme une enveloppe lumineuse, la chevelure (coma), ainsi que des queues. Les comètes à courte période comme Encke (3,3 ans) viennent surtout de la ceinture de Kuiper, celles à longue période du nuage d’Oort. L’application montre 15 comètes périodiques comme Halley et 67P/Tchourioumov-Guérassimenko ; on peut ajouter ses propres comètes comme corps."
+  },
+  "see": [
+   "comet_tail",
+   "oort_cloud",
+   "kuiper_belt",
+   "eccentricity"
+  ]
+ },
+ {
+  "id": "comet_tail",
+  "de": {
+   "term": "Kometenschweif (Ionen- und Staubschweif)",
+   "text": "Innerhalb von etwa 3 AE wachsen bei einem Kometen Koma und Schweife. Der bläuliche Ionenschweif besteht aus elektrisch geladenen Gasteilchen; der Sonnenwind bläst ihn schnurgerade von der Sonne weg. Der gelbliche, breitere Staubschweif wird vom Strahlungsdruck des Sonnenlichts geschoben, ist gekrümmt und bleibt hinter dem Kometen zurück. Die Option „Schweife in Sonnennähe“ zeichnet beide schematisch, ihre Länge wächst mit 1/r²."
+  },
+  "en": {
+   "term": "Comet tail (ion and dust tail)",
+   "text": "Within about 3 AU, a comet’s coma and tails grow. The bluish ion tail consists of electrically charged gas particles; the solar wind blows it straight away from the Sun. The yellowish, broader dust tail is pushed by the radiation pressure of sunlight, is curved and lags behind the comet. The option “Tails near the Sun” draws both schematically, with a length proportional to 1/r²."
+  },
+  "fr": {
+   "term": "Queue de comète (queue ionique et queue de poussière)",
+   "text": "À moins d’environ 3 UA, la chevelure et les queues d’une comète se développent. La queue ionique, bleutée, est faite de particules de gaz électriquement chargées ; le vent solaire la souffle tout droit à l’opposé du Soleil. La queue de poussière, jaunâtre et plus large, est poussée par la pression de radiation de la lumière solaire ; elle est courbe et reste en arrière de la comète. L’option « Queues près du Soleil » les dessine schématiquement, avec une longueur proportionnelle à 1/r²."
+  },
+  "see": [
+   "comet",
+   "periapsis"
+  ]
+ },
+ {
+  "id": "force_evaluation",
+  "de": {
+   "term": "Kraftauswertung (Aufwand)",
+   "text": "Eine Berechnung aller Gravitationskräfte zwischen den Körpern zu einem Zeitpunkt – der teuerste Teil jeder Integration; bei N Körpern sind N·(N − 1)/2 Abstände nötig. Der Integratorvergleich misst den Aufwand daher in Kraftauswertungen: Euler, Leapfrog, WHFast und Adams-Bashforth brauchen eine je Schritt, RK4 vier, IAS15 etwa 30. So sieht man, welches Verfahren bei gleichem Rechenaufwand genauer ist."
+  },
+  "en": {
+   "term": "Force evaluation (cost)",
+   "text": "One computation of all gravitational forces between the bodies at a given moment – the most expensive part of any integration; with N bodies it needs N·(N − 1)/2 distances. The integrator comparison therefore measures cost in force evaluations: Euler, leapfrog, WHFast and Adams-Bashforth need one per step, RK4 four, IAS15 about 30. This shows which method is more accurate for the same computational effort."
+  },
+  "fr": {
+   "term": "Évaluation des forces (coût)",
+   "text": "Un calcul de toutes les forces gravitationnelles entre les corps à un instant donné, la partie la plus coûteuse de toute intégration ; avec N corps, il faut N·(N − 1)/2 distances. La comparaison d’intégrateurs mesure donc le coût en évaluations des forces : Euler, Leapfrog, WHFast et Adams-Bashforth en demandent une par pas, RK4 quatre, IAS15 environ 30. On voit ainsi quelle méthode est la plus précise pour un même effort de calcul."
+  },
+  "see": [
+   "integrator_comparison",
+   "order",
+   "step_size"
+  ]
+ },
+ {
+  "id": "circular_orbit",
+  "de": {
+   "term": "Kreisbahn",
+   "text": "Sonderfall einer Kepler-Bahn mit Exzentrizität e = 0: konstanter Abstand und konstante Geschwindigkeit v = √(μ/r). In 300 km Höhe über der Erde sind das etwa 7,73 km/s bei einer Umlaufzeit von rund 90 Minuten, in der Entfernung des Mondes nur etwa 1 km/s. Beim Anlegen eines Körpers erzeugt „Kreisbahn“ aus Höhe, Inklination und Knoten die passende Anfangsgeschwindigkeit."
+  },
+  "en": {
+   "term": "Circular orbit",
+   "text": "A special case of a Kepler orbit with eccentricity e = 0: constant distance and constant speed v = √(μ/r). At an altitude of 300 km above Earth that is about 7.73 km/s with a period of roughly 90 minutes; at the Moon’s distance only about 1 km/s. When adding a body, “Circular orbit” generates the matching initial velocity from altitude, inclination and node."
+  },
+  "fr": {
+   "term": "Orbite circulaire",
+   "text": "Cas particulier d’une orbite képlérienne d’excentricité e = 0 : distance constante et vitesse constante v = √(μ/r). À 300 km d’altitude au-dessus de la Terre, cela fait environ 7,73 km/s pour une période d’environ 90 minutes ; à la distance de la Lune, environ 1 km/s seulement. Lors de l’ajout d’un corps, « Orbite circulaire » calcule la vitesse initiale adaptée à partir de l’altitude, de l’inclinaison et du nœud."
+  },
+  "see": [
+   "gravitational_parameter",
+   "eccentricity",
+   "parking_orbit",
+   "escape_velocity"
+  ]
+ },
+ {
+  "id": "kuiper_belt",
+  "de": {
+   "term": "Kuipergürtel (TNO)",
+   "text": "Ein Gürtel eisiger Kleinkörper jenseits der Neptunbahn, etwa 30 bis 50 AE von der Sonne. Seine Mitglieder heißen transneptunische Objekte (TNO); dazu gehören die Zwergplaneten Pluto und Makemake. Weiter außen schließt die gestreute Scheibe mit stark exzentrischen Bahnen an, etwa der von Eris. Der Kuipergürtel gilt als Herkunft vieler kurzperiodischer Kometen. Die App zeigt rund 8 400 TNO."
+  },
+  "en": {
+   "term": "Kuiper belt (TNOs)",
+   "text": "A belt of icy small bodies beyond Neptune’s orbit, about 30 to 50 AU from the Sun. Its members are called trans-Neptunian objects (TNOs); they include the dwarf planets Pluto and Makemake. Farther out lies the scattered disc with highly eccentric orbits, such as that of Eris. The Kuiper belt is considered the source of many short-period comets. The app shows about 8,400 TNOs."
+  },
+  "fr": {
+   "term": "Ceinture de Kuiper (TNO)",
+   "text": "Ceinture de petits corps glacés au-delà de l’orbite de Neptune, à environ 30 à 50 UA du Soleil. Ses membres sont appelés objets transneptuniens (TNO) ; on y trouve les planètes naines Pluton et Makémaké. Plus loin s’étend le disque des objets épars, aux orbites très excentriques, comme celle d’Éris. La ceinture de Kuiper est considérée comme la source de nombreuses comètes à courte période. L’application montre environ 8 400 TNO."
+  },
+  "see": [
+   "dwarf_planet",
+   "centaurs",
+   "oort_cloud",
+   "comet"
+  ]
+ },
+ {
+  "id": "lagrange_points",
+  "de": {
+   "term": "Lagrange-Punkte (L4, L5)",
+   "text": "Fünf Punkte im System zweier umeinander kreisender Körper, etwa Sonne und Jupiter, an denen ein kleiner Körper mitlaufen kann, ohne seine Lage relativ zu beiden zu ändern. L1 bis L3 liegen auf der Verbindungslinie und sind instabil; L4 und L5 laufen dem kleineren Körper 60° voraus bzw. hinterher und sind stabil. Dort sammeln sich die Jupiter-Trojaner. Das Weltraumteleskop James Webb nutzt den Punkt L2 der Erde."
+  },
+  "en": {
+   "term": "Lagrange points (L4, L5)",
+   "text": "Five points in the system of two bodies orbiting each other, such as the Sun and Jupiter, where a small body can travel along without changing its position relative to both. L1 to L3 lie on the connecting line and are unstable; L4 and L5 lead and trail the smaller body by 60° and are stable. The Jupiter Trojans gather there. The James Webb Space Telescope uses Earth’s L2 point."
+  },
+  "fr": {
+   "term": "Points de Lagrange (L4, L5)",
+   "text": "Cinq points du système formé par deux corps en orbite l’un autour de l’autre, comme le Soleil et Jupiter, où un petit corps peut les accompagner sans changer de position par rapport à eux. L1 à L3 se trouvent sur la droite qui les relie et sont instables ; L4 et L5 précèdent et suivent le plus petit corps de 60° et sont stables. C’est là que se regroupent les Troyens de Jupiter. Le télescope spatial James Webb utilise le point L2 de la Terre."
+  },
+  "see": [
+   "trojans",
+   "orbital_resonance"
+  ]
+ },
+ {
+  "id": "lambert_problem",
+  "de": {
+   "term": "Lambert-Problem",
+   "text": "Die Aufgabe, die Kepler-Bahn zu finden, die in einer vorgegebenen Flugzeit von einem Ort zu einem anderen führt – etwa vom Ort der Erde beim Abflug zum Ort des Mars bei der Ankunft. Die Lösung liefert die nötigen Geschwindigkeiten an beiden Enden und damit v∞ bei Abflug und Ankunft. Sie ist genauer als ein Hohmann-Transfer, weil die echten Planetenorte verwendet werden. Jeder Punkt im Porkchop-Diagramm ist eine Lambert-Lösung."
+  },
+  "en": {
+   "term": "Lambert problem",
+   "text": "The task of finding the Kepler orbit that leads from one position to another in a given flight time – for example from Earth’s position at departure to Mars’s position at arrival. The solution provides the required velocities at both ends and hence v∞ at departure and arrival. It is more accurate than a Hohmann transfer because the real planetary positions are used. Every point in the porkchop plot is a Lambert solution."
+  },
+  "fr": {
+   "term": "Problème de Lambert",
+   "text": "Problème consistant à trouver l’orbite képlérienne qui mène d’une position à une autre en un temps de vol donné, par exemple de la position de la Terre au départ à celle de Mars à l’arrivée. La solution fournit les vitesses nécessaires aux deux extrémités, donc v∞ au départ et à l’arrivée. Elle est plus précise qu’un transfert de Hohmann, car elle utilise les positions réelles des planètes. Chaque point du diagramme porkchop est une solution de Lambert."
+  },
+  "see": [
+   "porkchop_plot",
+   "v_infinity",
+   "hohmann_transfer"
+  ]
+ },
+ {
+  "id": "leapfrog",
+  "de": {
+   "term": "Leapfrog",
+   "text": "Einfaches symplektisches Verfahren 2. Ordnung, auch Störmer-Verlet genannt: Jeder Schritt wechselt zwischen „Drift“ (Ort mit konstanter Geschwindigkeit weiterbewegen) und „Kick“ (Geschwindigkeit durch die Beschleunigung ändern) – wie beim Bockspringen. Es braucht eine Kraftauswertung je Schritt, ist zeitumkehrbar, und sein Energiefehler schwankt mit den Umläufen, ohne zu wachsen. Gut geeignet, um die Wirkung der Schrittweite zu zeigen."
+  },
+  "en": {
+   "term": "Leapfrog",
+   "text": "A simple symplectic method of order 2, also called Störmer-Verlet: each step alternates between a “drift” (moving the position at constant velocity) and a “kick” (changing the velocity by the acceleration) – like the children’s game of leapfrog. It needs one force evaluation per step, is time-reversible, and its energy error oscillates with the orbits without growing. Well suited to demonstrating the effect of the step size."
+  },
+  "fr": {
+   "term": "Leapfrog",
+   "text": "Méthode symplectique simple d’ordre 2, aussi appelée Störmer-Verlet : chaque pas alterne une « dérive » (avancer la position à vitesse constante) et un « coup » (modifier la vitesse par l’accélération), comme au jeu de saute-mouton. Elle demande une évaluation des forces par pas, est réversible dans le temps, et son erreur d’énergie oscille au rythme des révolutions sans croître. Elle se prête bien à montrer l’effet du pas."
+  },
+  "see": [
+   "symplectic",
+   "time_reversibility",
+   "whfast",
+   "energy_drift"
+  ]
+ },
+ {
+  "id": "maneuver",
+  "de": {
+   "term": "Manöver (impulsiv)",
+   "text": "Eine Triebwerkszündung, die die Geschwindigkeit eines Raumschiffs ändert. Die App nimmt sie als impulsiv an: Zum gewählten Zeitpunkt springt die Geschwindigkeit sofort um Δv, der Ort bleibt gleich. Das ist eine gute Näherung, solange die Brenndauer kurz gegen die Umlaufzeit ist. Ein Manöver wird durch Zeitpunkt, Bezugskörper und die Komponenten prograd, radial und normal festgelegt; der Treibstoffverbrauch folgt aus der Raketengleichung."
+  },
+  "en": {
+   "term": "Maneuver (impulsive)",
+   "text": "An engine burn that changes a spacecraft’s velocity. The app treats it as impulsive: at the chosen moment the velocity jumps instantly by Δv while the position stays the same. This is a good approximation as long as the burn is short compared with the orbital period. A maneuver is defined by its time, reference body and the components prograde, radial and normal; the propellant consumption follows from the rocket equation."
+  },
+  "fr": {
+   "term": "Manœuvre (impulsionnelle)",
+   "text": "Allumage d’un moteur qui modifie la vitesse d’un vaisseau. L’application la considère comme impulsionnelle : à l’instant choisi, la vitesse change brusquement de Δv, la position restant la même. C’est une bonne approximation tant que la durée de poussée est courte devant la période orbitale. Une manœuvre est définie par son instant, son corps de référence et ses composantes prograde, radiale et normale ; la consommation de carburant découle de l’équation de la fusée."
+  },
+  "see": [
+   "delta_v",
+   "maneuver_directions",
+   "reference_body",
+   "rocket_equation"
+  ]
+ },
+ {
+  "id": "mean_anomaly",
+  "symbol": "M",
+  "de": {
+   "term": "Mittlere Anomalie",
+   "text": "Ein Winkel, der die Position auf einer Ellipsenbahn angibt und – anders als die wahre Anomalie – gleichmäßig mit der Zeit wächst: M = n·(t − t₀) mit der mittleren Bewegung n = 2π/T. Im Perizentrum ist M = 0°, im Apozentrum 180°. Sie ist rechnerisch bequem; den wirklichen Ort liefert erst die Keplergleichung M = E − e·sin E. Beim Anlegen eines Körpers kann man M oder ν angeben."
+  },
+  "en": {
+   "term": "Mean anomaly",
+   "text": "An angle that specifies the position on an elliptical orbit and, unlike the true anomaly, grows uniformly with time: M = n·(t − t₀) with the mean motion n = 2π/T. At periapsis M = 0°, at apoapsis 180°. It is convenient for calculation; the actual position is obtained only via Kepler’s equation M = E − e·sin E. When adding a body you can enter either M or ν."
+  },
+  "fr": {
+   "term": "Anomalie moyenne",
+   "text": "Angle qui indique la position sur une orbite elliptique et qui, contrairement à l’anomalie vraie, croît uniformément avec le temps : M = n·(t − t₀), avec le moyen mouvement n = 2π/T. Au péricentre, M = 0°, à l’apocentre 180°. Elle est commode pour le calcul ; la position réelle ne s’obtient qu’avec l’équation de Kepler M = E − e·sin E. Lors de l’ajout d’un corps, on peut indiquer M ou ν."
+  },
+  "see": [
+   "true_anomaly",
+   "orbital_elements",
+   "orbital_period"
+  ]
+ },
+ {
+  "id": "n_body_problem",
+  "de": {
+   "term": "N-Körper-Problem",
+   "text": "Die Aufgabe, die Bewegung von N Körpern zu berechnen, die sich gegenseitig nach Newtons Gravitationsgesetz anziehen. Für zwei Körper gibt es eine exakte Lösung (Kepler-Bahnen), ab drei Körpern im Allgemeinen nicht mehr; die Bahnen müssen numerisch mit einem Integrator berechnet werden. Die App rechnet Sonne, acht Planeten, Mond, Pluto und bis zu fünf eigene Körper als N-Körper-System, wahlweise zusätzlich 13 große Monde."
+  },
+  "en": {
+   "term": "N-body problem",
+   "text": "The task of computing the motion of N bodies that attract each other according to Newton’s law of gravitation. For two bodies there is an exact solution (Kepler orbits); from three bodies on there generally is none, and the orbits must be computed numerically with an integrator. The app computes the Sun, eight planets, the Moon, Pluto and up to five custom bodies as an N-body system, optionally with 13 major moons as well."
+  },
+  "fr": {
+   "term": "Problème à N corps",
+   "text": "Problème consistant à calculer le mouvement de N corps qui s’attirent mutuellement selon la loi de la gravitation de Newton. Pour deux corps, il existe une solution exacte (orbites képlériennes) ; à partir de trois, il n’y en a en général plus, et les orbites doivent être calculées numériquement avec un intégrateur. L’application traite le Soleil, huit planètes, la Lune, Pluton et jusqu’à cinq corps personnalisés comme un système à N corps, avec en option 13 grandes lunes."
+  },
+  "see": [
+   "integrator",
+   "kepler_orbit",
+   "conserved_quantities",
+   "test_particle"
+  ]
+ },
+ {
+  "id": "oort_cloud",
+  "de": {
+   "term": "Oortsche Wolke",
+   "text": "Eine vermutete kugelförmige Wolke aus Milliarden eisiger Körper, etwa 2 000 bis 100 000 AE von der Sonne entfernt – bis über ein Drittel des Weges zum nächsten Stern. Sie wurde nie direkt beobachtet; man schließt auf sie aus den Bahnen langperiodischer Kometen, die aus allen Richtungen kommen. Die App zeigt sie schematisch, am besten im logarithmischen Abstandsmodus und herausgezoomt; linear liegt sie rund 3 000-mal weiter draußen als Neptun."
+  },
+  "en": {
+   "term": "Oort cloud",
+   "text": "A presumed spherical cloud of billions of icy bodies, about 2,000 to 100,000 AU from the Sun – more than a third of the way to the nearest star. It has never been observed directly; its existence is inferred from the orbits of long-period comets arriving from all directions. The app shows it schematically, best viewed in the logarithmic distance mode and zoomed out; in linear mode it lies about 3,000 times farther out than Neptune."
+  },
+  "fr": {
+   "term": "Nuage d’Oort",
+   "text": "Nuage sphérique supposé de milliards de corps glacés, situé à environ 2 000 à 100 000 UA du Soleil, soit plus d’un tiers du chemin vers l’étoile la plus proche. Il n’a jamais été observé directement ; on le déduit des orbites des comètes à longue période, qui arrivent de toutes les directions. L’application le montre de façon schématique, à regarder de préférence en mode de distance logarithmique et en dézoomant ; en mode linéaire, il se trouve environ 3 000 fois plus loin que Neptune."
+  },
+  "see": [
+   "comet",
+   "kuiper_belt",
+   "distance_modes"
+  ]
+ },
+ {
+  "id": "order",
+  "symbol": "p",
+  "de": {
+   "term": "Ordnung (eines Verfahrens)",
+   "text": "Gibt an, wie schnell der Fehler eines Integrators mit kleinerer Schrittweite h sinkt: Fehler ≈ C·hᵖ. Halbiert man h, wird der Fehler bei Euler (p = 1) halb so groß, bei RK4 (p = 4) sechzehnmal kleiner. Höhere Ordnung braucht mehr Kraftauswertungen je Schritt, erlaubt aber viel größere Schritte. Der Integratorvergleich misst die Ordnung mit „B = A, halber Schritt“: Fehler A / Fehler B ≈ 2ᵖ."
+  },
+  "en": {
+   "term": "Order (of a method)",
+   "text": "Indicates how fast an integrator’s error decreases with a smaller step size h: error ≈ C·hᵖ. Halving h makes the error half as large with Euler (p = 1) and sixteen times smaller with RK4 (p = 4). Higher order needs more force evaluations per step but allows much larger steps. The integrator comparison measures the order with “B = A, half step”: error A / error B ≈ 2ᵖ."
+  },
+  "fr": {
+   "term": "Ordre (d’une méthode)",
+   "text": "Indique à quelle vitesse l’erreur d’un intégrateur diminue quand le pas h devient plus petit : erreur ≈ C·hᵖ. En divisant h par deux, l’erreur est divisée par deux avec Euler (p = 1) et par seize avec RK4 (p = 4). Un ordre plus élevé demande plus d’évaluations des forces par pas, mais autorise des pas bien plus grands. La comparaison d’intégrateurs mesure l’ordre avec « B = A, demi-pas » : erreur A / erreur B ≈ 2ᵖ."
+  },
+  "see": [
+   "step_size",
+   "integrator_comparison",
+   "euler_method",
+   "runge_kutta_4"
+  ]
+ },
+ {
+  "id": "parking_orbit",
+  "de": {
+   "term": "Parkbahn",
+   "text": "Eine niedrige Kreisbahn um die Erde, in die ein Raumschiff zunächst gebracht wird, bevor es zu seinem Ziel aufbricht. Sie erlaubt es, den Abflug zum richtigen Zeitpunkt und am richtigen Bahnpunkt zu zünden. Im Startassistenten wählt man Höhe, Inklination und Startpunkt der Parkbahn; in 300 km Höhe beträgt die Bahngeschwindigkeit etwa 7,7 km/s, ein Umlauf dauert rund 90 Minuten."
+  },
+  "en": {
+   "term": "Parking orbit",
+   "text": "A low circular orbit around Earth into which a spacecraft is first placed before setting off for its destination. It allows the departure burn to be made at the right time and at the right point of the orbit. In the launch assistant you choose the altitude, inclination and starting point of the parking orbit; at 300 km altitude the orbital speed is about 7.7 km/s and one revolution takes roughly 90 minutes."
+  },
+  "fr": {
+   "term": "Orbite de parking",
+   "text": "Orbite circulaire basse autour de la Terre sur laquelle un vaisseau est d’abord placé avant de partir vers sa destination. Elle permet d’effectuer la poussée de départ au bon moment et au bon point de l’orbite. Dans l’assistant de lancement, on choisit l’altitude, l’inclinaison et le point de départ de l’orbite de parking ; à 300 km d’altitude, la vitesse orbitale est d’environ 7,7 km/s et une révolution dure environ 90 minutes."
+  },
+  "see": [
+   "launch_assistant",
+   "burn_point",
+   "circular_orbit",
+   "delta_v"
+  ]
+ },
+ {
+  "id": "periapsis",
+  "de": {
+   "term": "Periapsis (Perizentrum, Perihel)",
+   "text": "Der Punkt einer Bahn, der dem Zentralkörper am nächsten liegt; dort bewegt sich der Körper am schnellsten. Allgemein heißt er Periapsis oder Perizentrum, bei der Sonne Perihel, bei der Erde Perigäum. Sein Abstand ist a·(1 − e). Die Erde erreicht ihr Perihel Anfang Januar in 0,983 AE. Brems- und Beschleunigungsmanöver sind im Perizentrum am wirksamsten, etwa beim Einschwenken."
+  },
+  "en": {
+   "term": "Periapsis (pericenter, perihelion)",
+   "text": "The point of an orbit closest to the central body; there the body moves fastest. In general it is called periapsis or pericenter, for the Sun perihelion, for Earth perigee. Its distance is a·(1 − e). Earth reaches perihelion in early January at 0.983 AU. Braking and acceleration burns are most effective at periapsis, for example during capture."
+  },
+  "fr": {
+   "term": "Périapside (péricentre, périhélie)",
+   "text": "Point d’une orbite le plus proche du corps central ; le corps s’y déplace le plus vite. On parle en général de périapside ou de péricentre, de périhélie pour le Soleil, de périgée pour la Terre. Sa distance vaut a·(1 − e). La Terre passe au périhélie début janvier, à 0,983 UA. Les manœuvres de freinage et d’accélération sont les plus efficaces au péricentre, par exemple lors de l’insertion."
+  },
+  "see": [
+   "apoapsis",
+   "eccentricity",
+   "argument_of_periapsis",
+   "capture"
+  ]
+ },
+ {
+  "id": "perihelion_precession",
+  "de": {
+   "term": "Periheldrehung",
+   "text": "Langsames Wandern des Perihels einer Bahn um die Sonne: Die Ellipse dreht sich in ihrer Ebene. Ursache sind vor allem die Störungen durch andere Planeten, außerdem die Abplattung der Sonne und die allgemeine Relativitätstheorie. Beim Merkur bewirkt die Relativität zusätzliche 43″ (Bogensekunden) pro Jahrhundert, die Newtons Theorie nicht erklären konnte – Einsteins erster großer Erfolg. Mit „Relativität (Sonne)“ zeigt die App diesen Effekt."
+  },
+  "en": {
+   "term": "Perihelion precession",
+   "text": "The slow advance of the perihelion of an orbit around the Sun: the ellipse rotates within its plane. It is caused mainly by perturbations from other planets, and also by the Sun’s oblateness and general relativity. For Mercury, relativity adds 43″ (arcseconds) per century, which Newton’s theory could not explain – Einstein’s first great success. With “Relativity (Sun)” the app shows this effect."
+  },
+  "fr": {
+   "term": "Précession du périhélie",
+   "text": "Lente avance du périhélie d’une orbite autour du Soleil : l’ellipse tourne dans son plan. Elle est due surtout aux perturbations des autres planètes, mais aussi à l’aplatissement du Soleil et à la relativité générale. Pour Mercure, la relativité ajoute 43″ (secondes d’arc) par siècle, que la théorie de Newton ne pouvait expliquer : le premier grand succès d’Einstein. Avec « Relativité (Soleil) », l’application montre cet effet."
+  },
+  "see": [
+   "general_relativity",
+   "argument_of_periapsis",
+   "oblateness"
+  ]
+ },
+ {
+  "id": "phase_angle",
+  "symbol": "φ",
+  "de": {
+   "term": "Phasenwinkel",
+   "text": "Bei einem Transfer der Winkel, um den das Ziel dem Startplaneten beim Abflug vorauslaufen muss (von der Sonne aus gesehen), damit Raumschiff und Ziel gleichzeitig am Treffpunkt ankommen. Für einen Hohmann-Transfer zum Mars sind das etwa 44°. Weil sich Erde und Ziel verschieden schnell bewegen, passt der Winkel nur in bestimmten Abständen; daraus ergibt sich das Startfenster. Der Startassistent zeigt den nötigen und den aktuellen Phasenwinkel."
+  },
+  "en": {
+   "term": "Phase angle",
+   "text": "For a transfer, the angle by which the target must lead the departure planet at launch (as seen from the Sun) so that spacecraft and target arrive at the meeting point at the same time. For a Hohmann transfer to Mars it is about 44°. Because Earth and the target move at different speeds, the angle matches only at certain intervals; this gives the launch window. The launch assistant shows the required and the current phase angle."
+  },
+  "fr": {
+   "term": "Angle de phase",
+   "text": "Pour un transfert, angle dont la cible doit précéder la planète de départ au moment du lancement (vu depuis le Soleil), afin que le vaisseau et la cible arrivent en même temps au point de rencontre. Pour un transfert de Hohmann vers Mars, il vaut environ 44°. Comme la Terre et la cible se déplacent à des vitesses différentes, l’angle ne convient qu’à certains intervalles, ce qui définit la fenêtre de lancement. L’assistant de lancement affiche l’angle de phase requis et l’angle actuel."
+  },
+  "see": [
+   "launch_window",
+   "hohmann_transfer",
+   "orbital_period"
+  ]
+ },
+ {
+  "id": "porkchop_plot",
+  "de": {
+   "term": "Porkchop-Diagramm",
+   "text": "Ein Farbbild, das für viele Kombinationen aus Abflugdatum und Flugzeit das gesamte Δv eines Transfers zeigt; jeder Punkt ist eine Lösung des Lambert-Problems. Die günstigen Gebiete haben oft die Form zweier Koteletts (englisch pork chop) – kurze Transfers unter 180° und lange darüber. Im Startassistenten bedeutet dunkel günstig, die Linien liegen 0,5 km/s auseinander; ein Klick übernimmt die gewählte Bahn."
+  },
+  "en": {
+   "term": "Porkchop plot",
+   "text": "A colour map showing the total Δv of a transfer for many combinations of departure date and flight time; each point is a solution of the Lambert problem. The favourable regions often look like two pork chops – short transfers of less than 180° and long ones of more. In the launch assistant, dark means favourable and the contour lines are 0.5 km/s apart; a click applies the selected trajectory."
+  },
+  "fr": {
+   "term": "Diagramme porkchop",
+   "text": "Carte en couleurs montrant le Δv total d’un transfert pour de nombreuses combinaisons de date de départ et de durée de vol ; chaque point est une solution du problème de Lambert. Les zones favorables ont souvent la forme de deux côtelettes de porc (pork chop en anglais) : transferts courts de moins de 180° et longs de plus de 180°. Dans l’assistant de lancement, sombre signifie favorable et les lignes sont espacées de 0,5 km/s ; un clic applique la trajectoire choisie."
+  },
+  "see": [
+   "lambert_problem",
+   "launch_window",
+   "delta_v",
+   "launch_assistant"
+  ]
+ },
+ {
+  "id": "maneuver_directions",
+  "de": {
+   "term": "Prograd, radial, normal",
+   "text": "Die drei Richtungen, in die man ein Manöver zerlegt, bezogen auf die Bewegung relativ zum Bezugskörper. Prograd zeigt in Flugrichtung (negativ: bremsen) und verändert vor allem die Größe der Bahn. Radial zeigt vom Bezugskörper weg, senkrecht zur Flugrichtung, und dreht die Bahn in ihrer Ebene. Normal steht senkrecht auf der Bahnebene, in Richtung des Bahndrehimpulses, und ändert die Bahnneigung."
+  },
+  "en": {
+   "term": "Prograde, radial, normal",
+   "text": "The three directions into which a maneuver is split, referring to the motion relative to the reference body. Prograde points in the direction of flight (negative: braking) and mainly changes the size of the orbit. Radial points away from the reference body, perpendicular to the direction of flight, and rotates the orbit within its plane. Normal is perpendicular to the orbital plane, in the direction of the orbital angular momentum, and changes the inclination."
+  },
+  "fr": {
+   "term": "Prograde, radial, normal",
+   "text": "Les trois directions selon lesquelles on décompose une manœuvre, rapportées au mouvement par rapport au corps de référence. Prograde pointe dans le sens du mouvement (négatif : freinage) et modifie surtout la taille de l’orbite. Radial pointe à l’opposé du corps de référence, perpendiculairement au sens du mouvement, et fait tourner l’orbite dans son plan. Normal est perpendiculaire au plan orbital, dans le sens du moment cinétique orbital, et modifie l’inclinaison."
+  },
+  "see": [
+   "maneuver",
+   "reference_body",
+   "delta_v",
+   "inclination"
+  ]
+ },
+ {
+  "id": "rocket_equation",
+  "de": {
+   "term": "Raketengleichung",
+   "text": "Die Grundgleichung der Raumfahrt nach Ziolkowski: Δv = Isp·g₀·ln(m₀/m₁), mit dem spezifischen Impuls Isp, g₀ = 9,80665 m/s² sowie der Masse m₀ vor und m₁ nach der Zündung. Weil Δv nur logarithmisch mit dem Massenverhältnis wächst, braucht jeder weitere km/s überproportional viel Treibstoff. Die App berechnet damit aus Trockenmasse, Treibstoff und Isp den Δv-Vorrat und warnt, wenn der Treibstoff nicht reicht."
+  },
+  "en": {
+   "term": "Rocket equation",
+   "text": "The fundamental equation of spaceflight, after Tsiolkovsky: Δv = Isp·g₀·ln(m₀/m₁), with the specific impulse Isp, g₀ = 9.80665 m/s², and the mass m₀ before and m₁ after the burn. Because Δv grows only logarithmically with the mass ratio, each additional km/s requires disproportionately more propellant. The app uses it to compute the Δv budget from dry mass, propellant and Isp, and warns when the propellant is insufficient."
+  },
+  "fr": {
+   "term": "Équation de la fusée",
+   "text": "Équation fondamentale du vol spatial, due à Tsiolkovski : Δv = Isp·g₀·ln(m₀/m₁), avec l’impulsion spécifique Isp, g₀ = 9,80665 m/s², la masse m₀ avant et m₁ après la poussée. Comme le Δv ne croît que logarithmiquement avec le rapport de masse, chaque km/s supplémentaire exige une quantité de carburant disproportionnée. L’application s’en sert pour calculer la réserve de Δv à partir de la masse à vide, du carburant et de l’Isp, et avertit si le carburant est insuffisant."
+  },
+  "see": [
+   "specific_impulse",
+   "dry_mass",
+   "delta_v"
+  ]
+ },
+ {
+  "id": "reference_run",
+  "de": {
+   "term": "Referenzrechnung",
+   "text": "Eine besonders genaue Vergleichsrechnung, an der man die Fehler anderer Läufe misst. Im Integratorvergleich rechnet die App vom selben Anfangszustand aus parallel mit IAS15; das untere Diagramm zeigt, wie weit ein gewählter Körper in Lauf A und B von seinem Ort in der Referenzrechnung entfernt ist. In der 3D-Ansicht erscheint die Referenz hellgrau, wahlweise mit Abstandslinien zu den Läufen."
+  },
+  "en": {
+   "term": "Reference run",
+   "text": "A particularly accurate comparison computation against which the errors of other runs are measured. In the integrator comparison the app computes in parallel with IAS15 from the same initial state; the lower chart shows how far a chosen body in runs A and B is from its position in the reference run. In the 3D view the reference appears in light grey, optionally with distance lines to the runs."
+  },
+  "fr": {
+   "term": "Calcul de référence",
+   "text": "Calcul de comparaison particulièrement précis, par rapport auquel on mesure les erreurs des autres simulations. Dans la comparaison d’intégrateurs, l’application calcule en parallèle avec IAS15 à partir du même état initial ; le diagramme inférieur montre à quelle distance un corps choisi se trouve, dans les simulations A et B, de sa position dans le calcul de référence. Dans la vue 3D, la référence apparaît en gris clair, avec en option des lignes d’écart."
+  },
+  "see": [
+   "integrator_comparison",
+   "ias15",
+   "energy_error"
+  ]
+ },
+ {
+  "id": "general_relativity",
+  "de": {
+   "term": "Relativität (Sonne)",
+   "text": "Option unter „Physik“: eine Korrektur nach Einsteins allgemeiner Relativitätstheorie für das Schwerefeld der Sonne (erste post-Newtonsche Näherung). In Sonnennähe weicht die Bewegung dann leicht von Newton ab; am deutlichsten wandert Merkurs Perihel zusätzlich um 43″ pro Jahrhundert. Ohne die Korrektur liegt Merkur nach 50 Jahren rund 8 300 km neben dem Ort laut JPL, mit ihr nur etwa 20 km."
+  },
+  "en": {
+   "term": "Relativity (Sun)",
+   "text": "An option under “Physics”: a correction from Einstein’s general theory of relativity for the Sun’s gravity field (first post-Newtonian approximation). Near the Sun, motion then deviates slightly from Newton; most clearly, Mercury’s perihelion advances by an extra 43″ per century. Without the correction Mercury is about 8,300 km away from its JPL position after 50 years, with it only about 20 km."
+  },
+  "fr": {
+   "term": "Relativité (Soleil)",
+   "text": "Option sous « Physique » : une correction issue de la relativité générale d’Einstein pour le champ de gravité du Soleil (première approximation post-newtonienne). Près du Soleil, le mouvement s’écarte alors légèrement de celui de Newton ; l’effet le plus net est l’avance supplémentaire du périhélie de Mercure, de 43″ par siècle. Sans cette correction, Mercure s’écarte d’environ 8 300 km de sa position selon le JPL après 50 ans, avec elle d’environ 20 km seulement."
+  },
+  "see": [
+   "perihelion_precession",
+   "oblateness",
+   "ephemeris"
+  ]
+ },
+ {
+  "id": "retrograde",
+  "de": {
+   "term": "Rückläufig / rechtläufig",
+   "text": "Rechtläufig umläuft ein Körper die Sonne im selben Drehsinn wie die Planeten – von Norden gesehen gegen den Uhrzeigersinn. Rückläufig bewegt er sich entgegengesetzt; seine Inklination liegt dann zwischen 90° und 180°. Alle Planeten sind rechtläufig, manche Kometen wie Halley (i ≈ 162°) und einige Monde wie Triton dagegen rückläufig. Das Wort „prograd“ bei Manövern meint etwas anderes, nämlich „in Flugrichtung“."
+  },
+  "en": {
+   "term": "Retrograde / prograde orbit",
+   "text": "A body on a prograde (direct) orbit circles the Sun in the same sense as the planets – counterclockwise as seen from the north. A retrograde body moves the opposite way; its inclination is then between 90° and 180°. All planets are prograde, whereas some comets such as Halley (i ≈ 162°) and some moons such as Triton are retrograde. The word “prograde” for maneuvers means something different, namely “in the direction of flight”."
+  },
+  "fr": {
+   "term": "Rétrograde / direct",
+   "text": "Un corps sur une orbite directe tourne autour du Soleil dans le même sens que les planètes, c’est-à-dire dans le sens inverse des aiguilles d’une montre vu du nord. Un corps rétrograde se déplace en sens contraire ; son inclinaison est alors comprise entre 90° et 180°. Toutes les planètes sont directes, alors que certaines comètes comme Halley (i ≈ 162°) et certaines lunes comme Triton sont rétrogrades. Le mot « prograde » des manœuvres signifie autre chose : « dans le sens du mouvement »."
+  },
+  "see": [
+   "inclination",
+   "comet",
+   "maneuver_directions"
+  ]
+ },
+ {
+  "id": "rounding_error",
+  "de": {
+   "term": "Rundungsfehler",
+   "text": "Computer rechnen mit Gleitkommazahlen doppelter Genauigkeit, also mit etwa 16 gültigen Dezimalstellen. Bei jeder Rechenoperation entsteht ein winziger Fehler, der sich über Millionen Schritte ansammelt. Im besten Fall wächst er nur wie die Wurzel der Rechenzeit (Brouwer-Gesetz); IAS15 erreicht das. Ein Energiefehler um 10⁻¹⁵ liegt deshalb auf Rundungsniveau – genauer geht es nicht. Bei nahen Vorbeiflügen können sich winzige Unterschiede stark vergrößern."
+  },
+  "en": {
+   "term": "Rounding error",
+   "text": "Computers calculate with double-precision floating-point numbers, i.e. with about 16 significant decimal digits. Every arithmetic operation introduces a tiny error that accumulates over millions of steps. In the best case it grows only with the square root of the computing time (Brouwer’s law); IAS15 achieves this. An energy error around 10⁻¹⁵ is therefore at rounding level – it cannot get any more accurate. During close flybys, tiny differences can be strongly amplified."
+  },
+  "fr": {
+   "term": "Erreur d’arrondi",
+   "text": "Les ordinateurs calculent avec des nombres à virgule flottante en double précision, soit environ 16 chiffres significatifs. Chaque opération introduit une erreur minuscule qui s’accumule sur des millions de pas. Dans le meilleur des cas, elle ne croît que comme la racine carrée du temps de calcul (loi de Brouwer) ; IAS15 y parvient. Une erreur d’énergie autour de 10⁻¹⁵ se situe donc au niveau des arrondis : impossible de faire mieux. Lors de survols rapprochés, de minuscules différences peuvent être fortement amplifiées."
+  },
+  "see": [
+   "energy_error",
+   "ias15",
+   "order"
+  ]
+ },
+ {
+  "id": "runge_kutta_4",
+  "de": {
+   "term": "Runge-Kutta 4 (RK4)",
+   "text": "Das klassische Runge-Kutta-Verfahren wertet die Kräfte je Schritt an vier Stellen aus – am Anfang, zweimal in der Mitte und am Ende – und mittelt gewichtet. Es hat die Ordnung 4: Halbe Schrittweite macht den Fehler sechzehnmal kleiner. Für kurze und mittlere Zeiten ist es sehr genau, aber nicht symplektisch: Die Energie driftet langsam. Bei stark exzentrischen Bahnen wird die feste Schrittweite teuer, weil sie sich nach dem Perihel richten muss."
+  },
+  "en": {
+   "term": "Runge-Kutta 4 (RK4)",
+   "text": "The classical Runge-Kutta method evaluates the forces at four points per step – at the start, twice in the middle and at the end – and takes a weighted average. It is of order 4: halving the step size makes the error sixteen times smaller. For short and medium times it is very accurate but not symplectic: the energy drifts slowly. For highly eccentric orbits the fixed step size becomes expensive because it must be chosen for the perihelion."
+  },
+  "fr": {
+   "term": "Runge-Kutta 4 (RK4)",
+   "text": "La méthode de Runge-Kutta classique évalue les forces en quatre points par pas (au début, deux fois au milieu et à la fin) et en fait une moyenne pondérée. Elle est d’ordre 4 : diviser le pas par deux rend l’erreur seize fois plus petite. Sur des durées courtes et moyennes, elle est très précise, mais non symplectique : l’énergie dérive lentement. Pour les orbites très excentriques, le pas fixe devient coûteux, car il doit être choisi en fonction du périhélie."
+  },
+  "see": [
+   "order",
+   "euler_method",
+   "energy_drift",
+   "adams_bashforth"
+  ]
+ },
+ {
+  "id": "step_size",
+  "symbol": "h",
+  "de": {
+   "term": "Schrittweite",
+   "text": "Der Zeitabstand h zwischen zwei Rechenschritten eines Integrators. Kleinere Schritte geben genauere Ergebnisse, kosten aber mehr Rechenzeit. Faustregel: Die Schrittweite muss klein gegen die kürzeste Umlaufzeit sein – wegen des Mondes (27,3 Tage) sind für feste Verfahren höchstens 1 bis 2 Tage sinnvoll, mit großen Monden höchstens etwa 1 Stunde. In der App gilt die Einstellung „Schritt“ nur für Verfahren mit fester Schrittweite."
+  },
+  "en": {
+   "term": "Step size",
+   "text": "The time interval h between two computing steps of an integrator. Smaller steps give more accurate results but cost more computing time. Rule of thumb: the step size must be small compared with the shortest orbital period – because of the Moon (27.3 days), fixed-step methods should use at most 1 to 2 days, and with major moons at most about 1 hour. In the app the “Step” setting applies only to fixed-step methods."
+  },
+  "fr": {
+   "term": "Pas d’intégration",
+   "text": "Intervalle de temps h entre deux pas de calcul d’un intégrateur. Des pas plus petits donnent des résultats plus précis, mais coûtent plus de temps de calcul. Règle empirique : le pas doit être petit devant la plus courte période orbitale ; à cause de la Lune (27,3 jours), les méthodes à pas fixe ne devraient pas dépasser 1 à 2 jours, et environ une heure avec les grandes lunes. Dans l’application, le réglage « Pas » ne concerne que les méthodes à pas fixe."
+  },
+  "see": [
+   "adaptive_step",
+   "order",
+   "integrator",
+   "orbital_period"
+  ]
+ },
+ {
+  "id": "black_hole",
+  "symbol": "r_s",
+  "de": {
+   "term": "Schwarzes Loch",
+   "text": "Ein Körper, dessen Masse so dicht gepackt ist, dass innerhalb des Schwarzschild-Radius r_s = 2GM/c² nicht einmal Licht entkommt: für eine Sonnenmasse 3 km, für eine Jupitermasse knapp 3 m. Aus größerem Abstand zieht es genau wie jeder andere Körper gleicher Masse. In der App ist es eine Körperart für Gedankenexperimente; in einem Beispiel passiert ein Schwarzes Loch mit Jupitermasse 2030 die Erde, und das Jahr wird rund 10 Tage kürzer."
+  },
+  "en": {
+   "term": "Black hole",
+   "text": "A body whose mass is packed so densely that not even light escapes from within the Schwarzschild radius r_s = 2GM/c²: 3 km for one solar mass, just under 3 m for one Jupiter mass. From farther away it attracts exactly like any other body of the same mass. In the app it is a body type for thought experiments; in one example a black hole of one Jupiter mass passes Earth in 2030, and the year becomes about 10 days shorter."
+  },
+  "fr": {
+   "term": "Trou noir",
+   "text": "Corps dont la masse est si concentrée que même la lumière ne peut s’échapper de l’intérieur du rayon de Schwarzschild r_s = 2GM/c² : 3 km pour une masse solaire, un peu moins de 3 m pour une masse jovienne. De plus loin, il attire exactement comme tout autre corps de même masse. Dans l’application, c’est un type de corps destiné aux expériences de pensée ; dans un exemple, un trou noir d’une masse jovienne passe près de la Terre en 2030, et l’année raccourcit d’environ 10 jours."
+  },
+  "see": [
+   "n_body_problem",
+   "general_relativity",
+   "test_particle"
+  ]
+ },
+ {
+  "id": "sun_synchronous",
+  "de": {
+   "term": "Sonnensynchrone Bahn",
+   "text": "Eine fast polare Satellitenbahn, etwa 98° gegen den Äquator geneigt, deren Bahnebene sich wegen der Abplattung der Erde um knapp 1° pro Tag dreht – genau so schnell, wie die Sonne am Himmel weiterwandert. Der Satellit überfliegt daher jeden Ort zur selben Ortszeit, ideal für die Erdbeobachtung. In der App lässt sich das mit eingeschalteter Abplattung (J2, J4) nachvollziehen, etwa mit einem Satelliten in 700 km Höhe."
+  },
+  "en": {
+   "term": "Sun-synchronous orbit",
+   "text": "A nearly polar satellite orbit, inclined about 98° to the equator, whose orbital plane rotates by just under 1° per day because of Earth’s oblateness – exactly as fast as the Sun moves on across the sky. The satellite therefore passes over every place at the same local time, ideal for Earth observation. In the app this can be reproduced with oblateness (J2, J4) switched on, for example with a satellite at an altitude of 700 km."
+  },
+  "fr": {
+   "term": "Orbite héliosynchrone",
+   "text": "Orbite de satellite presque polaire, inclinée d’environ 98° sur l’équateur, dont le plan tourne d’un peu moins de 1° par jour à cause de l’aplatissement de la Terre, exactement à la vitesse à laquelle le Soleil avance dans le ciel. Le satellite survole donc chaque lieu à la même heure locale, ce qui est idéal pour l’observation de la Terre. Dans l’application, on peut le vérifier avec l’aplatissement (J2, J4) activé, par exemple avec un satellite à 700 km d’altitude."
+  },
+  "see": [
+   "oblateness",
+   "inclination",
+   "reference_plane"
+  ]
+ },
+ {
+  "id": "specific_impulse",
+  "symbol": "Isp",
+  "de": {
+   "term": "Spezifischer Impuls (Isp)",
+   "text": "Maß für die Effizienz eines Raketentriebwerks, angegeben in Sekunden: Isp·g₀ ist die effektive Ausströmgeschwindigkeit der Abgase. Je höher Isp, desto mehr Δv erzeugt dieselbe Treibstoffmenge. Typische Werte: Kerosin/Sauerstoff etwa 340 s, Wasserstoff/Sauerstoff etwa 450 s, Ionentriebwerke etwa 3 000 s – allerdings mit sehr kleinem Schub, der sich eigentlich nicht als impulsives Manöver beschreiben lässt."
+  },
+  "en": {
+   "term": "Specific impulse (Isp)",
+   "text": "A measure of the efficiency of a rocket engine, given in seconds: Isp·g₀ is the effective exhaust velocity. The higher Isp, the more Δv the same amount of propellant produces. Typical values: kerosene/oxygen about 340 s, hydrogen/oxygen about 450 s, ion engines about 3,000 s – but with very low thrust, which cannot really be described as an impulsive maneuver."
+  },
+  "fr": {
+   "term": "Impulsion spécifique (Isp)",
+   "text": "Mesure de l’efficacité d’un moteur-fusée, exprimée en secondes : Isp·g₀ est la vitesse effective d’éjection des gaz. Plus l’Isp est élevée, plus la même quantité de carburant produit de Δv. Valeurs typiques : kérosène/oxygène environ 340 s, hydrogène/oxygène environ 450 s, moteurs ioniques environ 3 000 s, mais avec une poussée très faible, qu’on ne peut guère décrire comme une manœuvre impulsionnelle."
+  },
+  "see": [
+   "rocket_equation",
+   "dry_mass",
+   "delta_v",
+   "maneuver"
+  ]
+ },
+ {
+  "id": "launch_assistant",
+  "de": {
+   "term": "Startassistent",
+   "text": "Dialog unter „Raumschiff starten …“, der einen interplanetaren Flug Schritt für Schritt aufbaut: Raumschiff (Trockenmasse, Treibstoff, Isp), Parkbahn um die Erde, Abflugmanöver, Ziel und Vorhersage. Für ein Ziel berechnet er Lehrbuch-Δv, Zündpunkt und nächstes Startfenster eines Hohmann-Transfers, öffnet das Porkchop-Diagramm und verbessert die Bahn auf Wunsch per Feinabstimmung im vollen N-Körper-Modell."
+  },
+  "en": {
+   "term": "Launch assistant",
+   "text": "A dialog under “Launch spacecraft …” that builds an interplanetary flight step by step: spacecraft (dry mass, propellant, Isp), parking orbit around Earth, departure maneuver, target and forecast. For a target it computes the textbook Δv, burn point and next launch window of a Hohmann transfer, opens the porkchop plot and, if desired, improves the trajectory by fine-tuning in the full N-body model."
+  },
+  "fr": {
+   "term": "Assistant de lancement",
+   "text": "Boîte de dialogue accessible par « Lancer un vaisseau spatial… », qui construit un vol interplanétaire étape par étape : vaisseau (masse à vide, carburant, Isp), orbite de parking autour de la Terre, manœuvre de départ, cible et prévision. Pour une cible, il calcule le Δv théorique, le point de poussée et la prochaine fenêtre de lancement d’un transfert de Hohmann, ouvre le diagramme porkchop et, si on le souhaite, améliore la trajectoire par un ajustement fin dans le modèle complet à N corps."
+  },
+  "see": [
+   "parking_orbit",
+   "hohmann_transfer",
+   "porkchop_plot",
+   "shooting_method"
+  ]
+ },
+ {
+  "id": "epoch",
+  "de": {
+   "term": "Startdatum (Epoche)",
+   "text": "Der Zeitpunkt, für den Anfangsbedingungen oder Bahnelemente gelten. In der App hat jedes Szenario ein Startdatum in TDB: Dort werden Sonne und Planeten aus den JPL-Daten aufgebaut und eigene Körper mit ihren Anfangswerten eingesetzt. Ändert man es, beginnt die ganze Simulation neu. Auch Bahnelemente von Kleinkörpern gehören zu einer Epoche, weil sich die Bahnen durch Störungen langsam verändern."
+  },
+  "en": {
+   "term": "Start date (epoch)",
+   "text": "The moment for which initial conditions or orbital elements are valid. In the app every scenario has a start date in TDB: there the Sun and planets are set up from the JPL data and custom bodies are inserted with their initial values. Changing it restarts the whole simulation. Orbital elements of small bodies also belong to an epoch, because orbits change slowly due to perturbations."
+  },
+  "fr": {
+   "term": "Date de départ (époque)",
+   "text": "Instant auquel se rapportent des conditions initiales ou des éléments orbitaux. Dans l’application, chaque scénario a une date de départ en TDB : le Soleil et les planètes y sont construits à partir des données du JPL, et les corps personnalisés y sont insérés avec leurs valeurs initiales. La modifier relance toute la simulation. Les éléments orbitaux des petits corps se rapportent eux aussi à une époque, car les orbites changent lentement sous l’effet des perturbations."
+  },
+  "see": [
+   "tdb",
+   "ephemeris",
+   "orbital_elements"
+  ]
+ },
+ {
+  "id": "launch_window",
+  "de": {
+   "term": "Startfenster",
+   "text": "Der Zeitraum, in dem ein Start zu einem Planeten mit wenig Δv möglich ist, weil Start- und Zielplanet günstig zueinander stehen (passender Phasenwinkel). Startfenster wiederholen sich mit der synodischen Periode: für den Mars etwa alle 26 Monate, für die Venus etwa alle 19 Monate. Der Startassistent kann das Startdatum ins nächste Fenster legen; außerhalb davon steigt das nötige Δv stark an."
+  },
+  "en": {
+   "term": "Launch window",
+   "text": "The period during which a launch to a planet is possible with little Δv, because the departure and target planets are favourably positioned (matching phase angle). Launch windows recur with the synodic period: for Mars about every 26 months, for Venus about every 19 months. The launch assistant can move the start date to the next window; outside it, the required Δv rises sharply."
+  },
+  "fr": {
+   "term": "Fenêtre de lancement",
+   "text": "Période pendant laquelle un lancement vers une planète est possible avec peu de Δv, parce que les planètes de départ et d’arrivée sont bien placées l’une par rapport à l’autre (angle de phase adapté). Les fenêtres de lancement reviennent avec la période synodique : environ tous les 26 mois pour Mars, tous les 19 mois pour Vénus. L’assistant de lancement peut placer la date de départ dans la prochaine fenêtre ; en dehors, le Δv nécessaire augmente fortement."
+  },
+  "see": [
+   "phase_angle",
+   "porkchop_plot",
+   "hohmann_transfer"
+  ]
+ },
+ {
+  "id": "swing_by",
+  "de": {
+   "term": "Swing-by (Vorbeiflug)",
+   "text": "Ein Raumschiff fliegt nahe an einem Planeten vorbei und wird von dessen Schwerkraft umgelenkt. Relativ zum Planeten ist es danach genauso schnell wie vorher, nur in anderer Richtung; relativ zur Sonne kann es dabei kräftig Geschwindigkeit gewinnen oder verlieren – ganz ohne Treibstoff. So erreichten Voyager, Cassini und andere Sonden die äußeren Planeten. Das Beispielszenario „Jupiter-Swing-by“ zeigt den Effekt."
+  },
+  "en": {
+   "term": "Swing-by (gravity assist)",
+   "text": "A spacecraft flies close past a planet and is deflected by its gravity. Relative to the planet it is just as fast afterwards as before, only in a different direction; relative to the Sun, however, it can gain or lose a lot of speed – without any propellant. This is how Voyager, Cassini and other probes reached the outer planets. The example scenario “Jupiter swing-by” demonstrates the effect."
+  },
+  "fr": {
+   "term": "Swing-by (assistance gravitationnelle)",
+   "text": "Un vaisseau passe près d’une planète et est dévié par sa gravité. Par rapport à la planète, il est ensuite aussi rapide qu’avant, seulement dans une autre direction ; par rapport au Soleil, il peut en revanche gagner ou perdre beaucoup de vitesse, sans aucun carburant. C’est ainsi que Voyager, Cassini et d’autres sondes ont atteint les planètes extérieures. Le scénario d’exemple « Jupiter-Swing-by » illustre cet effet."
+  },
+  "see": [
+   "v_infinity",
+   "sphere_of_influence",
+   "forecast"
+  ]
+ },
+ {
+  "id": "symplectic",
+  "de": {
+   "term": "Symplektisch",
+   "text": "Eigenschaft eines Integrators, die mathematische Struktur der Bewegungsgleichungen (eines Hamiltonschen Systems) exakt zu erhalten. Ein symplektisches Verfahren löst ein ganz leicht verändertes System exakt. Folge: Der Energiefehler schwankt, wächst aber auch über Millionen Umläufe nicht an – es gibt keine Energiedrift. Leapfrog und WHFast sind symplektisch, Euler, RK4 und Adams-Bashforth nicht. Darum eignen sich symplektische Verfahren für Langzeitrechnungen."
+  },
+  "en": {
+   "term": "Symplectic",
+   "text": "The property of an integrator to preserve exactly the mathematical structure of the equations of motion (a Hamiltonian system). A symplectic method solves a very slightly modified system exactly. As a result, the energy error oscillates but does not grow, even over millions of orbits – there is no energy drift. Leapfrog and WHFast are symplectic; Euler, RK4 and Adams-Bashforth are not. That is why symplectic methods are suited to long-term computations."
+  },
+  "fr": {
+   "term": "Symplectique",
+   "text": "Propriété d’un intégrateur qui conserve exactement la structure mathématique des équations du mouvement (un système hamiltonien). Une méthode symplectique résout exactement un système très légèrement modifié. Conséquence : l’erreur d’énergie oscille, mais ne croît pas, même sur des millions de révolutions ; il n’y a pas de dérive de l’énergie. Leapfrog et WHFast sont symplectiques, Euler, RK4 et Adams-Bashforth ne le sont pas. C’est pourquoi les méthodes symplectiques conviennent aux calculs à long terme."
+  },
+  "see": [
+   "energy_drift",
+   "leapfrog",
+   "whfast",
+   "time_reversibility"
+  ]
+ },
+ {
+  "id": "tdb",
+  "symbol": "TDB",
+  "de": {
+   "term": "TDB (Baryzentrische Dynamische Zeit)",
+   "text": "Die Zeitskala, in der die App alle Zeitpunkte angibt (Temps Dynamique Barycentrique). Sie läuft gleichmäßig, ohne Schaltsekunden, und ist für Bewegungen im Sonnensystem gedacht. Von der bürgerlichen Zeit UTC unterscheidet sie sich derzeit um gut eine Minute (etwa 69 Sekunden). Für Planetenpositionen spielt das kaum eine Rolle, ein Raumschiff in der Erdumlaufbahn legt in dieser Zeit aber über 500 km zurück."
+  },
+  "en": {
+   "term": "TDB (Barycentric Dynamical Time)",
+   "text": "The time scale in which the app gives all times (Temps Dynamique Barycentrique). It runs uniformly, without leap seconds, and is intended for motions in the solar system. It currently differs from civil time UTC by just over a minute (about 69 seconds). For planetary positions this hardly matters, but a spacecraft in Earth orbit travels more than 500 km in that time."
+  },
+  "fr": {
+   "term": "TDB (temps dynamique barycentrique)",
+   "text": "Échelle de temps dans laquelle l’application exprime tous les instants. Elle s’écoule uniformément, sans secondes intercalaires, et sert aux mouvements dans le Système solaire. Elle diffère actuellement du temps civil UTC d’un peu plus d’une minute (environ 69 secondes). Pour les positions des planètes, cela compte peu, mais un vaisseau en orbite terrestre parcourt plus de 500 km pendant ce temps."
+  },
+  "see": [
+   "epoch",
+   "ephemeris",
+   "jpl_de440"
+  ]
+ },
+ {
+  "id": "test_particle",
+  "de": {
+   "term": "Testteilchen (masselos)",
+   "text": "Ein Körper ohne Masse: Er wird von allen anderen angezogen, zieht aber selbst nichts an. Raumschiffe sind in der App immer Testteilchen – ihre winzige Masse würde die Planeten ohnehin nicht messbar beeinflussen. Auch Asteroiden kann man masselos anlegen; mit Masse dagegen verändert ein eigener Körper die Bahnen aller anderen, etwa ein zweiter Jupiter bei 3,5 AE."
+  },
+  "en": {
+   "term": "Test particle (massless)",
+   "text": "A body without mass: it is attracted by all others but attracts nothing itself. In the app, spacecraft are always test particles – their tiny mass would not measurably affect the planets anyway. Asteroids can also be added as massless; with mass, on the other hand, a custom body changes the orbits of all others, for example a second Jupiter at 3.5 AU."
+  },
+  "fr": {
+   "term": "Particule test (sans masse)",
+   "text": "Corps sans masse : il est attiré par tous les autres, mais n’attire rien lui-même. Dans l’application, les vaisseaux spatiaux sont toujours des particules test ; leur masse minuscule n’influencerait de toute façon pas les planètes de manière mesurable. On peut aussi créer des astéroïdes sans masse ; avec une masse, en revanche, un corps personnalisé modifie les orbites de tous les autres, par exemple un second Jupiter à 3,5 UA."
+  },
+  "see": [
+   "n_body_problem",
+   "asteroid",
+   "black_hole"
+  ]
+ },
+ {
+  "id": "dry_mass",
+  "de": {
+   "term": "Trockenmasse",
+   "text": "Die Masse eines Raumschiffs ohne Treibstoff: Struktur, Triebwerk, Tanks und Nutzlast. Zusammen mit der Treibstoffmasse und dem spezifischen Impuls bestimmt sie über die Raketengleichung, wie viel Δv das Schiff insgesamt aufbringen kann. Ein Verhältnis von Startmasse zu Trockenmasse von e ≈ 2,72 ergibt gerade Δv = Isp·g₀, bei Isp = 450 s also etwa 4,4 km/s."
+  },
+  "en": {
+   "term": "Dry mass",
+   "text": "The mass of a spacecraft without propellant: structure, engine, tanks and payload. Together with the propellant mass and the specific impulse it determines, via the rocket equation, how much Δv the spacecraft can deliver in total. A ratio of initial mass to dry mass of e ≈ 2.72 gives exactly Δv = Isp·g₀, so about 4.4 km/s for Isp = 450 s."
+  },
+  "fr": {
+   "term": "Masse à vide",
+   "text": "Masse d’un vaisseau sans carburant : structure, moteur, réservoirs et charge utile. Avec la masse de carburant et l’impulsion spécifique, elle détermine, par l’équation de la fusée, le Δv total que le vaisseau peut fournir. Un rapport masse initiale sur masse à vide de e ≈ 2,72 donne exactement Δv = Isp·g₀, soit environ 4,4 km/s pour Isp = 450 s."
+  },
+  "see": [
+   "rocket_equation",
+   "specific_impulse",
+   "delta_v"
+  ]
+ },
+ {
+  "id": "orbital_period",
+  "symbol": "T",
+  "de": {
+   "term": "Umlaufzeit",
+   "text": "Die Zeit für einen vollen Umlauf auf einer Ellipsenbahn. Nach dem dritten Keplerschen Gesetz hängt sie nur von der großen Halbachse ab: T = 2π·√(a³/μ). Beispiele: Merkur 88 Tage, Erde 365,25 Tage, Jupiter 11,9 Jahre, Neptun 165 Jahre, Mond 27,3 Tage, ISS etwa 92 Minuten. Die kürzeste Umlaufzeit im System bestimmt, wie klein die Schrittweite fester Verfahren sein muss."
+  },
+  "en": {
+   "term": "Orbital period",
+   "text": "The time for one complete revolution on an elliptical orbit. According to Kepler’s third law it depends only on the semi-major axis: T = 2π·√(a³/μ). Examples: Mercury 88 days, Earth 365.25 days, Jupiter 11.9 years, Neptune 165 years, Moon 27.3 days, ISS about 92 minutes. The shortest orbital period in the system determines how small the step size of fixed-step methods must be."
+  },
+  "fr": {
+   "term": "Période orbitale",
+   "text": "Durée d’une révolution complète sur une orbite elliptique. D’après la troisième loi de Kepler, elle ne dépend que du demi-grand axe : T = 2π·√(a³/μ). Exemples : Mercure 88 jours, Terre 365,25 jours, Jupiter 11,9 ans, Neptune 165 ans, Lune 27,3 jours, ISS environ 92 minutes. La plus courte période orbitale du système détermine la petitesse du pas nécessaire aux méthodes à pas fixe."
+  },
+  "see": [
+   "keplers_laws",
+   "semi_major_axis",
+   "step_size"
+  ]
+ },
+ {
+  "id": "v_infinity",
+  "symbol": "v∞",
+  "de": {
+   "term": "v∞ (hyperbolische Überschussgeschwindigkeit)",
+   "text": "Die Geschwindigkeit, die ein Körper auf einer Hyperbelbahn weit weg vom Zentralkörper noch hat, relativ zu diesem. Für eine Planetenreise ist v∞ beim Abflug die Geschwindigkeit, mit der das Raumschiff den Einflussbereich der Erde verlässt; aus der Parkbahn braucht man dafür Δv = √(v∞² + 2μ/r) − √(μ/r). Für einen Hohmann-Transfer zum Mars sind es etwa 2,9 km/s. ʻOumuamua hatte relativ zur Sonne rund 26 km/s."
+  },
+  "en": {
+   "term": "v∞ (hyperbolic excess velocity)",
+   "text": "The speed a body on a hyperbolic trajectory still has far away from the central body, relative to it. For a planetary journey, v∞ at departure is the speed with which the spacecraft leaves Earth’s sphere of influence; from a parking orbit this requires Δv = √(v∞² + 2μ/r) − √(μ/r). For a Hohmann transfer to Mars it is about 2.9 km/s. ʻOumuamua had about 26 km/s relative to the Sun."
+  },
+  "fr": {
+   "term": "v∞ (vitesse d’excès hyperbolique)",
+   "text": "Vitesse qu’un corps sur une trajectoire hyperbolique conserve loin du corps central, par rapport à celui-ci. Pour un voyage interplanétaire, v∞ au départ est la vitesse avec laquelle le vaisseau quitte la sphère d’influence de la Terre ; depuis une orbite de parking, il faut pour cela Δv = √(v∞² + 2μ/r) − √(μ/r). Pour un transfert de Hohmann vers Mars, elle vaut environ 2,9 km/s. ʻOumuamua avait environ 26 km/s par rapport au Soleil."
+  },
+  "see": [
+   "escape_velocity",
+   "sphere_of_influence",
+   "lambert_problem",
+   "swing_by",
+   "interstellar_object"
+  ]
+ },
+ {
+  "id": "forecast",
+  "de": {
+   "term": "Vorhersage",
+   "text": "Die gestrichelte Bahn eines Körpers in der 3D-Ansicht, vorausgerechnet mit allen geplanten Manövern über eine wählbare Dauer – immer mit IAS15, unabhängig vom Integrator der Hauptsimulation. Eine Tabelle listet die nächsten Annäherungen an andere Körper mit Zeitpunkt, Abstand und Relativgeschwindigkeit, dazu das gesamte Δv und den Treibstoffverbrauch. Bei einer stabilen Umlaufbahn endet die Vorhersage nach einem Umlauf."
+  },
+  "en": {
+   "term": "Forecast",
+   "text": "The dashed trajectory of a body in the 3D view, computed ahead with all planned maneuvers over a selectable duration – always with IAS15, independently of the integrator of the main simulation. A table lists the closest approaches to other bodies with time, distance and relative velocity, plus the total Δv and propellant consumption. For a stable orbit the forecast ends after one revolution."
+  },
+  "fr": {
+   "term": "Prévision",
+   "text": "Trajectoire en pointillés d’un corps dans la vue 3D, calculée à l’avance avec toutes les manœuvres planifiées sur une durée au choix, toujours avec IAS15, indépendamment de l’intégrateur de la simulation principale. Un tableau liste les rapprochements maximaux avec les autres corps (instant, distance, vitesse relative), ainsi que le Δv total et la consommation de carburant. Pour une orbite stable, la prévision s’arrête après une révolution."
+  },
+  "see": [
+   "maneuver",
+   "ias15",
+   "swing_by"
+  ]
+ },
+ {
+  "id": "true_anomaly",
+  "symbol": "ν",
+  "de": {
+   "term": "Wahre Anomalie",
+   "text": "Der Winkel zwischen dem Perizentrum und der momentanen Position eines Körpers, gemessen vom Zentralkörper aus in Bewegungsrichtung. Er gibt direkt an, wo auf der Bahn sich der Körper befindet. Weil der Körper im Perizentrum schneller ist, wächst ν dort rasch und im Apozentrum langsam – anders als die gleichmäßig wachsende mittlere Anomalie. Bei Kreisbahnen stimmen beide überein."
+  },
+  "en": {
+   "term": "True anomaly",
+   "text": "The angle between the periapsis and a body’s current position, measured from the central body in the direction of motion. It tells directly where on the orbit the body is. Because the body is faster at periapsis, ν grows quickly there and slowly at apoapsis – unlike the uniformly growing mean anomaly. For circular orbits the two coincide."
+  },
+  "fr": {
+   "term": "Anomalie vraie",
+   "text": "Angle entre le péricentre et la position actuelle d’un corps, mesuré depuis le corps central dans le sens du mouvement. Il indique directement où se trouve le corps sur son orbite. Comme le corps est plus rapide au péricentre, ν y croît vite, et lentement à l’apocentre, contrairement à l’anomalie moyenne, qui croît uniformément. Pour une orbite circulaire, les deux coïncident."
+  },
+  "see": [
+   "mean_anomaly",
+   "periapsis",
+   "orbital_elements"
+  ]
+ },
+ {
+  "id": "whfast",
+  "de": {
+   "term": "WHFast (Wisdom-Holman)",
+   "text": "Symplektisches Verfahren, das die Bewegung zerlegt: Jeder Planet läuft exakt auf seiner Kepler-Bahn um die Sonne, die kleinen gegenseitigen Störungen werden als „Kick“ dazugerechnet. Weil Jupiter nur ein Tausendstel der Sonnenmasse hat, ist es bei gleicher Schrittweite rund tausendmal genauer als Leapfrog. Es ist Standard für Langzeitrechnungen von Planetensystemen, versagt aber bei engen Begegnungen, etwa mit Raumschiffen nahe an Planeten."
+  },
+  "en": {
+   "term": "WHFast (Wisdom-Holman)",
+   "text": "A symplectic method that splits the motion: each planet moves exactly on its Kepler orbit around the Sun, and the small mutual perturbations are added as a “kick”. Because Jupiter has only a thousandth of the Sun’s mass, it is about a thousand times more accurate than leapfrog at the same step size. It is the standard for long-term computations of planetary systems but fails during close encounters, for example with spacecraft near planets."
+  },
+  "fr": {
+   "term": "WHFast (Wisdom-Holman)",
+   "text": "Méthode symplectique qui décompose le mouvement : chaque planète suit exactement son orbite képlérienne autour du Soleil, et les petites perturbations mutuelles sont ajoutées sous forme de « coup ». Comme Jupiter n’a qu’un millième de la masse du Soleil, elle est environ mille fois plus précise que Leapfrog à pas égal. C’est la référence pour les calculs à long terme de systèmes planétaires, mais elle échoue lors de rencontres rapprochées, par exemple avec des vaisseaux près des planètes."
+  },
+  "see": [
+   "symplectic",
+   "leapfrog",
+   "kepler_orbit",
+   "step_size"
+  ]
+ },
+ {
+  "id": "time_lapse",
+  "de": {
+   "term": "Zeitraffer",
+   "text": "Wie viel simulierte Zeit pro Sekunde Echtzeit vergeht, von „1 s/s (Echtzeit)“ bis „1 Jahr/s“. Die Genauigkeit bestimmen Integrator und Schrittweite, nicht der Zeitraffer. Ist er so hoch, dass ein Körper zwischen zwei Bildern mehr als ein Zweiunddreißigstel seines Umlaufs zurücklegt, zeigt die App statt eckiger Spuren seine Kepler-Bahnellipse. Neben der Auswahl steht das tatsächlich erreichte Tempo."
+  },
+  "en": {
+   "term": "Speed (time lapse)",
+   "text": "How much simulated time passes per second of real time, from “1 s/s (real time)” to “1 year/s”. Accuracy is determined by the integrator and step size, not by the speed. If it is so high that a body covers more than one thirty-second of its orbit between two frames, the app shows its Kepler orbit ellipse instead of jagged trails. Next to the selector the speed actually reached is displayed."
+  },
+  "fr": {
+   "term": "Vitesse (accéléré)",
+   "text": "Quantité de temps simulé qui s’écoule par seconde de temps réel, de « 1 s/s (temps réel) » à « 1 an/s ». La précision dépend de l’intégrateur et du pas, pas de la vitesse. Si celle-ci est si élevée qu’un corps parcourt plus d’un trente-deuxième de son orbite entre deux images, l’application affiche son ellipse képlérienne au lieu de traces anguleuses. À côté du sélecteur figure la vitesse effectivement atteinte."
+  },
+  "see": [
+   "kepler_orbit",
+   "step_size"
+  ]
+ },
+ {
+  "id": "time_reversibility",
+  "de": {
+   "term": "Zeitumkehrbarkeit",
+   "text": "Ein Verfahren ist zeitumkehrbar, wenn man nach einer Rechnung vorwärts und anschließend gleich weit rückwärts wieder beim Anfangszustand ankommt, bis auf Rundungsfehler. Symplektische Verfahren wie Leapfrog sind meist zeitumkehrbar, Euler nicht. Deshalb ist „Springen“ zu einem früheren Datum in der App kein Zurücksetzen: Es rechnet mit dem eingestellten Integrator rückwärts, Fehler bleiben erhalten. Exakt zurück geht es nur mit „Neustart“."
+  },
+  "en": {
+   "term": "Time reversibility",
+   "text": "A method is time-reversible if, after computing forward and then backward by the same amount, you arrive back at the initial state, up to rounding errors. Symplectic methods such as leapfrog are usually time-reversible; Euler is not. That is why “Jump” to an earlier date in the app is not a reset: it computes backward with the selected integrator, and errors are kept. Only “Restart” goes back exactly."
+  },
+  "fr": {
+   "term": "Réversibilité temporelle",
+   "text": "Une méthode est réversible dans le temps si, après un calcul vers l’avant puis autant vers l’arrière, on retrouve l’état initial, aux erreurs d’arrondi près. Les méthodes symplectiques comme Leapfrog sont en général réversibles, Euler ne l’est pas. C’est pourquoi « Aller à » une date antérieure n’est pas une remise à zéro dans l’application : le calcul se fait à rebours avec l’intégrateur choisi, et les erreurs subsistent. Seul « Redémarrer » revient exactement en arrière."
+  },
+  "see": [
+   "symplectic",
+   "leapfrog",
+   "euler_method"
+  ]
+ },
+ {
+  "id": "centaurs",
+  "de": {
+   "term": "Zentauren",
+   "text": "Kleinkörper auf instabilen Bahnen zwischen Jupiter und Neptun, die die Bahnen der Riesenplaneten kreuzen. Nach einigen Millionen Jahren werden sie meist hinausgeschleudert oder zu kurzperiodischen Kometen umgelenkt; vermutlich stammen sie aus dem Kuipergürtel. Wie die Fabelwesen – halb Mensch, halb Pferd – vereinen sie Eigenschaften von Asteroiden und Kometen; Chiron zeigt zeitweise eine Koma. Die App zeigt sie unter „Kleinkörper“."
+  },
+  "en": {
+   "term": "Centaurs",
+   "text": "Small bodies on unstable orbits between Jupiter and Neptune that cross the orbits of the giant planets. After a few million years they are usually ejected or deflected into short-period comets; they probably come from the Kuiper belt. Like the mythical creatures – half human, half horse – they combine properties of asteroids and comets; Chiron at times shows a coma. The app shows them under “Small bodies”."
+  },
+  "fr": {
+   "term": "Centaures",
+   "text": "Petits corps sur des orbites instables entre Jupiter et Neptune, qui croisent les orbites des planètes géantes. Après quelques millions d’années, ils sont le plus souvent éjectés ou transformés en comètes à courte période ; ils proviennent probablement de la ceinture de Kuiper. Comme les créatures mythiques, mi-hommes mi-chevaux, ils réunissent des propriétés d’astéroïdes et de comètes ; Chiron présente par moments une chevelure. L’application les montre sous « Petits corps »."
+  },
+  "see": [
+   "kuiper_belt",
+   "comet",
+   "small_bodies"
+  ]
+ },
+ {
+  "id": "central_body",
+  "de": {
+   "term": "Zentralkörper",
+   "text": "Der Körper, der die Bahn eines anderen gerade bestimmt: für Planeten die Sonne, für den Mond die Erde, für ein Raumschiff in der Parkbahn die Erde und nach dem Abflug die Sonne. Bahnelemente, Periapsis, Apoapsis und Bahnenergie im Reiter „Daten“ beziehen sich auf ihn. Das Programm wählt ihn automatisch nach dem Einflussbereich der Körper (genauer: der Hill-Sphäre); beim Anlegen eines Körpers wählt man ihn selbst."
+  },
+  "en": {
+   "term": "Central body",
+   "text": "The body that currently governs another body’s orbit: for planets the Sun, for the Moon Earth, for a spacecraft in parking orbit Earth and, after departure, the Sun. Orbital elements, periapsis, apoapsis and orbital energy in the Data tab refer to it. The program chooses it automatically from the bodies’ regions of influence (more precisely, their Hill spheres); when adding a body you choose it yourself."
+  },
+  "fr": {
+   "term": "Corps central",
+   "text": "Corps qui gouverne à un instant donné l’orbite d’un autre : le Soleil pour les planètes, la Terre pour la Lune, la Terre pour un vaisseau sur orbite de parking puis le Soleil après le départ. Les éléments orbitaux, la périapside, l’apoapside et l’énergie orbitale affichés dans l’onglet « Données » se rapportent à lui. Le programme le choisit automatiquement d’après les zones d’influence des corps (plus précisément leurs sphères de Hill) ; lors de l’ajout d’un corps, on le choisit soi-même."
+  },
+  "see": [
+   "sphere_of_influence",
+   "orbital_elements",
+   "barycenter",
+   "reference_body"
+  ]
+ },
+ {
+  "id": "burn_point",
+  "symbol": "θ*",
+  "de": {
+   "term": "Zündpunkt θ*",
+   "text": "Der Ort auf der Parkbahn, an dem das Abflugmanöver gezündet werden muss, angegeben als Bahnlänge θ* ab dem Frühlingspunkt. Weil die Fluchthyperbel die Flugrichtung noch stark umlenkt, liegt er nicht dort, wo das Schiff bereits in die gewünschte Abflugrichtung fliegt, sondern deutlich davor. Der Startassistent berechnet θ* zusammen mit dem Lehrbuch-Δv; die Feinabstimmung korrigiert ihn im N-Körper-Modell."
+  },
+  "en": {
+   "term": "Burn point θ*",
+   "text": "The location on the parking orbit where the departure burn must be made, given as the orbital longitude θ* measured from the vernal equinox. Because the escape hyperbola still bends the direction of flight considerably, it is not where the spacecraft already moves in the desired departure direction but well before that point. The launch assistant computes θ* together with the textbook Δv; fine-tuning corrects it in the N-body model."
+  },
+  "fr": {
+   "term": "Point de poussée θ*",
+   "text": "Endroit de l’orbite de parking où la poussée de départ doit avoir lieu, exprimé par la longitude orbitale θ* comptée depuis le point vernal. Comme l’hyperbole de libération courbe encore fortement la trajectoire, il ne se situe pas là où le vaisseau se déplace déjà dans la direction de départ voulue, mais nettement avant. L’assistant de lancement calcule θ* avec le Δv théorique ; l’ajustement fin le corrige dans le modèle à N corps."
+  },
+  "see": [
+   "parking_orbit",
+   "launch_assistant",
+   "v_infinity",
+   "shooting_method"
+  ]
+ },
+ {
+  "id": "state_vector",
+  "de": {
+   "term": "Zustandsvektor",
+   "text": "Die sechs Zahlen, die den Bewegungszustand eines Körpers zu einem Zeitpunkt festlegen: Ort x, y, z und Geschwindigkeit vx, vy, vz. Aus ihnen und den Kräften folgt die gesamte künftige Bahn. Die App gibt ihn in der Ekliptik J2000 relativ zum Zentralkörper an, die x-Achse zeigt zum Frühlingspunkt. Er ist gleichwertig zu den Bahnelementen, aber weniger anschaulich; relativ zum Baryzentrum ist nur er möglich."
+  },
+  "en": {
+   "term": "State vector",
+   "text": "The six numbers that fix a body’s state of motion at one moment: position x, y, z and velocity vx, vy, vz. From them and the forces the entire future trajectory follows. The app gives it in the ecliptic J2000 frame relative to the central body, with the x-axis pointing to the vernal equinox. It is equivalent to the orbital elements but less intuitive; relative to the barycenter it is the only option."
+  },
+  "fr": {
+   "term": "Vecteur d’état",
+   "text": "Les six nombres qui fixent l’état de mouvement d’un corps à un instant : position x, y, z et vitesse vx, vy, vz. Avec les forces, ils déterminent toute la trajectoire future. L’application l’exprime dans le repère de l’écliptique J2000 par rapport au corps central, l’axe x pointant vers le point vernal. Il équivaut aux éléments orbitaux, mais il est moins parlant ; par rapport au barycentre, c’est la seule possibilité."
+  },
+  "see": [
+   "orbital_elements",
+   "barycenter",
+   "vernal_equinox"
+  ]
+ },
+ {
+  "id": "dwarf_planet",
+  "de": {
+   "term": "Zwergplanet",
+   "text": "Ein Himmelskörper, der die Sonne umläuft und groß genug ist, um annähernd kugelförmig zu sein, der aber – anders als ein Planet – seine Bahnumgebung nicht von anderen Körpern freigeräumt hat. So definiert es seit 2006 die Internationale Astronomische Union. Bekannte Zwergplaneten sind Pluto, Ceres, Eris, Haumea und Makemake. Pluto rechnet die App als vollwertigen Körper der N-Körper-Simulation mit."
+  },
+  "en": {
+   "term": "Dwarf planet",
+   "text": "A body that orbits the Sun and is large enough to be nearly round but that, unlike a planet, has not cleared its orbital neighbourhood of other bodies. This is the definition of the International Astronomical Union since 2006. Well-known dwarf planets are Pluto, Ceres, Eris, Haumea and Makemake. The app includes Pluto as a full body of the N-body simulation."
+  },
+  "fr": {
+   "term": "Planète naine",
+   "text": "Corps qui tourne autour du Soleil et qui est assez grand pour être à peu près sphérique, mais qui, contrairement à une planète, n’a pas fait le vide autour de son orbite. C’est la définition de l’Union astronomique internationale depuis 2006. Les planètes naines les plus connues sont Pluton, Cérès, Éris, Hauméa et Makémaké. L’application calcule Pluton comme un corps à part entière de la simulation à N corps."
+  },
+  "see": [
+   "kuiper_belt",
+   "main_belt",
+   "small_bodies"
+  ]
+ }
+]

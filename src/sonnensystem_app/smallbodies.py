@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from nbody_core.ephemeris import MINOR_PLANETS
 from nbody_core.resources import DATA_DIR
 
 DATA = DATA_DIR / "small_bodies.npz"
@@ -70,6 +71,9 @@ def load_groups(path: Path = DATA) -> dict[str, OrbitSet]:
     d = np.load(path)
     cls = d["cls"]
     ok = (d["e"] < 1.0) & (d["a"] > 0)
+    # die zehn größten Kleinplaneten sind Standardkörper (Kugel mit Namen) – nicht doppelt als Punkt
+    short = np.array([str(n).split(" (")[0].split(" ", 1)[-1] for n in d["names"]])
+    ok &= ~np.isin(short, list(MINOR_PLANETS))
     out = {}
     assigned = np.zeros(len(cls), bool)
     for key, (_label, classes, _color) in GROUPS.items():

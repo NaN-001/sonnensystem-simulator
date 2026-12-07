@@ -30,6 +30,9 @@ _MODELS = {
     "Uranus": lambda d, T: (257.311, -15.175, 203.81 - 501.1600928 * d),
     "Neptune": None,                                  # siehe _neptune (Präzessionsterm N)
     "Pluto": lambda d, T: (132.993, -6.163, 302.695 + 56.3625225 * d),
+    # Zwergplanet und Asteroid mit Dawn-Karten (IAU-Bericht 2015)
+    "Ceres": lambda d, T: (291.418, 66.764, 170.650 + 952.1532 * d),
+    "Vesta": lambda d, T: (309.031, 42.235, 285.39 + 1617.3329428 * d),
 }
 
 

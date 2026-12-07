@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbody-core"
-version = "0.11.4"
+version = "0.12.0"
 description = "Physik-Kern eines interaktiven N-Körper-Simulators für das Sonnensystem"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
@@ -27,6 +27,7 @@ sonnensystem = "sonnensystem_app.__main__:main"
 # (z. B. auf einem JupyterHub). Siehe nbody_core/resources.py.
 package-dir = { "" = "src", "nbody_core.data" = "data", "nbody_core.scenarios" = "scenarios" }
 packages = ["nbody_core", "nbody_core.data", "nbody_core.data.integrators", "nbody_core.data.textures", "nbody_core.data.textures.moons",
+            "nbody_core.data.textures.minor",
             "nbody_core.scenarios", "sonnensystem_app"]
 
 [tool.setuptools.package-data]
@@ -34,8 +35,9 @@ packages = ["nbody_core", "nbody_core.data", "nbody_core.data.integrators", "nbo
 "nbody_core.data.integrators" = ["*.py"]
 "nbody_core.data.textures" = ["*.jpg", "*.png", "*.json"]
 "nbody_core.data.textures.moons" = ["*.jpg"]
+"nbody_core.data.textures.minor" = ["*.jpg"]
 "nbody_core.scenarios" = ["*.json"]
-"sonnensystem_app" = ["locale/*.json", "fonts/*.ttf", "fonts/*.txt"]
+"sonnensystem_app" = ["locale/*.json", "texts/*.json", "fonts/*.ttf", "fonts/*.txt"]
 
 [tool.setuptools.exclude-package-data]
 # Wheel (Notebooks/JupyterHub) ohne die große Sternkarte; die App nimmt dann die 8k-Karte

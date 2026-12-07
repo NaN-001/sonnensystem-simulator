@@ -405,5 +405,27 @@
       1526
     ],
     "note": "Dreiecksgalaxie M33, in die Sternkarten eingeblendet (Sterne des Fotos entfernt)"
+  },
+  "minor/ceres.jpg": {
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA – Dawn Framing Camera, globales Mosaik (DLR, USGS Astrogeology)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://astrogeology.usgs.gov/search/map/ceres_dawn_fc_global_mosaic_400m",
+    "download": "https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif",
+    "size": [
+      2048,
+      1024
+    ],
+    "note": "Graustufenmosaik, gleichmäßig eingefärbt; im Schatten gelegene Polgebiete aus der Umgebung gefüllt"
+  },
+  "minor/vesta.jpg": {
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA – Dawn Framing Camera, HAMO-Mosaik (DLR, USGS Astrogeology)",
+    "license": "gemeinfrei (NASA)",
+    "info": "https://astrogeology.usgs.gov/search/map/vesta_dawn_fc_hamo_global_mosaic_60m",
+    "download": "https://astrogeology.usgs.gov/ckan/dataset/ec63e420-a8bd-4a90-9341-a5754b551574/resource/9306febf-0c7a-49ee-b7b0-a1f043297bf7/download/vesta_dawn_fc_hamo_mosaic_global_1024.jpg",
+    "size": [
+      1024,
+      512
+    ],
+    "note": "Graustufenmosaik, gleichmäßig eingefärbt; im Schatten gelegene Polgebiete aus der Umgebung gefüllt"
   }
 }

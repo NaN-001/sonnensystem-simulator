@@ -16,6 +16,7 @@ VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["
 datas = [(str(ROOT / "data"), "data"), (str(ROOT / "scenarios"), "scenarios"),
          (str(ROOT / "packaging" / "Sonnensystem.png"), "packaging"),      # Symbol für „Über Sonnensystem“
          (str(ROOT / "src" / "sonnensystem_app" / "locale"), "sonnensystem_app/locale"),   # Übersetzungen
+         (str(ROOT / "src" / "sonnensystem_app" / "texts"), "sonnensystem_app/texts"),     # Steckbriefe, Glossar
          (str(ROOT / "src" / "sonnensystem_app" / "fonts"), "sonnensystem_app/fonts"),     # Planetensymbole
          (str(ROOT / "LICENSE"), "."), (str(ROOT / "COPYRIGHT"), ".")]                       # Lizenz (GPL-3.0+)
 binaries = []
@@ -61,6 +62,25 @@ a = Analysis(
               "PyQt5", "PyQt6", "PySide2", "astroquery", "sphinx", "vtk", "vtkmodules.all"] + VTK_EXCLUDES,
     noarchive=False,
 )
+# Linux: Systembibliotheken, die jeder Desktop hat und die der Grafiktreiber (Mesa) selbst mitbenutzt, NICHT
+# mitliefern. Sonst lädt das Programm zuerst die alten Kopien vom Bausystem (Ubuntu 22.04), und ein neueres
+# Mesa scheitert daran – Rückmeldung 2026-12-07, Ubuntu 24.04 mit Mesa 25.2: libstdc++ von 22.04 kennt nur
+# GLIBCXX_3.4.30 → Intel-Treiber lädt nicht → „Could not initialize GLX“, Absturz. Da wir auf dem ältesten
+# unterstützten System bauen, sind die Versionen auf dem Zielrechner immer mindestens so neu. Die xcb-util-
+# Bibliotheken (xcb-cursor, -icccm, -image, -keysyms, -render-util) und libxkbcommon-x11 bleiben drin: Sie
+# fehlen auf manchen Systemen, und Mesa braucht sie nicht.
+LINUX_SYSTEM_LIBS = (
+    "libstdc++.so", "libgcc_s.so", "libglib-2.0.so", "libgio-2.0.so", "libgobject-2.0.so", "libgmodule-2.0.so",
+    "libgthread-2.0.so", "libexpat.so", "libz.so", "libffi.so", "libdbus-1.so", "libfontconfig.so",
+    "libfreetype.so", "libX11.so", "libX11-xcb.so", "libxcb.so", "libxcb-glx.so", "libxcb-shm.so",
+    "libxcb-render.so", "libxcb-randr.so", "libxcb-xfixes.so", "libxcb-sync.so", "libxcb-shape.so",
+    "libxcb-xkb.so", "libxcb-dri2.so", "libxcb-dri3.so", "libxcb-present.so", "libdrm.so", "libgbm.so",
+    "libGL.so", "libGLX.so", "libEGL.so", "libGLdispatch.so", "libOpenGL.so", "libwayland-client.so",
+    "libwayland-server.so", "libwayland-egl.so", "libwayland-cursor.so",
+)
+if not MACOS and not WINDOWS:
+    a.binaries = [b for b in a.binaries
+                  if "/" in b[0].replace("\\", "/") or not b[0].startswith(LINUX_SYSTEM_LIBS)]
 # optionales HD-Paket (data/textures/hd/) nie mitpacken – es kommt als eigene Release-Datei
 a.datas = [d for d in a.datas if not d[0].replace("\\", "/").startswith("data/textures/hd/")]
 pyz = PYZ(a.pure)

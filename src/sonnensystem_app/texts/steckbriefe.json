@@ -1,0 +1,1430 @@
+{
+ "Sun": {
+  "facts": {
+   "diameter_km": 1391400,
+   "mass_kg": 1.989e+30,
+   "gravity_ms2": 274.0,
+   "rotation_h": 609.1,
+   "temperature_c": [
+    5500
+   ],
+   "missions": [
+    "SOHO (1995–)",
+    "SDO (2010–)",
+    "Parker Solar Probe (2018–)",
+    "Solar Orbiter (2020–)"
+   ]
+  },
+  "de": "Die Sonne vereint rund 99,86 Prozent der Masse des Sonnensystems und gibt mit ihrer Schwerkraft allen anderen Körpern den Takt vor. In ihrem Kern herrschen etwa 15 Millionen Grad Celsius; dort verschmelzen in jeder Sekunde rund 600 Millionen Tonnen Wasserstoff zu Helium. Die freigesetzte Energie wandert durch Strahlungs- und Konvektionszone und braucht dafür Zehntausende von Jahren, bis sie die Photosphäre mit ihren etwa 5500 °C erreicht. Da die Sonne ein Gasball ist, rotiert sie differenziell: Am Äquator dauert eine Umdrehung gut 25 Tage, nahe den Polen über 30 Tage. Diese Scherung verdrillt das Magnetfeld und treibt den etwa elfjährigen Sonnenfleckenzyklus an. Ungeklärt ist bis heute, warum die äußere Atmosphäre, die Korona, über eine Million Grad heiß ist – eine Frage, der die Parker Solar Probe auf ihren extrem sonnennahen Vorbeiflügen nachgeht.",
+  "en": "The Sun holds about 99.86 percent of the mass of the solar system. In its core the temperature reaches roughly 15 million degrees Celsius, and every second some 600 million tonnes of hydrogen fuse into helium. The energy released takes tens of thousands of years to work its way through the radiative and convective zones before it escapes from the photosphere, which is about 5500 °C. Because the Sun is a ball of gas, it rotates differentially: one turn takes a little over 25 days at the equator but more than 30 days near the poles. This shearing twists the magnetic field and drives the roughly eleven-year sunspot cycle. Why the outer atmosphere, the corona, is heated to more than a million degrees is still not fully understood; Parker Solar Probe is investigating this on its record-close passes.",
+  "fr": "Le Soleil concentre environ 99,86 % de la masse du Système solaire. En son cœur, la température atteint quelque 15 millions de degrés Celsius : chaque seconde, environ 600 millions de tonnes d'hydrogène y fusionnent en hélium. L'énergie libérée met des dizaines de milliers d'années à traverser les zones radiative et convective avant de s'échapper par la photosphère, dont la température avoisine 5500 °C. Comme le Soleil est une boule de gaz, sa rotation est différentielle : un tour dure un peu plus de 25 jours à l'équateur, mais plus de 30 jours près des pôles. Ce cisaillement tord le champ magnétique et entretient le cycle des taches solaires, long d'environ onze ans. Pourquoi la couronne, son atmosphère extérieure, dépasse-t-elle le million de degrés ? La sonde Parker Solar Probe traque la réponse au plus près de l'astre."
+ },
+ "Mercury": {
+  "facts": {
+   "diameter_km": 4879,
+   "mass_kg": 3.301e+23,
+   "gravity_ms2": 3.7,
+   "rotation_h": 1407.6,
+   "orbit_days": 88.0,
+   "distance_au": 0.387,
+   "eccentricity": 0.206,
+   "inclination_deg": 7.0,
+   "temperature_c": [
+    -173,
+    427
+   ],
+   "moons": 0,
+   "missions": [
+    "Mariner 10 (1974–1975)",
+    "MESSENGER (2011–2015)",
+    "BepiColombo (2018–)"
+   ]
+  },
+  "de": "Merkur ist der kleinste und sonnennächste Planet. Seine Rotation ist mit der Umlaufbahn in einer 3:2-Resonanz gekoppelt: In zwei Umläufen von je 88 Tagen dreht er sich genau dreimal um sich selbst, sodass ein vollständiger Sonnentag 176 Erdtage dauert. Ohne nennenswerte Atmosphäre schwanken die Oberflächentemperaturen zwischen –173 °C in der Nacht und 427 °C am Tag. Erstaunlich ist sein Inneres: Ein Eisenkern nimmt rund 85 Prozent des Radius ein, weshalb Merkur nach der Erde die zweithöchste mittlere Dichte aller Planeten hat. Möglicherweise verlor er in seiner Frühzeit durch einen gewaltigen Einschlag einen Großteil seines Gesteinsmantels. Die stark elliptische Bahn diente zudem als historischer Prüfstein: Die Periheldrehung, die Newtons Gravitationsgesetz nicht ganz erklären konnte, wurde erst durch Einsteins allgemeine Relativitätstheorie verstanden. Die europäisch-japanische Mission BepiColombo soll Merkurs Magnetfeld und Geologie genauer erforschen.",
+  "en": "Mercury is the smallest planet and the closest to the Sun. Its rotation is locked to its orbit in a 3:2 resonance: during two orbits of 88 days each it spins exactly three times, so a full solar day lasts 176 Earth days. Lacking an atmosphere, the surface swings between –173 °C at night and 427 °C by day. Its interior is remarkable: an iron core spans about 85 percent of the planet's radius, giving Mercury the second-highest mean density of any planet after Earth. A giant impact early in its history may have stripped away much of its rocky mantle. Its eccentric orbit also became a historic test: the precession of its perihelion, which Newton's gravity could not fully explain, was only accounted for by Einstein's general relativity. The BepiColombo mission will study its magnetic field and geology.",
+  "fr": "Mercure est la plus petite planète et la plus proche du Soleil. Sa rotation est couplée à son orbite selon une résonance 3:2 : en deux révolutions de 88 jours, elle tourne exactement trois fois sur elle-même, si bien qu'un jour solaire complet dure 176 jours terrestres. Privée d'atmosphère notable, sa surface passe de –173 °C la nuit à 427 °C le jour. Son intérieur surprend : un noyau de fer occupe environ 85 % de son rayon, ce qui lui donne la deuxième densité moyenne la plus élevée des planètes, après la Terre. Un impact géant lui aurait arraché une partie de son manteau. Son orbite excentrique fut aussi un test historique : la précession de son périhélie, inexpliquée par la gravitation de Newton, n'a été comprise qu'avec la relativité générale. La mission BepiColombo doit étudier son champ magnétique et sa géologie."
+ },
+ "Venus": {
+  "facts": {
+   "diameter_km": 12104,
+   "mass_kg": 4.867e+24,
+   "gravity_ms2": 8.87,
+   "rotation_h": -5832.5,
+   "orbit_days": 224.7,
+   "distance_au": 0.723,
+   "eccentricity": 0.007,
+   "inclination_deg": 3.39,
+   "temperature_c": [
+    464
+   ],
+   "moons": 0,
+   "missions": [
+    "Venera 7 (1970)",
+    "Magellan (1990–1994)",
+    "Venus Express (2006–2014)",
+    "Akatsuki (2015–2024)"
+   ]
+  },
+  "de": "Venus ist fast so groß und schwer wie die Erde, doch ihre Entwicklung verlief völlig anders. Eine Atmosphäre aus rund 96 Prozent Kohlendioxid erzeugt am Boden einen Druck von etwa 92 bar und einen extremen Treibhauseffekt: Mit 464 °C ist Venus der heißeste Planet, heißer als Merkur, obwohl sie fast doppelt so weit von der Sonne entfernt ist. Dichte Wolken aus Schwefelsäuretröpfchen reflektieren das meiste Sonnenlicht und lassen sie am Himmel hell leuchten. Venus dreht sich rückläufig und extrem langsam: Eine Rotation dauert 243 Erdtage und damit länger als ihr Jahr von 225 Tagen. Die obere Atmosphäre umkreist den Planeten dagegen in nur vier Tagen – eine sogenannte Superrotation. Radaraufnahmen zeigen eine geologisch junge Oberfläche voller Vulkane; ob einige davon heute noch aktiv sind und ob es einst Ozeane gab, sollen künftige Missionen wie VERITAS, DAVINCI und EnVision klären.",
+  "en": "Venus is almost Earth's twin in size and mass, yet evolved very differently. An atmosphere of about 96 percent carbon dioxide produces a surface pressure of roughly 92 bar and a runaway greenhouse effect: at 464 °C, Venus is the hottest planet, hotter even than Mercury, although it is nearly twice as far from the Sun. Thick clouds of sulfuric acid droplets reflect most of the sunlight. The planet rotates backwards and extremely slowly: one rotation takes 243 Earth days, longer than its 225-day year. The upper atmosphere, by contrast, circles the planet in only four days, a phenomenon called superrotation. Radar maps reveal a geologically young surface covered in volcanoes. Whether some are still active, and whether Venus once had oceans, is for future missions such as VERITAS, DAVINCI and EnVision to find out.",
+  "fr": "Presque jumelle de la Terre par la taille et la masse, Vénus a évolué tout autrement. Son atmosphère, composée à environ 96 % de dioxyde de carbone, exerce au sol une pression d'environ 92 bars et provoque un effet de serre emballé : avec 464 °C, Vénus est la planète la plus chaude, davantage que Mercure, pourtant presque deux fois plus proche du Soleil. D'épais nuages d'acide sulfurique renvoient l'essentiel de la lumière solaire. Elle tourne à l'envers et très lentement : une rotation dure 243 jours terrestres, plus que son année de 225 jours. La haute atmosphère, elle, fait le tour de la planète en quatre jours seulement ; on parle de superrotation. Les images radar montrent une surface géologiquement jeune, couverte de volcans. Certains sont-ils encore actifs ? Y a-t-il eu des océans ? Les missions VERITAS, DAVINCI et EnVision devraient répondre."
+ },
+ "Earth": {
+  "facts": {
+   "diameter_km": 12742,
+   "mass_kg": 5.972e+24,
+   "gravity_ms2": 9.78,
+   "rotation_h": 23.934,
+   "orbit_days": 365.256,
+   "distance_au": 1.0,
+   "eccentricity": 0.0167,
+   "inclination_deg": 0.0,
+   "temperature_c": [
+    -89,
+    57
+   ],
+   "moons": 1
+  },
+  "de": "Die Erde ist der einzige bekannte Himmelskörper mit Leben und stabilen Ozeanen aus flüssigem Wasser an der Oberfläche; sie bedecken rund 71 Prozent ihrer Fläche. Als größter Gesteinsplanet besitzt sie die höchste mittlere Dichte im Sonnensystem. Ihre Kruste ist in Platten zerlegt, die sich durch Mantelkonvektion um Zentimeter pro Jahr verschieben, Gebirge auftürmen und Kohlenstoff über Jahrmillionen zwischen Gestein und Atmosphäre umwälzen – ein natürlicher Thermostat. Der flüssige äußere Eisenkern erzeugt als Dynamo ein Magnetfeld, das geladene Teilchen des Sonnenwinds ablenkt. Die Atmosphäre aus Stickstoff und Sauerstoff hebt die mittlere Temperatur durch den natürlichen Treibhauseffekt auf etwa 15 °C; gemessen wurden Extremwerte von –89 °C in der Antarktis bis 57 °C in der Wüste. Die Achsneigung von 23,4 Grad, die der große Mond stabilisiert, sorgt für die Jahreszeiten. Wie stark der Mensch das Klima verändert, ist eine zentrale Forschungsfrage.",
+  "en": "Earth is the only known world with life and stable oceans of liquid water on its surface, covering about 71 percent of it. It is the largest rocky planet and the densest planet in the solar system. Its crust is broken into plates that, driven by mantle convection, drift a few centimetres per year and cycle carbon between rock and air over millions of years, a natural thermostat. Its liquid iron outer core acts as a dynamo whose magnetic field deflects the solar wind. The nitrogen–oxygen atmosphere raises the average temperature to about 15 °C through the natural greenhouse effect; recorded extremes range from –89 °C in Antarctica to 57 °C in the desert. The 23.4-degree axial tilt, stabilised by our large Moon, creates the seasons. How strongly humans are changing the climate is a central research question.",
+  "fr": "Seul monde connu à abriter la vie, la Terre possède des océans d'eau liquide couvrant environ 71 % de sa surface. Plus grande planète rocheuse, elle est aussi la plus dense. Sa croûte est découpée en plaques qui, mues par la convection du manteau, se déplacent de quelques centimètres par an et font circuler le carbone entre roches et atmosphère sur des millions d'années : un véritable thermostat naturel. Son noyau externe de fer liquide agit comme une dynamo dont le champ magnétique dévie le vent solaire. Par l'effet de serre naturel, l'atmosphère d'azote et d'oxygène porte la température moyenne à environ 15 °C ; les extrêmes mesurés vont de –89 °C en Antarctique à 57 °C dans le désert. L'axe incliné de 23,4 degrés, stabilisé par la Lune, crée les saisons. L'ampleur du réchauffement d'origine humaine est une question centrale."
+ },
+ "Moon": {
+  "facts": {
+   "diameter_km": 3475,
+   "mass_kg": 7.346e+22,
+   "gravity_ms2": 1.62,
+   "rotation_h": 655.7,
+   "synchronous": true,
+   "orbit_days": 27.32,
+   "distance_km": 384400,
+   "eccentricity": 0.0549,
+   "inclination_deg": 5.145,
+   "temperature_c": [
+    -173,
+    127
+   ],
+   "missions": [
+    "Luna 2 (1959)",
+    "Apollo 11 (1969)",
+    "Chang'e 4 (2019)",
+    "Artemis I (2022)"
+   ]
+  },
+  "de": "Der Mond ist im Verhältnis zu seinem Planeten ungewöhnlich groß: Sein Durchmesser beträgt gut ein Viertel des Erddurchmessers. Nach der gängigen Theorie entstand er vor rund 4,5 Milliarden Jahren aus den Trümmern einer Kollision der jungen Erde mit einem etwa marsgroßen Körper. Gezeitenkräfte haben seine Rotation längst gebremst; er dreht sich gebunden in 27,3 Tagen einmal um sich selbst und zeigt uns daher stets dieselbe Seite. Umgekehrt bremst er die Erdrotation und entfernt sich dabei um etwa 3,8 Zentimeter pro Jahr – messbar mit Laserreflektoren der Apollo-Missionen. Ohne Atmosphäre schwankt die Temperatur zwischen –173 °C und 127 °C. Die dunklen Maria sind erstarrte Lavaebenen, die hellen Hochländer uralte, von Kratern übersäte Kruste. In dauerhaft beschatteten Kratern nahe dem Südpol wird Wassereis vermutet, ein Hauptziel des Artemis-Programms und künftiger Mondstationen.",
+  "en": "The Moon is unusually large compared with its planet: its diameter is just over a quarter of Earth's. According to the leading theory, it formed about 4.5 billion years ago from debris thrown out when the young Earth collided with a roughly Mars-sized body. Tidal forces have locked its rotation: it spins once every 27.3 days, exactly once per orbit, so we always see the same face. In return, the Moon brakes Earth's rotation and recedes by about 3.8 centimetres per year, measured with laser reflectors left by Apollo. Without an atmosphere, its surface ranges from –173 °C to 127 °C. The dark maria are solidified lava plains, while the bright highlands are ancient, heavily cratered crust. Permanently shadowed polar craters probably hold water ice, a key target of the Artemis programme.",
+  "fr": "La Lune est exceptionnellement grande par rapport à sa planète : son diamètre dépasse un quart de celui de la Terre. Selon la théorie dominante, elle serait née il y a environ 4,5 milliards d'années des débris d'une collision entre la jeune Terre et un corps de la taille de Mars. Les forces de marée ont rendu sa rotation synchrone : elle tourne sur elle-même en 27,3 jours, le temps d'une révolution, et nous montre toujours la même face. En retour, elle ralentit la rotation terrestre et s'éloigne d'environ 3,8 centimètres par an, mesurés grâce aux réflecteurs laser d'Apollo. Sans atmosphère, sa surface passe de –173 °C à 127 °C. Les mers sombres sont d'anciennes plaines de lave, les hautes terres claires une croûte primitive criblée de cratères. Les cratères polaires abriteraient de la glace d'eau, cible du programme Artemis."
+ },
+ "Mars": {
+  "facts": {
+   "diameter_km": 6792,
+   "mass_kg": 6.417e+23,
+   "gravity_ms2": 3.71,
+   "rotation_h": 24.623,
+   "orbit_days": 687.0,
+   "distance_au": 1.524,
+   "eccentricity": 0.0935,
+   "inclination_deg": 1.85,
+   "temperature_c": [
+    -153,
+    20
+   ],
+   "moons": 2,
+   "missions": [
+    "Viking 1 (1976)",
+    "Mars Express (2003–)",
+    "Curiosity (2012–)",
+    "Perseverance (2021–)"
+   ]
+  },
+  "de": "Mars, der „Rote Planet“, verdankt seine Farbe feinem eisenoxidhaltigem Staub. Sein Tag ist mit 24,6 Stunden fast so lang wie ein Erdtag, und dank einer Achsneigung von rund 25 Grad hat er Jahreszeiten – allerdings dauert ein Marsjahr 687 Tage. Die Atmosphäre aus Kohlendioxid ist so dünn, dass der Bodendruck unter einem Prozent des irdischen liegt; die Temperaturen reichen von etwa –153 °C bis 20 °C. Mars trägt die größten bekannten Vulkane des Sonnensystems, allen voran Olympus Mons, und das gewaltige Grabensystem Valles Marineris. Ausgetrocknete Flusstäler, Deltas und wasserhaltige Minerale belegen, dass vor über drei Milliarden Jahren flüssiges Wasser an der Oberfläche floss. Weil Mars kein globales Magnetfeld mehr besitzt, konnte der Sonnenwind einen Großteil seiner Atmosphäre abtragen. Ob dort einst Leben entstand, untersucht der Rover Perseverance, der Gesteinsproben für eine spätere Rückführung zur Erde sammelt.",
+  "en": "Mars, the “Red Planet”, owes its colour to fine dust rich in iron oxide. Its 24.6-hour day is close to Earth's, and a 25-degree axial tilt gives it seasons, though a Martian year lasts 687 days. The carbon dioxide atmosphere is so thin that surface pressure is less than one percent of Earth's, and temperatures range from about –153 °C to 20 °C. Mars hosts the largest known volcanoes in the solar system, led by Olympus Mons, and the vast canyon Valles Marineris. Dry river valleys, deltas and water-bearing minerals show that liquid water flowed across the surface more than three billion years ago. Lacking a global magnetic field, Mars lost much of its atmosphere to the solar wind. The Perseverance rover is searching for signs of past life and collecting samples for return to Earth.",
+  "fr": "La « planète rouge » doit sa couleur à une poussière riche en oxyde de fer. Sa journée de 24,6 heures est proche de la nôtre et son axe incliné d'environ 25 degrés lui offre des saisons, mais une année martienne dure 687 jours. Son atmosphère de dioxyde de carbone est si ténue que la pression au sol reste sous 1 % de celle de la Terre ; les températures vont d'environ –153 °C à 20 °C. Mars abrite les plus grands volcans connus, dont Olympus Mons, et l'immense canyon Valles Marineris. Vallées asséchées, deltas et minéraux hydratés prouvent que de l'eau liquide y coulait il y a plus de trois milliards d'années. Faute de champ magnétique global, elle a perdu une grande partie de son atmosphère. Le rover Perseverance cherche des traces de vie passée et prélève des échantillons destinés à la Terre."
+ },
+ "Jupiter": {
+  "facts": {
+   "diameter_km": 139820,
+   "mass_kg": 1.898e+27,
+   "gravity_ms2": 24.79,
+   "rotation_h": 9.925,
+   "orbit_days": 4332.6,
+   "distance_au": 5.203,
+   "eccentricity": 0.0489,
+   "inclination_deg": 1.3,
+   "temperature_c": [
+    -108
+   ],
+   "moons": 97,
+   "missions": [
+    "Voyager 1 (1979)",
+    "Galileo (1995–2003)",
+    "Juno (2016–)",
+    "JUICE (2023–)"
+   ]
+  },
+  "de": "Jupiter ist der größte Planet und hat rund zweieinhalbmal so viel Masse wie alle übrigen Planeten zusammen. Er besteht überwiegend aus Wasserstoff und Helium; tief im Inneren wird Wasserstoff metallisch und erzeugt das stärkste planetare Magnetfeld des Sonnensystems. Mit knapp zehn Stunden Rotationsdauer dreht er sich schneller als jeder andere Planet, was ihn sichtbar abplattet und seine Wolken in helle Zonen und dunkle Bänder zieht. Der Große Rote Fleck, ein seit mindestens 190 Jahren beobachteter Wirbelsturm, ist größer als die Erde, schrumpft aber seit Jahrzehnten. Die Raumsonde Juno zeigte, dass Jupiters Kern nicht kompakt, sondern „verdünnt“ mit dem Mantel vermischt ist. Von seinen 97 bekannten Monden sind die vier galileischen besonders spannend: Io ist durch Gezeitenheizung vulkanisch aktiv, unter dem Eis von Europa und Ganymed werden Ozeane vermutet – Ziele der Missionen JUICE und Europa Clipper.",
+  "en": "Jupiter is the largest planet, with about two and a half times the mass of all the other planets combined. It consists mainly of hydrogen and helium; deep inside, enormous pressure makes hydrogen metallic, generating the strongest planetary magnetic field in the solar system. Spinning in just under ten hours, faster than any other planet, it is visibly flattened, its clouds drawn into bright zones and dark belts. The Great Red Spot, a storm observed for at least 190 years, is larger than Earth but has been shrinking for decades. The Juno probe found that the core is not compact but diluted, blending into the mantle. Of its 97 known moons, the Galilean four stand out: tidal heating makes Io volcanic, and Europa and Ganymede probably hide oceans under their ice, targets of JUICE and Europa Clipper.",
+  "fr": "Plus grande planète, Jupiter a une masse valant environ deux fois et demie celle de toutes les autres planètes réunies. Elle se compose surtout d'hydrogène et d'hélium ; en profondeur, la pression rend l'hydrogène métallique, ce qui engendre le champ magnétique planétaire le plus intense du Système solaire. Tournant en moins de dix heures, plus vite que toute autre planète, elle est nettement aplatie et ses nuages s'étirent en zones claires et bandes sombres. La Grande Tache rouge, une tempête observée depuis au moins 190 ans, est plus vaste que la Terre, mais rétrécit depuis des décennies. La sonde Juno a révélé un noyau « dilué », mêlé au manteau. Parmi ses 97 lunes connues, les quatre galiléennes brillent : le chauffage par marées rend Io volcanique, et Europe et Ganymède cacheraient des océans sous leur glace, cibles de JUICE et d'Europa Clipper."
+ },
+ "Saturn": {
+  "facts": {
+   "diameter_km": 116460,
+   "mass_kg": 5.683e+26,
+   "gravity_ms2": 10.44,
+   "rotation_h": 10.656,
+   "orbit_days": 10759.2,
+   "distance_au": 9.537,
+   "eccentricity": 0.0565,
+   "inclination_deg": 2.49,
+   "temperature_c": [
+    -139
+   ],
+   "moons": 274,
+   "missions": [
+    "Pioneer 11 (1979)",
+    "Voyager 1 (1980)",
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Saturn ist der zweitgrößte Planet und der einzige, dessen mittlere Dichte mit etwa 0,69 g/cm³ unter der von Wasser liegt. Seine Rotation von gut zehneinhalb Stunden plattet ihn stärker ab als jeden anderen Planeten; da es keine feste Oberfläche gibt, ließ sich die genaue Tageslänge erst indirekt bestimmen, unter anderem aus Schwingungen, die das Planeteninnere in den Ringen hinterlässt. Das prächtige Ringsystem ist über 270 000 Kilometer breit, aber vielerorts nur zehn bis hundert Meter dick und besteht fast ganz aus Wassereis. Sein Alter ist umstritten: Messungen von Cassini deuteten auf junge Ringe hin, neuere Modelle halten sie für viel älter. Am Nordpol rotiert ein beständiges sechseckiges Wolkenmuster. Mit 274 bekannten Monden führt Saturn die Zählung an; Titan besitzt eine dichte Atmosphäre und Seen aus Methan, und Enceladus schleudert aus einem unterirdischen Ozean Wasserfontänen ins All.",
+  "en": "Saturn is the second-largest planet and the only one whose mean density, about 0.69 g/cm³, is lower than that of water. Its rotation of roughly ten and a half hours flattens it more than any other planet; lacking a solid surface, its exact day length could only be inferred indirectly, partly from interior oscillations imprinted on the rings. The magnificent ring system spans more than 270,000 kilometres yet is mostly only ten to a hundred metres thick, and consists almost entirely of water ice. Its age is debated: Cassini measurements suggested young rings, while newer models argue they could be far older. A hexagonal cloud pattern circles the north pole. With 274 known moons, Saturn leads the count; Titan has a dense atmosphere and lakes of methane, and Enceladus vents water jets from a subsurface ocean.",
+  "fr": "Saturne est la deuxième plus grande planète et la seule dont la densité moyenne, environ 0,69 g/cm³, est inférieure à celle de l'eau. Sa rotation d'un peu plus de dix heures et demie l'aplatit plus que toute autre planète ; faute de surface solide, la durée exacte de son jour n'a été déduite qu'indirectement, notamment des oscillations internes imprimées dans les anneaux. Ce somptueux système s'étend sur plus de 270 000 kilomètres, mais n'est souvent épais que de dix à cent mètres et se compose presque entièrement de glace d'eau. Son âge fait débat : Cassini suggérait des anneaux jeunes, des modèles récents les jugent bien plus anciens. Un hexagone nuageux coiffe le pôle Nord. Avec 274 lunes connues, Saturne détient le record ; Titan possède une atmosphère dense et des lacs de méthane, et Encelade crache des geysers issus d'un océan souterrain."
+ },
+ "Uranus": {
+  "facts": {
+   "diameter_km": 50724,
+   "mass_kg": 8.681e+25,
+   "gravity_ms2": 8.87,
+   "rotation_h": -17.24,
+   "orbit_days": 30688.5,
+   "distance_au": 19.19,
+   "eccentricity": 0.0457,
+   "inclination_deg": 0.77,
+   "temperature_c": [
+    -197
+   ],
+   "moons": 29,
+   "discovery": {
+    "year": 1781,
+    "by": "William Herschel"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Uranus war 1781 der erste Planet, der mit einem Teleskop entdeckt wurde – von William Herschel. Er gehört zu den Eisriesen: Unter einer Hülle aus Wasserstoff und Helium liegt ein dichter Mantel aus Wasser, Ammoniak und Methan, wobei „Eis“ hier heiße, unter hohem Druck stehende Flüssigkeiten meint. Methan in der Atmosphäre verschluckt rotes Licht und verleiht ihm seine blassblaue Farbe. Am auffälligsten ist seine Achsneigung von rund 98 Grad: Uranus „rollt“ gewissermaßen auf seiner Bahn, sodass jeder Pol während des 84-jährigen Umlaufs etwa 42 Jahre Tag und 42 Jahre Nacht erlebt. Vermutlich kippte ihn ein gewaltiger Einschlag in der Frühzeit. Rätselhaft ist auch, dass Uranus kaum innere Wärme abstrahlt. Sein Magnetfeld ist stark gegen die Rotationsachse geneigt. Bislang hat ihn nur Voyager 2 besucht; eine eigene Orbiter-Mission wurde von der US-Planetenforschung als vorrangig empfohlen.",
+  "en": "William Herschel discovered Uranus in 1781, the first planet found with a telescope. It is an ice giant: beneath an envelope of hydrogen and helium lies a dense mantle of water, ammonia and methane, where “ice” refers to hot fluids under high pressure. Atmospheric methane absorbs red light, giving it a pale blue-green colour. Its most striking feature is an axial tilt of about 98 degrees: Uranus essentially rolls along its orbit, so each pole experiences roughly 42 years of daylight followed by 42 years of darkness during the 84-year orbit. A giant impact probably knocked it over early on. Uranus also radiates very little internal heat, and its magnetic field is strongly tilted. Only Voyager 2 has visited; a dedicated orbiter is a top priority of US planetary science.",
+  "fr": "Uranus fut la première planète découverte au télescope, par William Herschel en 1781. C'est une géante de glace : sous une enveloppe d'hydrogène et d'hélium s'étend un manteau dense d'eau, d'ammoniac et de méthane, la « glace » désignant ici des fluides chauds sous haute pression. Le méthane absorbe la lumière rouge et lui donne sa teinte bleu pâle. Son trait le plus frappant est l'inclinaison de son axe, d'environ 98 degrés : Uranus « roule » pour ainsi dire sur son orbite, si bien que chaque pôle connaît environ 42 ans de jour puis 42 ans de nuit au cours d'une révolution de 84 ans. Un impact géant l'aurait basculée dans sa jeunesse. Autre énigme : elle n'émet presque pas de chaleur interne, et son champ magnétique est très incliné. Seule Voyager 2 l'a visitée ; un orbiteur dédié est une priorité de la planétologie américaine."
+ },
+ "Neptune": {
+  "facts": {
+   "diameter_km": 49244,
+   "mass_kg": 1.024e+26,
+   "gravity_ms2": 11.15,
+   "rotation_h": 16.11,
+   "orbit_days": 60195,
+   "distance_au": 30.07,
+   "eccentricity": 0.0113,
+   "inclination_deg": 1.77,
+   "temperature_c": [
+    -201
+   ],
+   "moons": 16,
+   "discovery": {
+    "year": 1846,
+    "by": "Johann Gottfried Galle (prediction: Urbain Le Verrier)"
+   },
+   "missions": [
+    "Voyager 2 (1989)"
+   ]
+  },
+  "de": "Neptun ist der erste Planet, der berechnet wurde, bevor man ihn sah: Aus Störungen der Uranusbahn sagte Urbain Le Verrier seine Position voraus, und Johann Gottfried Galle fand ihn 1846 in Berlin nur etwa ein Grad vom vorhergesagten Ort entfernt – ein Triumph der Himmelsmechanik. Wie Uranus ist er ein Eisriese, doch seine Atmosphäre ist erstaunlich aktiv: Obwohl er gut 30-mal so weit von der Sonne entfernt ist wie die Erde, toben dort die schnellsten gemessenen Winde des Sonnensystems mit über 2000 km/h. Angetrieben werden sie auch von innerer Wärme, denn Neptun strahlt mehr als doppelt so viel Energie ab, wie er von der Sonne empfängt. Ein Umlauf dauert fast 165 Jahre. Sein größter Mond Triton umkreist ihn rückläufig und ist vermutlich ein eingefangenes Objekt aus dem Kuipergürtel; Voyager 2 beobachtete dort 1989 aktive Stickstoffgeysire.",
+  "en": "Neptune was the first planet to be predicted by calculation before it was seen. Urbain Le Verrier inferred its position from disturbances in the orbit of Uranus, and in 1846 Johann Gottfried Galle found it in Berlin only about one degree from the predicted spot, a triumph of celestial mechanics. Like Uranus it is an ice giant, but its atmosphere is remarkably active: though about 30 times farther from the Sun than Earth, it has the fastest winds measured in the solar system, exceeding 2,000 km/h. They are powered partly by internal heat, since Neptune radiates more than twice as much energy as it receives from the Sun. One orbit takes almost 165 years. Its largest moon, Triton, orbits retrograde and is probably a captured Kuiper Belt object; in 1989 Voyager 2 saw active nitrogen geysers there.",
+  "fr": "Neptune est la première planète prédite par le calcul avant d'être observée. Urbain Le Verrier déduisit sa position des perturbations de l'orbite d'Uranus, et Johann Gottfried Galle la découvrit à Berlin en 1846, à environ un degré seulement de l'emplacement annoncé : un triomphe de la mécanique céleste. Géante de glace comme Uranus, elle a une atmosphère très agitée : bien qu'environ 30 fois plus éloignée du Soleil que la Terre, elle connaît les vents les plus rapides du Système solaire, à plus de 2000 km/h. Ils sont alimentés en partie par une chaleur interne, car Neptune rayonne plus de deux fois l'énergie qu'elle reçoit du Soleil. Une révolution dure près de 165 ans. Sa plus grande lune, Triton, sur orbite rétrograde, serait un objet de Kuiper capturé ; Voyager 2 y a vu en 1989 des geysers d'azote."
+ },
+ "Pluto": {
+  "facts": {
+   "diameter_km": 2376,
+   "mass_kg": 1.303e+22,
+   "gravity_ms2": 0.62,
+   "rotation_h": -153.3,
+   "orbit_days": 90560,
+   "distance_au": 39.48,
+   "eccentricity": 0.2488,
+   "inclination_deg": 17.16,
+   "temperature_c": [
+    -240,
+    -218
+   ],
+   "moons": 5,
+   "discovery": {
+    "year": 1930,
+    "by": "Clyde Tombaugh"
+   },
+   "missions": [
+    "New Horizons (2015)"
+   ]
+  },
+  "de": "Pluto wurde 1930 von Clyde Tombaugh entdeckt und galt 76 Jahre lang als neunter Planet. 2006 stufte ihn die Internationale Astronomische Union als Zwergplanet ein, weil er seine Bahnumgebung im Kuipergürtel nicht freigeräumt hat. Seine Bahn ist stark elliptisch und um 17 Grad geneigt; zeitweise kommt er der Sonne näher als Neptun, doch eine 3:2-Resonanz mit Neptun verhindert jede nahe Begegnung. Mit seinem größten Mond Charon, der halb so groß ist wie Pluto selbst, bildet er ein Doppelsystem, dessen Schwerpunkt außerhalb Plutos liegt; beide wenden einander stets dieselbe Seite zu. Die Sonde New Horizons enthüllte 2015 eine überraschend vielfältige Welt: Berge aus Wassereis, eine dünne Stickstoffatmosphäre mit blauen Dunstschichten und die herzförmige Ebene Sputnik Planitia aus Stickstoffeis, deren Oberfläche durch Konvektion ständig erneuert wird. Ob unter der Kruste ein Ozean liegt, wird diskutiert.",
+  "en": "Pluto was discovered by Clyde Tombaugh in 1930 and was counted as the ninth planet for 76 years. In 2006 the International Astronomical Union reclassified it as a dwarf planet because it has not cleared its orbital neighbourhood in the Kuiper Belt. Its orbit is highly elliptical and tilted by 17 degrees; at times Pluto comes closer to the Sun than Neptune does, but a 3:2 resonance with Neptune prevents any close encounter. With Charon, half its size, it forms a binary whose centre of mass lies outside Pluto; both always show each other the same face. In 2015 New Horizons revealed a surprisingly varied world: water-ice mountains, a thin nitrogen atmosphere with blue haze and the heart-shaped plain Sputnik Planitia, whose nitrogen ice is constantly renewed by convection. Whether an ocean lies beneath the crust is still debated.",
+  "fr": "Découverte par Clyde Tombaugh en 1930, Pluton fut 76 ans durant la neuvième planète. En 2006, l'Union astronomique internationale en a fait une planète naine, car elle n'a pas fait le vide sur son orbite, dans la ceinture de Kuiper. Son orbite très elliptique est inclinée de 17 degrés ; Pluton passe parfois plus près du Soleil que Neptune, mais une résonance 3:2 avec cette dernière empêche toute rencontre rapprochée. Avec Charon, moitié moins grande, elle forme un système double dont le centre de masse est hors de Pluton ; toutes deux se montrent toujours la même face. En 2015, New Horizons a révélé un monde inattendu : montagnes de glace d'eau, mince atmosphère d'azote aux brumes bleutées et plaine en forme de cœur, Sputnik Planitia, dont la glace d'azote se renouvelle par convection. L'existence d'un océan sous la croûte reste débattue."
+ },
+ "Ceres": {
+  "facts": {
+   "diameter_km": 939.4,
+   "mass_kg": 9.38e+20,
+   "gravity_ms2": 0.28,
+   "rotation_h": 9.074,
+   "orbit_days": 1680,
+   "distance_au": 2.77,
+   "eccentricity": 0.0785,
+   "inclination_deg": 10.59,
+   "temperature_c": [
+    -143,
+    -38
+   ],
+   "moons": 0,
+   "discovery": {
+    "year": 1801,
+    "by": "Giuseppe Piazzi"
+   },
+   "missions": [
+    "Dawn (2015–2018)"
+   ]
+  },
+  "de": "Ceres ist der größte Körper im Asteroidengürtel und der einzige Zwergplanet im inneren Sonnensystem. Giuseppe Piazzi entdeckte sie in der Neujahrsnacht 1801; ein halbes Jahrhundert lang galt sie als Planet. Allein enthält sie rund ein Viertel der Masse des ganzen Hauptgürtels und ist durch ihre Schwerkraft fast kugelrund. Die Sonde Dawn umkreiste sie von 2015 bis 2018 und fand eine dunkle, kraterübersäte Oberfläche aus Gestein, Ton und Eis. Berühmt wurden die hellen Flecken im Krater Occator: Ablagerungen von Natriumcarbonat, die salzhaltiges Wasser aus der Tiefe an die Oberfläche brachte. Unter der Kruste vermutet man Reste eines Salzwasserozeans. Der einzelne Berg Ahuna Mons gilt als Kryovulkan, der statt Lava Eisschlamm förderte.",
+  "en": "Ceres is the largest body in the asteroid belt and the only dwarf planet in the inner Solar System. Giuseppe Piazzi discovered it on New Year's night 1801, and for half a century it was counted as a planet. On its own it holds about a quarter of the mass of the entire main belt, and its gravity has pulled it into a nearly round shape. The Dawn spacecraft orbited Ceres from 2015 to 2018 and found a dark, heavily cratered surface of rock, clay and ice. The bright spots in Occator crater became famous: deposits of sodium carbonate left by salty water that rose from below. Remnants of a brine ocean are thought to lie under the crust. The isolated mountain Ahuna Mons is regarded as a cryovolcano that erupted icy mud instead of lava.",
+  "fr": "Cérès est le plus gros corps de la ceinture d'astéroïdes et la seule planète naine du Système solaire interne. Giuseppe Piazzi la découvrit dans la nuit du Nouvel An 1801 ; pendant un demi-siècle, elle fut considérée comme une planète. Elle concentre à elle seule environ un quart de la masse de toute la ceinture principale, et sa gravité lui donne une forme presque sphérique. La sonde Dawn l'a survolée en orbite de 2015 à 2018 et a découvert une surface sombre, criblée de cratères, faite de roche, d'argile et de glace. Les taches brillantes du cratère Occator sont devenues célèbres : des dépôts de carbonate de sodium laissés par de l'eau salée remontée des profondeurs. Des restes d'un océan de saumure subsisteraient sous la croûte. La montagne isolée Ahuna Mons serait un cryovolcan, qui a émis de la boue glacée au lieu de lave."
+ },
+ "Vesta": {
+  "facts": {
+   "diameter_km": 525.4,
+   "mass_kg": 2.59e+20,
+   "gravity_ms2": 0.25,
+   "rotation_h": 5.342,
+   "orbit_days": 1325,
+   "distance_au": 2.36,
+   "eccentricity": 0.0887,
+   "inclination_deg": 7.14,
+   "temperature_c": [
+    -188,
+    -3
+   ],
+   "moons": 0,
+   "discovery": {
+    "year": 1807,
+    "by": "Heinrich Wilhelm Olbers"
+   },
+   "missions": [
+    "Dawn (2011–2012)"
+   ]
+  },
+  "de": "Vesta ist der zweitmassereichste Körper im Asteroidengürtel und der hellste Asteroid am Himmel – unter sehr dunklem Himmel gerade noch mit bloßem Auge zu sehen. Heinrich Wilhelm Olbers entdeckte sie 1807. Anders als die meisten Asteroiden ist Vesta ein kleiner Protoplanet mit Schalenbau: einem Eisenkern, einem Mantel und einer Kruste aus erstarrter Basaltlava. Die Sonde Dawn kartierte sie 2011 und 2012. Am Südpol liegt das Einschlagbecken Rheasilvia, 500 km weit und fast so groß wie Vesta selbst, mit einem Zentralberg von über 20 km Höhe. Der Einschlag schlug so viel Material heraus, dass Bruchstücke bis heute als Meteoriten auf die Erde fallen: Rund jeder zwanzigste gefundene Meteorit stammt von Vesta.",
+  "en": "Vesta is the second most massive body in the asteroid belt and the brightest asteroid in the sky – under a very dark sky it is just visible to the naked eye. Heinrich Wilhelm Olbers discovered it in 1807. Unlike most asteroids, Vesta is a small protoplanet with a layered interior: an iron core, a mantle and a crust of solidified basaltic lava. The Dawn spacecraft mapped it in 2011 and 2012. At the south pole lies the impact basin Rheasilvia, 500 km across and almost as wide as Vesta itself, with a central peak more than 20 km high. The impact blasted out so much material that fragments still fall to Earth as meteorites: roughly one in twenty meteorites found comes from Vesta.",
+  "fr": "Vesta est le deuxième corps le plus massif de la ceinture d'astéroïdes et l'astéroïde le plus brillant du ciel : sous un ciel très noir, il est tout juste visible à l'œil nu. Heinrich Wilhelm Olbers le découvrit en 1807. Contrairement à la plupart des astéroïdes, Vesta est une petite protoplanète différenciée : un noyau de fer, un manteau et une croûte de lave basaltique solidifiée. La sonde Dawn l'a cartographié en 2011 et 2012. Au pôle Sud se trouve le bassin d'impact Rheasilvia, large de 500 km, presque autant que Vesta lui-même, avec un pic central de plus de 20 km. L'impact a arraché tant de matière que des fragments tombent encore sur Terre sous forme de météorites : environ une météorite trouvée sur vingt provient de Vesta."
+ },
+ "Pallas": {
+  "facts": {
+   "diameter_km": 512,
+   "mass_kg": 2.04e+20,
+   "gravity_ms2": 0.21,
+   "rotation_h": 7.813,
+   "orbit_days": 1686,
+   "distance_au": 2.77,
+   "eccentricity": 0.23,
+   "inclination_deg": 34.8,
+   "moons": 0,
+   "discovery": {
+    "year": 1802,
+    "by": "Heinrich Wilhelm Olbers"
+   }
+  },
+  "de": "Pallas wurde 1802 von dem Bremer Arzt Heinrich Wilhelm Olbers entdeckt, nur ein Jahr nach Ceres – damals der zweite bekannte Körper zwischen Mars und Jupiter. Sie ist etwa so groß wie Vesta, aber dunkler und weniger dicht. Auffällig ist ihre Bahn: Sie ist um fast 35 Grad gegen die Ekliptik geneigt und deutlich elliptisch. Deshalb ist Pallas für Raumsonden schwer zu erreichen und wurde nie besucht. Aufnahmen des Very Large Telescope zeigen eine von großen Kratern übersäte Oberfläche; Pallas hat offenbar mehr heftige Zusammenstöße erlebt als ihre Nachbarn, weil sie den Gürtel auf ihrer schrägen Bahn mit hoher Relativgeschwindigkeit durchquert. Ihr Name stammt von der griechischen Göttin Pallas Athene.",
+  "en": "Pallas was discovered in 1802 by Heinrich Wilhelm Olbers, a physician from Bremen, only a year after Ceres – at the time the second known body between Mars and Jupiter. It is about as large as Vesta but darker and less dense. Its orbit is unusual: it is tilted by almost 35 degrees to the ecliptic and clearly elliptical. This makes Pallas hard to reach for spacecraft, and it has never been visited. Images from the Very Large Telescope show a surface covered with large craters; Pallas has evidently suffered more violent collisions than its neighbours because its steep orbit carries it through the belt at high relative speed. It is named after the Greek goddess Pallas Athena.",
+  "fr": "Pallas fut découvert en 1802 par Heinrich Wilhelm Olbers, médecin à Brême, un an seulement après Cérès : c'était alors le deuxième corps connu entre Mars et Jupiter. Il est à peu près aussi grand que Vesta, mais plus sombre et moins dense. Son orbite est singulière : inclinée de près de 35 degrés sur l'écliptique et nettement elliptique. Pallas est donc difficile à atteindre pour une sonde et n'a jamais été visité. Les images du Very Large Telescope montrent une surface couverte de grands cratères ; Pallas a manifestement subi plus de collisions violentes que ses voisins, car son orbite très inclinée lui fait traverser la ceinture à grande vitesse relative. Son nom vient de la déesse grecque Pallas Athéna."
+ },
+ "Hygiea": {
+  "facts": {
+   "diameter_km": 434,
+   "mass_kg": 8.7e+19,
+   "gravity_ms2": 0.12,
+   "rotation_h": 13.83,
+   "orbit_days": 2031,
+   "distance_au": 3.14,
+   "eccentricity": 0.112,
+   "inclination_deg": 3.83,
+   "moons": 0,
+   "discovery": {
+    "year": 1849,
+    "by": "Annibale de Gasparis"
+   }
+  },
+  "de": "Hygiea ist der viertgrößte Körper im Asteroidengürtel und der größte im äußeren, kohlenstoffreichen Teil des Gürtels. Annibale de Gasparis entdeckte sie 1849 in Neapel. Ihre Oberfläche ist sehr dunkel und reflektiert nur etwa ein Zwanzigstel des Sonnenlichts. Aufnahmen des Very Large Telescope von 2019 zeigten überraschend eine fast kugelrunde Form – Hygiea könnte damit die Bedingung für einen Zwergplaneten erfüllen, über ihre Einstufung ist aber noch nicht entschieden. Man erklärt die runde Form mit einem gewaltigen Zusammenstoß vor etwa zwei Milliarden Jahren: Der Körper zerbrach, und die Trümmer sammelten sich wieder zu einer Kugel. Kleinere Bruchstücke bilden bis heute die Hygiea-Familie von Asteroiden auf ähnlichen Bahnen.",
+  "en": "Hygiea is the fourth-largest body in the asteroid belt and the largest in its outer, carbon-rich part. Annibale de Gasparis discovered it in Naples in 1849. Its surface is very dark, reflecting only about a twentieth of the sunlight. Images from the Very Large Telescope in 2019 surprisingly showed an almost spherical shape, so Hygiea might qualify as a dwarf planet, although no decision on its classification has been made. The round shape is explained by a giant collision about two billion years ago: the body shattered and the debris re-accumulated into a sphere. Smaller fragments still form the Hygiea family of asteroids on similar orbits.",
+  "fr": "Hygie est le quatrième corps de la ceinture d'astéroïdes par la taille et le plus grand de sa partie externe, riche en carbone. Annibale de Gasparis la découvrit à Naples en 1849. Sa surface est très sombre et ne renvoie qu'environ un vingtième de la lumière solaire. En 2019, des images du Very Large Telescope ont révélé, à la surprise générale, une forme presque sphérique : Hygie pourrait donc remplir le critère d'une planète naine, mais son statut n'a pas encore été tranché. Cette forme ronde s'expliquerait par une collision géante il y a environ deux milliards d'années : le corps a éclaté puis ses débris se sont réassemblés en sphère. Des fragments plus petits forment encore la famille d'astéroïdes d'Hygie, sur des orbites semblables."
+ },
+ "Interamnia": {
+  "facts": {
+   "diameter_km": 332,
+   "mass_kg": 3.5e+19,
+   "gravity_ms2": 0.085,
+   "rotation_h": 8.727,
+   "orbit_days": 1951,
+   "distance_au": 3.06,
+   "eccentricity": 0.155,
+   "inclination_deg": 17.3,
+   "moons": 0,
+   "discovery": {
+    "year": 1910,
+    "by": "Vincenzo Cerulli"
+   }
+  },
+  "de": "Interamnia ist mit gut 330 km Durchmesser der fünftgrößte Körper im Asteroidengürtel und dennoch kaum bekannt. Vincenzo Cerulli entdeckte ihn 1910 an seiner Privatsternwarte in Teramo, dessen lateinischer Name Interamnia ihm den Namen gab. Wie Hygiea ist er dunkel und kohlenstoffreich und gehört zur seltenen F-Klasse der Asteroiden. Beobachtungen mit adaptiver Optik zeigten eine annähernd runde, leicht abgeplattete Form. Interamnia gilt damit als einer der kleinsten Körper, die durch ihre eigene Schwerkraft fast ins Gleichgewicht gekommen sind – ein Grenzfall zwischen gewöhnlichem Asteroiden und Zwergplanet. Seine Masse ist aus kleinen Bahnstörungen anderer Asteroiden nur ungenau bekannt.",
+  "en": "With a diameter of just over 330 km, Interamnia is the fifth-largest body in the asteroid belt, yet it is little known. Vincenzo Cerulli discovered it in 1910 at his private observatory in Teramo, whose Latin name Interamnia it bears. Like Hygiea it is dark and carbon-rich and belongs to the rare F class of asteroids. Observations with adaptive optics revealed a nearly round, slightly flattened shape. Interamnia is therefore considered one of the smallest bodies to have been pulled close to equilibrium by its own gravity – a borderline case between an ordinary asteroid and a dwarf planet. Its mass is only roughly known from small perturbations of other asteroids' orbits.",
+  "fr": "Avec un diamètre d'un peu plus de 330 km, Interamnia est le cinquième corps de la ceinture d'astéroïdes par la taille, et pourtant il reste peu connu. Vincenzo Cerulli le découvrit en 1910 dans son observatoire privé de Teramo, dont le nom latin, Interamnia, lui a été donné. Comme Hygie, il est sombre et riche en carbone et appartient à la rare classe F des astéroïdes. Des observations en optique adaptative ont montré une forme presque ronde, légèrement aplatie. Interamnia compte ainsi parmi les plus petits corps que leur propre gravité a amenés près de l'équilibre : un cas limite entre astéroïde ordinaire et planète naine. Sa masse n'est connue qu'approximativement, d'après de faibles perturbations des orbites d'autres astéroïdes."
+ },
+ "Eris": {
+  "facts": {
+   "diameter_km": 2326,
+   "mass_kg": 1.647e+22,
+   "gravity_ms2": 0.82,
+   "rotation_h": 378.9,
+   "orbit_years": 559,
+   "distance_au": 67.9,
+   "perihelion_au": 38.3,
+   "aphelion_au": 97.5,
+   "eccentricity": 0.437,
+   "inclination_deg": 44.0,
+   "temperature_c": [
+    -243,
+    -217
+   ],
+   "moons": 1,
+   "discovery": {
+    "year": 2005,
+    "by": "Mike Brown, Chad Trujillo, David Rabinowitz"
+   }
+  },
+  "de": "Eris ist fast genauso groß wie Pluto, aber gut ein Viertel massereicher – der massereichste bekannte Zwergplanet. Ihre Entdeckung 2005 löste die Debatte aus, die 2006 zur Definition des Begriffs Planet und zur Neueinstufung Plutos führte; passend ist sie nach der griechischen Göttin der Zwietracht benannt. Eris bewegt sich auf einer stark geneigten, langgestreckten Bahn durch die gestreute Scheibe jenseits des Kuipergürtels und braucht 559 Jahre für einen Umlauf. Derzeit steht sie nahe ihrem sonnenfernsten Punkt, fast 100-mal so weit von der Sonne entfernt wie die Erde. Ihre Oberfläche ist eine der hellsten im Sonnensystem: Gefrorener Methan- und Stickstoffreif wirft über 90 Prozent des Lichts zurück. Ihr Mond Dysnomia verriet ihre Masse.",
+  "en": "Eris is almost exactly the size of Pluto but about a quarter more massive – the most massive known dwarf planet. Its discovery in 2005 triggered the debate that led in 2006 to the definition of the term planet and to Pluto's reclassification; fittingly, it is named after the Greek goddess of discord. Eris travels on a steeply inclined, elongated orbit through the scattered disc beyond the Kuiper Belt and needs 559 years for one revolution. It is currently near its farthest point from the Sun, almost 100 times as far as Earth. Its surface is one of the brightest in the Solar System: frozen methane and nitrogen frost reflects more than 90 percent of the light. Its moon Dysnomia revealed its mass.",
+  "fr": "Éris a presque exactement la taille de Pluton, mais elle est environ un quart plus massive : c'est la planète naine connue la plus massive. Sa découverte en 2005 a déclenché le débat qui a mené en 2006 à la définition du terme planète et au déclassement de Pluton ; elle porte d'ailleurs le nom de la déesse grecque de la discorde. Éris parcourt une orbite très inclinée et allongée dans le disque des objets épars, au-delà de la ceinture de Kuiper, et met 559 ans à en faire le tour. Elle se trouve actuellement près de son point le plus éloigné du Soleil, presque 100 fois plus loin que la Terre. Sa surface est l'une des plus brillantes du Système solaire : un givre de méthane et d'azote renvoie plus de 90 % de la lumière. Sa lune Dysnomie a permis de mesurer sa masse."
+ },
+ "Haumea": {
+  "facts": {
+   "diameter_km": 1595,
+   "mass_kg": 4.01e+21,
+   "gravity_ms2": 0.4,
+   "rotation_h": 3.915,
+   "orbit_years": 284,
+   "distance_au": 43.1,
+   "eccentricity": 0.195,
+   "inclination_deg": 28.2,
+   "temperature_c": [
+    -241,
+    -223
+   ],
+   "moons": 2,
+   "discovery": {
+    "year": 2004,
+    "by": "M. Brown et al.; J. L. Ortiz et al."
+   }
+  },
+  "de": "Haumea ist der ungewöhnlichste Zwergplanet: Sie dreht sich in weniger als vier Stunden einmal um sich selbst – schneller als jeder andere bekannte Körper dieser Größe. Die Fliehkraft hat sie zu einem länglichen Ellipsoid verformt, etwa 2300 km lang, aber nur gut 1000 km dick; der angegebene Durchmesser ist der einer Kugel gleichen Volumens. Ihre Oberfläche besteht aus fast reinem, kristallinem Wassereis. Haumea hat zwei Monde, Hiʻiaka und Namaka, und als erster Körper jenseits des Neptuns einen Ring, entdeckt 2017 bei einer Sternbedeckung. Vermutlich hat ein früher Zusammenstoß sie in schnelle Drehung versetzt und eisige Bruchstücke abgesprengt, die heute als Haumea-Familie auf ähnlichen Bahnen laufen. Benannt ist sie nach einer hawaiischen Göttin der Fruchtbarkeit.",
+  "en": "Haumea is the most unusual dwarf planet: it spins once in less than four hours – faster than any other known body of its size. The centrifugal force has stretched it into an elongated ellipsoid about 2300 km long but only just over 1000 km thick; the diameter given is that of a sphere of equal volume. Its surface consists of almost pure crystalline water ice. Haumea has two moons, Hiʻiaka and Namaka, and was the first body beyond Neptune found to have a ring, discovered in 2017 during a stellar occultation. An early collision probably set it spinning rapidly and chipped off icy fragments that now travel on similar orbits as the Haumea family. It is named after a Hawaiian goddess of fertility.",
+  "fr": "Haumea est la planète naine la plus insolite : elle tourne sur elle-même en moins de quatre heures, plus vite que tout autre corps connu de cette taille. La force centrifuge l'a étirée en un ellipsoïde allongé d'environ 2300 km de long pour à peine plus de 1000 km d'épaisseur ; le diamètre indiqué est celui d'une sphère de même volume. Sa surface est faite de glace d'eau cristalline presque pure. Haumea possède deux lunes, Hiʻiaka et Namaka, et c'est le premier corps au-delà de Neptune doté d'un anneau, découvert en 2017 lors d'une occultation d'étoile. Une collision ancienne l'aurait mise en rotation rapide et en aurait détaché des fragments glacés, qui forment aujourd'hui la famille de Haumea sur des orbites voisines. Elle porte le nom d'une déesse hawaïenne de la fertilité."
+ },
+ "Makemake": {
+  "facts": {
+   "diameter_km": 1430,
+   "mass_kg": 3.1e+21,
+   "gravity_ms2": 0.4,
+   "rotation_h": 22.83,
+   "orbit_years": 306,
+   "distance_au": 45.4,
+   "eccentricity": 0.16,
+   "inclination_deg": 29.0,
+   "temperature_c": [
+    -243,
+    -238
+   ],
+   "moons": 1,
+   "discovery": {
+    "year": 2005,
+    "by": "Mike Brown, Chad Trujillo, David Rabinowitz"
+   }
+  },
+  "de": "Makemake ist nach Pluto der zweithellste Körper im Kuipergürtel und wurde kurz nach Ostern 2005 entdeckt – daher der Name des Schöpfergottes der Osterinsel. Seit 2008 zählt er zu den Zwergplaneten. Seine rötlich-braune Oberfläche ist mit gefrorenem Methan und Ethan bedeckt; eine nennenswerte Atmosphäre wie bei Pluto fand man bei einer Sternbedeckung 2011 nicht. Lange schien Makemake mondlos, bis das Hubble-Weltraumteleskop 2015 einen kleinen, sehr dunklen Begleiter fand, der ihn in wenigen Wochen umkreist. Aus dessen Bahn ergibt sich die Masse; sie ist noch unsicher, weil die Bahn des Mondes erst ungenau bekannt ist. Makemake braucht etwa 306 Jahre für einen Sonnenumlauf.",
+  "en": "Makemake is the second-brightest body in the Kuiper Belt after Pluto and was discovered shortly after Easter 2005 – hence the name of the creator god of Easter Island. It has been counted among the dwarf planets since 2008. Its reddish-brown surface is covered with frozen methane and ethane; a stellar occultation in 2011 found no substantial atmosphere like Pluto's. For a long time Makemake seemed to have no moon, until the Hubble Space Telescope found a small, very dark companion in 2015 that orbits it within a few weeks. Its orbit gives Makemake's mass, which is still uncertain because the moon's orbit is only roughly known. Makemake takes about 306 years to orbit the Sun.",
+  "fr": "Makémaké est, après Pluton, le deuxième corps le plus brillant de la ceinture de Kuiper ; il fut découvert peu après Pâques 2005, d'où le nom du dieu créateur de l'île de Pâques. Il compte parmi les planètes naines depuis 2008. Sa surface brun rougeâtre est couverte de méthane et d'éthane gelés ; une occultation d'étoile en 2011 n'a révélé aucune atmosphère notable comparable à celle de Pluton. Makémaké a longtemps semblé dépourvu de lune, jusqu'à ce que le télescope spatial Hubble découvre en 2015 un petit compagnon très sombre qui en fait le tour en quelques semaines. Son orbite donne la masse de Makémaké, encore incertaine car l'orbite de la lune n'est connue qu'approximativement. Makémaké met environ 306 ans à faire le tour du Soleil."
+ },
+ "Gonggong": {
+  "facts": {
+   "diameter_km": 1230,
+   "mass_kg": 1.75e+21,
+   "gravity_ms2": 0.31,
+   "rotation_h": 22.4,
+   "orbit_years": 552,
+   "distance_au": 67.4,
+   "perihelion_au": 33.7,
+   "aphelion_au": 101,
+   "eccentricity": 0.5,
+   "inclination_deg": 30.6,
+   "temperature_c": -243,
+   "moons": 1,
+   "discovery": {
+    "year": 2007,
+    "by": "Megan Schwamb, Mike Brown, David Rabinowitz"
+   }
+  },
+  "de": "Gonggong ist einer der größten Körper jenseits des Neptuns, aber von der IAU noch nicht als Zwergplanet anerkannt, obwohl er mit gut 1200 km Durchmesser sicher rund ist. Megan Schwamb fand ihn 2007 auf älteren Aufnahmen; erst 2019 erhielt er nach einer öffentlichen Abstimmung den Namen eines chinesischen Wassergottes, der die Himmelssäule umstieß und die Erde kippen ließ. Sein Mond Xiangliu, benannt nach Gonggongs neunköpfigem Gefolgsmann, verriet die Masse. Gonggong gehört zu den rötesten Körpern des Sonnensystems; Methan auf seiner Oberfläche wird durch Strahlung zu dunklen, rötlichen organischen Verbindungen umgewandelt. Seine Bahn ist stark exzentrisch: Er pendelt zwischen 34 und 101 AE.",
+  "en": "Gonggong is one of the largest bodies beyond Neptune but has not yet been recognised as a dwarf planet by the IAU, even though at more than 1200 km across it is certainly round. Megan Schwamb found it in 2007 on older images; only in 2019, after a public vote, did it receive the name of a Chinese water god who knocked down the pillar of heaven and tilted the Earth. Its moon Xiangliu, named after Gonggong's nine-headed henchman, revealed its mass. Gonggong is one of the reddest bodies in the Solar System; radiation turns methane on its surface into dark, reddish organic compounds. Its orbit is highly eccentric: it swings between 34 and 101 AU from the Sun.",
+  "fr": "Gonggong est l'un des plus grands corps au-delà de Neptune, mais l'UAI ne l'a pas encore reconnu comme planète naine, bien qu'avec plus de 1200 km de diamètre il soit certainement sphérique. Megan Schwamb l'a repéré en 2007 sur des images plus anciennes ; ce n'est qu'en 2019, après un vote public, qu'il a reçu le nom d'un dieu chinois des eaux qui renversa le pilier du ciel et fit basculer la Terre. Sa lune Xiangliu, du nom de l'acolyte à neuf têtes de Gonggong, a permis d'en mesurer la masse. Gonggong est l'un des corps les plus rouges du Système solaire : le rayonnement transforme le méthane de sa surface en composés organiques sombres et rougeâtres. Son orbite est très excentrique : il oscille entre 34 et 101 UA du Soleil."
+ },
+ "Quaoar": {
+  "facts": {
+   "diameter_km": 1090,
+   "mass_kg": 1.4e+21,
+   "gravity_ms2": 0.31,
+   "rotation_h": 17.68,
+   "orbit_years": 289,
+   "distance_au": 43.7,
+   "eccentricity": 0.04,
+   "inclination_deg": 8.0,
+   "temperature_c": -233,
+   "moons": 1,
+   "discovery": {
+    "year": 2002,
+    "by": "Chad Trujillo, Mike Brown"
+   }
+  },
+  "de": "Quaoar war 2002 der erste große Körper im Kuipergürtel, der nach Pluto gefunden wurde, und zeigte als einer der ersten, dass Pluto dort nicht allein ist. Benannt ist er nach der Schöpferkraft der Tongva, der Ureinwohner des Gebiets um Los Angeles. Anders als Eris oder Gonggong zieht er auf einer fast kreisförmigen, wenig geneigten Bahn um die Sonne. Seine Oberfläche enthält kristallines Wassereis und etwas Methan. 2023 entdeckte man bei Sternbedeckungen zwei Ringe um Quaoar – und zwar weit außerhalb der Roche-Grenze, wo sich Ringmaterial nach der gängigen Theorie längst zu einem Mond hätte zusammenballen müssen. Warum das nicht geschehen ist, ist noch ungeklärt. Sein Mond heißt Weywot. Zum Zwergplaneten erklärt wurde Quaoar bislang nicht.",
+  "en": "Discovered in 2002, Quaoar was the first large Kuiper Belt object found after Pluto and one of the first to show that Pluto is not alone out there. It is named after the creative force of the Tongva, the indigenous people of the Los Angeles area. Unlike Eris or Gonggong, it follows a nearly circular, only slightly inclined orbit around the Sun. Its surface contains crystalline water ice and some methane. In 2023 stellar occultations revealed two rings around Quaoar – far outside the Roche limit, where according to standard theory the ring material should long ago have clumped into a moon. Why that has not happened is still unexplained. Its moon is called Weywot. Quaoar has not yet been officially declared a dwarf planet.",
+  "fr": "Découvert en 2002, Quaoar fut le premier grand objet de la ceinture de Kuiper trouvé après Pluton, et l'un des premiers à montrer que Pluton n'y est pas seule. Il porte le nom de la force créatrice des Tongva, peuple autochtone de la région de Los Angeles. Contrairement à Éris ou Gonggong, il suit une orbite presque circulaire et peu inclinée. Sa surface contient de la glace d'eau cristalline et un peu de méthane. En 2023, des occultations d'étoiles ont révélé deux anneaux autour de Quaoar, bien au-delà de la limite de Roche, là où, selon la théorie courante, la matière aurait dû depuis longtemps s'agglomérer en une lune. La raison reste inexpliquée. Sa lune s'appelle Weywot. Quaoar n'a pas encore été officiellement classé planète naine."
+ },
+ "Phobos": {
+  "facts": {
+   "diameter_km": 22.2,
+   "mass_kg": 1.0659e+16,
+   "gravity_ms2": 0.0057,
+   "synchronous": true,
+   "orbit_days": 0.3189,
+   "distance_km": 9376,
+   "eccentricity": 0.0151,
+   "inclination_deg": 1.08,
+   "temperature_c": [
+    -112,
+    -4
+   ],
+   "discovery": {
+    "year": 1877,
+    "by": "Asaph Hall"
+   },
+   "missions": [
+    "Viking 1 (1977)",
+    "Phobos 2 (1989)",
+    "Mars Express (2003–)"
+   ]
+  },
+  "de": "Phobos ist der größere der beiden Marsmonde, ein unregelmäßiger, stark zerkraterter Brocken von im Mittel rund 22 km Durchmesser. Er umkreist Mars in nur 9.376 km Abstand vom Planetenzentrum und braucht dafür knapp 7,7 Stunden – schneller, als Mars sich dreht. Vom Marsboden aus geht er deshalb im Westen auf und im Osten unter. Weil er unterhalb der synchronen Umlaufbahn kreist, bremsen ihn die Gezeiten: Phobos spiralt um knapp 2 m pro Jahrhundert nach innen und dürfte in einigen zehn Millionen Jahren zerbrechen oder abstürzen. Auffällig ist der 9 km große Krater Stickney. Ob Phobos ein eingefangener Asteroid ist oder aus Trümmern eines Einschlags auf Mars entstand, ist noch offen.",
+  "en": "Phobos, the larger Martian moon, is an irregular, heavily cratered lump about 22 km across. It orbits only 9,376 km from the centre of Mars and completes a revolution in just under 7.7 hours – faster than Mars rotates. Seen from the Martian surface, it therefore rises in the west and sets in the east. Because it lies inside the synchronous orbit, tides slow it down: Phobos is spiralling inward by almost 2 m per century and is expected to break up or crash within a few tens of millions of years. Its largest crater, Stickney, is 9 km wide. Whether Phobos is a captured asteroid or formed from debris of an impact on Mars is still an open question.",
+  "fr": "Phobos, le plus grand satellite de Mars, est un bloc irrégulier et très cratérisé d’environ 22 km. Il orbite à seulement 9 376 km du centre de la planète et boucle un tour en un peu moins de 7,7 heures – plus vite que Mars ne tourne sur elle-même. Vu depuis le sol martien, il se lève donc à l’ouest et se couche à l’est. Comme il se trouve sous l’orbite synchrone, les marées le freinent : Phobos se rapproche en spirale d’environ 2 m par siècle et devrait se disloquer ou s’écraser d’ici quelques dizaines de millions d’années. Son plus grand cratère, Stickney, mesure 9 km. Astéroïde capturé ou débris d’un impact sur Mars ? La question reste ouverte."
+ },
+ "Deimos": {
+  "facts": {
+   "diameter_km": 12.4,
+   "mass_kg": 1476200000000000.0,
+   "gravity_ms2": 0.003,
+   "synchronous": true,
+   "orbit_days": 1.263,
+   "distance_km": 23458,
+   "eccentricity": 0.0002,
+   "inclination_deg": 1.79,
+   "discovery": {
+    "year": 1877,
+    "by": "Asaph Hall"
+   },
+   "missions": [
+    "Viking 2 (1977)",
+    "Mars Express (2003–)",
+    "Hope (2023)"
+   ]
+  },
+  "de": "Deimos ist der kleinere und äußere Marsmond: ein dunkler, länglicher Körper von im Mittel nur rund 12 km Durchmesser. Asaph Hall entdeckte ihn 1877 wenige Tage vor Phobos. Deimos umläuft Mars in 23.458 km Abstand in etwa 30 Stunden, also etwas langsamer, als Mars rotiert; er wandert daher sehr gemächlich über den Marshimmel und entfernt sich durch Gezeitenwirkung langsam vom Planeten. Seine Oberfläche wirkt glatter als die von Phobos, weil eine dicke Schicht aus feinem Staub (Regolith) viele Krater auffüllt. Die Schwerkraft ist so gering, dass schon wenige Meter pro Sekunde zum Entkommen genügen. Spektral ähnelt er kohlenstoffreichen Asteroiden; seine Herkunft ist umstritten.",
+  "en": "Deimos is the smaller, outer moon of Mars: a dark, elongated body with a mean diameter of only about 12 km. Asaph Hall discovered it in 1877, a few days before Phobos. Deimos orbits Mars at a distance of 23,458 km in about 30 hours, slightly slower than Mars rotates; it therefore drifts very slowly across the Martian sky and is gradually receding from the planet because of tidal forces. Its surface looks smoother than that of Phobos, because a thick layer of fine dust (regolith) fills many craters. Gravity is so weak that a few metres per second suffice to escape. Spectrally it resembles carbon-rich asteroids, but its origin remains debated.",
+  "fr": "Deimos est le plus petit et le plus éloigné des satellites de Mars : un corps sombre et allongé d’environ 12 km de diamètre moyen seulement. Asaph Hall l’a découvert en 1877, quelques jours avant Phobos. Deimos tourne autour de Mars à 23 458 km de distance en une trentaine d’heures, un peu plus lentement que la rotation de la planète ; il traverse donc très lentement le ciel martien et s’éloigne peu à peu sous l’effet des marées. Sa surface paraît plus lisse que celle de Phobos, car une épaisse couche de poussière fine (régolithe) comble de nombreux cratères. Quelques mètres par seconde suffisent pour échapper à sa gravité. Son spectre rappelle celui des astéroïdes carbonés, mais son origine reste débattue."
+ },
+ "Io": {
+  "facts": {
+   "diameter_km": 3643.2,
+   "mass_kg": 8.932e+22,
+   "gravity_ms2": 1.796,
+   "synchronous": true,
+   "orbit_days": 1.769,
+   "distance_km": 421800,
+   "eccentricity": 0.0041,
+   "inclination_deg": 0.04,
+   "temperature_c": [
+    -143
+   ],
+   "discovery": {
+    "year": 1610,
+    "by": "Galileo Galilei"
+   },
+   "missions": [
+    "Voyager 1 (1979)",
+    "Galileo (1995–2003)",
+    "Juno (2016–)"
+   ]
+  },
+  "de": "Io ist der vulkanisch aktivste Körper des Sonnensystems: Über 400 aktive Vulkane fördern Lava und Schwefelverbindungen, manche Fontänen steigen Hunderte Kilometer hoch. Die Energie stammt aus Gezeitenheizung. Io steht mit Europa und Ganymed in der Laplace-Resonanz 1:2:4 – während Io viermal um Jupiter läuft, schafft Europa zwei und Ganymed einen Umlauf. Die gegenseitigen Störungen halten Ios Bahn leicht exzentrisch, sodass Jupiters Gezeitenkräfte den Mond ständig durchkneten und erwärmen. Mit 3.643 km Durchmesser ist Io etwas größer als unser Mond. Seine gelb-orange Färbung stammt von Schwefel und Schwefeldioxid-Reif; vulkanisches Material speist einen Plasmatorus entlang der Bahn in Jupiters Magnetosphäre.",
+  "en": "Io is the most volcanically active body in the Solar System: more than 400 active volcanoes erupt lava and sulphur compounds, and some plumes rise hundreds of kilometres high. The energy comes from tidal heating. Io is locked with Europa and Ganymede in the 1:2:4 Laplace resonance – while Io circles Jupiter four times, Europa completes two orbits and Ganymede one. Their mutual perturbations keep Io's orbit slightly eccentric, so Jupiter's tidal forces continually flex and heat the moon. With a diameter of 3,643 km, Io is slightly larger than our Moon. Its yellow-orange colours come from sulphur and sulphur dioxide frost, and volcanic material feeds a plasma torus along its orbit in Jupiter's magnetosphere.",
+  "fr": "Io est le corps le plus volcanique du Système solaire : plus de 400 volcans actifs y rejettent lave et soufre, avec des panaches hauts de centaines de kilomètres. L’énergie provient du chauffage par effet de marée. Io est liée à Europe et Ganymède par la résonance de Laplace 1:2:4 – pendant qu’Io fait quatre fois le tour de Jupiter, Europe en fait deux et Ganymède un. Leurs perturbations maintiennent l’orbite d’Io légèrement excentrique : les marées de Jupiter malaxent et chauffent sans cesse la lune. Avec 3 643 km de diamètre, Io est un peu plus grande que notre Lune. Ses teintes jaune orangé viennent du soufre et du givre de dioxyde de soufre."
+ },
+ "Europa": {
+  "facts": {
+   "diameter_km": 3121.6,
+   "mass_kg": 4.8e+22,
+   "gravity_ms2": 1.314,
+   "synchronous": true,
+   "orbit_days": 3.551,
+   "distance_km": 671100,
+   "eccentricity": 0.0094,
+   "inclination_deg": 0.47,
+   "temperature_c": [
+    -160
+   ],
+   "discovery": {
+    "year": 1610,
+    "by": "Galileo Galilei"
+   },
+   "missions": [
+    "Galileo (1995–2003)",
+    "Europa Clipper (→ 2030)",
+    "JUICE (→ 2031)"
+   ]
+  },
+  "de": "Europa, mit 3.122 km Durchmesser etwas kleiner als unser Mond, besitzt eine der glattesten Oberflächen im Sonnensystem: einen Eispanzer, durchzogen von rötlich-braunen Bruchlinien und kaum Kratern. Darunter liegt nach Magnetfeldmessungen der Raumsonde Galileo sehr wahrscheinlich ein globaler Ozean aus Salzwasser, der mehr Wasser enthalten könnte als alle Meere der Erde zusammen. Flüssig gehalten wird er durch Gezeitenheizung, denn Europa ist Teil der Laplace-Resonanz 1:2:4 mit Io und Ganymed. Weil das Wasser direkten Kontakt zum Gesteinsmantel haben dürfte, gilt Europa als einer der aussichtsreichsten Orte für die Suche nach lebensfreundlichen Bedingungen. Die Sonde Europa Clipper soll das ab 2030 genauer untersuchen.",
+  "en": "Europa, at 3,122 km across slightly smaller than our Moon, has one of the smoothest surfaces in the Solar System: an ice shell criss-crossed by reddish-brown fractures and with very few craters. Magnetic-field measurements by the Galileo spacecraft indicate that beneath it very probably lies a global saltwater ocean that may hold more water than all of Earth's oceans combined. It is kept liquid by tidal heating, because Europa is part of the 1:2:4 Laplace resonance with Io and Ganymede. Since this water is likely in direct contact with the rocky mantle, Europa is considered one of the most promising places to search for habitable conditions. Europa Clipper will study it from 2030.",
+  "fr": "Europe, un peu plus petite que notre Lune avec 3 122 km de diamètre, présente l’une des surfaces les plus lisses du Système solaire : une carapace de glace striée de fractures brun rougeâtre et presque dépourvue de cratères. D’après les mesures magnétiques de la sonde Galileo, elle abrite très probablement un océan global d’eau salée, peut-être plus vaste que tous les océans terrestres réunis. Il reste liquide grâce au chauffage par effet de marée, car Europe participe à la résonance de Laplace 1:2:4 avec Io et Ganymède. Cette eau étant sans doute en contact direct avec le manteau rocheux, Europe compte parmi les lieux les plus prometteurs pour chercher des conditions habitables. Europa Clipper l’étudiera dès 2030."
+ },
+ "Ganymede": {
+  "facts": {
+   "diameter_km": 5268.2,
+   "mass_kg": 1.4819e+23,
+   "gravity_ms2": 1.428,
+   "synchronous": true,
+   "orbit_days": 7.155,
+   "distance_km": 1070400,
+   "eccentricity": 0.0013,
+   "inclination_deg": 0.18,
+   "temperature_c": [
+    -160
+   ],
+   "discovery": {
+    "year": 1610,
+    "by": "Galileo Galilei"
+   },
+   "missions": [
+    "Galileo (1995–2003)",
+    "Juno (2016–)",
+    "JUICE (→ 2031)"
+   ]
+  },
+  "de": "Ganymed ist mit 5.268 km Durchmesser der größte Mond des Sonnensystems – größer als der Planet Merkur, aber nur etwa halb so massereich. Als einziger bekannter Mond erzeugt er ein eigenes Magnetfeld, angetrieben von einem flüssigen Eisenkern; Polarlichter entstehen in einer kleinen Magnetosphäre innerhalb derjenigen Jupiters. Beobachtungen dieser Polarlichter mit dem Hubble-Teleskop stützen die Annahme eines salzigen Ozeans tief unter der Eiskruste. Die Oberfläche zeigt zwei Gesichter: alte, dunkle, stark zerkraterte Regionen und jüngere, helle Gebiete mit langen Rillen und Furchen. Ganymed ist das äußerste Glied der Laplace-Resonanz 1:2:4 mit Io und Europa. Die ESA-Sonde JUICE soll 2034 in eine Umlaufbahn um Ganymed einschwenken.",
+  "en": "With a diameter of 5,268 km, Ganymede is the largest moon in the Solar System – larger than the planet Mercury, though only about half as massive. It is the only moon known to generate its own magnetic field, driven by a liquid iron core; aurorae form in a small magnetosphere nested within Jupiter's. Hubble observations of these aurorae support the idea of a salty ocean deep beneath the icy crust. The surface has two faces: old, dark, heavily cratered regions and younger, bright terrain with long grooves and ridges. Ganymede is the outermost member of the 1:2:4 Laplace resonance with Io and Europa. ESA's JUICE spacecraft is planned to enter orbit around Ganymede in 2034.",
+  "fr": "Avec 5 268 km de diamètre, Ganymède est la plus grande lune du Système solaire – plus grande que la planète Mercure, mais environ deux fois moins massive. C’est la seule lune connue qui produise son propre champ magnétique, entretenu par un noyau de fer liquide ; des aurores naissent dans une petite magnétosphère enchâssée dans celle de Jupiter. Leur observation par Hubble appuie l’hypothèse d’un océan salé enfoui sous la croûte de glace. La surface présente deux visages : des régions anciennes, sombres et très cratérisées, et des terrains plus jeunes et clairs, parcourus de longs sillons. Ganymède est le membre extérieur de la résonance de Laplace 1:2:4 avec Io et Europe. La sonde JUICE doit s’y satelliser en 2034."
+ },
+ "Callisto": {
+  "facts": {
+   "diameter_km": 4820.6,
+   "mass_kg": 1.0759e+23,
+   "gravity_ms2": 1.235,
+   "synchronous": true,
+   "orbit_days": 16.689,
+   "distance_km": 1882700,
+   "eccentricity": 0.0074,
+   "inclination_deg": 0.19,
+   "temperature_c": [
+    -139
+   ],
+   "discovery": {
+    "year": 1610,
+    "by": "Galileo Galilei"
+   },
+   "missions": [
+    "Voyager 1 (1979)",
+    "Galileo (1995–2003)",
+    "JUICE (→ 2031)"
+   ]
+  },
+  "de": "Kallisto ist der äußerste der vier Galileischen Monde und mit 4.821 km Durchmesser fast so groß wie Merkur. Ihre dunkle Oberfläche ist mit Kratern geradezu übersät und gilt als eine der ältesten im Sonnensystem – offenbar hat seit rund vier Milliarden Jahren kaum geologische Aktivität sie erneuert. Auffälligste Struktur ist das Einschlagbecken Valhalla mit konzentrischen Ringen von etwa 3.800 km Durchmesser. Anders als Io, Europa und Ganymed gehört Kallisto nicht zur Laplace-Resonanz und erfährt daher kaum Gezeitenheizung. Trotzdem deuten Magnetfeldmessungen der Galileo-Sonde auf eine leitfähige, vielleicht salzige Wasserschicht in der Tiefe hin. Wegen der geringeren Strahlung gilt Kallisto als möglicher Standort künftiger Jupiter-Missionen.",
+  "en": "Callisto is the outermost of the four Galilean moons and, at 4,821 km across, almost as large as Mercury. Its dark surface is saturated with craters and is regarded as one of the oldest in the Solar System – apparently hardly any geological activity has renewed it for about four billion years. Its most striking structure is the Valhalla impact basin, with concentric rings about 3,800 km across. Unlike Io, Europa and Ganymede, Callisto is not part of the Laplace resonance and therefore experiences little tidal heating. Nevertheless, magnetic measurements by the Galileo probe suggest a conductive, possibly salty water layer at depth. Because radiation is lower there, Callisto is seen as a possible base for future Jupiter missions.",
+  "fr": "Callisto est la plus éloignée des quatre lunes galiléennes et, avec 4 821 km de diamètre, presque aussi grande que Mercure. Sa surface sombre est saturée de cratères et passe pour l’une des plus anciennes du Système solaire – presque aucune activité géologique ne semble l’avoir renouvelée depuis quatre milliards d’années. Sa structure la plus frappante est le bassin d’impact Valhalla, entouré d’anneaux concentriques d’environ 3 800 km de diamètre. Contrairement à Io, Europe et Ganymède, Callisto ne fait pas partie de la résonance de Laplace et subit donc peu de chauffage par effet de marée. Pourtant, les mesures magnétiques de Galileo suggèrent une couche d’eau conductrice, peut-être salée, en profondeur. Moins irradiée, elle pourrait servir de base à de futures missions."
+ },
+ "Mimas": {
+  "facts": {
+   "diameter_km": 396.4,
+   "mass_kg": 3.749e+19,
+   "gravity_ms2": 0.064,
+   "synchronous": true,
+   "orbit_days": 0.942,
+   "distance_km": 185540,
+   "eccentricity": 0.0196,
+   "inclination_deg": 1.57,
+   "discovery": {
+    "year": 1789,
+    "by": "William Herschel"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Mimas ist mit 396 km Durchmesser der kleinste der großen, runden Saturnmonde. Berühmt ist er für den Krater Herschel: Mit rund 130 km misst er etwa ein Drittel des Monddurchmessers, sein Zentralberg ragt etwa 6 km auf – ein Einschlag, der Mimas beinahe zerrissen hätte. Lange galt der Mond als geologisch toter Eisbrocken. Präzise Messungen der Raumsonde Cassini zeigten jedoch, dass seine Rotation und Bahn leicht „wackeln“. Die beste Erklärung ist ein globaler Ozean unter 20 bis 30 km Eis, der geologisch jung sein dürfte. Gravitativ formt Mimas außerdem die Cassini-Teilung in Saturns Ringen: Teilchen dort umlaufen Saturn genau zweimal, während Mimas einmal kreist (2:1-Resonanz).",
+  "en": "At 396 km across, Mimas is the smallest of Saturn's large, round moons. It is famous for Herschel crater: about 130 km wide, roughly a third of the moon's diameter, with a central peak rising about 6 km – an impact that nearly shattered Mimas. For a long time the moon was considered a geologically dead ball of ice. However, precise measurements by the Cassini spacecraft showed that its rotation and orbit wobble slightly. The best explanation is a global ocean beneath 20 to 30 km of ice, which is probably geologically young. Mimas also shapes the Cassini Division in Saturn's rings by gravity: particles there orbit Saturn exactly twice for every orbit of Mimas (2:1 resonance).",
+  "fr": "Avec 396 km de diamètre, Mimas est la plus petite des grandes lunes rondes de Saturne. Elle est célèbre pour son cratère Herschel : large d’environ 130 km, soit près d’un tiers du diamètre de la lune, il porte un pic central haut d’environ 6 km – un impact qui a failli faire éclater Mimas. On la croyait géologiquement morte, mais la sonde Cassini a révélé que sa rotation et son orbite oscillent légèrement. La meilleure explication est un océan global, géologiquement jeune, sous 20 à 30 km de glace. Par sa gravité, Mimas façonne aussi la division de Cassini dans les anneaux : les particules y font exactement deux tours de Saturne pendant que Mimas en fait un (résonance 2:1)."
+ },
+ "Enceladus": {
+  "facts": {
+   "diameter_km": 504.2,
+   "mass_kg": 1.0802e+20,
+   "gravity_ms2": 0.113,
+   "synchronous": true,
+   "orbit_days": 1.37,
+   "distance_km": 238040,
+   "eccentricity": 0.0047,
+   "inclination_deg": 0.01,
+   "temperature_c": [
+    -198
+   ],
+   "discovery": {
+    "year": 1789,
+    "by": "William Herschel"
+   },
+   "missions": [
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Enceladus misst nur 504 km, ist aber einer der spannendsten Monde des Sonnensystems. Seine frische Eisoberfläche reflektiert fast das gesamte Sonnenlicht. Am Südpol entdeckte die Raumsonde Cassini vier parallele Bruchzonen, die „Tigerstreifen“, aus denen Fontänen aus Wasserdampf und Eiskörnern ins All schießen – eine Form von Kryovulkanismus. Das Material speist Saturns E-Ring. Cassini flog durch die Fontänen und fand Salze, organische Moleküle, Phosphate und molekularen Wasserstoff, ein Hinweis auf hydrothermale Reaktionen am Grund eines globalen Ozeans unter der Eiskruste. Die nötige Wärme liefert Gezeitenheizung, verstärkt durch eine 2:1-Bahnresonanz mit Dione. Damit gilt Enceladus als aussichtsreicher Ort für die Suche nach lebensfreundlichen Bedingungen.",
+  "en": "Enceladus is only 504 km across, yet remarkably active. Its fresh icy surface reflects almost all incoming sunlight. At the south pole, the Cassini spacecraft discovered four parallel fractures, the \"tiger stripes\", from which jets of water vapour and ice grains shoot into space – a form of cryovolcanism. This material feeds Saturn's E ring. Cassini flew through the plumes and detected salts, organic molecules, phosphates and molecular hydrogen, pointing to hydrothermal reactions on the floor of a global ocean beneath the ice crust. The heat is supplied by tidal heating, enhanced by a 2:1 orbital resonance with Dione. Enceladus is therefore a promising place to search for habitable conditions.",
+  "fr": "Encelade ne mesure que 504 km, mais elle est remarquablement active. Sa glace fraîche réfléchit presque toute la lumière solaire. Au pôle Sud, la sonde Cassini a découvert quatre fractures parallèles, les « rayures de tigre », d’où jaillissent dans l’espace des geysers de vapeur d’eau et de grains de glace – une forme de cryovolcanisme. Cette matière alimente l’anneau E de Saturne. En traversant les panaches, Cassini a détecté des sels, des molécules organiques, des phosphates et de l’hydrogène moléculaire, signe de réactions hydrothermales au fond d’un océan global sous la croûte glacée. La chaleur provient du chauffage par effet de marée, entretenu par une résonance orbitale 2:1 avec Dioné. Encelade est ainsi un lieu prometteur pour chercher des conditions habitables."
+ },
+ "Tethys": {
+  "facts": {
+   "diameter_km": 1062,
+   "mass_kg": 6.1745e+20,
+   "gravity_ms2": 0.146,
+   "synchronous": true,
+   "orbit_days": 1.888,
+   "distance_km": 294670,
+   "eccentricity": 0.0001,
+   "inclination_deg": 1.09,
+   "discovery": {
+    "year": 1684,
+    "by": "Giovanni Domenico Cassini"
+   },
+   "missions": [
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Tethys hat einen Durchmesser von 1.062 km und eine mittlere Dichte von kaum 1 g/cm³ – sie besteht also fast vollständig aus Wassereis, mit nur wenig Gestein. Zwei gewaltige Strukturen prägen ihr Gesicht: der Einschlagkrater Odysseus mit rund 450 km Durchmesser, fast der Hälfte des Monddurchmessers, und Ithaca Chasma, ein Grabensystem, das sich über rund 2.000 km und damit etwa drei Viertel des Mondumfangs erstreckt. Vermutlich entstand es, als ein früher Ozean im Inneren gefror und sich ausdehnte. Tethys teilt ihre Umlaufbahn mit zwei kleinen Begleitern, Telesto und Calypso, die in den Lagrange-Punkten L4 und L5 vorauslaufen bzw. folgen.",
+  "en": "Tethys is 1,062 km across and has a mean density of barely 1 g/cm³ – so it consists almost entirely of water ice, with very little rock. Two huge structures dominate its face: the impact crater Odysseus, about 450 km in diameter, almost half the moon's diameter, and Ithaca Chasma, a system of troughs extending for about 2,000 km, roughly three quarters of the way around the moon. It probably formed when an early internal ocean froze and expanded. Tethys shares its orbit with two small companions, Telesto and Calypso, which lead and trail it at the Lagrange points L4 and L5.",
+  "fr": "Téthys mesure 1 062 km de diamètre et sa densité moyenne atteint à peine 1 g/cm³ : elle est donc presque entièrement faite de glace d’eau, avec très peu de roche. Deux structures géantes marquent son visage : le cratère d’impact Odysseus, d’environ 450 km de diamètre, soit près de la moitié de celui de la lune, et Ithaca Chasma, un système de fossés long d’environ 2 000 km qui fait près des trois quarts du tour de Téthys. Il s’est sans doute formé lorsqu’un ancien océan intérieur a gelé en se dilatant. Téthys partage son orbite avec deux petits compagnons, Télesto et Calypso, qui la précèdent et la suivent aux points de Lagrange L4 et L5."
+ },
+ "Dione": {
+  "facts": {
+   "diameter_km": 1122.8,
+   "mass_kg": 1.0955e+21,
+   "gravity_ms2": 0.232,
+   "synchronous": true,
+   "orbit_days": 2.737,
+   "distance_km": 377420,
+   "eccentricity": 0.0022,
+   "inclination_deg": 0.03,
+   "discovery": {
+    "year": 1684,
+    "by": "Giovanni Domenico Cassini"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Dione, mit 1.123 km Durchmesser, besteht aus Wassereis um einen recht großen Gesteinskern. Ihre in Bahnrichtung vorausliegende Hemisphäre ist stärker zerkratert, die nachfolgende Seite zeigt helle, feine Linien, die auf Voyager-Bildern wie „Schleier“ wirkten. Erst die Raumsonde Cassini enthüllte, dass es sich um Hunderte Meter hohe Eisklippen und Bruchsysteme handelt – Zeugen tektonischer Spannungen. Schwerefeldmessungen deuten auf einen Ozean in etwa 100 km Tiefe unter der Eiskruste hin. Dione steht mit Enceladus in einer 2:1-Bahnresonanz und teilt ihre eigene Bahn mit den kleinen Trojaner-Monden Helene und Polydeuces. Cassini wies zudem eine extrem dünne Exosphäre mit molekularem Sauerstoff nach.",
+  "en": "Dione, 1,123 km across, consists of water ice surrounding a fairly large rocky core. Its leading hemisphere is more heavily cratered, while the trailing side shows bright, fine lines that looked like wispy streaks in Voyager images. Only the Cassini spacecraft revealed them to be ice cliffs and fracture systems hundreds of metres high – evidence of tectonic stresses. Gravity measurements point to an ocean about 100 km below the icy crust. Dione is in a 2:1 orbital resonance with Enceladus and shares its own orbit with the small Trojan moons Helene and Polydeuces. Cassini also detected an extremely thin exosphere containing molecular oxygen.",
+  "fr": "Dioné, de 1 123 km de diamètre, est formée de glace d’eau entourant un noyau rocheux assez volumineux. Son hémisphère avant est plus cratérisé, tandis que la face arrière présente de fines lignes claires qui ressemblaient à des « voiles » sur les images de Voyager. Seule la sonde Cassini a révélé qu’il s’agit de falaises de glace et de fractures hautes de plusieurs centaines de mètres – témoins de contraintes tectoniques. Les mesures de gravité suggèrent un océan à environ 100 km sous la croûte glacée. Dioné est en résonance orbitale 2:1 avec Encelade et partage sa propre orbite avec les petites lunes troyennes Hélène et Pollux. Cassini y a aussi détecté une exosphère extrêmement ténue contenant de l’oxygène moléculaire."
+ },
+ "Rhea": {
+  "facts": {
+   "diameter_km": 1527,
+   "mass_kg": 2.3065e+21,
+   "gravity_ms2": 0.264,
+   "synchronous": true,
+   "orbit_days": 4.518,
+   "distance_km": 527070,
+   "eccentricity": 0.0013,
+   "inclination_deg": 0.33,
+   "discovery": {
+    "year": 1672,
+    "by": "Giovanni Domenico Cassini"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Rhea ist mit 1.527 km Durchmesser der zweitgrößte Saturnmond, aber nur etwa ein Drittel so groß wie Titan. Sie besteht überwiegend aus Wassereis mit einem Gesteinsanteil von rund einem Viertel. Ihre Oberfläche ist alt und dicht mit Kratern übersät; wie bei Dione zeigt die nachfolgende Hemisphäre helle Eisklippen und Bruchzonen. Der junge Strahlenkrater Inktomi sticht durch sein helles Auswurfmaterial hervor. 2010 wies die Raumsonde Cassini eine hauchdünne Exosphäre aus Sauerstoff und Kohlendioxid nach – erzeugt, wenn energiereiche Teilchen aus Saturns Magnetosphäre auf das Oberflächeneis treffen. Ein Ring um Rhea wurde einst vermutet, ließ sich bei späteren Beobachtungen aber nicht bestätigen.",
+  "en": "At 1,527 km across, Rhea is Saturn's second-largest moon, yet only about a third the size of Titan. It consists mainly of water ice, with rock making up roughly a quarter. Its surface is old and densely cratered; as on Dione, the trailing hemisphere shows bright ice cliffs and fracture zones. The young rayed crater Inktomi stands out with its bright ejecta. In 2010 the Cassini spacecraft detected a tenuous exosphere of oxygen and carbon dioxide – produced when energetic particles from Saturn's magnetosphere strike the surface ice. A ring around Rhea was once suspected but could not be confirmed by later observations.",
+  "fr": "Avec 1 527 km de diamètre, Rhéa est la deuxième lune de Saturne par la taille, mais elle ne fait qu’environ un tiers de Titan. Elle est surtout composée de glace d’eau, la roche représentant environ un quart. Sa surface est ancienne et densément cratérisée ; comme sur Dioné, l’hémisphère arrière présente des falaises de glace claires et des zones de fractures. Le jeune cratère rayonnant Inktomi se distingue par ses éjectas brillants. En 2010, la sonde Cassini a détecté une exosphère ténue d’oxygène et de dioxyde de carbone, produite lorsque des particules énergétiques de la magnétosphère de Saturne frappent la glace. Un anneau autour de Rhéa a un temps été soupçonné, mais des observations ultérieures ne l’ont pas confirmé."
+ },
+ "Titan": {
+  "facts": {
+   "diameter_km": 5149.5,
+   "mass_kg": 1.3452e+23,
+   "gravity_ms2": 1.352,
+   "synchronous": true,
+   "orbit_days": 15.945,
+   "distance_km": 1221870,
+   "eccentricity": 0.0288,
+   "inclination_deg": 0.31,
+   "temperature_c": [
+    -179
+   ],
+   "discovery": {
+    "year": 1655,
+    "by": "Christiaan Huygens"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Cassini-Huygens (2004–2017)",
+    "Dragonfly (→ 2034)"
+   ]
+  },
+  "de": "Titan ist mit 5.150 km Durchmesser der größte Saturnmond und der einzige Mond mit einer dichten Atmosphäre. Sie besteht überwiegend aus Stickstoff mit einigen Prozent Methan; am Boden herrscht etwa der 1,5-fache Luftdruck der Erde. Ein orangefarbener Dunst aus organischen Molekülen verhüllt die Oberfläche. Bei rund −179 °C übernimmt Methan die Rolle, die Wasser auf der Erde spielt: Es bildet Wolken, fällt als Regen, formt Flusstäler und sammelt sich in Seen und Meeren wie dem Kraken Mare nahe dem Nordpol. 2005 landete die Sonde Huygens auf Titan. Unter der Eiskruste wird ein Ozean aus Wasser vermutet. Die NASA-Drohne Dragonfly soll ab 2034 Titan erkunden.",
+  "en": "At 5,150 km across, Titan is Saturn's largest moon and the only moon with a dense atmosphere. It consists mainly of nitrogen with a few percent methane; the surface pressure is about 1.5 times that on Earth. An orange haze of organic molecules shrouds the surface. At around −179 °C, methane takes on the role that water plays on Earth: it forms clouds, falls as rain, carves river valleys and collects in lakes and seas such as Kraken Mare near the north pole. In 2005 the Huygens probe landed on Titan. A water ocean is thought to lie beneath the ice crust. NASA's Dragonfly rotorcraft is due to explore Titan from 2034.",
+  "fr": "Avec 5 150 km de diamètre, Titan est la plus grande lune de Saturne et la seule lune dotée d’une atmosphère dense. Celle-ci est surtout composée d’azote, avec quelques pour cent de méthane ; au sol, la pression atteint environ 1,5 fois celle de la Terre. Une brume organique orangée voile le sol. Vers −179 °C, le méthane joue le rôle de l’eau sur Terre : il forme des nuages, tombe en pluie, creuse des vallées et s’accumule dans des lacs et des mers comme Kraken Mare, près du pôle Nord. En 2005, la sonde Huygens s’est posée sur Titan. Un océan d’eau existerait sous la croûte de glace. Le drone Dragonfly de la NASA doit explorer Titan à partir de 2034."
+ },
+ "Iapetus": {
+  "facts": {
+   "diameter_km": 1469,
+   "mass_kg": 1.8056e+21,
+   "gravity_ms2": 0.223,
+   "synchronous": true,
+   "orbit_days": 79.33,
+   "distance_km": 3560840,
+   "eccentricity": 0.0283,
+   "inclination_deg": 8.3,
+   "discovery": {
+    "year": 1671,
+    "by": "Giovanni Domenico Cassini"
+   },
+   "missions": [
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Iapetus, mit 1.469 km Durchmesser der drittgrößte Saturnmond, ist zweifarbig: Die in Bahnrichtung vorausliegende Hemisphäre ist dunkel wie Kohle, die nachfolgende hell wie Schnee. Schon sein Entdecker Cassini bemerkte 1671, dass Iapetus nur auf einer Seite des Saturns sichtbar war. Nach heutiger Erklärung fegt der Mond dunklen Staub vom äußeren Phoebe-Ring auf; die dunklen Flächen erwärmen sich stärker, Eis verdampft dort und schlägt sich auf den kälteren hellen Gebieten nieder – ein sich selbst verstärkender Prozess. Rätselhaft ist ein bis etwa 20 km hoher Äquatorwulst, der sich über mehr als 1.300 km erstreckt. Iapetus umläuft Saturn in 79 Tagen auf einer um 8,3° geneigten Bahn.",
+  "en": "Iapetus, 1,469 km across and Saturn's third-largest moon, is two-toned: the leading hemisphere is as dark as coal, the trailing one as bright as snow. Its discoverer Cassini noticed as early as 1671 that Iapetus was visible on only one side of Saturn. The current explanation is that the moon sweeps up dark dust from the outer Phoebe ring; the dark areas warm up more, ice sublimates there and condenses on the colder bright regions – a self-reinforcing process. A puzzling equatorial ridge up to about 20 km high stretches for more than 1,300 km. Iapetus orbits Saturn in 79 days on an orbit inclined by 8.3°.",
+  "fr": "Japet, troisième lune de Saturne par la taille avec 1 469 km de diamètre, est bicolore : son hémisphère avant est noir comme du charbon, l’arrière blanc comme la neige. Dès 1671, son découvreur Cassini remarqua que Japet n’était visible que d’un côté de Saturne. Selon l’explication actuelle, la lune balaie de la poussière sombre issue de l’anneau extérieur de Phœbé ; les zones sombres se réchauffent davantage, la glace s’y sublime puis se dépose sur les régions claires plus froides – un processus qui s’auto-entretient. Une énigmatique crête équatoriale, haute jusqu’à environ 20 km, s’étire sur plus de 1 300 km. Japet fait le tour de Saturne en 79 jours sur une orbite inclinée de 8,3°."
+ },
+ "Miranda": {
+  "facts": {
+   "diameter_km": 471.6,
+   "mass_kg": 6.4e+19,
+   "gravity_ms2": 0.077,
+   "synchronous": true,
+   "orbit_days": 1.413,
+   "distance_km": 129900,
+   "eccentricity": 0.0013,
+   "inclination_deg": 4.34,
+   "temperature_c": [
+    -187
+   ],
+   "discovery": {
+    "year": 1948,
+    "by": "Gerard Kuiper"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Miranda, der innerste der fünf großen Uranusmonde, misst nur 472 km, zeigt aber eine der seltsamsten Oberflächen im Sonnensystem. Neben alten, zerkraterten Ebenen liegen drei riesige, trapezförmige Regionen, die „Coronae“, mit parallelen Rillen und Steilhängen – wie ein Flickenteppich. Die Steilwand Verona Rupes gilt mit geschätzt 5 bis 20 km Höhe als eine der höchsten bekannten Klippen. Gerard Kuiper entdeckte den Mond 1948; nahe Bilder lieferte bisher nur Voyager 2 im Jahr 1986. Die Strukturen deuten auf Gezeitenheizung in einer früheren Bahnresonanz hin, die aufsteigendes Eis antrieb; Modelle erlauben sogar einen damaligen Ozean. Mirandas Bahn ist mit 4,3° ungewöhnlich stark geneigt.",
+  "en": "Miranda, the innermost of Uranus's five large moons, is only 472 km across but has one of the strangest surfaces in the Solar System. Old, cratered plains sit next to three huge, trapezoidal regions called coronae, with parallel grooves and scarps – like a patchwork quilt. The cliff Verona Rupes, estimated at 5 to 20 km high, is considered one of the tallest known cliffs. Gerard Kuiper discovered the moon in 1948; so far only Voyager 2 has taken close-up images, in 1986. The structures suggest tidal heating during an earlier orbital resonance that drove upwelling ice; models even allow for an ocean at that time. Miranda's orbit is unusually inclined, at 4.3°.",
+  "fr": "Miranda, la plus proche des cinq grandes lunes d’Uranus, ne mesure que 472 km mais présente l’une des surfaces les plus étranges du Système solaire. Des plaines anciennes et cratérisées côtoient trois immenses régions trapézoïdales, les « coronae », striées de sillons parallèles et d’escarpements – un véritable patchwork. La falaise Verona Rupes, dont la hauteur est estimée entre 5 et 20 km, compte parmi les plus hautes falaises connues. Gerard Kuiper a découvert cette lune en 1948 ; seule Voyager 2 l’a photographiée de près, en 1986. Ces structures suggèrent un chauffage par effet de marée lors d’une ancienne résonance orbitale, peut-être avec un océan à l’époque. L’orbite de Miranda est inhabituellement inclinée, de 4,3°."
+ },
+ "Ariel": {
+  "facts": {
+   "diameter_km": 1157.8,
+   "mass_kg": 1.25e+21,
+   "gravity_ms2": 0.25,
+   "synchronous": true,
+   "orbit_days": 2.52,
+   "distance_km": 190900,
+   "eccentricity": 0.0012,
+   "inclination_deg": 0.04,
+   "discovery": {
+    "year": 1851,
+    "by": "William Lassell"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Ariel misst 1.158 km und besitzt die hellste und offenbar jüngste Oberfläche der großen Uranusmonde. Sie ist von einem Netz breiter Grabenbrüche durchzogen, deren Böden teilweise glatt aufgefüllt sind – vermutlich durch Kryovulkanismus, also austretendes, zähflüssiges Eis-Wasser-Gemisch. Große alte Einschlagbecken fehlen weitgehend, was auf eine geologische Erneuerung hindeutet; als Wärmequelle kommt Gezeitenheizung in einer früheren Bahnresonanz infrage. Das James-Webb-Weltraumteleskop fand Kohlendioxid- und Kohlenmonoxid-Eis auf der Oberfläche, das möglicherweise aus dem Inneren stammt. William Lassell entdeckte Ariel 1851 zusammen mit Umbriel. Wie alle Uranusmonde kreist Ariel in der Äquatorebene des stark gekippten Planeten und erlebt daher extreme Jahreszeiten.",
+  "en": "Ariel is 1,158 km across and has the brightest and apparently youngest surface of Uranus's large moons. It is crossed by a network of wide fault valleys whose floors are partly smoothly filled – probably by cryovolcanism, the extrusion of a viscous ice–water mixture. Large old impact basins are largely absent, indicating geological resurfacing; tidal heating during an earlier orbital resonance is a possible heat source. The James Webb Space Telescope found carbon dioxide and carbon monoxide ice on the surface, possibly originating from the interior. William Lassell discovered Ariel in 1851 together with Umbriel. Like all Uranian moons, Ariel orbits in the equatorial plane of the strongly tilted planet and therefore experiences extreme seasons.",
+  "fr": "Ariel mesure 1 158 km et possède la surface la plus claire, et apparemment la plus jeune, des grandes lunes d’Uranus. Elle est sillonnée d’un réseau de larges fossés d’effondrement dont le fond est en partie comblé de façon lisse – sans doute par cryovolcanisme, l’épanchement d’un mélange visqueux d’eau et de glace. Les grands bassins d’impact anciens y sont rares, signe d’un renouvellement géologique, peut-être dû à un chauffage par effet de marée lors d’une ancienne résonance orbitale. Le télescope James Webb y a trouvé de la glace de dioxyde et de monoxyde de carbone, peut-être venue de l’intérieur. William Lassell l’a découverte en 1851, avec Umbriel. Orbitant dans le plan équatorial d’Uranus, très incliné, elle connaît des saisons extrêmes."
+ },
+ "Umbriel": {
+  "facts": {
+   "diameter_km": 1169.4,
+   "mass_kg": 1.28e+21,
+   "gravity_ms2": 0.25,
+   "synchronous": true,
+   "orbit_days": 4.144,
+   "distance_km": 266000,
+   "eccentricity": 0.0039,
+   "inclination_deg": 0.13,
+   "discovery": {
+    "year": 1851,
+    "by": "William Lassell"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Umbriel ist mit 1.169 km Durchmesser fast genauso groß wie Ariel, könnte aber kaum gegensätzlicher sein: Er ist der dunkelste der großen Uranusmonde und reflektiert nur etwa ein Sechstel des einfallenden Lichts. Seine alte, gleichmäßig dunkle Oberfläche ist dicht mit Kratern bedeckt und zeigt kaum Spuren innerer Aktivität. Umso auffälliger ist ein heller Ring von rund 130 km Durchmesser namens Wunda, vermutlich Ablagerungen am Boden eines Kraters. Woraus das dunkle Material besteht, ist unklar; diskutiert werden kohlenstoffreiche Verbindungen, die durch Strahlung aus Methaneis entstanden sind. Der Name stammt aus Alexander Popes Versepos „The Rape of the Lock“. Voyager 2 bildete 1986 nur die südliche Hemisphäre ab.",
+  "en": "At 1,169 km across, Umbriel is almost exactly the size of Ariel, yet the two could hardly be more different: Umbriel is the darkest of Uranus's large moons, reflecting only about one sixth of incoming light. Its old, uniformly dark surface is densely cratered and shows hardly any signs of internal activity. All the more conspicuous is a bright ring about 130 km across called Wunda, probably deposits on the floor of a crater. What the dark material consists of is unclear; one possibility is carbon-rich compounds formed from methane ice by radiation. The name comes from Alexander Pope's poem \"The Rape of the Lock\". Voyager 2 imaged only the southern hemisphere in 1986.",
+  "fr": "Avec 1 169 km de diamètre, Umbriel a presque exactement la taille d’Ariel, mais elle est la plus sombre des grandes lunes d’Uranus et ne réfléchit qu’environ un sixième de la lumière reçue. Sa surface ancienne, uniformément sombre, est densément cratérisée et ne montre presque aucun signe d’activité interne. D’autant plus visible est un anneau clair d’environ 130 km de diamètre nommé Wunda, sans doute des dépôts au fond d’un cratère. La nature de la matière sombre reste incertaine ; on évoque des composés riches en carbone formés à partir de glace de méthane sous l’effet du rayonnement. Son nom vient d’un poème d’Alexander Pope. En 1986, Voyager 2 n’a photographié que son hémisphère sud."
+ },
+ "Titania": {
+  "facts": {
+   "diameter_km": 1577.8,
+   "mass_kg": 3.4e+21,
+   "gravity_ms2": 0.37,
+   "synchronous": true,
+   "orbit_days": 8.706,
+   "distance_km": 436300,
+   "eccentricity": 0.0011,
+   "inclination_deg": 0.08,
+   "temperature_c": [
+    -203
+   ],
+   "discovery": {
+    "year": 1787,
+    "by": "William Herschel"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Titania ist mit 1.578 km Durchmesser der größte Uranusmond und der achtgrößte Mond des Sonnensystems. William Herschel entdeckte ihn 1787 zusammen mit Oberon, sechs Jahre nach dem Uranus selbst. Titania besteht etwa zur Hälfte aus Wassereis und zur Hälfte aus Gestein. Ihre Oberfläche zeigt neben Kratern gewaltige Grabenbrüche wie Messina Chasma, das sich über rund 1.500 km erstreckt. Diese Brüche entstanden wohl, als das Innere gefror und sich ausdehnte, sodass die Kruste aufriss. Ob unter der Kruste bis heute eine dünne Schicht flüssigen Wassers existiert, ist offen. Eine Sternbedeckung im Jahr 2001 zeigte, dass Titania keine nennenswerte Atmosphäre besitzt.",
+  "en": "At 1,578 km across, Titania is Uranus's largest moon and the eighth-largest moon in the Solar System. William Herschel discovered it in 1787 together with Oberon, six years after Uranus itself. Titania is made of roughly half water ice and half rock. Besides craters, its surface shows enormous fault valleys such as Messina Chasma, which extends for about 1,500 km. These faults probably formed when the interior froze and expanded, cracking the crust. Whether a thin layer of liquid water still exists beneath the crust today is an open question. A stellar occultation in 2001 showed that Titania has no significant atmosphere.",
+  "fr": "Avec 1 578 km de diamètre, Titania est la plus grande lune d’Uranus et la huitième du Système solaire. William Herschel l’a découverte en 1787 avec Obéron, six ans après Uranus elle-même. Titania est composée pour moitié environ de glace d’eau et pour moitié de roche. Outre des cratères, sa surface présente d’immenses fossés d’effondrement comme Messina Chasma, long d’environ 1 500 km. Ces failles se sont probablement formées lorsque l’intérieur a gelé en se dilatant, faisant craquer la croûte. Une fine couche d’eau liquide subsiste-t-elle encore aujourd’hui sous la croûte ? La question reste ouverte. Une occultation stellaire en 2001 a montré que Titania ne possède pas d’atmosphère notable."
+ },
+ "Oberon": {
+  "facts": {
+   "diameter_km": 1522.8,
+   "mass_kg": 3.08e+21,
+   "gravity_ms2": 0.35,
+   "synchronous": true,
+   "orbit_days": 13.463,
+   "distance_km": 583500,
+   "eccentricity": 0.0014,
+   "inclination_deg": 0.07,
+   "temperature_c": [
+    -198
+   ],
+   "discovery": {
+    "year": 1787,
+    "by": "William Herschel"
+   },
+   "missions": [
+    "Voyager 2 (1986)"
+   ]
+  },
+  "de": "Oberon ist der äußerste der großen Uranusmonde und mit 1.523 km Durchmesser nur wenig kleiner als Titania. Er umkreist Uranus in 583.500 km Abstand in etwa 13,5 Tagen. Seine alte, stark zerkraterte Oberfläche erinnert an Kallisto; einige Krater wie Hamlet haben dunkle Böden, vielleicht durch Material, das aus dem Inneren aufstieg. Lange Grabenbrüche wie Mommur Chasma zeugen von einer frühen Ausdehnung des Mondes. Auf Voyager-Bildern ragt am Rand ein etwa 11 km hoher Berg auf. Weil Oberon zeitweise außerhalb der Uranus-Magnetosphäre kreist, trifft der Sonnenwind ungehindert auf seine Oberfläche.",
+  "en": "Oberon is the outermost of Uranus's large moons and, at 1,523 km across, only slightly smaller than Titania. It orbits Uranus at a distance of 583,500 km in about 13.5 days. Its old, heavily cratered surface is reminiscent of Callisto; some craters such as Hamlet have dark floors, perhaps from material that welled up from the interior. Long fault valleys such as Mommur Chasma testify to an early expansion of the moon. In Voyager images, a mountain about 11 km high rises above the limb. Because Oberon spends part of its orbit outside Uranus's magnetosphere, the solar wind strikes its surface unhindered.",
+  "fr": "Obéron est la plus éloignée des grandes lunes d’Uranus et, avec 1 523 km de diamètre, à peine plus petite que Titania. Elle tourne autour d’Uranus à 583 500 km de distance en 13,5 jours environ. Sa surface ancienne et très cratérisée rappelle celle de Callisto ; certains cratères comme Hamlet ont un fond sombre, peut-être dû à de la matière remontée de l’intérieur. De longs fossés d’effondrement comme Mommur Chasma témoignent d’une ancienne dilatation de la lune. Sur les images de Voyager, une montagne haute d’environ 11 km se dresse au bord du disque. Comme Obéron passe une partie de son orbite hors de la magnétosphère d’Uranus, le vent solaire frappe directement sa surface."
+ },
+ "Triton": {
+  "facts": {
+   "diameter_km": 2706.8,
+   "mass_kg": 2.139e+22,
+   "gravity_ms2": 0.779,
+   "synchronous": true,
+   "orbit_days": 5.877,
+   "distance_km": 354760,
+   "eccentricity": 2e-05,
+   "inclination_deg": 157.3,
+   "temperature_c": [
+    -235
+   ],
+   "discovery": {
+    "year": 1846,
+    "by": "William Lassell"
+   },
+   "missions": [
+    "Voyager 2 (1989)"
+   ]
+  },
+  "de": "Triton, mit 2.707 km Durchmesser der mit Abstand größte Neptunmond, umläuft seinen Planeten rückläufig, also entgegen dessen Drehsinn, auf einer um rund 157° geneigten Bahn. Kein anderer großer Mond tut das. Daher gilt Triton als eingefangenes Objekt aus dem Kuipergürtel, verwandt mit Pluto. Beim Einfang und der anschließenden Abbremsung seiner Bahn dürfte Gezeitenheizung das Innere stark erwärmt haben. Mit etwa −235 °C ist die Oberfläche extrem kalt; sie besteht aus Stickstoff-, Methan- und Wassereis, teils mit einer „Melonenschalen“-Struktur. Voyager 2 beobachtete 1989 Geysire, die dunkles Material bis 8 km hoch in die dünne Stickstoffatmosphäre trugen. Gezeitenkräfte lassen Tritons Bahn langsam schrumpfen.",
+  "en": "Triton, 2,707 km across and by far Neptune's largest moon, orbits its planet in a retrograde direction, opposite to the planet's rotation, on an orbit inclined by about 157°. No other large moon does this. Triton is therefore thought to be a captured Kuiper Belt object, related to Pluto. During its capture and the subsequent circularisation of its orbit, tidal heating probably warmed its interior strongly. At about −235 °C, the surface is extremely cold; it consists of nitrogen, methane and water ice, partly with a \"cantaloupe\" texture. In 1989 Voyager 2 observed geysers carrying dark material up to 8 km high into the thin nitrogen atmosphere. Tidal forces are slowly shrinking Triton's orbit.",
+  "fr": "Triton (2 707 km), de loin la plus grande lune de Neptune, circule dans le sens rétrograde, à l’inverse de la rotation de Neptune, sur une orbite inclinée d’environ 157°. Aucune autre grande lune ne fait de même. Ce serait donc un objet capturé de la ceinture de Kuiper, parent de Pluton. Après sa capture, la circularisation de son orbite a sans doute fortement chauffé son intérieur par effet de marée. Glaciale (environ −235 °C), sa surface de glaces d’azote, de méthane et d’eau présente par endroits une texture en « peau de melon ». En 1989, Voyager 2 a observé des geysers lançant de la matière sombre jusqu’à 8 km de haut dans la fine atmosphère d’azote. Les marées réduisent lentement l’orbite de Triton."
+ },
+ "Charon": {
+  "facts": {
+   "diameter_km": 1212,
+   "mass_kg": 1.586e+21,
+   "gravity_ms2": 0.288,
+   "synchronous": true,
+   "orbit_days": 6.387,
+   "distance_km": 19596,
+   "eccentricity": 0.0002,
+   "inclination_deg": 0.0,
+   "temperature_c": [
+    -220
+   ],
+   "discovery": {
+    "year": 1978,
+    "by": "James Christy"
+   },
+   "missions": [
+    "New Horizons (2015)"
+   ]
+  },
+  "de": "Charon ist mit 1.212 km Durchmesser gut halb so groß wie Pluto und hat rund ein Achtel von dessen Masse – ein für Mond und Planet ungewöhnlich großes Verhältnis. Der gemeinsame Schwerpunkt liegt deshalb außerhalb Plutos, etwa 900 km über dessen Oberfläche; man spricht oft von einem Doppelsystem. Beide Körper sind gegenseitig gebunden: Sie wenden einander stets dieselbe Seite zu, sodass Charon von Pluto aus unbeweglich am Himmel steht. Der Umlauf dauert 6,4 Tage in nur 19.596 km Abstand. Die Sonde New Horizons fotografierte 2015 eine rötliche Polkappe, Mordor Macula, vermutlich aus Methan, das von Pluto entweicht und auf Charon zu organischen Verbindungen umgewandelt wird.",
+  "en": "At 1,212 km across, Charon is just over half the size of Pluto and has about one eighth of its mass – an unusually large ratio for a moon and its planet. The common centre of mass, the barycentre, therefore lies outside Pluto, about 900 km above its surface; the pair is often called a binary. Both bodies are mutually tidally locked: they always show each other the same face, so Charon hangs motionless in Pluto's sky. One orbit takes 6.4 days at a distance of just 19,596 km. In 2015 the New Horizons probe photographed a reddish polar cap, Mordor Macula, probably formed from methane escaping from Pluto and converted into organic compounds on Charon.",
+  "fr": "Avec 1 212 km de diamètre, Charon fait un peu plus de la moitié de la taille de Pluton et environ un huitième de sa masse – un rapport inhabituel pour une lune. Le centre de masse commun, ou barycentre, se trouve donc hors de Pluton, à environ 900 km au-dessus de sa surface ; on parle souvent d’un système double. Les deux corps sont mutuellement synchronisés : ils se montrent toujours la même face, et Charon reste immobile dans le ciel de Pluton. Une révolution dure 6,4 jours à seulement 19 596 km de distance. En 2015, la sonde New Horizons a photographié une calotte polaire rougeâtre, Mordor Macula, sans doute issue de méthane échappé de Pluton et transformé sur Charon en composés organiques."
+ },
+ "1P/Halley": {
+  "facts": {
+   "orbit_years": 75.5,
+   "distance_au": 17.9,
+   "perihelion_au": 0.59,
+   "aphelion_au": 35.2,
+   "eccentricity": 0.967,
+   "inclination_deg": 162.2,
+   "nucleus_km": "15 × 8 × 8",
+   "last_perihelion": "1986-02-09",
+   "next_perihelion": "2061-07-28",
+   "discovery": {
+    "year": 1705,
+    "by": "Edmond Halley"
+   },
+   "missions": [
+    "Vega 1/2 (1986)",
+    "Suisei/Sakigake (1986)",
+    "Giotto (1986)"
+   ]
+  },
+  "de": "Der Halleysche Komet ist der berühmteste Komet überhaupt. Edmond Halley erkannte 1705, dass die Erscheinungen von 1531, 1607 und 1682 ein und derselbe Körper waren, und sagte die Wiederkehr für 1758 voraus – zu Weihnachten 1758 tauchte der Komet tatsächlich auf. Er umläuft die Sonne in rund 75,5 Jahren rückläufig (Bahnneigung 162,2°) auf einer stark exzentrischen Bahn (e = 0,967) zwischen 0,59 AE und 35,2 AE, also bis jenseits der Neptunbahn. 1986 flog eine ganze Sondenflotte vorbei; Giotto fotografierte den etwa 15 × 8 × 8 km großen, kohlschwarzen Kern. Sein Staub erzeugt die Meteorströme der Eta-Aquariiden im Mai und der Orioniden im Oktober. Nächstes Perihel: 28. Juli 2061.",
+  "en": "Halley's Comet is the most famous comet of all. In 1705 Edmond Halley realised that the apparitions of 1531, 1607 and 1682 were one and the same body and predicted its return for 1758 – and it duly reappeared at Christmas 1758. It orbits the Sun retrograde (inclination 162.2°) every 75.5 years or so on a highly eccentric path (e = 0.967) between 0.59 AU and 35.2 AU, reaching beyond Neptune's orbit. In 1986 a whole fleet of probes flew past; Giotto imaged the coal-black nucleus, about 15 × 8 × 8 km in size. Its dust produces the Eta Aquariid meteors in May and the Orionids in October. Next perihelion: 28 July 2061.",
+  "fr": "La comète de Halley est la plus célèbre des comètes. En 1705, Edmond Halley reconnut dans les apparitions de 1531, 1607 et 1682 un même astre et annonça son retour pour 1758 – elle réapparut à Noël 1758. Elle tourne autour du Soleil en environ 75,5 ans, dans le sens rétrograde (inclinaison 162,2°), sur une orbite très excentrique (e = 0,967) entre 0,59 ua et 35,2 ua, au-delà de Neptune. En 1986, une flottille de sondes la survola ; Giotto photographia son noyau noir comme du charbon, d'environ 15 × 8 × 8 km. Ses poussières produisent les étoiles filantes des Êta Aquarides en mai et des Orionides en octobre. Prochain périhélie : 28 juillet 2061."
+ },
+ "2P/Encke": {
+  "facts": {
+   "orbit_years": 3.3,
+   "distance_au": 2.22,
+   "perihelion_au": 0.339,
+   "aphelion_au": 4.1,
+   "eccentricity": 0.847,
+   "inclination_deg": 11.3,
+   "nucleus_km": 4.8,
+   "last_perihelion": "2023-10-22",
+   "next_perihelion": "2027-02-10",
+   "discovery": {
+    "year": 1786,
+    "by": "Pierre Méchain"
+   },
+   "missions": []
+  },
+  "de": "Der Komet Encke hat mit nur 3,30 Jahren eine der kürzesten Umlaufzeiten aller bekannten Kometen. Entdeckt wurde er 1786 von Pierre Méchain; Johann Franz Encke berechnete 1819 seine Bahn und erkannte, dass mehrere frühere Sichtungen zu ihm gehörten – deshalb trägt er Enckes Namen. Seine Bahn (e = 0,847, Neigung 11,3°) führt ihn bis auf 0,339 AE an die Sonne heran, also näher als Merkur, und nur bis 4,10 AE hinaus, weit innerhalb der Jupiterbahn. Der Kern misst etwa 4,8 km. Ein breiter Staubstrom entlang seiner Bahn erzeugt die Tauriden, die im Herbst gelegentlich helle Feuerkugeln liefern. Letztes Perihel: 22. Oktober 2023, nächstes: 10. Februar 2027.",
+  "en": "Comet Encke has one of the shortest periods of any comet, just 3.30 years. It was discovered in 1786 by Pierre Méchain; in 1819 Johann Franz Encke computed its orbit and showed that several earlier sightings belonged to the same object, which is why it bears his name. Its orbit (e = 0.847, inclination 11.3°) brings it to within 0.339 AU of the Sun, closer than Mercury, and out to only 4.10 AU, well inside Jupiter's orbit. The nucleus is about 4.8 km across. A broad stream of dust along its path produces the Taurids, which occasionally deliver bright fireballs in autumn. Last perihelion: 22 October 2023; next: 10 February 2027.",
+  "fr": "La comète d'Encke possède l'une des plus courtes périodes connues : 3,30 ans seulement. Découverte en 1786 par Pierre Méchain, elle doit son nom à Johann Franz Encke, qui calcula son orbite en 1819 et lui rattacha plusieurs observations antérieures. Son orbite (e = 0,847, inclinaison 11,3°) la mène jusqu'à 0,339 ua du Soleil, plus près que Mercure, et seulement jusqu'à 4,10 ua, bien en deçà de l'orbite de Jupiter. Son noyau mesure environ 4,8 km. Un large courant de poussières le long de son orbite produit les Taurides, qui livrent parfois de brillants bolides en automne. Dernier périhélie : 22 octobre 2023 ; prochain : 10 février 2027."
+ },
+ "9P/Tempel 1": {
+  "facts": {
+   "orbit_years": 6.0,
+   "distance_au": 3.31,
+   "perihelion_au": 1.77,
+   "aphelion_au": 4.84,
+   "eccentricity": 0.464,
+   "inclination_deg": 10.5,
+   "nucleus_km": "7.6 × 4.9",
+   "last_perihelion": "2022-03-04",
+   "next_perihelion": "2028-02-12",
+   "discovery": {
+    "year": 1867,
+    "by": "Wilhelm Tempel"
+   },
+   "missions": [
+    "Deep Impact (2005)",
+    "Stardust-NExT (2011)"
+   ]
+  },
+  "de": "Tempel 1 ist der Komet, auf den die Menschheit geschossen hat: Am 4. Juli 2005 ließ die NASA-Sonde Deep Impact einen 370 kg schweren Impaktor mit rund 10 km/s auf den etwa 7,6 × 4,9 km großen Kern prallen. Die ausgeworfene Wolke verriet feinen, lockeren Staub und Wassereis unter der Oberfläche. 2011 besuchte Stardust-NExT den Kern erneut und fand den kleinen Krater. Entdeckt wurde der Komet 1867 von Wilhelm Tempel in Marseille. Eine Begegnung mit Jupiter um 2024 hat seine Bahn aufgeweitet: Heute läuft er in rund 6,0 Jahren zwischen 1,77 AE und 4,84 AE um (e = 0,464, Neigung 10,5°). Nächstes Perihel: 12. Februar 2028.",
+  "en": "Tempel 1 is the comet humanity has shot at: on 4 July 2005 NASA's Deep Impact probe sent a 370 kg impactor crashing at about 10 km/s into its nucleus, roughly 7.6 × 4.9 km in size. The ejected cloud revealed fine, fluffy dust and water ice beneath the surface. In 2011 Stardust-NExT revisited the nucleus and found the small crater. The comet was discovered in 1867 by Wilhelm Tempel in Marseille. An encounter with Jupiter around 2024 widened its orbit: it now circles the Sun every 6.0 years or so between 1.77 AU and 4.84 AU (e = 0.464, inclination 10.5°). Next perihelion: 12 February 2028.",
+  "fr": "Tempel 1 est la comète sur laquelle l'humanité a tiré : le 4 juillet 2005, la sonde Deep Impact de la NASA y précipita un impacteur de 370 kg à environ 10 km/s, sur un noyau d'environ 7,6 × 4,9 km. Le nuage éjecté révéla une poussière fine et de la glace d'eau sous la surface. En 2011, Stardust-NExT revisita le noyau et retrouva le petit cratère. La comète fut découverte en 1867 par Wilhelm Tempel à Marseille. Une rencontre avec Jupiter vers 2024 a élargi son orbite : elle boucle désormais un tour en 6,0 ans environ, entre 1,77 ua et 4,84 ua (e = 0,464, inclinaison 10,5°). Prochain périhélie : 12 février 2028."
+ },
+ "10P/Tempel 2": {
+  "facts": {
+   "orbit_years": 5.37,
+   "distance_au": 3.07,
+   "perihelion_au": 1.42,
+   "aphelion_au": 4.71,
+   "eccentricity": 0.537,
+   "inclination_deg": 12.0,
+   "nucleus_km": 10.6,
+   "last_perihelion": "2026-08-02",
+   "next_perihelion": "2031-12-11",
+   "discovery": {
+    "year": 1873,
+    "by": "Wilhelm Tempel"
+   },
+   "missions": []
+  },
+  "de": "Tempel 2 ist ein typischer Komet der Jupiterfamilie: Seine Bahn wird von Jupiter kontrolliert, dessen Umlaufbahn sie im Aphel bei 4,71 AE fast berührt. Im Perihel kommt er der Sonne bis auf 1,42 AE nahe; ein Umlauf dauert 5,37 Jahre (e = 0,537, Neigung 12,0°). Wilhelm Tempel entdeckte ihn 1873 in Mailand. Mit einem mittleren Durchmesser von etwa 10,6 km ist der Kern recht groß, aber sehr dunkel: Er reflektiert nur rund 2 % des Sonnenlichts, und nur ein kleiner Teil seiner Oberfläche gast aktiv aus. Er war Ziel einer geplanten NASA-Mission, die um 1990 gestrichen wurde. Letztes Perihel: 2. August 2026, nächstes: 11. Dezember 2031.",
+  "en": "Tempel 2 is a typical Jupiter-family comet: its orbit is controlled by Jupiter, whose path it almost touches at aphelion, 4.71 AU from the Sun. At perihelion it comes within 1.42 AU; one orbit takes 5.37 years (e = 0.537, inclination 12.0°). Wilhelm Tempel discovered it in 1873 in Milan. With a mean diameter of about 10.6 km the nucleus is fairly large but very dark: it reflects only about 2 % of the sunlight, and only a small fraction of its surface is actively outgassing. It was the target of a planned NASA mission, cancelled around 1990. Last perihelion: 2 August 2026; next: 11 December 2031.",
+  "fr": "Tempel 2 est une comète typique de la famille de Jupiter : son orbite est dominée par Jupiter, dont elle frôle presque la trajectoire à l'aphélie, à 4,71 ua du Soleil. Au périhélie, elle s'en approche à 1,42 ua ; une révolution dure 5,37 ans (e = 0,537, inclinaison 12,0°). Wilhelm Tempel la découvrit en 1873 à Milan. D'environ 10,6 km de diamètre moyen, son noyau est assez grand mais très sombre : il ne réfléchit qu'environ 2 % de la lumière solaire, et seule une petite partie de sa surface dégaze activement. Elle fut la cible prévue d'une mission de la NASA, annulée vers 1990. Dernier périhélie : 2 août 2026 ; prochain : 11 décembre 2031."
+ },
+ "12P/Pons-Brooks": {
+  "facts": {
+   "orbit_years": 71.3,
+   "distance_au": 17.2,
+   "perihelion_au": 0.781,
+   "aphelion_au": 33.6,
+   "eccentricity": 0.955,
+   "inclination_deg": 74.2,
+   "last_perihelion": "2024-04-21",
+   "next_perihelion": "2095-08-15",
+   "discovery": {
+    "year": 1812,
+    "by": "Jean-Louis Pons"
+   }
+  },
+  "de": "Pons-Brooks ist ein Komet vom Halley-Typ: Er braucht rund 71,3 Jahre für einen Umlauf und entfernt sich dabei bis auf 33,6 AE von der Sonne, fast bis zur Neptunbahn. Im Perihel nähert er sich ihr auf 0,781 AE. Die Bahn ist stark exzentrisch (e = 0,955) und steil geneigt (74,2°). Jean-Louis Pons entdeckte ihn 1812 in Marseille, William Robert Brooks fand ihn 1883 wieder. Bekannt ist der Komet für plötzliche Helligkeitsausbrüche: 2023 ließ eine asymmetrische Gaswolke ihn wie mit „Hörnern“ erscheinen, was ihm den Spitznamen „Teufelskomet“ eintrug. Im Frühjahr 2024 war er mit bloßem Auge sichtbar; das Perihel erreichte er am 21. April 2024. Nächste Wiederkehr: August 2095.",
+  "en": "Pons-Brooks is a Halley-type comet: it takes about 71.3 years per orbit and recedes to 33.6 AU from the Sun, almost to Neptune's orbit. At perihelion it approaches to 0.781 AU. The orbit is highly eccentric (e = 0.955) and steeply inclined (74.2°). Jean-Louis Pons discovered it in 1812 in Marseille, and William Robert Brooks recovered it in 1883. The comet is known for sudden outbursts in brightness: in 2023 an asymmetric gas cloud made it look as if it had “horns”, earning it the nickname “Devil Comet”. In spring 2024 it was visible to the naked eye, reaching perihelion on 21 April 2024. Next return: August 2095.",
+  "fr": "Pons-Brooks est une comète de type Halley : elle accomplit une révolution en 71,3 ans environ et s'éloigne jusqu'à 33,6 ua du Soleil, presque jusqu'à l'orbite de Neptune. Au périhélie, elle s'en approche à 0,781 ua. Son orbite est très excentrique (e = 0,955) et fortement inclinée (74,2°). Jean-Louis Pons la découvrit en 1812 à Marseille, et William Robert Brooks la retrouva en 1883. Elle est connue pour ses sursauts d'éclat : en 2023, un nuage de gaz asymétrique lui donna l'air d'avoir des « cornes », d'où son surnom de « comète du diable ». Au printemps 2024, elle était visible à l'œil nu et passa au périhélie le 21 avril 2024. Prochain retour : août 2095."
+ },
+ "19P/Borrelly": {
+  "facts": {
+   "orbit_years": 6.86,
+   "distance_au": 3.61,
+   "perihelion_au": 1.31,
+   "aphelion_au": 5.91,
+   "eccentricity": 0.637,
+   "inclination_deg": 29.3,
+   "nucleus_km": "8 × 4",
+   "last_perihelion": "2022-02-01",
+   "next_perihelion": "2028-12-11",
+   "discovery": {
+    "year": 1904,
+    "by": "Alphonse Borrelly"
+   },
+   "missions": [
+    "Deep Space 1 (2001)"
+   ]
+  },
+  "de": "Borrelly war erst der zweite Kometenkern, den eine Raumsonde aus der Nähe fotografierte: Im September 2001 flog die NASA-Technologiesonde Deep Space 1, angetrieben von einem Ionentriebwerk, in rund 2200 km Abstand vorbei. Ihre Bilder zeigten einen länglichen, etwa 8 × 4 km großen Kern, der an eine Kegelkugel erinnert, mit sehr dunkler, zerklüfteter Oberfläche und scharf gebündelten Gasjets. Entdeckt wurde der Komet 1904 von Alphonse Borrelly in Marseille. Er gehört zur Jupiterfamilie und umläuft die Sonne in 6,86 Jahren zwischen 1,31 AE und 5,91 AE (e = 0,637, Neigung 29,3°). Letztes Perihel: 1. Februar 2022, nächstes: 11. Dezember 2028.",
+  "en": "Borrelly was only the second comet nucleus ever photographed at close range: in September 2001 NASA's technology probe Deep Space 1, powered by an ion engine, flew past at a distance of about 2,200 km. Its images showed an elongated nucleus, about 8 × 4 km, shaped somewhat like a bowling pin, with a very dark, rugged surface and sharply collimated gas jets. The comet was discovered in 1904 by Alphonse Borrelly in Marseille. It belongs to the Jupiter family and orbits the Sun every 6.86 years between 1.31 AU and 5.91 AU (e = 0.637, inclination 29.3°). Last perihelion: 1 February 2022; next: 11 December 2028.",
+  "fr": "Borrelly fut seulement le deuxième noyau cométaire photographié de près par une sonde : en septembre 2001, la sonde technologique Deep Space 1 de la NASA, propulsée par un moteur ionique, le survola à environ 2200 km. Ses images montrèrent un noyau allongé d'environ 8 × 4 km, en forme de quille, à la surface très sombre et accidentée, d'où jaillissaient des jets de gaz bien collimatés. La comète fut découverte en 1904 par Alphonse Borrelly à Marseille. Elle appartient à la famille de Jupiter et tourne autour du Soleil en 6,86 ans entre 1,31 ua et 5,91 ua (e = 0,637, inclinaison 29,3°). Dernier périhélie : 1er février 2022 ; prochain : 11 décembre 2028."
+ },
+ "21P/Giacobini-Zinner": {
+  "facts": {
+   "orbit_years": 6.52,
+   "distance_au": 3.49,
+   "perihelion_au": 1.01,
+   "aphelion_au": 5.97,
+   "eccentricity": 0.711,
+   "inclination_deg": 32.1,
+   "nucleus_km": 2.0,
+   "last_perihelion": "2025-03-25",
+   "next_perihelion": "2031-08-30",
+   "discovery": {
+    "year": 1900,
+    "by": "Michel Giacobini"
+   },
+   "missions": [
+    "ICE (1985)"
+   ]
+  },
+  "de": "Giacobini-Zinner war der erste Komet, den eine Raumsonde besuchte: Am 11. September 1985 durchflog die NASA-Sonde ICE seinen Schweif in rund 7800 km Abstand vom Kern und maß dort Plasma und Magnetfelder. Michel Giacobini entdeckte den Kometen 1900 in Nizza, Ernst Zinner fand ihn 1913 in Bamberg wieder. Der Kern ist nur etwa 2,0 km groß. Die Bahn reicht von 1,01 AE, knapp außerhalb der Erdbahn, bis 5,97 AE; ein Umlauf dauert 6,52 Jahre (e = 0,711, Neigung 32,1°). Aus seinem Staub stammen die Draconiden, die Anfang Oktober meist schwach sind, 1933 und 1946 aber als Meteorstürme auftraten. Letztes Perihel: 25. März 2025.",
+  "en": "Giacobini-Zinner was the first comet ever visited by a spacecraft: on 11 September 1985 NASA's ICE probe crossed its tail about 7,800 km from the nucleus, measuring plasma and magnetic fields. Michel Giacobini discovered the comet in 1900 in Nice, and Ernst Zinner recovered it in 1913 in Bamberg. The nucleus is only about 2.0 km across. The orbit extends from 1.01 AU, just outside Earth's orbit, to 5.97 AU; one revolution takes 6.52 years (e = 0.711, inclination 32.1°). Its dust gives rise to the Draconids, usually weak in early October but outstanding meteor storms in 1933 and 1946. Last perihelion: 25 March 2025.",
+  "fr": "Giacobini-Zinner fut la première comète visitée par une sonde : le 11 septembre 1985, la sonde ICE de la NASA traversa sa queue à environ 7800 km du noyau et y mesura le plasma et les champs magnétiques. Michel Giacobini découvrit la comète en 1900 à Nice, et Ernst Zinner la retrouva en 1913 à Bamberg. Son noyau ne mesure qu'environ 2,0 km. L'orbite s'étend de 1,01 ua, juste au-delà de l'orbite terrestre, à 5,97 ua ; une révolution dure 6,52 ans (e = 0,711, inclinaison 32,1°). Ses poussières engendrent les Draconides, en général faibles début octobre, mais véritables tempêtes d'étoiles filantes en 1933 et 1946. Dernier périhélie : 25 mars 2025."
+ },
+ "28P/Neujmin 1": {
+  "facts": {
+   "orbit_years": 18.4,
+   "distance_au": 6.98,
+   "perihelion_au": 1.58,
+   "aphelion_au": 12.4,
+   "eccentricity": 0.774,
+   "inclination_deg": 14.3,
+   "nucleus_km": 21.4,
+   "last_perihelion": "2021-03-11",
+   "next_perihelion": "2039-07-23",
+   "discovery": {
+    "year": 1913,
+    "by": "Grigori Neujmin"
+   }
+  },
+  "de": "Neujmin 1 ist ein Komet, der fast erloschen ist. Sein Kern ist mit etwa 21,4 km Durchmesser ungewöhnlich groß, aber nur auf einem winzigen Bruchteil der Oberfläche – weniger als einem Prozent – verdampft noch Eis; der Rest ist von einer dunklen Staubkruste bedeckt. Im Teleskop wirkt er deshalb oft wie ein Asteroid. Grigori Neujmin entdeckte ihn 1913 am Observatorium Simeis auf der Krim. Mit 18,4 Jahren Umlaufzeit gehört er zu den langsameren Kometen der Jupiterfamilie; seine Bahn reicht von 1,58 AE bis 12,4 AE, über die Saturnbahn hinaus (e = 0,774, Neigung 14,3°). Letztes Perihel: 11. März 2021, nächstes: 23. Juli 2039.",
+  "en": "Neujmin 1 is a comet that is almost extinct. Its nucleus, about 21.4 km across, is unusually large, yet ice still evaporates from only a tiny fraction of its surface – less than one per cent; the rest is covered by a dark crust of dust. Through a telescope it often looks like an asteroid. Grigory Neujmin discovered it in 1913 at the Simeiz Observatory in Crimea. With an orbital period of 18.4 years it is one of the slower Jupiter-family comets; its orbit extends from 1.58 AU to 12.4 AU, beyond Saturn's orbit (e = 0.774, inclination 14.3°). Last perihelion: 11 March 2021; next: 23 July 2039.",
+  "fr": "Neujmin 1 est une comète presque éteinte. Son noyau, d'environ 21,4 km de diamètre, est inhabituellement grand, mais la glace ne s'y sublime plus que sur une infime partie de la surface – moins d'un pour cent ; le reste est recouvert d'une croûte de poussière sombre. Au télescope, elle ressemble souvent à un astéroïde. Grigori Neujmin la découvrit en 1913 à l'observatoire de Simeïz, en Crimée. Avec une période de 18,4 ans, c'est l'une des comètes les plus lentes de la famille de Jupiter ; son orbite s'étend de 1,58 ua à 12,4 ua, au-delà de l'orbite de Saturne (e = 0,774, inclinaison 14,3°). Dernier périhélie : 11 mars 2021 ; prochain : 23 juillet 2039."
+ },
+ "29P/Schwassmann-Wachmann 1": {
+  "facts": {
+   "orbit_years": 14.9,
+   "distance_au": 6.06,
+   "perihelion_au": 5.8,
+   "aphelion_au": 6.32,
+   "eccentricity": 0.043,
+   "inclination_deg": 9.4,
+   "nucleus_km": 60,
+   "last_perihelion": "2019-03-10",
+   "next_perihelion": "2034-11-09",
+   "discovery": {
+    "year": 1927,
+    "by": "Arnold Schwassmann, Arno Arthur Wachmann"
+   }
+  },
+  "de": "Schwassmann-Wachmann 1 ist ein Sonderling: Seine Bahn ist für einen Kometen fast kreisförmig (e = 0,043) und liegt mit 5,80 AE bis 6,32 AE ganz zwischen Jupiter und Saturn; ein Umlauf dauert rund 14,9 Jahre (Neigung 9,4°). Obwohl es dort für das Verdampfen von Wassereis viel zu kalt ist, ist der Komet ständig aktiv, angetrieben wohl von Kohlenmonoxid. Mehrmals pro Jahr bricht er aus und wird dabei bis zu hundertmal heller. Mit etwa 60 km Durchmesser ist sein Kern einer der größten bekannten. Arnold Schwassmann und Arno Arthur Wachmann entdeckten ihn 1927 in Hamburg-Bergedorf. Dynamisch gilt er als Zentaur auf dem Weg in die Jupiterfamilie.",
+  "en": "Schwassmann-Wachmann 1 is an oddball: for a comet its orbit is almost circular (e = 0.043), lying entirely between Jupiter and Saturn at 5.80 AU to 6.32 AU; one revolution takes about 14.9 years (inclination 9.4°). Although it is far too cold there for water ice to evaporate, the comet is constantly active, probably driven by carbon monoxide. Several times a year it erupts in outbursts, brightening up to a hundredfold. At about 60 km across, its nucleus is one of the largest known. Arnold Schwassmann and Arno Arthur Wachmann discovered it in 1927 at Hamburg-Bergedorf. Dynamically it is regarded as a centaur on its way into the Jupiter family.",
+  "fr": "Schwassmann-Wachmann 1 est une originale : pour une comète, son orbite est presque circulaire (e = 0,043) et se situe entièrement entre Jupiter et Saturne, entre 5,80 ua et 6,32 ua ; une révolution dure environ 14,9 ans (inclinaison 9,4°). Bien qu'il y fasse trop froid pour sublimer la glace d'eau, elle est toujours active, sans doute grâce au monoxyde de carbone. Plusieurs fois par an, des sursauts la rendent jusqu'à cent fois plus brillante. Son noyau, d'environ 60 km, est l'un des plus grands connus. Arnold Schwassmann et Arno Arthur Wachmann la découvrirent en 1927 à Hambourg-Bergedorf. On la considère comme un centaure en route vers la famille de Jupiter."
+ },
+ "55P/Tempel-Tuttle": {
+  "facts": {
+   "orbit_years": 33.2,
+   "distance_au": 10.3,
+   "perihelion_au": 0.977,
+   "aphelion_au": 19.7,
+   "eccentricity": 0.905,
+   "inclination_deg": 162.5,
+   "nucleus_km": 3.6,
+   "last_perihelion": "1998-02-28",
+   "next_perihelion": "2031-05-20",
+   "discovery": {
+    "year": 1865,
+    "by": "Wilhelm Tempel, Horace Tuttle"
+   }
+  },
+  "de": "Tempel-Tuttle ist der Mutterkomet der Leoniden. Er umläuft die Sonne in 33,2 Jahren rückläufig (Neigung 162,5°) zwischen 0,977 AE, also knapp innerhalb der Erdbahn, und 19,7 AE nahe der Uranusbahn (e = 0,905). Wilhelm Tempel entdeckte ihn im Dezember 1865, Horace Tuttle unabhängig davon im Januar 1866. Weil die Erde seine Bahn fast schneidet, trifft sie jedes Jahr Mitte November auf seinen Staub. Kurz nach einem Periheldurchgang des etwa 3,6 km großen Kerns kann daraus ein Meteorsturm werden: 1833 und 1966 fielen Zehntausende Sternschnuppen pro Stunde, und auch 1999 bis 2002 gab es starke Ausbrüche. Letztes Perihel: 28. Februar 1998, nächstes: 20. Mai 2031.",
+  "en": "Tempel-Tuttle is the parent comet of the Leonids. It orbits the Sun retrograde (inclination 162.5°) every 33.2 years, between 0.977 AU, just inside Earth's orbit, and 19.7 AU near the orbit of Uranus (e = 0.905). Wilhelm Tempel discovered it in December 1865, and Horace Tuttle independently in January 1866. Because Earth almost crosses its orbit, every year in mid-November our planet runs into its dust. Shortly after the 3.6 km nucleus passes perihelion this can become a meteor storm: in 1833 and 1966 tens of thousands of shooting stars fell per hour, and 1999 to 2002 brought further strong outbursts. Last perihelion: 28 February 1998; next: 20 May 2031.",
+  "fr": "Tempel-Tuttle est la comète mère des Léonides. Elle boucle son orbite en 33,2 ans, dans le sens rétrograde (inclinaison 162,5°), entre 0,977 ua, juste à l'intérieur de l'orbite terrestre, et 19,7 ua, près de l'orbite d'Uranus (e = 0,905). Wilhelm Tempel la découvrit en décembre 1865, Horace Tuttle en janvier 1866. La Terre, qui frôle son orbite, traverse ses poussières chaque mi-novembre. Peu après le périhélie de son noyau d'environ 3,6 km, cela peut tourner à la tempête : en 1833 et 1966, on en compta des dizaines de milliers par heure, puis de nouveau de 1999 à 2002, plus modestement. Dernier périhélie : 28 février 1998 ; prochain : 20 mai 2031."
+ },
+ "67P/Churyumov-Gerasimenko": {
+  "facts": {
+   "orbit_years": 6.43,
+   "distance_au": 3.46,
+   "perihelion_au": 1.21,
+   "aphelion_au": 5.7,
+   "eccentricity": 0.649,
+   "inclination_deg": 3.9,
+   "nucleus_km": "4.1 × 3.3 × 1.8",
+   "last_perihelion": "2021-11-02",
+   "next_perihelion": "2028-04-09",
+   "discovery": {
+    "year": 1969,
+    "by": "Klim Churyumov, Svetlana Gerasimenko"
+   },
+   "missions": [
+    "Rosetta/Philae (2014–2016)"
+   ]
+  },
+  "de": "Kein Komet ist so gut erforscht wie „Tschuri“. Die ESA-Sonde Rosetta begleitete ihn von 2014 bis 2016, und am 12. November 2014 landete Philae als erstes Gerät überhaupt auf einem Kometenkern. Der Kern besteht aus zwei verschmolzenen Teilen wie eine Badeente; der größere misst etwa 4,1 × 3,3 × 1,8 km. Mit nur rund 0,53 g/cm³ ist er poröser als Bimsstein. Rosetta fand unter anderem Glycin und molekularen Sauerstoff. Entdeckt 1969 von Klim Tschurjumow und Swetlana Gerassimenko, umläuft er die Sonne in 6,43 Jahren zwischen 1,21 AE und 5,70 AE (e = 0,649, Neigung 3,9°). Nächstes Perihel: 9. April 2028.",
+  "en": "No comet has been studied as thoroughly as “Chury”. ESA's Rosetta probe accompanied it from 2014 to 2016, and on 12 November 2014 Philae became the first craft ever to land on a comet nucleus. The nucleus consists of two merged lobes, like a rubber duck; the larger one measures about 4.1 × 3.3 × 1.8 km. With a density of only about 0.53 g/cm³ it is more porous than pumice. Rosetta found, among other things, glycine and molecular oxygen. Discovered in 1969 by Klim Churyumov and Svetlana Gerasimenko, it orbits the Sun every 6.43 years between 1.21 AU and 5.70 AU (e = 0.649, inclination 3.9°). Next perihelion: 9 April 2028.",
+  "fr": "Aucune comète n'est aussi bien connue que « Tchouri ». La sonde Rosetta de l'ESA l'a accompagnée de 2014 à 2016, et le 12 novembre 2014, Philae fut le premier engin à se poser sur un noyau cométaire. Le noyau a deux lobes soudés, tel un canard en plastique ; le plus grand mesure environ 4,1 × 3,3 × 1,8 km. Avec une densité de 0,53 g/cm³ environ, il est plus poreux que la pierre ponce. Rosetta y a détecté glycine et oxygène moléculaire. Découverte en 1969 par Klim Tchourioumov et Svetlana Guerassimenko, elle boucle son orbite en 6,43 ans entre 1,21 ua et 5,70 ua (e = 0,649, inclinaison 3,9°). Prochain périhélie : 9 avril 2028."
+ },
+ "81P/Wild 2": {
+  "facts": {
+   "orbit_years": 6.4,
+   "distance_au": 3.45,
+   "perihelion_au": 1.59,
+   "aphelion_au": 5.3,
+   "eccentricity": 0.539,
+   "inclination_deg": 3.2,
+   "nucleus_km": "5.5 × 4.0 × 3.3",
+   "last_perihelion": "2022-12-15",
+   "next_perihelion": "2029-05-14",
+   "discovery": {
+    "year": 1978,
+    "by": "Paul Wild"
+   },
+   "missions": [
+    "Stardust (2004)"
+   ]
+  },
+  "de": "Von Wild 2 stammt der erste Kometenstaub, der je zur Erde gebracht wurde. Die NASA-Sonde Stardust flog im Januar 2004 in rund 240 km Abstand am etwa 5,5 × 4,0 × 3,3 km großen Kern vorbei und fing Staubkörner in ultraleichtem Aerogel ein; die Kapsel landete 2006 in Utah. Überraschend enthielten die Proben Minerale, die nur bei über 1000 °C nahe der jungen Sonne entstehen konnten – Hinweis auf eine starke Durchmischung des frühen Sonnensystems. Paul Wild entdeckte den Kometen 1978 in Bern, kurz nachdem ihn eine nahe Jupiterbegegnung 1974 ins innere Sonnensystem gelenkt hatte. Heute läuft er in 6,40 Jahren zwischen 1,59 AE und 5,30 AE um (e = 0,539, Neigung 3,2°).",
+  "en": "Wild 2 supplied the first comet dust ever brought to Earth. In January 2004 NASA's Stardust probe flew past its nucleus, about 5.5 × 4.0 × 3.3 km in size, at a distance of some 240 km and caught dust grains in ultralight aerogel; the capsule landed in Utah in 2006. Surprisingly, the samples held minerals formed at over 1,000 °C near the young Sun – evidence of strong mixing in the young Solar System. Paul Wild discovered it in 1978 in Bern, shortly after a close pass by Jupiter in 1974 had steered it inwards. Today it orbits every 6.40 years between 1.59 AU and 5.30 AU (e = 0.539, inclination 3.2°).",
+  "fr": "Wild 2 a fourni la première poussière cométaire rapportée sur Terre. En janvier 2004, la sonde Stardust de la NASA survola à quelque 240 km son noyau d'environ 5,5 × 4,0 × 3,3 km et captura des poussières dans un aérogel ultraléger ; la capsule atterrit dans l'Utah en 2006. Étonnamment, les échantillons renfermaient des minéraux formés à plus de 1000 °C près du jeune Soleil – signe d'un fort brassage du Système solaire primitif. Paul Wild la découvrit en 1978 à Berne, peu après qu'un passage près de Jupiter, en 1974, l'eut déviée vers l'intérieur. Elle boucle aujourd'hui son orbite en 6,40 ans entre 1,59 ua et 5,30 ua (e = 0,539, inclinaison 3,2°)."
+ },
+ "103P/Hartley 2": {
+  "facts": {
+   "orbit_years": 6.48,
+   "distance_au": 3.48,
+   "perihelion_au": 1.06,
+   "aphelion_au": 5.89,
+   "eccentricity": 0.694,
+   "inclination_deg": 13.6,
+   "nucleus_km": "2.3 × 0.7",
+   "last_perihelion": "2023-10-12",
+   "next_perihelion": "2030-04-05",
+   "discovery": {
+    "year": 1986,
+    "by": "Malcolm Hartley"
+   },
+   "missions": [
+    "EPOXI (2010)"
+   ]
+  },
+  "de": "Hartley 2 ist klein, aber hyperaktiv. Als die Sonde Deep Impact im November 2010 im Rahmen der Mission EPOXI in rund 700 km Abstand vorbeiflog, zeigte sich ein erdnussförmiger Kern von nur etwa 2,3 × 0,7 km, aus dem Kohlendioxid-Jets ganze Brocken aus Wassereis mitrissen. So gibt der Komet mehr Wasser ab, als seine Oberfläche allein liefern könnte. Malcolm Hartley entdeckte ihn 1986 am Siding-Spring-Observatorium in Australien. Er gehört zur Jupiterfamilie und umläuft die Sonne in 6,48 Jahren zwischen 1,06 AE und 5,89 AE (e = 0,694, Neigung 13,6°). 2010 kam er der Erde bis auf 0,12 AE nahe. Letztes Perihel: 12. Oktober 2023, nächstes: 5. April 2030.",
+  "en": "Hartley 2 is small but hyperactive. In November 2010 the Deep Impact probe (EPOXI mission) flew past at about 700 km and revealed a peanut-shaped nucleus only about 2.3 × 0.7 km in size, from which carbon dioxide jets were dragging out whole chunks of water ice. So it releases more water than its surface alone could supply. Malcolm Hartley discovered it in 1986 at Siding Spring Observatory in Australia. A member of the Jupiter family, it orbits the Sun every 6.48 years between 1.06 AU and 5.89 AU (e = 0.694, inclination 13.6°). In 2010 it passed within 0.12 AU of Earth. Last perihelion: 12 October 2023; next: 5 April 2030.",
+  "fr": "Hartley 2 est petite mais hyperactive. Survolée à environ 700 km en novembre 2010 par la sonde Deep Impact (mission EPOXI), elle révéla un noyau en forme de cacahuète d'à peine 2,3 × 0,7 km, dont des jets de CO₂ arrachaient des blocs de glace d'eau. Elle libère ainsi plus d'eau que sa surface seule ne le permettrait. Malcolm Hartley la découvrit en 1986 à Siding Spring, en Australie. Membre de la famille de Jupiter, elle boucle son orbite en 6,48 ans entre 1,06 ua et 5,89 ua (e = 0,694, inclinaison 13,6°). En 2010, elle passa à 0,12 ua de la Terre. Dernier périhélie : 12 octobre 2023 ; prochain : 5 avril 2030."
+ },
+ "109P/Swift-Tuttle": {
+  "facts": {
+   "orbit_years": 133.6,
+   "distance_au": 26.1,
+   "perihelion_au": 0.958,
+   "aphelion_au": 51.2,
+   "eccentricity": 0.964,
+   "inclination_deg": 113.4,
+   "nucleus_km": 26,
+   "last_perihelion": "1992-12-12",
+   "next_perihelion": "2126-07-12",
+   "discovery": {
+    "year": 1862,
+    "by": "Lewis Swift, Horace Tuttle"
+   }
+  },
+  "de": "Swift-Tuttle ist der Mutterkomet der Perseiden, des bekanntesten Sternschnuppenstroms des Sommers mit seinem Maximum um den 12. August. Lewis Swift und Horace Tuttle entdeckten ihn 1862 unabhängig voneinander. Seine Bahn ist gewaltig: Rund 133,6 Jahre dauert ein Umlauf, der ihn bis 51,2 AE hinausführt, weit jenseits von Pluto, und im Perihel bis auf 0,958 AE an die Sonne heran (e = 0,964). Die Bahn ist mit 113,4° gegen die Ekliptik geneigt, er läuft also rückläufig. Mit etwa 26 km Durchmesser ist sein Kern der größte aller Objekte, die der Erdbahn regelmäßig nahekommen. Letztes Perihel: 12. Dezember 1992, nächstes: 12. Juli 2126.",
+  "en": "Swift-Tuttle is the parent comet of the Perseids, the best-known meteor shower of summer, peaking around 12 August. Lewis Swift and Horace Tuttle discovered it independently in 1862. Its orbit is enormous: one revolution takes about 133.6 years, carrying it out to 51.2 AU, far beyond Pluto, and in to 0.958 AU from the Sun at perihelion (e = 0.964). The orbit is inclined at 113.4° to the ecliptic, so the comet moves retrograde. About 26 km across, its nucleus is the largest of all objects that regularly come close to Earth's orbit. Last perihelion: 12 December 1992; next: 12 July 2126.",
+  "fr": "Swift-Tuttle est la comète mère des Perséides, l'essaim d'étoiles filantes estival le plus connu, dont le maximum tombe vers le 12 août. Lewis Swift et Horace Tuttle la découvrirent indépendamment en 1862. Son orbite est immense : une révolution dure environ 133,6 ans et la mène jusqu'à 51,2 ua, bien au-delà de Pluton, puis jusqu'à 0,958 ua du Soleil au périhélie (e = 0,964). L'orbite est inclinée de 113,4° sur l'écliptique : la comète circule donc dans le sens rétrograde. Avec environ 26 km de diamètre, son noyau est le plus grand de tous les objets qui s'approchent régulièrement de l'orbite terrestre. Dernier périhélie : 12 décembre 1992 ; prochain : 12 juillet 2126."
+ },
+ "162P/Siding Spring": {
+  "facts": {
+   "orbit_years": 5.43,
+   "distance_au": 3.09,
+   "perihelion_au": 1.29,
+   "aphelion_au": 4.89,
+   "eccentricity": 0.583,
+   "inclination_deg": 27.6,
+   "nucleus_km": 12,
+   "last_perihelion": "2026-05-17",
+   "next_perihelion": "2031-10-17",
+   "discovery": {
+    "year": 2004,
+    "by": "Siding Spring Survey"
+   }
+  },
+  "de": "162P/Siding Spring wurde im Oktober 2004 vom Siding Spring Survey in Australien zunächst als Asteroid registriert; erst Folgebeobachtungen zeigten eine schwache Koma. Er darf nicht mit dem langperiodischen Kometen C/2013 A1 (Siding Spring) verwechselt werden, der 2014 dicht an Mars vorbeizog. 162P ist ein Komet der Jupiterfamilie mit einer Umlaufzeit von 5,43 Jahren; seine Bahn reicht von 1,29 AE bis 4,89 AE (e = 0,583, Neigung 27,6°). Mit rund 12 km Durchmesser ist der Kern für einen so wenig aktiven Kometen recht groß und extrem dunkel. Solche Objekte gelten als Übergangsformen zwischen Kometen und Asteroiden. Letztes Perihel: 17. Mai 2026, nächstes: 17. Oktober 2031.",
+  "en": "162P/Siding Spring was first recorded as an asteroid by the Siding Spring Survey in Australia in October 2004; only follow-up observations revealed a faint coma. It must not be confused with the long-period comet C/2013 A1 (Siding Spring), which passed close to Mars in 2014. 162P is a Jupiter-family comet with a period of 5.43 years; its orbit extends from 1.29 AU to 4.89 AU (e = 0.583, inclination 27.6°). About 12 km across, the nucleus is rather large for such a weakly active comet, and extremely dark. Objects like this are regarded as transitional forms between comets and asteroids. Last perihelion: 17 May 2026; next: 17 October 2031.",
+  "fr": "162P/Siding Spring fut d'abord enregistrée comme astéroïde par le Siding Spring Survey, en Australie, en octobre 2004 ; seules des observations ultérieures révélèrent une faible chevelure. À ne pas confondre avec la comète à longue période C/2013 A1 (Siding Spring), qui frôla Mars en 2014. 162P est une comète de la famille de Jupiter dont la période est de 5,43 ans ; son orbite s'étend de 1,29 ua à 4,89 ua (e = 0,583, inclinaison 27,6°). Avec environ 12 km de diamètre, son noyau, extrêmement sombre, est grand pour une comète si peu active. De tels objets font la transition entre comètes et astéroïdes. Dernier périhélie : 17 mai 2026 ; prochain : 17 octobre 2031."
+ },
+ "group:belt": {
+  "facts": {
+   "distance_au": [
+    2.1,
+    3.3
+   ]
+  },
+  "de": "Der Hauptgürtel der Asteroiden liegt zwischen Mars und Jupiter, etwa 2,1 AE bis 3,3 AE von der Sonne entfernt. Über eine Million Asteroiden sind dort bekannt, doch zusammen haben sie nur rund 3 % der Masse des Erdmondes, und ein gutes Drittel davon entfällt allein auf den Zwergplaneten Ceres. Der Gürtel ist kein Trümmerfeld wie im Film: Benachbarte Körper sind im Mittel Hunderttausende Kilometer voneinander entfernt, Raumsonden durchfliegen ihn problemlos. Jupiters Schwerkraft hat verhindert, dass sich hier ein Planet bildete, und räumt bestimmte Abstände leer, an denen die Umlaufzeit in einem einfachen Verhältnis zu seiner steht – die Kirkwood-Lücken, etwa bei 2,50 AE (3:1-Resonanz). Die Punktwolke zeigt außerdem Asteroiden außerhalb des Hauptgürtels, darunter erdnahe Objekte.",
+  "en": "The main asteroid belt lies between Mars and Jupiter, about 2.1 AU to 3.3 AU from the Sun. More than a million asteroids are known there, yet together they amount to only about 3 % of the mass of our Moon, and a good third of that is the dwarf planet Ceres alone. The belt is no movie-style debris field: neighbouring bodies are on average hundreds of thousands of kilometres apart, and spacecraft cross it without difficulty. Jupiter's gravity prevented a planet from forming here and clears out certain distances at which the orbital period is a simple ratio of Jupiter's – the Kirkwood gaps, for example at 2.50 AU (3:1 resonance). The point cloud also shows asteroids outside the main belt, including near-Earth objects.",
+  "fr": "La ceinture principale d'astéroïdes s'étend entre Mars et Jupiter, à environ 2,1 ua à 3,3 ua du Soleil. On y connaît plus d'un million d'astéroïdes, mais leur masse totale n'atteint qu'environ 3 % de celle de la Lune, dont un bon tiers revient à la seule planète naine Cérès. Rien d'un champ de débris de cinéma : deux corps voisins sont en moyenne à des centaines de milliers de kilomètres l'un de l'autre, et les sondes la traversent sans peine. La gravité de Jupiter y a empêché la formation d'une planète et vide certaines distances où la période orbitale est dans un rapport simple avec la sienne – les lacunes de Kirkwood, ainsi à 2,50 ua (résonance 3:1). Le nuage de points inclut aussi des astéroïdes hors de la ceinture, dont des géocroiseurs."
+ },
+ "group:trojans": {
+  "facts": {
+   "distance_au": [
+    5.0,
+    5.4
+   ]
+  },
+  "de": "Die Jupiter-Trojaner teilen sich Jupiters Umlaufbahn in rund 5,2 AE Sonnenabstand. Sie sammeln sich in zwei Schwärmen um die Lagrange-Punkte L4 und L5, die Jupiter 60° vorauseilen beziehungsweise hinterherlaufen. Dort bilden Sonne, Jupiter und Asteroid ein gleichseitiges Dreieck, und die Kombination der Schwerkräfte mit der Bahnbewegung hält die Körper über Milliarden Jahre stabil gefangen – ein schönes Beispiel für das eingeschränkte Dreikörperproblem. Die Schwärme pendeln dabei langsam um die Punkte herum. Über 15 000 Trojaner sind bekannt; die im vorauseilenden Schwarm tragen Namen griechischer, die im nachfolgenden Namen trojanischer Helden aus der Ilias. Die NASA-Sonde Lucy, gestartet 2021, soll ab 2027 mehrere von ihnen besuchen.",
+  "en": "The Jupiter trojans share Jupiter's orbit, about 5.2 AU from the Sun. They gather in two swarms around the Lagrange points L4 and L5, which lead and trail Jupiter by 60°. There the Sun, Jupiter and the asteroid form an equilateral triangle, and the combination of gravity and orbital motion keeps the bodies trapped stably for billions of years – a fine example of the restricted three-body problem. The swarm members slowly librate around the points. More than 15,000 trojans are known; those in the leading swarm are named after Greek heroes of the Iliad, those in the trailing swarm after Trojan ones. NASA's Lucy probe, launched in 2021, is due to visit several of them from 2027 onwards.",
+  "fr": "Les astéroïdes troyens de Jupiter partagent l'orbite de la planète, à environ 5,2 ua du Soleil. Ils se regroupent en deux essaims autour des points de Lagrange L4 et L5, situés 60° en avant et en arrière de Jupiter. Le Soleil, Jupiter et l'astéroïde y forment un triangle équilatéral, et gravité et mouvement orbital combinés y retiennent les corps pendant des milliards d'années – bel exemple du problème restreint à trois corps. Les membres des essaims oscillent lentement autour de ces points. On connaît plus de 15 000 troyens ; ceux de l'essaim avant portent des noms de héros grecs de l'Iliade, ceux de l'essaim arrière des noms de héros troyens. La sonde Lucy de la NASA, lancée en 2021, doit en visiter plusieurs à partir de 2027."
+ },
+ "group:centaurs": {
+  "facts": {
+   "distance_au": [
+    5.5,
+    30
+   ]
+  },
+  "de": "Zentauren sind eisige Kleinkörper, deren Bahnen zwischen Jupiter und Neptun liegen, grob zwischen 5,5 AE und 30 AE. Wie die Mischwesen der griechischen Sage stehen sie zwischen zwei Welten: Sie sind halb Asteroid, halb Komet. Ihre Bahnen kreuzen die der Riesenplaneten und sind deshalb chaotisch und kurzlebig – nach typischerweise einigen Millionen Jahren werden sie ins äußere Sonnensystem geschleudert oder nach innen gelenkt, wo sie zu Kometen der Jupiterfamilie werden. Sie stammen vermutlich aus dem Kuipergürtel und der gestreuten Scheibe. Der erste Zentaur, Chiron, wurde 1977 entdeckt und zeigt zeitweise eine Koma; Chariklo, mit etwa 250 km der größte bekannte, besitzt sogar zwei schmale Ringe.",
+  "en": "Centaurs are icy small bodies whose orbits lie between Jupiter and Neptune, roughly between 5.5 AU and 30 AU. Like the hybrid creatures of Greek myth they stand between two worlds: half asteroid, half comet. Their orbits cross those of the giant planets and are therefore chaotic and short-lived – after typically a few million years they are flung into the outer Solar System or steered inwards, where they become Jupiter-family comets. They probably originate in the Kuiper belt and the scattered disc. The first centaur, Chiron, was discovered in 1977 and at times shows a coma; Chariklo, at about 250 km the largest known, even has two narrow rings.",
+  "fr": "Les centaures sont de petits corps glacés dont les orbites se situent entre Jupiter et Neptune, en gros entre 5,5 ua et 30 ua. Comme les créatures hybrides de la mythologie grecque, ils sont à cheval entre deux mondes : mi-astéroïdes, mi-comètes. Leurs orbites croisent celles des planètes géantes et sont donc chaotiques et éphémères – au bout de quelques millions d'années en général, ils sont éjectés vers le Système solaire externe ou déviés vers l'intérieur, où ils deviennent des comètes de la famille de Jupiter. Ils proviennent probablement de la ceinture de Kuiper et du disque des objets épars. Le premier centaure, Chiron, découvert en 1977, présente par moments une chevelure ; Chariklo, le plus grand connu avec environ 250 km, possède même deux anneaux étroits."
+ },
+ "group:kuiper": {
+  "facts": {
+   "distance_au": [
+    30,
+    50
+   ]
+  },
+  "de": "Jenseits der Neptunbahn, etwa zwischen 30 AE und 50 AE, liegt der Kuipergürtel: eine flache Scheibe aus eisigen Körpern, Überbleibseln aus der Entstehungszeit der Planeten. Seit der Entdeckung des ersten Objekts nach Pluto im Jahr 1992 wurden Tausende transneptunische Objekte gefunden. Viele stehen in Bahnresonanz mit Neptun; Pluto und die übrigen „Plutinos“ umlaufen die Sonne zweimal, während Neptun dreimal kreist, und kommen ihm so nie zu nahe. Zu den größten Vertretern zählen die Zwergplaneten Pluto, Haumea und Makemake; Eris gehört zur weiter draußen liegenden gestreuten Scheibe. 2015 besuchte New Horizons Pluto und 2019 das kleine, doppelt gebaute Objekt Arrokoth. Der Kuipergürtel gilt als Quelle der kurzperiodischen Kometen.",
+  "en": "Beyond Neptune's orbit, roughly between 30 AU and 50 AU, lies the Kuiper belt: a flat disc of icy bodies left over from the time the planets formed. Since the first object after Pluto was discovered in 1992, thousands of trans-Neptunian objects have been found. Many are in orbital resonance with Neptune; Pluto and the other “plutinos” orbit the Sun twice while Neptune goes round three times, so they never come close to it. The largest members include the dwarf planets Pluto, Haumea and Makemake; Eris belongs to the more distant scattered disc. New Horizons visited Pluto in 2015 and the small two-lobed object Arrokoth in 2019. The Kuiper belt is considered the source of short-period comets.",
+  "fr": "Au-delà de l'orbite de Neptune, en gros entre 30 ua et 50 ua, s'étend la ceinture de Kuiper : un disque aplati de corps glacés, vestiges de l'époque de formation des planètes. Depuis la découverte, en 1992, du premier objet après Pluton, des milliers d'objets transneptuniens ont été trouvés. Beaucoup sont en résonance orbitale avec Neptune ; Pluton et les autres « plutinos » font deux fois le tour du Soleil pendant que Neptune en fait trois, si bien qu'ils ne s'en approchent jamais. Parmi les plus grands figurent les planètes naines Pluton, Hauméa et Makémaké ; Éris appartient au disque des objets épars, plus lointain. New Horizons a survolé Pluton en 2015 et le petit objet bilobé Arrokoth en 2019. La ceinture de Kuiper est considérée comme la source des comètes à courte période."
+ },
+ "group:oort": {
+  "facts": {
+   "distance_au": [
+    2000,
+    100000
+   ]
+  },
+  "de": "Die Oortsche Wolke ist eine riesige, kugelförmige Hülle aus vermutlich Hunderten Milliarden eisiger Körper, die das Sonnensystem umgibt. Sie beginnt wohl bei einigen Tausend AE und reicht bis etwa 100.000 AE, also mehr als anderthalb Lichtjahre weit – ein Drittel der Strecke zum nächsten Stern. Beobachtet wurde sie nie direkt; ihre Objekte sind zu klein und zu weit entfernt. Jan Oort schloss 1950 auf ihre Existenz, weil langperiodische Kometen aus allen Richtungen und mit Bahnen kommen, die weit hinausreichen. Vorbeiziehende Sterne und die Gezeitenkraft der Milchstraße stoßen gelegentlich einen Körper nach innen. Die Darstellung hier ist daher schematisch und nicht maßstäblich mit Daten belegt.",
+  "en": "The Oort cloud is a vast spherical shell of probably hundreds of billions of icy bodies surrounding the Solar System. It likely begins at a few thousand AU and extends to about 100,000 AU, more than one and a half light-years – a third of the way to the nearest star. It has never been observed directly; its objects are too small and too far away. Jan Oort inferred its existence in 1950 because long-period comets arrive from all directions on orbits reaching far out. Passing stars and the tidal force of the Milky Way occasionally nudge a body inwards. The cloud is therefore shown only schematically, not as a map of real data.",
+  "fr": "Le nuage de Oort est une immense enveloppe sphérique, formée sans doute de centaines de milliards de corps glacés, qui entoure le Système solaire. Il commence probablement à quelques milliers d'ua et s'étend jusqu'à environ 100 000 ua, soit plus d'une année-lumière et demie – le tiers de la distance de l'étoile la plus proche. Il n'a jamais été observé directement : ses objets sont trop petits et trop lointains. Jan Oort déduisit son existence en 1950, parce que les comètes à longue période arrivent de toutes les directions, sur des orbites qui portent très loin. Les étoiles de passage et la force de marée de la Voie lactée poussent parfois un corps vers l'intérieur. Le nuage n'est donc représenté que de façon schématique, et non d'après des données réelles."
+ },
+ "kind:star": {
+  "facts": {},
+  "de": "Ein Stern ist eine heiße Gaskugel, die durch ihre eigene Schwerkraft zusammengehalten wird und in ihrem Inneren Energie durch Kernfusion erzeugt, vor allem durch die Verschmelzung von Wasserstoff zu Helium. Der nach außen gerichtete Druck des heißen Gases hält der Gravitation die Waage (hydrostatisches Gleichgewicht). Sterne reichen von etwa 8 % der Sonnenmasse, darunter zündet die Fusion nicht, bis über hundert Sonnenmassen; je massereicher, desto heller und kurzlebiger. Unsere Sonne vereint rund 99,86 % der Masse des Sonnensystems. Viele Sterne sind Teil von Doppel- oder Mehrfachsystemen. Dann umkreisen sich die Partner um ihren gemeinsamen Schwerpunkt, und Planetenbahnen können dort deutlich komplizierter werden als bei einer einzelnen Sonne.",
+  "en": "A star is a hot ball of gas held together by its own gravity that generates energy in its core by nuclear fusion, chiefly by fusing hydrogen into helium. The outward pressure of the hot gas balances gravity (hydrostatic equilibrium). Stars range from about 8 % of the Sun's mass, below which fusion does not ignite, to more than a hundred solar masses; the more massive, the brighter and shorter-lived. Our Sun holds about 99.86 % of the mass of the Solar System. Many stars belong to binary or multiple systems. The partners then orbit their common centre of mass, and planetary orbits there can become far more complicated than around a single sun.",
+  "fr": "Une étoile est une boule de gaz chaud maintenue par sa propre gravité, qui produit de l'énergie en son cœur par fusion nucléaire, principalement en transformant l'hydrogène en hélium. La pression du gaz chaud, dirigée vers l'extérieur, équilibre la gravitation (équilibre hydrostatique). Les étoiles vont d'environ 8 % de la masse du Soleil, en dessous de laquelle la fusion ne s'amorce pas, à plus de cent masses solaires ; plus elles sont massives, plus elles sont brillantes et brèves. Notre Soleil concentre environ 99,86 % de la masse du Système solaire. Beaucoup d'étoiles font partie de systèmes doubles ou multiples. Les partenaires tournent alors autour de leur centre de masse commun, et les orbites planétaires peuvent y devenir bien plus complexes qu'autour d'un soleil unique."
+ },
+ "kind:planet": {
+  "facts": {},
+  "de": "Nach der Definition der Internationalen Astronomischen Union von 2006 ist ein Planet ein Himmelskörper, der die Sonne umkreist, durch seine eigene Schwerkraft annähernd kugelförmig geworden ist und seine Bahnumgebung von anderen Körpern weitgehend freigeräumt hat. Im Sonnensystem erfüllen acht Körper diese Bedingungen: die vier Gesteinsplaneten Merkur, Venus, Erde und Mars sowie die Riesenplaneten Jupiter, Saturn, Uranus und Neptun. Planeten bewegen sich in guter Näherung auf Keplerellipsen, doch sie stören sich gegenseitig. Aus solchen Bahnstörungen wurde 1846 Neptun vorhergesagt, bevor man ihn überhaupt gesehen hatte. Um andere Sterne sind inzwischen mehr als 6000 Exoplaneten bekannt, von heißen Riesenplaneten bis zu erdähnlichen Welten.",
+  "en": "According to the International Astronomical Union's 2006 definition, a planet is a celestial body that orbits the Sun, has been pulled into a nearly round shape by its own gravity and has largely cleared the neighbourhood of its orbit of other bodies. In the Solar System eight bodies meet these conditions: the four rocky planets Mercury, Venus, Earth and Mars and the giant planets Jupiter, Saturn, Uranus and Neptune. To a good approximation planets move on Kepler ellipses, but they perturb one another. From such perturbations Neptune was predicted in 1846 before anyone had seen it. More than 6,000 exoplanets are now known around other stars, from hot giant planets to Earth-like worlds.",
+  "fr": "Selon la définition de l'Union astronomique internationale de 2006, une planète est un corps céleste qui tourne autour du Soleil, que sa propre gravité a rendu à peu près sphérique et qui a largement fait le vide autour de son orbite. Dans le Système solaire, huit corps remplissent ces conditions : les quatre planètes rocheuses Mercure, Vénus, la Terre et Mars, ainsi que les planètes géantes Jupiter, Saturne, Uranus et Neptune. En bonne approximation, les planètes suivent des ellipses de Kepler, mais elles se perturbent mutuellement. C'est à partir de telles perturbations que Neptune fut prédite en 1846, avant même d'avoir été observée. On connaît aujourd'hui plus de 6000 exoplanètes autour d'autres étoiles, des géantes chaudes aux mondes semblables à la Terre."
+ },
+ "kind:moon": {
+  "facts": {},
+  "de": "Ein Mond ist ein natürlicher Satellit, der einen Planeten, Zwergplaneten oder Asteroiden umkreist. Damit ein Mond dauerhaft gebunden bleibt, muss seine Bahn deutlich innerhalb der Hill-Sphäre seines Mutterkörpers liegen, des Bereichs, in dem dessen Schwerkraft gegenüber der Sonne dominiert. Ihr Radius beträgt etwa a·(m/3M)^(1/3); für die Erde sind das rund 1,5 Millionen Kilometer. Kommt ein Mond seinem Planeten dagegen zu nahe, zerreißen ihn die Gezeitenkräfte innerhalb der Roche-Grenze. Gezeiten bremsen außerdem die Eigendrehung vieler Monde, bis sie ihrem Planeten stets dieselbe Seite zeigen, so wie unser Mond. Im Sonnensystem sind über 400 Monde bekannt, die meisten bei Saturn und Jupiter; Ganymed ist sogar größer als der Planet Merkur.",
+  "en": "A moon is a natural satellite orbiting a planet, dwarf planet or asteroid. For a moon to stay bound permanently, its orbit must lie well inside its parent's Hill sphere, the region in which the parent's gravity dominates over the Sun's. Its radius is about a·(m/3M)^(1/3); for Earth this is roughly 1.5 million kilometres. If, on the other hand, a moon comes too close to its planet, tidal forces tear it apart inside the Roche limit. Tides also slow the rotation of many moons until they always show the same face to their planet, as our Moon does. More than 400 moons are known in the Solar System, most of them around Saturn and Jupiter; Ganymede is even larger than the planet Mercury.",
+  "fr": "Une lune est un satellite naturel d'une planète, d'une planète naine ou d'un astéroïde. Pour rester liée, elle doit orbiter bien à l'intérieur de la sphère de Hill de son corps parent, la région où la gravité de celui-ci l'emporte sur celle du Soleil. Son rayon vaut environ a·(m/3M)^(1/3) ; pour la Terre, cela représente environ 1,5 million de kilomètres. À l'inverse, trop près de sa planète, à l'intérieur de la limite de Roche, une lune est disloquée par les forces de marée. Les marées freinent en outre la rotation de nombreuses lunes jusqu'à ce qu'elles montrent toujours la même face à leur planète, comme notre Lune. On connaît plus de 400 lunes, surtout autour de Saturne et de Jupiter ; Ganymède est même plus grande que la planète Mercure."
+ },
+ "kind:dwarf": {
+  "facts": {},
+  "de": "Die Kategorie Zwergplanet schuf die Internationale Astronomische Union 2006, nachdem im Kuipergürtel mit Eris ein Körper entdeckt worden war, der fast so groß ist wie Pluto. Ein Zwergplanet umkreist die Sonne und ist massereich genug, um durch seine Schwerkraft annähernd kugelförmig zu sein (hydrostatisches Gleichgewicht). Anders als ein Planet hat er seine Bahnumgebung aber nicht freigeräumt, sondern teilt sie mit vielen ähnlichen Objekten, und er ist kein Mond. Offiziell anerkannt sind fünf Zwergplaneten: Ceres im Asteroidengürtel sowie Pluto, Eris, Haumea und Makemake jenseits von Neptun. Dutzende weitere Kandidaten, etwa Gonggong, Quaoar oder Sedna, könnten die Kriterien ebenfalls erfüllen. Pluto verlor durch diese Definition seinen Planetenstatus.",
+  "en": "The International Astronomical Union created the category of dwarf planet in 2006, after Eris, a body almost as large as Pluto, had been discovered in the Kuiper belt. A dwarf planet orbits the Sun and is massive enough for its own gravity to make it nearly round (hydrostatic equilibrium). Unlike a planet, however, it has not cleared the neighbourhood of its orbit but shares it with many similar objects, and it is not a moon. Five dwarf planets are officially recognised: Ceres in the asteroid belt and Pluto, Eris, Haumea and Makemake beyond Neptune. Dozens of further candidates, such as Gonggong, Quaoar or Sedna, may also meet the criteria. This definition cost Pluto its status as a planet.",
+  "fr": "L'Union astronomique internationale a créé la catégorie des planètes naines en 2006, après la découverte dans la ceinture de Kuiper d'Éris, un corps presque aussi grand que Pluton. Une planète naine tourne autour du Soleil et est assez massive pour que sa propre gravité la rende à peu près sphérique (équilibre hydrostatique). Contrairement à une planète, elle n'a toutefois pas fait le vide autour de son orbite, qu'elle partage avec de nombreux objets semblables, et elle n'est pas un satellite. Cinq planètes naines sont officiellement reconnues : Cérès, dans la ceinture d'astéroïdes, ainsi que Pluton, Éris, Hauméa et Makémaké au-delà de Neptune. Des dizaines d'autres candidats, comme Gonggong, Quaoar ou Sedna, pourraient aussi remplir les critères. Cette définition a fait perdre à Pluton son statut de planète."
+ },
+ "kind:asteroid": {
+  "facts": {},
+  "de": "Asteroiden sind kleine, felsige oder metallische Körper, die die Sonne umkreisen und, anders als Kometen, kaum flüchtiges Eis an der Oberfläche tragen. Ihre Größe reicht von Felsbrocken bis zu Vesta mit gut 500 km Durchmesser; die meisten sind unregelmäßig geformt, weil ihre Schwerkraft nicht ausreicht, sie rund zu ziehen. Viele sind lose Schutthaufen. Grob unterscheidet man kohlenstoffreiche C-Typen, silikatische S-Typen und metallreiche M-Typen. Die meisten bewegen sich im Hauptgürtel zwischen Mars und Jupiter; erdnahe Asteroiden kreuzen dagegen die Erdbahn und werden deshalb systematisch überwacht. Die NASA-Mission DART zeigte 2022, dass sich die Bahn eines kleinen Asteroiden durch einen gezielten Einschlag messbar verändern lässt.",
+  "en": "Asteroids are small rocky or metallic bodies orbiting the Sun which, unlike comets, carry hardly any volatile ice on their surfaces. They range in size from boulders up to Vesta, a little over 500 km across; most are irregularly shaped because their gravity is too weak to pull them round. Many are loose rubble piles. Broadly, one distinguishes carbon-rich C types, silicate S types and metal-rich M types. Most move in the main belt between Mars and Jupiter, whereas near-Earth asteroids cross Earth's orbit and are therefore systematically monitored. In 2022 NASA's DART mission showed that the orbit of a small asteroid can be changed measurably by a deliberate impact.",
+  "fr": "Les astéroïdes sont de petits corps rocheux ou métalliques en orbite autour du Soleil qui, contrairement aux comètes, ne portent guère de glaces volatiles à leur surface. Leur taille va du simple rocher à Vesta, qui dépasse 500 km de diamètre ; la plupart ont une forme irrégulière, car leur gravité est trop faible pour les arrondir. Beaucoup sont de simples tas de débris. On distingue grossièrement les types C, riches en carbone, les types S, silicatés, et les types M, riches en métaux. La plupart circulent dans la ceinture principale entre Mars et Jupiter, tandis que les géocroiseurs coupent l'orbite terrestre et font donc l'objet d'une surveillance systématique. En 2022, la mission DART de la NASA a montré qu'un impact délibéré peut modifier de façon mesurable l'orbite d'un petit astéroïde."
+ },
+ "kind:comet": {
+  "facts": {},
+  "de": "Ein Komet ist ein Kern aus Eis, Staub und Gestein, meist nur wenige Kilometer groß und schwärzer als Kohle. Weit draußen ist er inaktiv. Nähert er sich der Sonne, sublimieren Eise wie Wasser, Kohlendioxid und Kohlenmonoxid; Gas und Staub bilden eine Koma, die größer als ein Planet werden kann. Daraus entstehen zwei Schweife: ein gerader, bläulicher Ionenschweif, den der Sonnenwind stets von der Sonne weg bläst, und ein gekrümmter, gelblicher Staubschweif. Kurzperiodische Kometen mit Umlaufzeiten unter 200 Jahren stammen überwiegend aus dem Kuipergürtel, langperiodische aus der Oortschen Wolke. Ihre Staubspuren erzeugen Meteorströme, wenn die Erde sie kreuzt. Kometen gelten als nahezu unveränderte Bausteine aus der Frühzeit des Sonnensystems.",
+  "en": "A comet is a nucleus of ice, dust and rock, usually only a few kilometres across and blacker than coal. Far from the Sun it is inactive. As it approaches the Sun, ices such as water, carbon dioxide and carbon monoxide sublimate; gas and dust form a coma that can grow larger than a planet. From this two tails develop: a straight, bluish ion tail that the solar wind always blows away from the Sun, and a curved, yellowish dust tail. Short-period comets, with periods under 200 years, come mainly from the Kuiper belt, long-period ones from the Oort cloud. Their dust trails produce meteor showers when Earth crosses them. Comets are regarded as nearly unaltered building blocks from the early Solar System.",
+  "fr": "Une comète est un noyau de glace, de poussière et de roche, de quelques kilomètres en général, plus noir que le charbon. Loin du Soleil, elle est inerte ; en s'en approchant, des glaces d'eau, de CO₂ ou de CO se subliment ; gaz et poussières forment une chevelure parfois plus grande qu'une planète. Deux queues s'en développent : une queue ionique rectiligne et bleutée, que le vent solaire souffle toujours à l'opposé du Soleil, et une queue de poussières courbe et jaunâtre. Les comètes à courte période, de moins de 200 ans, viennent surtout de la ceinture de Kuiper, celles à longue période du nuage de Oort. Leurs traînées de poussières produisent des essaims d'étoiles filantes quand la Terre les traverse. Ce sont des vestiges presque intacts du Système solaire primitif."
+ },
+ "kind:spacecraft": {
+  "facts": {},
+  "de": "Eine Raumsonde ist im Vergleich zu Himmelskörpern praktisch masselos: Sie wird von Sonne und Planeten angezogen, zieht diese aber selbst nicht messbar an. Die meiste Zeit fliegt sie antriebslos auf einer Keplerbahn, genau wie ein Asteroid. Nur kurze Triebwerksmanöver ändern ihre Geschwindigkeit; die Summe dieser Änderungen, Δv genannt, ist das eigentliche Budget jeder Mission, denn nach der Raketengleichung wächst der Treibstoffbedarf exponentiell mit Δv. Besonders effizient ist der Swing-by: Beim nahen Vorbeiflug an einem Planeten bleibt die Geschwindigkeit relativ zum Planeten gleich, nur die Richtung ändert sich – von der Sonne aus gesehen gewinnt oder verliert die Sonde dadurch aber kräftig an Tempo. So erreichten Voyager, Rosetta und viele andere Sonden ihre Ziele.",
+  "en": "Compared with celestial bodies a spacecraft is practically massless: it is attracted by the Sun and planets but does not measurably attract them in return. Most of the time it coasts without thrust on a Kepler orbit, exactly like an asteroid. Only brief engine burns change its velocity; the sum of these changes, called Δv, is the real budget of every mission, because according to the rocket equation the propellant required grows exponentially with Δv. A gravity assist is particularly efficient: during a close flyby of a planet the speed relative to the planet stays the same and only the direction changes – yet seen from the Sun the probe gains or loses a great deal of speed. This is how Voyager, Rosetta and many other probes reached their targets.",
+  "fr": "Comparée aux corps célestes, une sonde spatiale est pratiquement dépourvue de masse : elle est attirée par le Soleil et les planètes, mais ne les attire pas elle-même de façon mesurable. La plupart du temps, elle vole sans propulsion sur une orbite képlérienne, exactement comme un astéroïde. Seules de brèves poussées modifient sa vitesse ; la somme de ces variations, appelée Δv, constitue le véritable budget de toute mission, car selon l'équation de Tsiolkovski la quantité d'ergols nécessaire croît exponentiellement avec Δv. L'assistance gravitationnelle est particulièrement efficace : lors d'un survol rapproché d'une planète, la vitesse par rapport à celle-ci reste inchangée et seule sa direction varie – mais vue du Soleil, la sonde gagne ou perd beaucoup de vitesse. C'est ainsi que Voyager, Rosetta et bien d'autres sondes ont atteint leurs cibles."
+ },
+ "kind:blackhole": {
+  "facts": {},
+  "de": "Ein Schwarzes Loch ist ein Gebiet, in dem die Masse so dicht gepackt ist, dass nicht einmal Licht entkommen kann. Seine Grenze heißt Ereignishorizont; bei einem nicht rotierenden Schwarzen Loch liegt sie beim Schwarzschild-Radius r_s = 2GM/c². Für die Sonne wären das knapp 3 km, für ein Schwarzes Loch von Jupitermasse nur etwa 2,8 m. Weit außerhalb des Horizonts wirkt ein Schwarzes Loch jedoch wie jede andere Masse: Würde man die Sonne durch ein gleich schweres Schwarzes Loch ersetzen, liefen alle Planeten unverändert weiter. Erst sehr nahe am Horizont weicht die Gravitation deutlich von Newton ab. Stellare Schwarze Löcher entstehen beim Kollaps massereicher Sterne, im Zentrum der Milchstraße sitzt Sagittarius A* mit rund vier Millionen Sonnenmassen.",
+  "en": "A black hole is a region in which mass is packed so densely that not even light can escape. Its boundary is called the event horizon; for a non-rotating black hole it lies at the Schwarzschild radius r_s = 2GM/c². For the Sun this would be just under 3 km, and for a black hole of Jupiter's mass only about 2.8 m. Far outside the horizon, however, a black hole acts like any other mass: replace the Sun by a black hole of equal mass and the planets would orbit unchanged. Only very close to the horizon does gravity depart markedly from Newton's law. Stellar black holes form when massive stars collapse; at the centre of the Milky Way sits Sagittarius A*, with about four million solar masses.",
+  "fr": "Un trou noir est une région où la masse est si concentrée que même la lumière ne s'en échappe pas. Sa frontière s'appelle l'horizon des événements ; pour un trou noir sans rotation, elle se situe au rayon de Schwarzschild r_s = 2GM/c². Pour le Soleil, ce serait un peu moins de 3 km, et pour un trou noir de la masse de Jupiter, environ 2,8 m seulement. Loin de l'horizon, il agit pourtant comme n'importe quelle masse : un Soleil remplacé par un trou noir de même masse laisserait les orbites des planètes inchangées. Ce n'est que tout près de l'horizon que la gravité s'écarte nettement de Newton. Les trous noirs stellaires naissent de l'effondrement d'étoiles massives ; au centre de la Voie lactée trône Sagittarius A*, d'environ quatre millions de masses solaires."
+ }
+}

@@ -1,5 +1,6 @@
 """Mitgelieferte Ephemeriden: monatliche Zustandsvektoren 1950–2100 von JPL Horizons
-(DE440 für Sonne, Planeten, Mond und Pluto; JPL-Satellitenephemeriden für die großen Monde).
+(DE440 für Sonne, Planeten, Mond und Pluto; JPL-Satellitenephemeriden für die großen Monde;
+JPL-Kleinkörperdatenbank für die zehn größten Kleinplaneten).
 
 ``data/ephemerides.npz`` (erzeugt von ``tools/fetch_ephemerides.py``) enthält drei Gruppen von
 Zeitreihen, baryzentrisch in Ekliptik J2000, AE und AE/Tag, Zeitskala TDB:
@@ -23,11 +24,16 @@ from .resources import DATA_DIR
 
 DEFAULT_PATH = DATA_DIR / "ephemerides.npz"
 
+# Die zehn größten Kleinplaneten: fünf im Hauptgürtel, fünf jenseits des Neptuns (Zwergplaneten
+# und Kandidaten). Ihre Massen sind für die Planetenbahnen unerheblich.
+BELT_DWARFS = ("Ceres", "Vesta", "Pallas", "Hygiea", "Interamnia")
+TRANS_NEPTUNIAN = ("Eris", "Haumea", "Makemake", "Gonggong", "Quaoar")
+MINOR_PLANETS = BELT_DWARFS + TRANS_NEPTUNIAN
 # Reihenfolge, in der die Standardkörper in die Simulation eingefügt werden.
 STANDARD_BODIES = (
     "Sun", "Mercury", "Venus", "Earth", "Moon", "Mars",
     "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
-)
+) + MINOR_PLANETS
 
 # Große Monde (GM ≥ 80 km³/s²), die als eigene Körper mitgerechnet werden können – nach Planeten
 # geordnet. Phobos, Deimos, Mimas, Enceladus, Tethys, Dione und Miranda sind zu leicht und zu schnell;
@@ -101,6 +107,53 @@ class Ephemeris:
         """Zustandsvektor (x, y, z, vx, vy, vz) in AE und AE/Tag. ``name``: Standardkörper (ab Mars
         Systemschwerpunkt), Mond oder Planetenzentrum ``"Jupiter:center"``."""
         return self._states[name][index].copy()
+
+    def interpolate(self, name: str, jd) -> np.ndarray | None:
+        """Baryzentrischer Zustand (…, 6) zu beliebigen Zeitpunkten ``jd`` (Skalar oder Feld) zwischen den
+        monatlichen Epochen. Die Sonne kubisch nach Hermite (ihre Bahn um den Schwerpunkt ist glatt);
+        andere Körper heliozentrisch als Keplerbahn von beiden Nachbarepochen aus, linear überblendet –
+        Planeten so auf wenige 100 km genau (Hermite allein: Erde 40 000 km, die Bahn krümmt sich in einem
+        Monat zu stark). Den Mondumlauf (27 Tage) lösen Monatsschritte nicht auf: Für die Erde liefert die
+        Methode den Erde-Mond-Schwerpunkt (höchstens 4700 km neben der Erde), für Monde None. None auch
+        außerhalb der Tabelle."""
+        jd_arr = np.atleast_1d(np.asarray(jd, dtype=float))
+        ep = np.asarray(self.epochs)
+        if (name not in self._states or name == "Moon" or name in self.moons or ":" in name
+                or jd_arr.min() < ep[0] or jd_arr.max() > ep[-1]):
+            return None
+        i = np.clip(np.searchsorted(ep, jd_arr, side="right") - 1, 0, len(ep) - 2)
+        sun = self._hermite(self._states["Sun"], ep, i, jd_arr) if "Sun" in self._states else np.zeros((len(i), 6))
+        if name == "Sun":
+            out = sun
+        else:
+            from .kepler import propagate
+
+            st = self._states[name]
+            gm = self.bodies[name].gm if name in self.bodies else 0.0
+            if name == "Earth" and "Moon" in self._states:
+                ge, gmm = self.bodies["Earth"].gm, self.bodies["Moon"].gm
+                st, gm = (ge * st + gmm * self._states["Moon"]) / (ge + gmm), ge + gmm
+            rel = st - self._states["Sun"] if "Sun" in self._states else st
+            mu = (self.bodies["Sun"].gm if "Sun" in self.bodies else 0.0) + gm
+            out = np.empty((len(i), 6))
+            for k, (ik, t) in enumerate(zip(i, jd_arr)):
+                w = (t - ep[ik]) / (ep[ik + 1] - ep[ik])
+                a = propagate(rel[ik], mu, t - ep[ik])
+                b = propagate(rel[ik + 1], mu, t - ep[ik + 1])
+                out[k] = (1.0 - w) * a + w * b
+            out += sun
+        return out if np.ndim(jd) else out[0]
+
+    @staticmethod
+    def _hermite(st: np.ndarray, ep: np.ndarray, i: np.ndarray, jd: np.ndarray) -> np.ndarray:
+        h = (ep[i + 1] - ep[i])[:, None]
+        s = (jd[:, None] - ep[i][:, None]) / h
+        p0, v0, p1, v1 = st[i, :3], st[i, 3:] * h, st[i + 1, :3], st[i + 1, 3:] * h
+        pos = (2 * s**3 - 3 * s**2 + 1) * p0 + (s**3 - 2 * s**2 + s) * v0 + (-2 * s**3 + 3 * s**2) * p1 \
+            + (s**3 - s**2) * v1
+        vel = ((6 * s**2 - 6 * s) * p0 + (3 * s**2 - 4 * s + 1) * v0 + (-6 * s**2 + 6 * s) * p1
+               + (3 * s**2 - 2 * s) * v1) / h
+        return np.concatenate([pos, vel], axis=1)
 
     def covers(self, jd: float, margin_days: float = 366.0) -> bool:
         return self.epochs[0] - margin_days <= jd <= self.epochs[-1] + margin_days

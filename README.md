@@ -1,11 +1,13 @@
 # Sonnensystem – interaktiver N-Körper-Simulator
 
-Simuliert das Sonnensystem (Sonne, 8 Planeten, Mond, Pluto) als N-Körper-Problem,
+Simuliert das Sonnensystem (Sonne, 8 Planeten, Mond, Pluto, 10 Kleinplaneten) als N-Körper-Problem,
 erlaubt bis zu 12 eigene Körper – etwa ein Raumschiff, das aus einer
 Erdumlaufbahn startet – und ist für die Lehre gedacht.
 
 Handbuch (Physik, Integratoren, Bedienung, Quellen):
 [deutsch](docs/handbuch/handbuch-de.pdf), [English](docs/handbuch/handbuch-en.pdf).
+Zum Einstieg (Installation, erster Start, wichtigste Handgriffe auf zwei Seiten): Kurzanleitung
+[deutsch](docs/handbuch/kurzanleitung-de.pdf), [English](docs/handbuch/kurzanleitung-en.pdf).
 
 **Download** (macOS, Windows, Linux, Raspberry Pi, Python-Paket, Handbuch): <https://github.com/NaN-001/sonnensystem-simulator/releases/latest>
 
@@ -37,7 +39,7 @@ Notebooks öffnen:
 ```
 
 Szenarien: „Datei → Beispiele“ öffnet die mitgelieferten Szenarien (Beschreibung im Tooltip
-und im Inspektor), „Speichern unter …“ legt eigene als JSON ab – mit Fokus, Abstandsmodus,
+und im Steckbrief), „Speichern unter …“ legt eigene als JSON ab – mit Fokus, Abstandsmodus,
 Zeitraffer und Vorhersagedauer. „Aktuellen Zustand als Szenario speichern …“ macht den
 jetzigen Moment zum Startpunkt eines neuen Szenarios (z. B. ein Raumschiff mitten im Flug).
 Name und Lehrtext: „Datei → Szenario-Eigenschaften …“.
@@ -47,7 +49,7 @@ Echte Missionen: `mission_voyager1`, `mission_voyager2`, `mission_galileo`, `mis
 großen echten Manövern und Kurskorrekturen mit Kurshaltung (erzeugt mit `tools/make_missions.py`).
 
 Bedienung: Klick wählt einen Körper aus, Doppelklick setzt den Fokus, Ziehen dreht, Scrollen
-zoomt. Tasten: Leertaste Start/Pause, T Draufsicht, S Seitenansicht, F Fokus auf Auswahl,
+zoomt. Tasten: Leertaste Start/Pause, T Draufsicht, O Schrägansicht, S Seitenansicht, F Fokus auf Auswahl,
 H zurück zur Sonne, ⌘R Neustart.
 
 ### Raumschiff und Manöver
@@ -243,7 +245,7 @@ Handbuch, Kapitel 7.
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |
 | `tools/build_windows.sh`, `packaging/windows/`, `.github/workflows/windows.yml` | Windows-Paket (Installer, zip), gebaut in GitHub Actions |
 | `docs/JUPYTERHUB.md` | Anleitung: Kern und Notebooks auf einem JupyterHub |
-| `docs/handbuch/handbuch-de.pdf`, `handbuch-en.pdf` | Handbuch deutsch/englisch: Physik, Integratoren, Bedienung, Quellen |
+| `docs/handbuch/handbuch-de.pdf`, `handbuch-en.pdf`, `kurzanleitung-de.pdf`, `kurzanleitung-en.pdf` | Handbuch und Kurzanleitung deutsch/englisch: Physik, Integratoren, Bedienung, Quellen; Installation und erster Start |
 | `notebooks/` | Jupyter-Notebooks für die Lehre: `01_energiedrift_euler_leapfrog`, `02_genauigkeit_gegen_aufwand`, `03_hohmann_erde_mars`; englische Fassungen in `notebooks/en/` |
 | `notebooks/einstieg/` | Einstiegsserie in fünf Notebooks: von Gleichungen erster Ordnung in 1D über Schwingungen und Kepler-Bahnen zum Mondflug und zu eigenen Integratoren in der App; Lösungen eingeklappt, Fassung ohne Lösungen in `notebooks/ohne_loesungen/`, englisch in `notebooks/en/getting_started/` |
 | `tools/make_einstieg.py` | erzeugt die Einstiegsserie aus `tools/einstieg/*.py` (de und en, ausgeführt); `tools/strip_solutions.py` entfernt Lösungszellen |

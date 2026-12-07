@@ -3,13 +3,14 @@ schreibt data/ephemerides.npz.
 
 Aufruf (aus dem Projektordner):
     .venv/bin/python tools/fetch_ephemerides.py [--start 1950-01-01] [--stop 2100-01-01] [--step "1 mo"]
+    .venv/bin/python tools/fetch_ephemerides.py --add Ceres Vesta …   (nur anhängen)
 
 Bezugssystem: ICRF, Ekliptik und Äquinoktium J2000, Ursprung Baryzentrum des Sonnensystems
 (Horizons CENTER='500@0'), Einheiten AE und AE/Tag, Zeitskala TDB. Monatliche Epochen: Die Simulation
 startet an der nächstgelegenen Epoche und rechnet höchstens gut zwei Wochen bis zum Startdatum.
 
 Drei Gruppen von Zeitreihen:
-* Standardkörper (Sonne, Planeten, Mond, Pluto) – ab Mars die Schwerpunkte der Planetensysteme, weil
+* Standardkörper (Sonne, Planeten, Mond, Pluto, die zehn größten Kleinplaneten) – ab Mars die Schwerpunkte der Planetensysteme, weil
   die GM-Werte von DE440 das ganze System (Planet + Monde) umfassen;
 * Planetenzentren (``Jupiter:center`` …) für die Rechnung mit echten Monden;
 * die 13 großen Monde (GM ≥ 80 km³/s²), die dann als eigene Körper mitgerechnet werden. Phobos,
@@ -44,6 +45,21 @@ BODIES = {
     "Uranus":  ("7",   5794556.400000,      25362.0),
     "Neptune": ("8",   6836527.100580,      24622.0),
     "Pluto":   ("9",   975.500000,          1188.3),
+    # Die zehn größten Kleinplaneten (Horizons-Kleinkörperdatenbank, ``;`` = Nummer). GM: DE440 für
+    # Ceres, Vesta, Pallas, Hygiea; sonst aus den Massen der Satellitenbahnen (Eris: Holler et al. 2021,
+    # Haumea: Ragozzine & Brown 2009, Gonggong: Kiss et al. 2019, Quaoar: Fraser et al. 2013), für
+    # Makemake ein Schätzwert, Interamnia: Vernazza et al. 2021. Radien: mittlere Radien. Die Werte
+    # sind für die Bahnen unerheblich (zu leicht), sie bestimmen nur die Anziehung auf Raumschiffe.
+    "Ceres":      ("1;",      62.62890, 469.7),
+    "Vesta":      ("4;",      17.28824, 262.7),
+    "Pallas":     ("2;",      13.66588, 256.0),
+    "Hygiea":     ("10;",      5.78,    216.5),
+    "Interamnia": ("704;",     2.34,    166.0),
+    "Eris":       ("136199;", 1108.0,  1163.0),
+    "Haumea":     ("136108;", 267.4,    798.0),
+    "Makemake":   ("136472;", 207.0,    715.0),
+    "Gonggong":   ("225088;", 116.8,    615.0),
+    "Quaoar":     ("50000;",   93.4,    545.0),
 }
 CENTERS = {"Jupiter": "599", "Saturn": "699", "Uranus": "799", "Neptune": "899", "Pluto": "999"}
 # Mond -> (Horizons-ID, Planet); GM und Radius aus data/satellites.json (JPL-Satellitenparameter)
@@ -95,13 +111,51 @@ def query(command: str, start: str, stop: str, step: str) -> list[tuple[float, l
     return rows
 
 
+def add_bodies(names: list[str], path: Path) -> int:
+    """Hängt Standardkörper an eine vorhandene ephemerides.npz an (gleiche Epochen)."""
+    with np.load(path, allow_pickle=False) as d:
+        old_names = [str(n) for n in d["names"]]
+        epochs = d["epochs"].tolist()
+        states = list(d["states"])
+        meta = json.loads(str(d["meta"]))
+    jd0, jd1 = epochs[0], epochs[-1]
+    for name in names:
+        hid, gm, r = BODIES[name]
+        print(f"Hole {name} ({hid}) …", flush=True)
+        rows = query(hid, f"JD{jd0}", f"JD{jd1}", meta["step"])
+        if len(rows) != len(epochs) or max(abs(a - b) for (a, _), b in zip(rows, epochs)) > 1e-6:
+            raise RuntimeError(f"Epochen für {name} weichen ab")
+        series = np.array([s for _, s in rows])
+        if name in old_names:
+            states[old_names.index(name)] = series
+        else:
+            old_names.append(name)
+            states.append(series)
+        meta["bodies"][name] = {"horizons_id": hid, "gm_km3_s2": gm, "radius_km": r}
+        time.sleep(0.5)
+    meta["added"] = {**meta.get("added", {}), **{n: time.strftime("%Y-%m-%d") for n in names}}
+    if "Kleinkörper" not in meta["source"]:
+        meta["source"] += "; JPL-Kleinkörperdatenbank (Kleinplaneten)"
+    buf = io.BytesIO()
+    np.savez_compressed(buf, names=np.array(old_names), epochs=np.array(epochs),
+                        states=np.array(states, dtype=np.float64), meta=np.array(json.dumps(meta)))
+    path.write_bytes(buf.getvalue())
+    print(f"{len(epochs)} Epochen × {len(old_names)} Zeitreihen → {path} ({path.stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--start", default="1950-01-01")
     ap.add_argument("--stop", default="2100-01-01")
     ap.add_argument("--step", default="1 mo")
     ap.add_argument("--out", default=str(ROOT / "data" / "ephemerides.npz"))
+    ap.add_argument("--add", nargs="+", metavar="NAME",
+                    help="nur diese Körper (aus BODIES) holen und an die vorhandene Datei anhängen; die übrigen "
+                         "Zeitreihen bleiben unverändert")
     args = ap.parse_args()
+    if args.add:
+        return add_bodies(args.add, Path(args.out))
 
     sats = json.loads((ROOT / "data" / "satellites.json").read_text(encoding="utf-8"))["satellites"]
     series = {name: hid for name, (hid, _gm, _r) in BODIES.items()}

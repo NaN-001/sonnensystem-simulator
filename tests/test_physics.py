@@ -14,13 +14,18 @@ def eph():
 
 
 def test_ephemeris_plausible(eph):
-    assert eph.names[0] == "Sun" and len(eph.names) == 11
+    assert eph.names[0] == "Sun" and len(eph.names) == 21
     i = eph.nearest_index(iso_to_jd("2000-01-01"))
     r_earth = np.linalg.norm(eph.state("Earth", i)[:3] - eph.state("Sun", i)[:3])
     assert 0.98 < r_earth < 1.02
     # Erde–Mond-Abstand 356 000 – 407 000 km
     d_moon = np.linalg.norm(eph.state("Moon", i)[:3] - eph.state("Earth", i)[:3]) * AU_KM
     assert 350_000 < d_moon < 410_000
+    # Kleinplaneten: große Halbachsen grob (Ceres 2,77 AE, Eris 68 AE), über 150 Jahre gemittelt
+    sun = eph._states["Sun"][:, :3]
+    for name, lo, hi in (("Ceres", 2.5, 3.0), ("Vesta", 2.1, 2.6), ("Quaoar", 41, 46), ("Eris", 37, 98)):
+        r = np.linalg.norm(eph._states[name][:, :3] - sun, axis=1)
+        assert lo < r.min() and r.max() < hi, name
 
 
 def kepler_position(a, e, M):

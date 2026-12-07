@@ -17,7 +17,7 @@ class ScenarioDialog(QDialog):
         form.addRow(tr("Name:"), self.name)
         form.addRow(tr("Startdatum:"), QLabel(epoch.replace("T", " ").replace("Z", " TDB")))
         lay.addLayout(form)
-        lay.addWidget(QLabel(tr("Beschreibung (erscheint beim Öffnen im Inspektor und im Beispiele-Menü):")))
+        lay.addWidget(QLabel(tr("Beschreibung (erscheint beim Öffnen im Steckbrief und im Beispiele-Menü):")))
         self.description = QPlainTextEdit(description)
         self.description.setPlaceholderText(tr("Was zeigt das Szenario? Worauf sollen Lernende achten? "
                                             "Welche Fragen kann man damit untersuchen?"))

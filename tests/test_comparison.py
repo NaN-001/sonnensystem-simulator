@@ -26,8 +26,9 @@ def test_clone_is_independent_and_identical():
     assert sim.t == 10.0                                   # Original unberührt
     sim.integrate_to(20.0)
     # gleicher Integrator: praktisch gleich (REBOUND setzt beim Integratorwechsel den IAS15-Vorhersage-
-    # zustand zurück, daher nicht bitgleich – Unterschied < 1 mm nach 10 Tagen)
-    assert np.max(np.abs(twin.positions() - sim.positions())) * AU_KM < 1e-6
+    # zustand zurück, daher nicht bitgleich – Unterschied < 1 cm nach 10 Tagen; bei Eris in 85 AE
+    # Abstand ist schon ein Rundungsschritt der Gleitkommazahl 2 mm)
+    assert np.max(np.abs(twin.positions() - sim.positions())) * AU_KM < 1e-5
     euler = sim.clone({"type": "EULER", "dtDays": 1.0})
     assert euler.integrator == ("EULER", 1.0) and sim.integrator == ("IAS15", None)
 

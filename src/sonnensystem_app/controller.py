@@ -65,9 +65,16 @@ class Snapshot:
     parents: dict = field(default_factory=dict)      # Mond -> Planet (kinematisch oder echter Körper)
     real_moons: set = field(default_factory=set)     # Monde, die als echte Körper mitgerechnet werden
     comparison: ComparisonView | None = None
+    # Geisterkörper (Szenario-Ansicht „ghosts“): Name -> (Ort (3,), Bahnstück (k, 3)) im Bezugssystem der
+    # Simulation – die ungestörte Bahn aus den Ephemeriden, an die gerechnete Sonne geheftet
+    ghosts: dict = field(default_factory=dict)
 
 
-STANDARD_KINDS = {"Sun": "star", "Moon": "moon", "Pluto": "dwarf"}
+# Zwergplaneten nach IAU (Ceres, Pluto, Eris, Haumea, Makemake) und die großen Kandidaten Gonggong und
+# Quaoar; Vesta, Pallas, Hygiea und Interamnia als Asteroiden (Hygiea ist ein Kandidat, hier Asteroid).
+STANDARD_KINDS = {"Sun": "star", "Moon": "moon", "Pluto": "dwarf",
+                  **{n: "dwarf" for n in ("Ceres", "Eris", "Haumea", "Makemake", "Gonggong", "Quaoar")},
+                  **{n: "asteroid" for n in ("Vesta", "Pallas", "Hygiea", "Interamnia")}}
 COMPARISON_HISTORY_S = 0.1            # Verlauf des Integratorvergleichs höchstens 10× je Sekunde kopieren
 
 
@@ -404,7 +411,40 @@ class SimulationController:
             if nm in MOON_PLANET and MOON_PLANET[nm] in names:
                 snap.parents[nm] = MOON_PLANET[nm]
                 snap.real_moons.add(nm)
+        view = sim.scenario.view if isinstance(sim.scenario.view, dict) else {}
+        if view.get("ghosts") and "Sun" in names:
+            snap.ghosts = ghost_states(sim.ephemeris, [g for g in view["ghosts"] if g in names], sim.jd, sim.t,
+                                       state[names.index("Sun"), :3])
         return snap
+
+
+GHOST_TRACK_POINTS = 160
+
+
+def ghost_states(eph: Ephemeris, names: list[str], jd: float, t: float, sun: np.ndarray) -> dict:
+    """Ungestörte Orte der Körper ``names``: heliozentrisch aus den Ephemeriden (so, als gäbe es die
+    eigenen Körper nicht), an die gerechnete Sonne ``sun`` geheftet – der Abstand zum echten Körper zeigt
+    dann, wie weit ein Störer (etwa ein Schwarzes Loch) ihn von seiner Bahn gebracht hat. Dazu das
+    Bahnstück seit dem Start (höchstens 85 % eines Umlaufs). Ohne Ephemeriden für ``jd``: nichts."""
+    out = {}
+    for name in names:
+        helio = eph.interpolate(name, jd)
+        sun_e = eph.interpolate("Sun", jd)
+        if helio is None or sun_e is None:
+            continue
+        rel = helio - sun_e
+        mu = eph.bodies["Sun"].gm
+        a = 1.0 / (2.0 / np.linalg.norm(rel[:3]) - float(rel[3:] @ rel[3:]) / mu)
+        period = 2.0 * np.pi * np.sqrt(a**3 / mu) if a > 0 else 365.25
+        span = min(abs(t), 0.85 * period)
+        times = jd - np.sign(t) * np.linspace(span, 0.0, GHOST_TRACK_POINTS)
+        track = None
+        if span > 0:
+            tr_b, tr_s = eph.interpolate(name, times), eph.interpolate("Sun", times)
+            if tr_b is not None and tr_s is not None:
+                track = sun + (tr_b - tr_s)[:, :3]
+        out[name] = (sun + rel[:3], track if track is not None else np.empty((0, 3)))
+    return out
 
 
 def add_comets(snap: Snapshot, comets) -> None:
