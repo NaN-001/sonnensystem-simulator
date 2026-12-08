@@ -88,3 +88,20 @@ def test_body_names_follow_language():
     finally:
         i18n.set_language("de")
     assert display_name("Earth") == "Erde"
+
+
+@pytest.mark.parametrize("lang,yes", [("de", "&Ja"), ("fr", "&Oui"), ("en", "&Yes")])
+def test_qt_standard_buttons_follow_the_language(monkeypatch, lang, yes):
+    """Ja/Nein, Abbrechen … der Qt-Standarddialoge in der Sprache der Oberfläche (qtbase-Übersetzung beim Start,
+    auch in den Paketen enthalten). Die gespeicherte Sprache bleibt unberührt."""
+    from PySide6.QtCore import QCoreApplication
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(i18n, "_lang", lang)
+    try:
+        i18n.install_qt_translations(app)
+        assert QCoreApplication.translate("QPlatformTheme", "&Yes") == yes
+    finally:
+        monkeypatch.undo()
+        i18n.install_qt_translations(app)

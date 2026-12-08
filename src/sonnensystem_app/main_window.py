@@ -52,6 +52,8 @@ KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zw
 
 
 RELEASES_URL = "https://github.com/NaN-001/sonnensystem-simulator/releases/latest"
+NOTEBOOK_GUIDES = {"de": "Sonnensystem-Notebooks-Kurzanleitung-de.pdf",   # Release-Dateien (sonst englisch)
+                   "en": "Sonnensystem-Notebooks-Quick-Start-en.pdf"}
 
 
 def beginner_preference() -> bool:
@@ -408,7 +410,7 @@ class MainWindow(QMainWindow):
         form.addRow(self.chk_lights)
         # optionales HD-Paket (hd_textures.py): schärfere Karten, wenn ein Körper groß im Bild ist
         self.chk_hd = QCheckBox(tr("HD-Oberflächen beim Heranzoomen"))
-        self.chk_hd.setToolTip(tr("Sonne, Erde, Mond, Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in\n"
+        self.chk_hd.setToolTip(tr("Sonne, Erde, Mond, Merkur, Mars, Saturn, Io, Europa, Ganymed, Kallisto und Titan in\n"
                                   "bis zu 8192 Bildpunkten Breite, geladen erst, wenn der Körper groß im Bild\n"
                                   "ist, und wieder freigegeben, wenn er klein wird.\n"
                                   "Bedeckt Erde, Mond oder Mars etwa ein Fünftel des Fensters, kommt ein\n"
@@ -525,7 +527,10 @@ class MainWindow(QMainWindow):
         self.chk_hd.setEnabled(installed)
         self.chk_hd.setChecked(installed and self.scene.hd_enabled)
         self.chk_hd.blockSignals(False)
-        self.btn_hd.setText(tr("Entfernen") if downloaded else tr("Herunterladen …"))
+        old = downloaded and hd.outdated()
+        self.btn_hd.setText(tr("Aktualisieren …") if old else tr("Entfernen") if downloaded else tr("Herunterladen …"))
+        self.btn_hd.setToolTip(tr("Das installierte HD-Paket stammt aus einer älteren Version; die neue Fassung "
+                                  "enthält weitere Karten") if old else "")
         self.btn_hd.setVisible(downloaded or not installed)       # Entwicklungsstand: data/textures/hd
 
     def _hd_toggled(self, on: bool) -> None:
@@ -535,6 +540,15 @@ class MainWindow(QMainWindow):
 
     def _hd_button(self) -> None:
         from . import hd_textures as hd
+        if hd.outdated():
+            if QMessageBox.question(self, tr("HD-Paket"), tr(
+                    "Das installierte HD-Paket stammt aus einer älteren Version. Die neue Fassung (etwa 85 MB)\n"
+                    "enthält weitere Karten, etwa Saturn mit dem Sechseck am Nordpol. Jetzt von GitHub laden?")
+                    ) != QMessageBox.Yes:
+                return
+            self.scene.reset_hd()
+            self._download_hd()
+            return
         if hd.user_dir().is_dir():
             if QMessageBox.question(self, tr("HD-Paket"), tr("Das HD-Paket entfernen?")) != QMessageBox.Yes:
                 return
@@ -545,7 +559,7 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(self, tr("HD-Paket"), tr(
                 "Das HD-Paket (etwa 85 MB) von GitHub herunterladen?\n\n"
                 "Es enthält die Sonne (mit Protuberanzen), Erde mit Stadtlichtern, Mond,\n"
-                "Merkur, Mars, Io, Europa, Ganymed, Kallisto und Titan in bis zu 8192\n"
+                "Merkur, Mars, Saturn, Io, Europa, Ganymed, Kallisto und Titan in bis zu 8192\n"
                 "Bildpunkten Breite sowie Höhenreliefs von Erde, Mond und Mars und wird im\n"
                 "Benutzerverzeichnis gespeichert:\n{0}").format(hd.user_dir()) + "\n\n" + self._hd_gpu_note()
                 ) != QMessageBox.Yes:
@@ -614,7 +628,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, tr("HD-Paket"), tr("Herunterladen fehlgeschlagen:\n{0}").format(err))
             else:
                 QMessageBox.information(self, tr("HD-Paket"), tr("Das HD-Paket ist installiert. Sonne, Erde, Mond, Merkur,\n"
-                                                                 "Mars, die vier großen Jupitermonde und Titan werden\n"
+                                                                 "Mars, Saturn, die vier großen Jupitermonde und Titan werden\n"
                                                                  "beim Heranzoomen jetzt schärfer dargestellt, Erde,\n"
                                                                  "Mond und Mars mit Höhenrelief, die Sonne mit\n"
                                                                  "Protuberanzen.")
@@ -953,6 +967,14 @@ class MainWindow(QMainWindow):
         docs.setToolTip(tr("Öffnet die Download-Seite im Browser: Kurzanleitung und Handbuch als PDF"))
         docs.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)))
         m_help.addAction(docs)
+        notebooks = QAction(tr("Jupyter-Notebooks …"), self)
+        notebooks.setToolTip(tr("Wie man die Jupyter-Notebooks zur App herunterlädt und mit JupyterLab startet"))
+        notebooks.triggered.connect(self._notebooks)
+        m_help.addAction(notebooks)
+        updates = QAction(tr("Nach Updates suchen …"), self)
+        updates.setToolTip(tr("Fragt bei GitHub nach der neuesten Version und öffnet auf Wunsch die Download-Seite"))
+        updates.triggered.connect(self._check_updates)
+        m_help.addAction(updates)
         m_help.addSeparator()
         about = QAction(tr("Über Sonnensystem"), self)
         about.setMenuRole(QAction.AboutRole)              # macOS: im App-Menü „Sonnensystem“
@@ -986,6 +1008,29 @@ class MainWindow(QMainWindow):
         dlg.raise_()
         dlg.activateWindow()
 
+    def notebook_guide_url(self) -> str:
+        """Notebook-Kurzanleitung der neuesten Version in der Sprache der Oberfläche (Französisch: englisch)."""
+        return f"{RELEASES_URL}/download/{NOTEBOOK_GUIDES.get(language(), NOTEBOOK_GUIDES['en'])}"
+
+    def _notebooks(self) -> None:
+        """Hilfe › Jupyter-Notebooks: kurz erklären, Kurzanleitung (PDF) oder Download-Seite öffnen."""
+        box = QMessageBox(QMessageBox.Information, tr("Jupyter-Notebooks"), tr("Jupyter-Notebooks"), parent=self)
+        box.setInformativeText(tr(
+            "Zur App gehören Jupyter-Notebooks zur Numerik von Bewegungsgleichungen – vom Euler-Verfahren "
+            "bis zum Flug eines Raumschiffs zum Mond, deutsch und englisch, mit eingeklappten Lösungen.") + "\n\n" + tr(
+            "Sie sind ein eigener Download: „Sonnensystem-Notebooks.zip“ auf der Download-Seite. Die zweiseitige "
+            "Notebook-Kurzanleitung (PDF) zeigt, wie man sie auf dem eigenen Rechner mit JupyterLab startet – "
+            "Vorkenntnisse in Python-Installationen sind nicht nötig."))
+        guide = box.addButton(tr("Kurzanleitung öffnen"), QMessageBox.AcceptRole)
+        page = box.addButton(tr("Download-Seite öffnen"), QMessageBox.ActionRole)
+        box.setDefaultButton(guide)
+        box.addButton(tr("Schließen"), QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is guide:
+            QDesktopServices.openUrl(QUrl(self.notebook_guide_url()))
+        elif box.clickedButton() is page:
+            QDesktopServices.openUrl(QUrl(RELEASES_URL))
+
     def _about(self) -> None:
         import rebound
 
@@ -1002,7 +1047,64 @@ class MainWindow(QMainWindow):
             tr('Interaktiver N-Körper-Simulator für die Lehre: Sonne, Planeten, Mond, Pluto und die größten Kleinplaneten, eigene Körper, Raumschiffe mit Manövern und ein Integratorvergleich.\n\nRechnung mit REBOUND {0} (IAS15 u.\xa0a.), Anfangsdaten aus den JPL-Ephemeriden DE440. Bildquellen: Reiter „Darstellung“ → „Bildquellen …“.').format(rebound.__version__)
             + "\n\n" + tr("Von J. Michael Fried, entwickelt durch Vibe Coding mit Hilfe von Claude Code (Anthropic).")
             + "\n\n" + tr("Freie Software unter der GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later) – ohne jede Gewährleistung."))
+        check = box.addButton(tr("Nach Updates suchen …"), QMessageBox.ActionRole)
+        box.addButton(tr("Schließen"), QMessageBox.RejectRole)
         box.exec()
+        if box.clickedButton() is check:
+            self._check_updates()
+
+    def _check_updates(self) -> None:
+        """Neueste Version bei GitHub erfragen (Hintergrund-Thread), Ergebnis melden, ggf. Download-Seite öffnen."""
+        import threading
+
+        from PySide6.QtCore import QTimer
+
+        from . import __version__, updates
+        state: dict = {"result": None, "error": None, "finished": False}
+
+        def work():
+            try:
+                state["result"] = updates.latest_release()
+            except Exception as e:                       # offline, Zeitüberschreitung, Antwort unerwartet
+                state["error"] = e
+            state["finished"] = True
+
+        self.statusBar().showMessage(tr("Suche nach Updates …"))
+        threading.Thread(target=work, daemon=True).start()
+        timer = QTimer(self)
+
+        def poll():
+            if not state["finished"]:
+                return
+            timer.stop()
+            self.statusBar().clearMessage()
+            if state["error"] is not None:
+                text = tr("Die neueste Version ließ sich nicht abfragen:\n{0}\n\n"
+                          "Download-Seite trotzdem im Browser öffnen?").format(state["error"])
+                if self._update_dialog(QMessageBox.Warning, text, offer=True):
+                    QDesktopServices.openUrl(QUrl(updates.RELEASES_URL))
+                return
+            version, url = state["result"]
+            if updates.is_newer(version, __version__):
+                text = tr("Sonnensystem {0} ist erschienen (installiert: {1}).\n\n"
+                          "Download-Seite im Browser öffnen?").format(version, __version__)
+                if self._update_dialog(QMessageBox.Question, text, offer=True):
+                    QDesktopServices.openUrl(QUrl(url))
+            else:
+                self._update_dialog(QMessageBox.Information,
+                                    tr("Sonnensystem {0} ist die neueste Version.").format(__version__), offer=False)
+
+        timer.timeout.connect(poll)
+        timer.start(100)
+
+    def _update_dialog(self, icon, text: str, offer: bool) -> bool:
+        """Meldung der Update-Suche mit übersetzten Knöpfen; True = „Download-Seite öffnen“ gewählt."""
+        box = QMessageBox(icon, tr("Nach Updates suchen"), text, parent=self)
+        page = box.addButton(tr("Download-Seite öffnen"), QMessageBox.AcceptRole) if offer else None
+        close = box.addButton(tr("Schließen"), QMessageBox.RejectRole)
+        box.setDefaultButton(page if page is not None and icon == QMessageBox.Question else close)
+        box.exec()
+        return page is not None and box.clickedButton() is page
 
     # ============================================================ Szenario
     def _known_integrator(self, scenario: Scenario, warn: bool = False) -> Scenario:

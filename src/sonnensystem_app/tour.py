@@ -29,7 +29,7 @@ from nbody_core.resources import SCENARIO_DIR
 from .i18n import language, tr
 
 TOUR_FILE = Path(__file__).resolve().parent / "texts" / "rundgang.json"
-VERBS = ("view", "focus", "zoom", "select", "rate", "run", "mode", "sky", "hide", "show", "nolabel", "follow", "jump", "compare")
+VERBS = ("view", "focus", "zoom", "select", "rate", "run", "mode", "sky", "hide", "show", "nolabel", "follow", "tilt", "jump", "compare")
 VIEWS = ("top", "oblique", "side")
 TICK_MS = 100
 
@@ -313,6 +313,9 @@ class TourPlayer(QObject):
             w.jump_edit.setDateTime(QDateTime.fromMSecsSinceEpoch(ms, QTimeZone.utc()))
             w.controller.jump_to(t)
             self._wait_t = t
+        elif verb == "tilt":                           # Grad über (+)/unter (−) der Äquator- bzw. Ringebene,
+            deg, radii = (arg, None) if isinstance(arg, (int, float)) else arg      # optional [Grad, Radien]
+            w.scene.view_tilt(float(deg), radii)
         elif verb == "follow":                         # Kamera dreht mit der Sonnenrichtung (Station: Ansicht)
             w.scene.follow_sun = bool(arg)
         elif verb == "compare":

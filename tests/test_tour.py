@@ -45,6 +45,9 @@ def test_tour_commands_are_valid():
                     assert arg in bodies, (name, arg)
                 elif verb == "mode":
                     assert arg in DISTANCE_MODES
+                elif verb == "tilt":                  # Grad oder [Grad, Abstand in Körperradien]
+                    deg, radii = (arg, 5) if isinstance(arg, (int, float)) else arg
+                    assert -90 <= float(deg) <= 90 and float(radii) > 1
                 elif verb in ("rate", "zoom"):
                     assert float(arg) >= 0
                 elif verb in ("run", "follow"):

@@ -126,6 +126,10 @@ NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläc
 NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
 SATURN_RADIUS_KM = 60_268.0
+F_RING_KM = 140_180.0          # F-Ring: schmaler Staubring außerhalb des A-Rings (Mitte)
+F_RING_HALF_KM = 800.0         # halbe Breite seines Netzes (Raum für die Verbreiterung aus der Ferne)
+RING_SEGMENTS = 720            # Ringscheibe: Segmente je Umlauf (180 wirkten beim Heranzoomen eckig)
+RING_ANISOTROPY = 16.0         # anisotrope Filterung der Ringtextur: Lücken bleiben bei flachem Blick scharf
 KEPLER_ON, KEPLER_OFF = 32, 48   # Spurpunkte je Umlauf: darunter Bahnellipse statt Spur, darüber wieder Spur
 SPIN_FREEZE_RATE = 1.0         # Tage/s: ab diesem Zeitraffer steht die Eigendrehung still (sonst Stroboskop)
 NEAR_MIN_RATIO = 1e-8          # vordere/hintere Schnittebene höchstens so weit gespreizt (scene._near_to_surface)
@@ -157,18 +161,32 @@ def textured_sphere(n_lat: int = 64, n_lon: int = 128) -> pv.PolyData:
     return mesh
 
 
-def ring_mesh(r_in: float, r_out: float, n: int = 180) -> pv.PolyData:
-    """Ringscheibe in der Äquatorebene (z = 0), Radien in Einheiten des Planetenradius.
-    u läuft radial von innen (0) nach außen (1) – passend zur Ringtextur."""
+def _annulus(r_in: float, r_out: float, u: tuple[float, float], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     phi = np.linspace(0, 2 * np.pi, n + 1)
-    pts, tc, faces = [], [], []
-    for k, r in enumerate((r_in, r_out)):
-        pts += [[r * np.cos(p), r * np.sin(p), 0.0] for p in phi]
-        tc += [[float(k), 0.5]] * (n + 1)
-    for j in range(n):
-        faces.append([4, j, j + 1, n + 1 + j + 1, n + 1 + j])
-    mesh = pv.PolyData(np.array(pts), np.array(faces).ravel())
-    mesh.active_texture_coordinates = np.array(tc)
+    circle = np.column_stack([np.cos(phi), np.sin(phi), np.zeros(n + 1)])
+    pts = np.vstack([r_in * circle, r_out * circle])
+    tc = np.column_stack([np.repeat(u, n + 1), np.full(2 * (n + 1), 0.5)])
+    j = np.arange(n)
+    faces = np.column_stack([np.full(n, 4), j, j + 1, n + 2 + j, n + 1 + j])
+    return pts, tc, faces
+
+
+def ring_mesh(r_in: float, r_out: float, n: int = RING_SEGMENTS, f_ring: bool = True) -> pv.PolyData:
+    """Ringscheibe in der Äquatorebene (z = 0), Radien in Einheiten des Planetenradius.
+    u läuft radial von innen (0) nach außen (1) – passend zur Ringtextur. Dazu ein schmaler Kranz für den
+    F-Ring (u = 1; sein Profil rechnet der Shader, RING_LIGHT)."""
+    parts = [_annulus(r_in, r_out, (0.0, 1.0), n)]
+    if f_ring:
+        f, h = F_RING_KM / SATURN_RADIUS_KM, F_RING_HALF_KM / SATURN_RADIUS_KM
+        parts.append(_annulus(f - h, f + h, (1.0, 1.0), n))
+    offset, pts, tc, faces = 0, [], [], []
+    for p_, t_, f_ in parts:
+        faces.append(f_ + np.array([0, offset, offset, offset, offset]))
+        pts.append(p_)
+        tc.append(t_)
+        offset += len(p_)
+    mesh = pv.PolyData(np.vstack(pts), np.vstack(faces).ravel())
+    mesh.active_texture_coordinates = np.vstack(tc)
     return mesh
 
 
@@ -307,10 +325,172 @@ SUN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + "  }\n"
 SUN_GRAN_SHADER = "//VTK::Light::Impl\n  {" + _SUN_LIMB + _SUN_GRAN + "  }\n"
 
 
-def _tone_shader(exposure: float) -> str:
+# Schatten am Saturn (Fragment-Shader, vor der Belichtung). Alle Größen in Kamerakoordinaten (VC), vor jedem
+# Bild gesetzt (SceneView._update_ring_uniforms): Saturnmitte, Radius, Sonnenort, Normale der Ringebene.
+# Ring: Der Strahl vom Ringpunkt zur Sonne trifft die Saturnkugel -> Ring im Schatten (Rand leicht weich).
+# Planet: Der Strahl vom Oberflächenpunkt zur Sonne schneidet die Ringebene im Abstand r; die Deckkraft der
+# Ringtextur bei r schwächt das Sonnenlicht – die Streifen des Ringschattens.
+# Abgeschwächt wird nur der Sonnenanteil der Beleuchtung (Grundhelligkeit + Kopflicht bleiben), sonst würde
+# der Schatten dunkler als die Nachtseite: Faktor (g + s·d) / (g + d), d = Sonnenlicht, g = übriges Licht.
+RING_SHADOW_SOFT = 0.012       # Breite des Schattenrands (Saturnradien, je Seite)
+RING_SHADOW_DEPTH = 0.9        # Abschwächung des Sonnenlichts bei voller Deckkraft des Rings
+RING_SHADOW_REST = 0.1         # Restlicht des Rings im Planetenschatten (statt der Grundhelligkeit RING_AMBIENT)
+RING_PROFILE_N = 256           # Deckkraft des Rings, radial gemittelt, als Uniform-Feld für den Planeten-Shader
+HEADLIGHT = 0.11               # Kopflicht (Intensität), siehe set_bodies
+RING_AMBIENT, RING_DIFFUSE = 0.25, 0.8
+RING_SHADOW_ON_RING = """
+    vec3 dR = normalize(sunVC - vertexVC.xyz);
+    vec3 wR = satCenterVC - vertexVC.xyz;
+    if (length(wR) / satRadius > %(f_in).4f) discard;           // F-Ring nur mit Streumodell
+    float tR = dot(wR, dR);
+    float pR = sqrt(max(dot(wR, wR) - tR * tR, 0.0)) / satRadius;
+    float litR = tR > 0.0 ? smoothstep(1.0 - %(soft).4f, 1.0 + %(soft).4f, pR) : 1.0;
+    float sunR = %(diff).3f * abs(dot(ringNormalVC, dR));
+    float headR = %(head).3f * abs(ringNormalVC.z);
+    fragOutput0.rgb *= (%(rest).3f + headR + (%(amb).3f - %(rest).3f + sunR) * litR) / (%(amb).3f + headR + sunR);
+""" % {"soft": RING_SHADOW_SOFT, "diff": RING_DIFFUSE, "amb": RING_AMBIENT, "head": HEADLIGHT,
+       "rest": RING_SHADOW_REST, "f_in": (F_RING_KM - F_RING_HALF_KM - 50.0) / SATURN_RADIUS_KM}
+RING_SHADOW_ON_PLANET = """
+    vec3 dP = normalize(sunVC - vertexVC.xyz);
+    float dnP = dot(dP, ringNormalVC);
+    float shadeP = 1.0;
+    if (abs(dnP) > 1e-5) {
+      float tP = dot(satCenterVC - vertexVC.xyz, ringNormalVC) / dnP;
+      float uP = (length(vertexVC.xyz + tP * dP - satCenterVC) / satRadius - ringRange.x)
+                 / (ringRange.y - ringRange.x);
+      if (tP > 0.0 && uP > 0.0 && uP < 1.0) {
+        float xP = uP * %(last)d.0;
+        int iP = min(int(xP), %(last)d - 1);
+        shadeP = 1.0 - %(depth).3f * mix(ringOpacity[iP], ringOpacity[iP + 1], xP - float(iP));
+      }
+    }
+    vec3 nP = normalize(normalVCVSOutput);
+    float sunP = max(dot(nP, dP), 0.0);
+    float restP = %(amb).3f + %(head).3f * max(nP.z, 0.0);
+    fragOutput0.rgb *= (restP + sunP * shadeP) / (restP + sunP);
+""" % {"depth": RING_SHADOW_DEPTH, "amb": BODY_AMBIENT, "head": HEADLIGHT, "last": RING_PROFILE_N - 1}
+
+
+# Helligkeit des Rings (mit Ringtextur): Einfachstreuung in einer dünnen Teilchenschicht (Chandrasekhar), optische
+# Dicke τ aus der Deckkraft der Textur (τ = −ln(1 − α)), μ0/μ = |cos| von Sonnen- und Blickrichtung zur Ringnormalen:
+#   beleuchtete Seite  I ∝ μ0/(μ0+μ) · (1 − exp(−τ(1/μ0 + 1/μ)))
+#   Rückseite          I ∝ μ0/(μ−μ0) · (exp(−τ/μ) − exp(−τ/μ0))      (Durchlicht: dichter B-Ring dunkel,
+#                                                                         C-Ring und Cassini-Teilung hell)
+# Deckkraft je nach Blickwinkel 1 − exp(−τ/μ): flach gesehen deckt der Ring stärker. Die Farbe wird durch diese
+# Deckkraft geteilt (VTK multipliziert danach mit ihr). VTK legt die Textur erst nach //VTK::Light::Impl auf,
+# deshalb steht der Code hinter //VTK::TCoord::Impl (Variable tcolor); ohne Textur gilt RING_SHADOW_ON_RING.
+RING_COLOR = "#e6d3aa"         # Tönung der Ringtextur (blasser als die Planetenfarbe: Eis, wenig Staub)
+RING_GAIN = 3.2                # Helligkeit der beleuchteten Seite (I/F-Modell -> Bildhelligkeit)
+RING_BACK_GAIN = 1.6           # Rückseite: Ringteilchen streuen bevorzugt vorwärts
+RING_SHADOW_KEEP = 0.25        # im Planetenschatten bleibt dieser Anteil (Wunsch: Ring dort noch zu ahnen)
+RING_FLOOR = 0.035             # Restlicht (sonst verschwände der Ring zur Tag-und-Nacht-Gleiche ganz)
+# Feinstruktur beim Heranzoomen (die Textur löst etwa 30 km auf): radiales Rauschen aus vier Oktaven
+# (Perioden RINGLET_KM), das τ und Helligkeit leicht moduliert. Jede Oktave wird nur eingeblendet, wenn ihre
+# Periode mehrere Bildpunkte breit ist (fwidth des Radius) – aus der Ferne bleibt das Bild ruhig, ohne Flimmern.
+# Erfunden, aber im Charakter echt: Cassini zeigte Ringlets bis hinab zu wenigen Kilometern.
+# F-Ring: Kern (Gauß, F_SIGMA_KM, τ F_TAU) und Staubhülle (F_SHEATH_*); ist ein Bildpunkt breiter als das Profil,
+# wird es auf Bildpunktbreite verbreitert und τ im selben Maß gesenkt (gleiche Gesamthelligkeit: schwache Linie aus
+# der Ferne, scharf aus der Nähe). Klumpen entlang des Umfangs (F_CLUMPS), Staub streut stark vorwärts (F_FORWARD).
+RINGLET_KM = (3.0, 7.0, 16.0, 37.0)
+RINGLET_TAU = 0.8              # Modulation von τ (± etwa die Hälfte bei allen Oktaven)
+RINGLET_BRIGHT = 0.4           # Modulation der Helligkeit (dichte Ringe sind in τ gesättigt)
+F_SIGMA_KM, F_TAU = 15.0, 0.5
+F_SHEATH_KM, F_SHEATH_TAU = 160.0, 0.02
+F_CLUMPS = 48.0                # Rauschzellen je Umfang
+F_FORWARD = 3.0
+F_COLOR = (0.62, 0.58, 0.55)
+RING_LIGHT = """//VTK::TCoord::Impl
+  {
+    vec3 dQ = normalize(sunVC - vertexVC.xyz);
+    vec3 vQ = normalize(-vertexVC.xyz);
+    vec3 wQ = satCenterVC - vertexVC.xyz;
+    vec3 inQ = -(wQ - dot(wQ, ringNormalVC) * ringNormalVC);      // von der Saturnmitte in der Ringebene
+    float rKm = length(inQ) / satRadius * %(rkm).1f;
+    float fwQ = max(fwidth(rKm), 1e-3);                            // km je Bildpunkt (radial)
+    float sQ = dot(ringNormalVC, dQ), cQ = dot(ringNormalVC, vQ);
+    float mu0 = max(abs(sQ), 0.002), mu = max(abs(cQ), 0.002);
+    vec3 albQ = tcolor.rgb;
+    float tau, briQ = 1.0, fwdQ = 1.0;
+    if (rKm > %(f_in).1f) {
+      float sc = max(%(f_sig).2f, fwQ), sh = max(%(sh_sig).2f, fwQ), dr = rKm - %(f_r).1f;
+      tau = %(f_tau).3f * %(f_sig).2f / sc * exp(-0.5 * dr * dr / (sc * sc))
+          + %(sh_tau).4f * %(sh_sig).2f / sh * exp(-0.5 * dr * dr / (sh * sh));
+      vec3 yQ = cross(ringNormalVC, ringXVC);
+      float aC = (atan(dot(inQ, yQ), dot(inQ, ringXVC)) / 6.28318530718 + 0.5) * %(clumps).1f;
+      float iC = floor(aC), fC = fract(aC);
+      uint h0 = uint(iC) * 747796405u + 2891336453u, h1 = uint(mod(iC + 1.0, %(clumps).1f)) * 747796405u + 2891336453u;
+      h0 = ((h0 >> ((h0 >> 28u) + 4u)) ^ h0) * 277803737u; h0 = (h0 >> 22u) ^ h0;
+      h1 = ((h1 >> ((h1 >> 28u) + 4u)) ^ h1) * 277803737u; h1 = (h1 >> 22u) ^ h1;
+      briQ = 0.6 + 0.8 * mix(float(h0) / 4294967295.0, float(h1) / 4294967295.0, fC * fC * (3.0 - 2.0 * fC));
+      albQ = vec3(%(f_col)s);
+      fwdQ = %(f_fwd).2f;
+    } else {
+      tau = -log(1.0 - min(tcolor.a, 0.995));
+      float nQ = 0.0;
+      for (int k = 0; k < 4; ++k) {
+        float per = k == 0 ? %(p0).1f : (k == 1 ? %(p1).1f : (k == 2 ? %(p2).1f : %(p3).1f));
+        float wK = smoothstep(2.0 * fwQ, 5.0 * fwQ, per);
+        float xK = rKm / per + 37.0 * float(k);
+        float iK = floor(xK), fK = fract(xK);
+        uint g0 = uint(iK) * 747796405u + 2891336453u, g1 = uint(iK + 1.0) * 747796405u + 2891336453u;
+        g0 = ((g0 >> ((g0 >> 28u) + 4u)) ^ g0) * 277803737u; g0 = (g0 >> 22u) ^ g0;
+        g1 = ((g1 >> ((g1 >> 28u) + 4u)) ^ g1) * 277803737u; g1 = (g1 >> 22u) ^ g1;
+        nQ += wK * 0.5 * (mix(float(g0), float(g1), fK * fK * (3.0 - 2.0 * fK)) / 4294967295.0 - 0.5);
+      }
+      tau *= max(0.0, 1.0 + %(rl_tau).3f * nQ);
+      briQ = 1.0 + %(rl_bri).3f * nQ;
+    }
+    float aQ = 1.0 - exp(-tau / mu);
+    float iQ;
+    if (sQ * cQ > 0.0)
+      iQ = %(gain).3f * mu0 / (mu0 + mu) * (1.0 - exp(-tau * (1.0 / mu0 + 1.0 / mu)));
+    else if (abs(mu - mu0) < 1e-3)
+      iQ = fwdQ * %(back).3f * %(gain).3f * tau / mu0 * exp(-tau / mu0);
+    else
+      iQ = fwdQ * %(back).3f * %(gain).3f * mu0 / (mu - mu0) * (exp(-tau / mu) - exp(-tau / mu0));
+    float tQ = dot(wQ, dQ);
+    float pQ = sqrt(max(dot(wQ, wQ) - tQ * tQ, 0.0)) / satRadius;
+    iQ *= briQ * (tQ > 0.0 ? mix(%(keep).3f, 1.0, smoothstep(1.0 - %(soft).4f, 1.0 + %(soft).4f, pQ)) : 1.0);
+    vec3 cT = albQ * diffuseColorUniform * (iQ / max(aQ, 0.02) + %(floor).3f) * %(exp).3f;
+    vec3 overT = max(cT - vec3(%(knee).3f), vec3(0.0));
+    fragOutput0 = vec4(min(cT, vec3(%(knee).3f)) + %(room).3f * (vec3(1.0) - exp(-overT / %(room).3f)), aQ);
+  }
+""" % {"gain": RING_GAIN, "back": RING_BACK_GAIN, "floor": RING_FLOOR, "soft": RING_SHADOW_SOFT,
+       "exp": RING_EXPOSURE, "knee": TONE_KNEE, "room": 1.0 - TONE_KNEE, "keep": RING_SHADOW_KEEP,
+       "rkm": SATURN_RADIUS_KM, "f_in": F_RING_KM - F_RING_HALF_KM - 50.0, "f_r": F_RING_KM,
+       "f_sig": F_SIGMA_KM, "f_tau": F_TAU, "sh_sig": F_SHEATH_KM, "sh_tau": F_SHEATH_TAU, "clumps": F_CLUMPS,
+       "f_col": ", ".join(f"{c:.3f}" for c in F_COLOR), "f_fwd": F_FORWARD,
+       "p0": RINGLET_KM[0], "p1": RINGLET_KM[1], "p2": RINGLET_KM[2], "p3": RINGLET_KM[3],
+       "rl_tau": RINGLET_TAU, "rl_bri": RINGLET_BRIGHT}
+
+
+def _set_ring_shader(actor, textured: bool) -> None:
+    """Ring mit Textur: Streumodell (RING_LIGHT); ohne (Vergleichsmodus): VTK-Licht mit Schatten und Tonkurve."""
+    shader = actor.GetShaderProperty()
+    shader.ClearAllFragmentShaderReplacements()
+    if textured:
+        shader.AddFragmentShaderReplacement("//VTK::TCoord::Impl", True, RING_LIGHT, False)
+    else:
+        _set_tone(actor, RING_EXPOSURE, RING_SHADOW_ON_RING)
+
+
+def ring_profile(texture, n: int = RING_PROFILE_N) -> np.ndarray:
+    """Deckkraft der Ringtextur (Alphakanal, über die Höhe gemittelt) an n gleichabständigen Radien u = 0…1,
+    zuvor auf n Abschnitte gemittelt – feinere Lücken als ein Abschnitt verwischen zu Halbschatten."""
+    image = texture.to_image()
+    name = image.point_data.keys()[0]
+    w, h = image.dimensions[0], image.dimensions[1]
+    alpha = np.asarray(image.point_data[name])[:, 3].reshape(h, w).mean(axis=0) / 255.0
+    edges = np.linspace(0.0, 1.0, n + 1)
+    cum = np.concatenate([[0.0], np.cumsum(alpha)]) / w            # Integral der Deckkraft über u
+    box = np.diff(np.interp(edges, np.linspace(0.0, 1.0, w + 1), cum)) * n   # Mittel je Abschnitt
+    return np.interp(np.linspace(0.0, 1.0, n), (edges[:-1] + edges[1:]) / 2, box)
+
+
+def _tone_shader(exposure: float, pre: str = "") -> str:
     room = 1.0 - TONE_KNEE
     return f"""//VTK::Light::Impl
-  {{
+  {{{pre}
     vec3 cT = fragOutput0.rgb * {exposure:.3f};
     vec3 overT = max(cT - vec3({TONE_KNEE:.3f}), vec3(0.0));
     fragOutput0.rgb = min(cT, vec3({TONE_KNEE:.3f})) + {room:.3f} * (vec3(1.0) - exp(-overT / {room:.3f}));
@@ -318,9 +498,15 @@ def _tone_shader(exposure: float) -> str:
 """
 
 
-def _set_tone(actor, exposure: float) -> None:
-    """Belichtung mit weicher Schulter (TONE_KNEE) für einen beleuchteten Körper oder Ring."""
-    actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::Light::Impl", True, _tone_shader(exposure), False)
+def _set_tone(actor, exposure: float, pre: str = "") -> None:
+    """Belichtung mit weicher Schulter (TONE_KNEE) für einen beleuchteten Körper oder Ring; ``pre``: Shader-Code
+    davor (Ringschatten)."""
+    actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::Light::Impl", True, _tone_shader(exposure, pre),
+                                                           False)
+
+
+def _body_tone(name: str, actor) -> None:
+    _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE), RING_SHADOW_ON_PLANET if name == "Saturn" else "")
 
 
 def _set_sun_shader(actor, granulation) -> None:
@@ -432,6 +618,7 @@ class SceneView(QtInteractor):
         self._sphere = textured_sphere()
         self._ring = ring_mesh(SATURN_RING_KM[0] / SATURN_RADIUS_KM, SATURN_RING_KM[1] / SATURN_RADIUS_KM)
         self._textures: dict[str, pv.Texture | None] = {}
+        self._ring_profile: np.ndarray | None = None   # Deckkraft des Rings über den Radius (ring_profile)
         self.show_textures = True
         self._sky: vtkSkybox | None = None
         self._sky_base: np.ndarray | None = None
@@ -458,6 +645,7 @@ class SceneView(QtInteractor):
         self.renderer.AddObserver("StartEvent", self._query_max_texture)   # für HD-Karten, auch ohne Sternhimmel
         self._surfaces: tuple[np.ndarray, np.ndarray] = (np.zeros((0, 3)), np.zeros(0))   # Körper im Bild
         self.renderer.AddObserver("StartEvent", self._near_to_surface)
+        self.renderer.AddObserver("StartEvent", self._update_ring_uniforms)
         self.add_axes(color="#9c9c9c", line_width=1)
         self._camera_initialized = False
         self._origin_anim: dict | None = None      # Fokuswechsel: Ursprung gleitet zum neuen Körper
@@ -525,16 +713,31 @@ class SceneView(QtInteractor):
             if name == "Sun":
                 _set_sun_shader(actor, None)
             elif not is_sun and kind != "blackhole":
-                _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE))
+                _body_tone(name, actor)
             ring_actor = None
             if name == "Saturn":
                 if "ring" not in self._textures:
                     self._textures["ring"] = _load_texture("saturn_ring_alpha.png")
-                ring_actor = self.add_mesh(self._ring, color="#e9cf8a", reset_camera=False, ambient=0.25,
-                                           diffuse=0.8, specular=0.0, name="ring:Saturn", render=False,
+                    if self._textures["ring"] is not None:
+                        self._textures["ring"].SetMaximumAnisotropicFiltering(RING_ANISOTROPY)
+                ring_actor = self.add_mesh(self._ring, color=RING_COLOR, reset_camera=False, ambient=RING_AMBIENT,
+                                           diffuse=RING_DIFFUSE, specular=0.0, name="ring:Saturn", render=False,
                                            texture=self._textures["ring"], opacity=0.9 if self._textures["ring"] is None else 1.0)
                 ring_actor.GetProperty().BackfaceCullingOff()
-                _set_tone(ring_actor, RING_EXPOSURE)
+                _set_ring_shader(ring_actor, self._textures["ring"] is not None)
+                if self._ring_profile is None:
+                    ring_tex = self._textures["ring"]
+                    self._ring_profile = ring_profile(ring_tex) if ring_tex is not None else np.zeros(RING_PROFILE_N)
+                actor.GetShaderProperty().GetFragmentCustomUniforms().SetUniform1fv(
+                    "ringOpacity", RING_PROFILE_N, [float(x) for x in self._ring_profile])
+                for part in (ring_actor, actor):              # Startwerte, bis _update_ring_uniforms greift
+                    uni = part.GetShaderProperty().GetFragmentCustomUniforms()
+                    for key, val in (("satCenterVC", [0.0, 0.0, -1e9]), ("sunVC", [0.0, 0.0, 1e9]),
+                                     ("ringNormalVC", [0.0, 0.0, 1.0]), ("ringXVC", [1.0, 0.0, 0.0])):
+                        uni.SetUniform3f(key, val)
+                    uni.SetUniformf("satRadius", 1.0)
+                uni.SetUniform2f("ringRange", [SATURN_RING_KM[0] / SATURN_RADIUS_KM,
+                                               SATURN_RING_KM[1] / SATURN_RADIUS_KM])
             trail = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
             trail_actor = self.add_mesh(trail, color=color, line_width=1.5, opacity=0.55,
                                         reset_camera=False, name=f"trail:{name}", render=False,
@@ -562,7 +765,7 @@ class SceneView(QtInteractor):
         self._sun_light.positional = True
         self._sun_light.cone_angle = 180
         self.add_light(self._sun_light)
-        self.add_light(pv.Light(light_type="headlight", intensity=0.11))
+        self.add_light(pv.Light(light_type="headlight", intensity=HEADLIGHT))
 
     def _make_night_actor(self):
         """Stadtlichter (Black Marble) als selbstleuchtende Schale über der Erde.
@@ -612,7 +815,8 @@ class SceneView(QtInteractor):
         ring = parts.get("ring_actor")
         if ring is not None:
             ring.texture = None if gray else self._textures.get("ring")
-            ring.GetProperty().SetColor(*pv.Color(REFERENCE_GRAY if gray else "#e9cf8a").float_rgb)
+            _set_ring_shader(ring, ring.texture is not None)
+            ring.GetProperty().SetColor(*pv.Color(REFERENCE_GRAY if gray else RING_COLOR).float_rgb)
         if gray:
             actor.texture = None
             actor.GetProperty().SetColor(*pv.Color(REFERENCE_GRAY).float_rgb)
@@ -874,6 +1078,30 @@ class SceneView(QtInteractor):
         """Seitenansicht: Blick fast in der Ekliptikebene (Bahnneigungen sichtbar)."""
         self._want_dir, self._want_up = SIDE_DIR, np.array([0.0, 0.0, 1.0])
         self._want_zoom = True
+
+    def view_tilt(self, elevation_deg: float, radii: float | None = None) -> None:
+        """Kamera um den Fokus kippen: ``elevation_deg`` über (+) bzw. unter (−) der Äquatorebene des Fokuskörpers
+        (bei Saturn die Ringebene); die Blickrichtung um die Achse bleibt. Entfernung: ``radii`` Körperradien
+        (wie dargestellt), sonst unverändert (Rundgang „tilt“)."""
+        parts = self._actors.get(self.focus or "")
+        actor = (parts.get("ring_actor") or parts.get("actor")) if parts else None
+        um = actor.GetUserMatrix() if actor is not None else None
+        pole = np.array([0.0, 0.0, 1.0])
+        fp, d0, up0, dist = self._camera_state()
+        dist1 = dist
+        if um is not None:
+            col = np.array([um.GetElement(i, 2) for i in range(3)])
+            pole = _unit(col)
+            if radii:
+                dist1 = float(radii) * float(np.linalg.norm(col))
+        h = d0 - float(d0 @ pole) * pole
+        if np.linalg.norm(h) < 1e-6:                     # Blick genau entlang der Achse
+            h = np.cross(pole, [1.0, 0.0, 0.0]) if abs(pole[0]) < 0.9 else np.cross(pole, [0.0, 1.0, 0.0])
+        h, e = _unit(h), math.radians(elevation_deg)
+        self._want_zoom, self._want_dir, self._want_up = False, None, None
+        self._cam_anim = {"t0": time.perf_counter(), "dur": FLY_S, "fp0": fp, "d0": d0,
+                          "d1": _unit(math.cos(e) * h + math.sin(e) * pole), "up0": up0, "up1": pole,
+                          "dist0": max(dist, 1e-9), "dist1": max(dist1, 1e-9)}
 
     def _focus_distance(self, snap, f: int) -> float:
         r = neighbourhood_radius(self._names, snap.state, snap.gm, f, self.hidden)
@@ -1241,6 +1469,28 @@ class SceneView(QtInteractor):
             self._spin_jd = jd
         return self._spin_jd
 
+    def _update_ring_uniforms(self, *_args) -> None:
+        """Vor jedem Bild (StartEvent): Saturn, Sonne und Ringebene in Kamerakoordinaten für die Schatten-Shader
+        (RING_SHADOW_ON_RING / _ON_PLANET); die Kamera ändert sich auch ohne neuen Schnappschuss."""
+        parts = self._actors.get("Saturn")
+        ring = parts.get("ring_actor") if parts else None
+        if ring is None or ring.GetUserMatrix() is None or getattr(self, "_sun_light", None) is None:
+            return
+        um, vm = ring.GetUserMatrix(), self.camera.GetModelViewTransformMatrix()
+        m = np.array([[um.GetElement(i, j) for j in range(4)] for i in range(4)])
+        v = np.array([[vm.GetElement(i, j) for j in range(4)] for i in range(4)])
+        center = v[:3, :3] @ m[:3, 3] + v[:3, 3]
+        sun = v[:3, :3] @ np.asarray(self._sun_light.position, dtype=float) + v[:3, 3]
+        normal = _unit(v[:3, :3] @ m[:3, 2])
+        x_axis = _unit(v[:3, :3] @ m[:3, 0])
+        radius = float(np.linalg.norm(m[:3, 2]))
+        values = {"satCenterVC": center, "sunVC": sun, "ringNormalVC": normal, "ringXVC": x_axis}
+        for actor in (ring, parts["actor"]):
+            uni = actor.GetShaderProperty().GetFragmentCustomUniforms()
+            for key, val in values.items():
+                uni.SetUniform3f(key, [float(x) for x in val])
+            uni.SetUniformf("satRadius", radius)
+
     def _near_to_surface(self, *_args) -> None:
         """Vor jedem Bild (StartEvent): vordere Schnittebene bis knapp vor die nächste Körperoberfläche.
 
@@ -1346,7 +1596,7 @@ class SceneView(QtInteractor):
         if tex is None:
             prop.RemoveTexture(RELIEF_TEXTURE)
             shader.ClearAllFragmentShaderReplacements()
-            _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE))
+            _body_tone(name, actor)
         else:
             prop.SetTexture(RELIEF_TEXTURE, tex)
             shader.AddFragmentShaderReplacement("//VTK::Normal::Impl", True, RELIEF_SHADER, False)

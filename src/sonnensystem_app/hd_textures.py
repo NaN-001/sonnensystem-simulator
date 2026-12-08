@@ -24,10 +24,11 @@ from typing import Callable
 
 from nbody_core.resources import DATA_DIR
 
-# Körper → Datei im Paket (tools/fetch_assets.py: HD_TEXTURES, HD_SURVEY). Es fehlen Jupiter, Uranus,
-# Neptun (keine freien Karten über 4k), Saturn (Lücken) und Venus (nur Radarkarte unter den Wolken).
+# Körper → Datei im Paket (tools/fetch_assets.py: HD_TEXTURES, HD_SURVEY, fetch_saturn_hd). Es fehlen Jupiter,
+# Uranus, Neptun (keine freien Karten über 4k) und Venus (nur Radarkarte unter den Wolken). Saturn: normale Karte
+# vergrößert, nur der Nordpol (Sechseck) aus einer Cassini-Aufnahme wirklich schärfer.
 HD_FILES = {"Sun": "sun.jpg", "Earth": "earth.jpg", "Moon": "moon.jpg", "Mercury": "mercury.jpg",
-            "Mars": "mars.jpg",
+            "Mars": "mars.jpg", "Saturn": "saturn.jpg",
             "Io": "io.jpg", "Europa": "europa.jpg", "Ganymede": "ganymede.jpg",
             "Callisto": "callisto.jpg", "Titan": "titan.jpg"}
 NIGHT_FILE = "earth_night.png"                            # Stadtlichter der Erde
@@ -68,6 +69,16 @@ def find(filename: str) -> Path | None:
 
 def installed() -> bool:
     return any(find(f) is not None for f in (*HD_FILES.values(), *RELIEF_FILES.values()))
+
+
+def outdated() -> bool:
+    """Heruntergeladenes Paket aus einer älteren Version: Es fehlen Dateien, die diese Version kennt
+    (z. B. saturn.jpg seit 0.14). Dann bietet die App „Aktualisieren …“ an."""
+    target = user_dir()
+    if not target.is_dir():
+        return False
+    wanted = (*HD_FILES.values(), *RELIEF_FILES.values(), NIGHT_FILE, SUN_GRANULATION, SUN_PROMINENCES)
+    return any(not (target / name).is_file() for name in wanted)
 
 
 def sources() -> dict:

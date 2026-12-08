@@ -158,7 +158,33 @@ def _fetch_assets():
 
 def test_fetch_tool_builds_every_hd_map_the_app_uses():
     fa = _fetch_assets()
-    assert set(fa.HD_TEXTURES) | set(fa.HD_SURVEY) | {"sun.jpg"} == set(hd.HD_FILES.values())   # sun: fetch_sun
+    # sun: fetch_sun, saturn: fetch_saturn_hd
+    assert set(fa.HD_TEXTURES) | set(fa.HD_SURVEY) | {"sun.jpg", "saturn.jpg"} == set(hd.HD_FILES.values())
+
+
+def test_saturn_pole_mapping_and_color_transfer():
+    """Saturn-HD: Polabstand/Länge -> Cassini-Bildpunkt (Pol in der Mitte, Ostlänge gegen den Uhrzeigersinn),
+    Farbübertragung bildet Mittel und Kovarianz ab, die Polkappe kommt aus dem Bild, der Rest aus der Karte."""
+    fa = _fetch_assets()
+    pole = dict(fa.SATURN_POLE, center=(50.0, 50.0), scale=200.0, rotation=0.0, blend=(10.0, 12.0))
+    y, x = fa.polar_to_panel(np.array([0.0, 10.0, 10.0]), np.array([0.0, 0.0, 90.0]), pole)
+    r10 = 200.0 * 2 * math.tan(math.radians(5.0))
+    assert np.allclose(y, [50, 50, 50 - r10]) and np.allclose(x, [50, 50 + r10, 50])   # 90° O: im Bild oben
+    rng = np.random.default_rng(1)
+    src = rng.normal([100, 150, 90], [20, 10, 5], (4000, 3)) @ np.array([[1, .3, 0], [0, 1, .2], [0, 0, 1]])
+    dst = rng.normal([180, 170, 140], [15, 12, 9], (4000, 3))
+    t = fa.color_transfer(src, dst)
+    assert np.allclose(np.cov(((src - src.mean(0)) @ t.T).T), np.cov(dst.T), rtol=1e-6, atol=1e-6)
+    base = np.clip(rng.normal(200.0, 8.0, (90, 180, 3)), 0, 255)   # Karte mit etwas Streuung, Bild mit Muster
+    panel = np.zeros((101, 101, 3))
+    panel[..., 0] = np.indices((101, 101))[1] * 2.0
+    hd_map = fa.saturn_hd_map(base, panel, width=360, pole=pole)
+    assert hd_map.shape == (180, 360, 3)
+    red = hd_map[5, :, 0].astype(int)                        # Polkappe trägt das Muster: rechts im Bild (0° O)
+    assert red[180] > red[0] + 5 and red[180] > red[90] and red[180] > red[270]   # heller als bei ±180°, ±90°
+    from PIL import Image
+    big = np.asarray(Image.fromarray(base.astype(np.uint8)).resize((360, 180), Image.LANCZOS)).astype(int)
+    assert np.abs(hd_map[20:].astype(int) - big[20:]).max() <= 1     # außerhalb: normale Karte
 
 
 def test_orientation_check_catches_mirrored_and_shifted_maps():
@@ -270,3 +296,15 @@ def test_prominence_ring_leaves_the_disc_clear():
     assert ring[..., 3][rad < 0.97].max() == 0                      # Scheibe frei
     assert ring[..., 3][(rad > 1.03) & (rad < 1.09) & (gx < -0.5)].mean() > 150   # Protuberanz deckt
     assert ring[..., 3][(rad > 1.03) & (rad < 1.09) & (gx > 0.5)].mean() < 20      # schwacher Rand kaum
+
+
+def test_outdated_package_is_detected(user_dir):
+    """Ein Paket aus einer älteren Version (es fehlt eine Datei, die diese Version kennt) → „Aktualisieren …“."""
+    assert not hd.outdated()                                   # nichts installiert
+    user_dir.mkdir(parents=True)
+    names = (*hd.HD_FILES.values(), *hd.RELIEF_FILES.values(), hd.NIGHT_FILE, hd.SUN_GRANULATION, hd.SUN_PROMINENCES)
+    for name in names:
+        (user_dir / name).write_bytes(b"x")
+    assert not hd.outdated()
+    (user_dir / "saturn.jpg").unlink()                         # Paket von 0.13: ohne Saturn
+    assert hd.outdated()

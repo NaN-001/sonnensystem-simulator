@@ -6,8 +6,8 @@ Ergebnis (im Projekt, damit die App offline läuft):
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
 
-Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|minortextures|stars|smallbodies|satellites|comets|hd|relief|sun]
-         (hd, relief, sun: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|minortextures|stars|smallbodies|satellites|comets|hd|relief|sun|saturn]
+         (hd, relief, sun, saturn: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
 Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
 """
 from __future__ import annotations
@@ -265,6 +265,7 @@ def fetch_hd() -> None:
     _write_sources(src, HD_DIR)
     fetch_earth_night(HD_WIDTH, HD_DIR)
     fetch_hd_survey()
+    fetch_saturn_hd()
 
 
 def _cached(url: str) -> Path:
@@ -427,6 +428,141 @@ def fetch_hd_survey(names: list[str] | None = None) -> None:
                          "note": HD_SURVEY_NOTE[kind] + " (NASA 3D Resources); verkleinert"}
             _write_sources(main)
             print(f"  {key}: {small.size[0]}×{small.size[1]}")
+
+
+# Saturn-HD: Grundlage ist die normale Karte (Solar System Scope; deren Quelle sperrt automatische Downloads,
+# eine größere Fassung gibt es so nicht), auf 8192 px vergrößert. Am Nordpol setzen wir die Cassini-Aufnahme
+# PIA21611 ein (linke Hälfte: Juni 2013, Weitwinkelkamera RGB, polarstereografisch, ≈ 25 km/Bildpunkt) – das
+# Sechseck dort etwa siebenmal schärfer. Lage am Sechseck der normalen Karte ausgerichtet (Form der blauen
+# Fläche, SATURN_POLE_MIN_CORR), damit es beim Umschalten nicht springt; die Wolken der normalen Karte sind
+# nachgezeichnet und passen nicht Punkt für Punkt. Die Drehung ist nur bis auf 60° bestimmt (Sechseck); die
+# Spiegelung folgt der Geometrie: von Norden gesehen wächst die Ostlänge gegen den Uhrzeigersinn.
+# Abbildung: Punkt mit Polabstand c und Länge λ liegt im Bild bei Mitte + s·2·tan(c/2)·(cos(λ+θ), −sin(λ+θ)).
+SATURN_POLE = {
+    "url": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia21/pia21611/PIA21611.tif",
+    "info": "https://photojournal.jpl.nasa.gov/catalog/PIA21611",
+    "credit": "NASA/JPL-Caltech/Space Science Institute/Hampton University – Cassini ISS, PIA21611 (Juni 2013)",
+    "panel": (0, 0, 1022, 1024),          # linke Hälfte ohne den schwarzen Trennstrich
+    "center": (513.5, 511.5), "scale": 1960.0, "rotation": 143.75,
+    "blend": (13.5, 15.0),                 # Polabstand [°]: bis hier Cassini, dann weich in die normale Karte
+}
+SATURN_POLE_MIN_CORR = 0.6
+
+
+def _bilinear(img: np.ndarray, yy: np.ndarray, xx: np.ndarray) -> np.ndarray:
+    h, w = img.shape[:2]
+    x0 = np.clip(np.floor(xx).astype(int), 0, w - 2)
+    y0 = np.clip(np.floor(yy).astype(int), 0, h - 2)
+    fx = np.clip(xx - x0, 0.0, 1.0)
+    fy = np.clip(yy - y0, 0.0, 1.0)
+    if img.ndim == 3:
+        fx, fy = fx[..., None], fy[..., None]
+    top = img[y0, x0] * (1 - fx) + img[y0, x0 + 1] * fx
+    bottom = img[y0 + 1, x0] * (1 - fx) + img[y0 + 1, x0 + 1] * fx
+    return top * (1 - fy) + bottom * fy
+
+
+def _blur(img: np.ndarray, sigma: float) -> np.ndarray:
+    """Gauß-Weichzeichner je Kanal (nur NumPy, Rand fortgesetzt)."""
+    k = np.exp(-0.5 * (np.arange(-int(3 * sigma), int(3 * sigma) + 1) / sigma) ** 2)
+    k /= k.sum()
+    pad = len(k) // 2
+    out = np.pad(img, ((pad, pad), (pad, pad), (0, 0)), mode="edge")
+    out = sum(w * out[i:i + img.shape[0]] for i, w in enumerate(k))
+    return sum(w * out[:, i:i + img.shape[1]] for i, w in enumerate(k))
+
+
+def _sqrtm(c: np.ndarray) -> np.ndarray:
+    w, v = np.linalg.eigh(c)
+    return (v * np.sqrt(np.clip(w, 1e-12, None))) @ v.T
+
+
+def color_transfer(src: np.ndarray, dst: np.ndarray) -> np.ndarray:
+    """Matrix T (3 × 3) mit T·Cov(src)·Tᵀ = Cov(dst), der kleinsten Farbverschiebung (Monge-Kantorovich)."""
+    cs, cd = np.cov(src.T), np.cov(dst.T)
+    rs = _sqrtm(cs)
+    irs = np.linalg.inv(rs)
+    return irs @ _sqrtm(rs @ cd @ rs) @ irs
+
+
+def polar_to_panel(colat_deg: np.ndarray, lon_deg: np.ndarray, pole: dict = SATURN_POLE) -> tuple[np.ndarray, np.ndarray]:
+    """Bildpunkt (Zeile, Spalte) im Cassini-Teilbild zu Polabstand und Ostlänge (Grad)."""
+    rs = pole["scale"] * 2.0 * np.tan(np.radians(colat_deg) / 2.0)
+    a = np.radians(lon_deg + pole["rotation"])
+    return pole["center"][1] - rs * np.sin(a), pole["center"][0] + rs * np.cos(a)
+
+
+def _map_pole(base: np.ndarray, colat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+    """Normale Karte (H × W × 3, 0° Länge in der Mitte) an Polabstand/Länge abtasten."""
+    h, w = base.shape[:2]
+    return _bilinear(base, colat / 180.0 * h - 0.5, ((lon + 180.0) / 360.0 % 1.0) * w - 0.5)
+
+
+def saturn_pole_corr(base: np.ndarray, panel: np.ndarray, pole: dict = SATURN_POLE, n: int = 240) -> float:
+    """Wie gut passt die blaue Sechseckfläche des Cassini-Bilds auf die der normalen Karte (Korrelation)?"""
+    cmax = pole["blend"][1]
+    g = np.linspace(-1.0, 1.0, n)
+    x, y = np.meshgrid(g, g)
+    colat, lon = np.hypot(x, y) * cmax, np.degrees(np.arctan2(y, x))
+    inside = colat < cmax
+    def blue(rgb):
+        b = (rgb[..., 2] - rgb[..., 0])[inside]
+        return (b - b.mean()) / (b.std() + 1e-12)
+    from PIL import Image, ImageFilter
+    soft = np.asarray(Image.fromarray(panel.astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), dtype=np.float64)
+    return float((blue(_map_pole(base, colat, lon)) * blue(_bilinear(soft, *polar_to_panel(colat, lon, pole)))).mean())
+
+
+def saturn_hd_map(base: np.ndarray, panel: np.ndarray, width: int = HD_WIDTH, pole: dict = SATURN_POLE) -> np.ndarray:
+    """HD-Karte: normale Karte vergrößert, Nordpolkappe aus dem Cassini-Bild (Farben an die Karte angeglichen)."""
+    from PIL import Image
+    big = np.asarray(Image.fromarray(base.astype(np.uint8)).resize((width, width // 2), Image.LANCZOS),
+                     dtype=np.float64)
+    c0, c1 = pole["blend"]
+    rows = int(math.ceil(c1 / 180.0 * (width // 2))) + 1
+    colat = (np.arange(rows) + 0.5) / (width // 2) * 180.0
+    lon = (np.arange(width) + 0.5) / width * 360.0 - 180.0
+    cc, ll = np.meshgrid(colat, lon, indexing="ij")
+    cap = _bilinear(panel.astype(np.float64), *polar_to_panel(cc, ll, pole))
+    under = big[:rows]
+    # Farben angleichen: lineare Farbübertragung, die Mittelwert und Kovarianz der Farben (geglättetes
+    # Cassini-Bild) auf die der normalen Karte abbildet (Monge-Kantorovich). Cassini zeigt das Sechseck türkis
+    # und die Umgebung gelbgrün, die Karte blau und beige; je Kanal getrennt angeglichen wurde die Umgebung
+    # violett, eine Regression auf die unscharfe Karte nahm den Kontrast.
+    ref = cc < c0
+    soft = _bilinear(_blur(panel.astype(np.float64), 6.0), *polar_to_panel(cc, ll, pole))[ref]
+    t = color_transfer(soft, under[ref])
+    mean = soft.mean(axis=0)
+    cap = (cap - mean) @ t.T + under[ref].mean(axis=0)
+    t = np.clip((cc - c0) / (c1 - c0), 0.0, 1.0)[..., None]
+    w = 1.0 - t * t * (3.0 - 2.0 * t)
+    big[:rows] = w * cap + (1.0 - w) * under
+    return np.clip(big + 0.5, 0, 255).astype(np.uint8)
+
+
+def fetch_saturn_hd() -> None:
+    from PIL import Image
+
+    HD_DIR.mkdir(parents=True, exist_ok=True)
+    base = np.asarray(Image.open(TEX / "saturn.jpg").convert("RGB"), dtype=np.float64)
+    panel = np.asarray(Image.open(_cached(SATURN_POLE["url"])).convert("RGB").crop(SATURN_POLE["panel"]),
+                       dtype=np.float64)
+    corr = saturn_pole_corr(base, panel)
+    print(f"hd/saturn.jpg: Sechseck-Korrelation {corr:.3f}")
+    if corr < SATURN_POLE_MIN_CORR:
+        raise RuntimeError("Cassini-Polbild passt nicht zur normalen Saturnkarte (Datei geändert?)")
+    img = Image.fromarray(saturn_hd_map(base, panel))
+    out = HD_DIR / "saturn.jpg"
+    img.save(out, quality=90)
+    src = _sources(HD_DIR)
+    normal = _sources()["saturn.jpg"]
+    src["saturn.jpg"] = {"credit": f"{normal['credit']}; Nordpol: {SATURN_POLE['credit']}",
+                         "license": f"{normal['license']}; Nordpol gemeinfrei (NASA)", "info": SATURN_POLE["info"],
+                         "download": SATURN_POLE["url"], "size": list(img.size),
+                         "note": "normale Karte vergrößert, Nordpolkappe (bis 15°) aus der Cassini-Aufnahme, "
+                                 "Farben angeglichen"}
+    _write_sources(src, HD_DIR)
+    print(f"  {img.size[0]}×{img.size[1]}, {out.stat().st_size / 1e6:.1f} MB")
 
 
 def _read_lola(data: bytes) -> np.ndarray:
@@ -1254,7 +1390,7 @@ def fetch_minor_textures() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd",
-                                       "hdsurvey", "relief", "galaxies", "sun", "minortextures"])
+                                       "hdsurvey", "relief", "galaxies", "sun", "minortextures", "saturn"])
     ap.add_argument("--files", nargs="*", help="mit --only hdsurvey/relief: nur diese Dateien, z. B. mars.jpg")
     args = ap.parse_args()
     if args.only in (None, "textures"):
@@ -1282,6 +1418,8 @@ def main() -> int:
         fetch_relief(args.files)
     if args.only == "sun":                           # HD-Sonne aus SDO-Aufnahmen
         fetch_sun()
+    if args.only == "saturn":                        # HD-Saturn mit Cassini-Nordpol
+        fetch_saturn_hd()
     return 0
 
 

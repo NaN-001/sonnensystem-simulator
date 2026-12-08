@@ -5,11 +5,13 @@
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
 **New in {VERSION}:**
-- **Guided tour:** *Help → Guided tour of the app* plays a self-running demo of about four minutes in eight stations – the solar system from above, from the side and at an angle, a flight to Earth and Moon, the Sun moving through the zodiac, a Hohmann transfer to Mars, the Jupiter swing-by, the black hole flyby and the integrator comparison. A panel at the bottom explains each step; *Back*, *Next*, the station list and Page Up/Down (presentation remote) control it, and ending the tour restores your window.
-- **Views from +y:** the oblique and side views now look towards ecliptic longitude 270° – with the starry sky switched on, the centre of the Milky Way in Sagittarius is in the background.
-- **Brighter day sides** without blown-out highlights; Earth's deep oceans are brighter and show more contrast, the Moon and Saturn no longer look overexposed.
-- **Hide individual labels:** right-click in the body list → *Show name*. Hiding a planet now hides its moons as well.
-- Fixed: Jupiter seemed to “pulse” when far from the focus (the moon-fitting followed Io's orbit); the ghost Earth of the black hole scenario no longer slows down the display.
+- **Saturn's rings, computed:** Saturn casts its shadow on the rings and the rings cast a band of shadow on the planet. The brightness of the rings follows from their optical depth: from the lit side the dense rings shine, from the unlit side only thin regions such as the Cassini Division glow in the light that passes through. Zooming in reveals fine ringlets and the narrow, clumpy F ring (a model with the right character – the ring map itself only resolves about 30 km).
+- **HD Saturn:** the HD package now contains a sharp Saturn map with the north-polar hexagon from a Cassini image. **If you already installed the HD package, download it again** (*Display* tab → *HD surfaces* → *Download …*).
+- **Guided tour** with a new station “Saturn and its rings” (now nine stations, a good four minutes).
+- **Help → Check for updates …** (also in the *About* window) asks GitHub for the latest version and opens the download page if there is a newer one.
+- **Help → Jupyter notebooks …** explains where to get the notebooks and opens their quick start guide.
+
+**Since 0.13:** the guided tour (*Help → Guided tour of the app*), views from +y with the centre of the Milky Way in the background, brighter day sides, individually hideable labels.
 
 **Since 0.12:** the scenario “The Sun moves through the zodiac”, the Jupyter notebooks as a download with their own quick start guide, a beginner view (only the 3D view, time controls, body list and fact sheet; *Show all tools …* at the bottom left adds the rest), fact sheets for all major bodies, a searchable glossary (*Help → Glossary …*, F1) with tooltips for all controls, the ten largest minor planets as real bodies, and a fix for Linux systems such as Ubuntu 24.04 that crashed with “Could not initialize GLX”.
 
@@ -44,11 +46,11 @@
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
 **Neu in {VERSION}:**
-- **Rundgang durch die App:** *Hilfe → Rundgang durch die App* spielt eine selbstlaufende Vorführung von etwa vier Minuten in acht Stationen ab – das Sonnensystem von oben, von der Seite und schräg, der Flug zu Erde und Mond, die Sonne im Tierkreis, ein Hohmann-Transfer zum Mars, der Jupiter-Swing-by, der Durchflug des Schwarzen Lochs und der Integratorvergleich. Eine Leiste unten erklärt jeden Schritt; *Zurück*, *Weiter*, die Stationsliste und Bild auf/ab (Präsentations-Fernbedienung) steuern ihn, beim Beenden ist das Fenster wieder wie vorher.
-- **Blick aus +y:** Schräg- und Seitenansicht schauen jetzt zur ekliptikalen Länge 270° – mit Sternhimmel liegt das Zentrum der Milchstraße im Schützen im Hintergrund.
-- **Hellere Tagseiten** ohne ausgefressene Lichter; die Tiefsee der Erde ist heller und kontrastreicher, Mond und Saturn wirken nicht mehr überbelichtet.
-- **Namen einzeln ausblenden:** Rechtsklick in der Körperliste → *Name anzeigen*. Ein ausgeblendeter Planet blendet jetzt auch seine Monde aus.
-- Behoben: Jupiter schien fern vom Fokus zu „pulsieren“ (die Mond-Einpassung folgte Ios Umlauf); die Geistererde im Szenario „Schwarzes Loch“ bremst die Darstellung nicht mehr.
+- **Saturnringe berechnet:** Saturn wirft seinen Schatten auf die Ringe, die Ringe werfen ein Schattenband auf den Planeten. Die Helligkeit der Ringe folgt aus ihrer optischen Dicke: Von der beleuchteten Seite leuchten die dichten Ringe, von der unbeleuchteten nur dünne Bereiche wie die Cassini-Teilung im durchscheinenden Licht. Beim Heranzoomen erscheinen feine Ringlets und der schmale, klumpige F-Ring (ein Modell mit dem richtigen Charakter – die Ringkarte selbst löst nur etwa 30 km auf).
+- **HD-Saturn:** Das HD-Paket enthält jetzt eine scharfe Saturnkarte mit dem Sechseck am Nordpol aus einer Cassini-Aufnahme. **Wer das HD-Paket schon installiert hat, lädt es bitte neu herunter** (Reiter *Darstellung* → *HD-Oberflächen* → *Herunterladen …*).
+- **Rundgang** mit neuer Station „Saturn und seine Ringe“ (jetzt neun Stationen, gut vier Minuten).
+- **Hilfe → Nach Updates suchen …** (auch im Fenster *Über Sonnensystem*) fragt bei GitHub nach der neuesten Version und öffnet bei Bedarf die Download-Seite.
+- **Hilfe → Jupyter-Notebooks …** erklärt, wo es die Notebooks gibt, und öffnet ihre Kurzanleitung.
 
 **Erste Schritte:** Datei für das eigene System aus der Tabelle oben laden, dann die Kurzanleitung (`Sonnensystem-Kurzanleitung-de.pdf`, 2 Seiten); ausführlich im Handbuch, Kapitel 4 und 5.
 
@@ -59,6 +61,13 @@
 
 <details>
 <summary><b>Frühere Versionen / Earlier versions</b> (deutsch / in German)</summary>
+
+**0.13.0:**
+- **Rundgang durch die App:** *Hilfe → Rundgang durch die App* spielt eine selbstlaufende Vorführung von etwa vier Minuten in acht Stationen ab – das Sonnensystem von oben, von der Seite und schräg, der Flug zu Erde und Mond, die Sonne im Tierkreis, ein Hohmann-Transfer zum Mars, der Jupiter-Swing-by, der Durchflug des Schwarzen Lochs und der Integratorvergleich. Eine Leiste unten erklärt jeden Schritt; *Zurück*, *Weiter*, die Stationsliste und Bild auf/ab (Präsentations-Fernbedienung) steuern ihn, beim Beenden ist das Fenster wieder wie vorher.
+- **Blick aus +y:** Schräg- und Seitenansicht schauen jetzt zur ekliptikalen Länge 270° – mit Sternhimmel liegt das Zentrum der Milchstraße im Schützen im Hintergrund.
+- **Hellere Tagseiten** ohne ausgefressene Lichter; die Tiefsee der Erde ist heller und kontrastreicher, Mond und Saturn wirken nicht mehr überbelichtet.
+- **Namen einzeln ausblenden:** Rechtsklick in der Körperliste → *Name anzeigen*. Ein ausgeblendeter Planet blendet jetzt auch seine Monde aus.
+- Behoben: Jupiter schien fern vom Fokus zu „pulsieren“ (die Mond-Einpassung folgte Ios Umlauf); die Geistererde im Szenario „Schwarzes Loch“ bremst die Darstellung nicht mehr.
 
 **0.12.2:**
 - **Neues Szenario „Die Sonne wandert durch den Tierkreis“:** Blick auf die Tagseite der Erde vor dem Sternhimmel. Bei fester Kamera bleiben die Sterne stehen, die Tag-Nacht-Grenze wandert über die Erde; ein erneuter Doppelklick auf die Erde zeigt die Tagseite vor anderen Sternbildern – die Richtung zur Sonne dreht sich in einem Jahr einmal herum.

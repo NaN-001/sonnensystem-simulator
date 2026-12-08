@@ -155,6 +155,72 @@
       ]
     },
     {
+      "scenario": "keep",
+      "title": {
+        "de": "Saturn und seine Ringe",
+        "en": "Saturn and its rings",
+        "fr": "Saturne et ses anneaux"
+      },
+      "steps": [
+        {
+          "seconds": 10,
+          "do": [
+            [
+              "rate",
+              0.0417
+            ],
+            [
+              "focus",
+              "Saturn"
+            ],
+            [
+              "select",
+              "Saturn"
+            ]
+          ],
+          "text": {
+            "de": "Weiter zum Saturn, zehnmal so weit von der Sonne entfernt wie die Erde, mit den Bahnen seiner großen Monde; Titan ist der größte. Die Zeit läuft jetzt mit einer Stunde pro Sekunde: Saturn dreht sich in knapp elf Stunden einmal um sich selbst. Seine Ringe sind über 270 000 km breit, aber meist nur zehn bis hundert Meter dick.",
+            "en": "On to Saturn, ten times as far from the Sun as Earth, with the orbits of its large moons; Titan is the largest. Time now runs at one hour per second: Saturn turns once in just under eleven hours. Its rings are more than 270,000 km wide but mostly only ten to a hundred metres thick.",
+            "fr": "Passons à Saturne, dix fois plus loin du Soleil que la Terre, avec les orbites de ses grandes lunes ; Titan est la plus grande. Le temps passe maintenant à une heure par seconde : Saturne fait un tour sur elle-même en un peu moins de onze heures. Ses anneaux mesurent plus de 270 000 km de large, mais le plus souvent seulement dix à cent mètres d'épaisseur."
+          }
+        },
+        {
+          "seconds": 11,
+          "do": [
+            [
+              "tilt",
+              [
+                -25,
+                10
+              ]
+            ]
+          ],
+          "text": {
+            "de": "Ein Blick von Süden auf die Ringebene: Bis 2039 beleuchtet die Sonne die Südseite der Ringe. Saturn wirft seinen Schatten auf die Ringe, die Ringe werfen ein schmales Schattenband auf den Planeten. Die dunkle Lücke ist die Cassini-Teilung, fast 5000 km breit.",
+            "en": "A view of the ring plane from the south: until 2039 the Sun lights the southern face of the rings. Saturn casts its shadow on the rings, and the rings cast a narrow band of shadow on the planet. The dark gap is the Cassini Division, almost 5,000 km wide.",
+            "fr": "Vue du plan des anneaux depuis le sud : jusqu'en 2039, le Soleil éclaire la face sud des anneaux. Saturne projette son ombre sur les anneaux, et les anneaux une étroite bande d'ombre sur la planète. L'espace sombre est la division de Cassini, large de près de 5 000 km."
+          }
+        },
+        {
+          "seconds": 11,
+          "do": [
+            [
+              "tilt",
+              [
+                35,
+                10
+              ]
+            ]
+          ],
+          "text": {
+            "de": "Jetzt von Norden, auf die unbeleuchtete Seite: Hier kommt nur Licht an, das durch die Ringe hindurchdringt. Der dichte B-Ring wirkt deshalb dunkel, die dünneren Bereiche wie die Cassini-Teilung leuchten. Beim Heranzoomen erscheint die feine Struktur aus Tausenden schmaler Ringe.",
+            "en": "Now from the north, onto the unlit side: the only light here is what passes through the rings. That is why the dense B ring looks dark, while thinner regions such as the Cassini Division glow. Zooming in reveals the fine structure of thousands of narrow ringlets.",
+            "fr": "Maintenant depuis le nord, sur la face non éclairée : seule y parvient la lumière qui traverse les anneaux. L'anneau B, dense, paraît donc sombre, tandis que les régions plus minces comme la division de Cassini brillent. En zoomant apparaît la structure fine de milliers d'annelets étroits."
+          }
+        }
+      ]
+    },
+    {
       "scenario": "sonnenlauf_tierkreis.json",
       "title": {
         "de": "Die Sonne wandert durch den Tierkreis",
