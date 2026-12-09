@@ -39,11 +39,87 @@ def _parse(argv: list[str]) -> tuple[str | None, str | None]:
     args = [a for a in argv if not a.startswith("-psn_")]      # alte Finder-Kennung
     i = 0
     while i < len(args):
-        if args[i] == "--selftest" and i + 1 < len(args):
-            selftest, i = args[i + 1], i + 2
+        if args[i] in ("--selftest", "--ringcheck") and i + 1 < len(args):
+            if args[i] == "--ringcheck":
+                os.environ["SONNENSYSTEM_RINGCHECK"] = args[i + 1]
+            else:
+                selftest = args[i + 1]
+            i += 2
             continue
         path, i = args[i], i + 1
     return path, selftest
+
+
+def _ringcheck(app, win, folder: str) -> None:
+    """Diagnose der Saturnringe auf fremden Grafiktreibern: fliegt zu Saturn, speichert Bilder von Süden mit jedem
+    Zwischenwert des Ring-Shaders (scene.RING_DEBUG_OUT), ohne anisotrope Filterung und in der einfachen
+    Darstellung nach ``folder`` und beendet die App. Aufruf: ``Sonnensystem --ringcheck ~/ringcheck``."""
+    from pathlib import Path
+
+    from PySide6.QtCore import QTimer
+
+    from . import scene as sc
+    out = Path(folder).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    view = win.scene
+    steps = [("normal", lambda: None)]                        # OIT, wie die App es gewählt hat
+    for flag in (True, False):
+        word = "mit" if flag else "ohne"
+        steps += [(f"{word}-oit", lambda f=flag: (view.renderer.SetUseOIT(f), sc.RING_DEBUG.__setitem__(0, 0))),
+                  (f"{word}-oit-orange80", lambda: sc.RING_DEBUG.__setitem__(0, 10)),
+                  (f"{word}-oit-deckend", lambda: sc.RING_DEBUG.__setitem__(0, 8))]
+    steps += [("ohne-oit-albedo", lambda: sc.RING_DEBUG.__setitem__(0, 7)),
+              ("ohne-oit-einfach", lambda: (sc.RING_DEBUG.__setitem__(0, 0), sc.SAFE_SHADERS.__setitem__("ring", True)))]
+    log = open(out / "ringcheck.txt", "w", encoding="utf-8")
+    rw = view.ren_win
+    log.write("\n".join(rw.ReportCapabilities().splitlines()[:4]) + "\n")
+    from vtkmodules.vtkCommonCore import vtkCommand, vtkOutputWindow
+
+    def vtk_message(_obj, event, text=None):
+        log.write(f"[{event}] {text}\n")
+        log.flush()
+    vtk_message.CallDataType = "string0"
+    for ev in (vtkCommand.ErrorEvent, vtkCommand.WarningEvent):
+        vtkOutputWindow.GetInstance().AddObserver(ev, vtk_message)
+    vtkOutputWindow.GetInstance().DisplayErrorText("ringcheck: Testmeldung (VTK-Meldungen werden mitgeschrieben)")
+
+    def apply(k: int) -> None:
+        if k == len(steps):
+            log.close()
+            print(f"ringcheck: Bilder in {out}", flush=True)
+            win._dirty = False
+            win.close()
+            app.exit(0)
+            return
+        if k == 0:
+            tex = view._actors["Saturn"]["ring_actor"].texture
+            log.write(f"Ringtextur: {tex is not None}"
+                      + (f" {tex.GetInput().GetDimensions()} Komponenten "
+                         f"{tex.GetInput().GetPointData().GetScalars().GetNumberOfComponents()}" if tex is not None else "")
+                      + "\n")
+        name, setup = steps[k]
+        setup()
+        log.write(f"Schritt {k:02d}-{name}: RING_DEBUG {sc.RING_DEBUG[0]} · SAFE {sc.SAFE_SHADERS} · "
+                  f"OIT {view.renderer.GetUseOIT()}\n")
+        ring = view._actors["Saturn"]["ring_actor"]
+        sc._set_ring_shader(ring, ring.texture is not None)
+        view.render()
+        QTimer.singleShot(1500, lambda: shoot(k, name))
+
+    def shoot(k: int, name: str) -> None:
+        view.render()
+        view.grab().save(str(out / f"{k:02d}-{name}.png"))
+        ring = view._actors["Saturn"]["ring_actor"]
+        log.write(f"  gespeichert; Ersetzungen {ring.GetShaderProperty().GetNumberOfShaderReplacements()}, "
+                  f"sichtbar {ring.GetVisibility()}, Textur {ring.texture is not None}\n")
+        log.flush()
+        apply(k + 1)
+
+    def start():
+        win._set_focus("Saturn")
+        QTimer.singleShot(4000, lambda: view.view_tilt(-25, 6))
+        QTimer.singleShot(8000, lambda: apply(0))
+    QTimer.singleShot(2500, start)
 
 
 def _selftest(app: SonnensystemApp, win, png: str) -> None:
@@ -200,6 +276,8 @@ def main(argv: list[str] | None = None) -> int:
         win.open_file(p)
     if selftest:
         _selftest(app, win, selftest)
+    elif os.environ.get("SONNENSYSTEM_RINGCHECK"):
+        _ringcheck(app, win, os.environ["SONNENSYSTEM_RINGCHECK"])
     return app.exec()
 
 

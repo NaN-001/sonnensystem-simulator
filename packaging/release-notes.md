@@ -4,9 +4,11 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:**
+**New in {VERSION}:** Saturn's rings now look right on the Raspberry Pi 4/5 (in 0.14.0 they appeared transparent with a few dark rings, because the Pi's graphics driver mixes transparent surfaces incorrectly in VTK's default mode – the app now detects the driver and uses ordinary alpha blending).
+
+**New in 0.14:**
 - **Saturn's rings, computed:** Saturn casts its shadow on the rings and the rings cast a band of shadow on the planet. The brightness of the rings follows from their optical depth: from the lit side the dense rings shine, from the unlit side only thin regions such as the Cassini Division glow in the light that passes through. Zooming in reveals fine ringlets and the narrow, clumpy F ring (a model with the right character – the ring map itself only resolves about 30 km).
-- **HD Saturn:** the HD package now contains a sharp Saturn map with the north-polar hexagon from a Cassini image. **If you already installed the HD package, download it again** (*Display* tab → *HD surfaces* → *Download …*).
+- **HD Saturn:** the HD package now contains a sharp Saturn map with the north-polar hexagon from a Cassini image. **If you already installed the HD package:** the app now offers *Update …* in the *Display* tab – click it to get the new edition.
 - **Guided tour** with a new station “Saturn and its rings” (now nine stations, a good four minutes).
 - **Help → Check for updates …** (also in the *About* window) asks GitHub for the latest version and opens the download page if there is a newer one.
 - **Help → Jupyter notebooks …** explains where to get the notebooks and opens their quick start guide.
@@ -45,9 +47,11 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:**
+**Neu in {VERSION}:** Die Saturnringe sehen jetzt auch auf dem Raspberry Pi 4/5 richtig aus (in 0.14.0 erschienen sie durchscheinend mit ein paar dunklen Ringen, weil der Grafiktreiber des Pi durchscheinende Flächen im Standardverfahren von VTK falsch mischt – die App erkennt den Treiber jetzt und mischt auf gewöhnliche Weise).
+
+**Neu in 0.14:**
 - **Saturnringe berechnet:** Saturn wirft seinen Schatten auf die Ringe, die Ringe werfen ein Schattenband auf den Planeten. Die Helligkeit der Ringe folgt aus ihrer optischen Dicke: Von der beleuchteten Seite leuchten die dichten Ringe, von der unbeleuchteten nur dünne Bereiche wie die Cassini-Teilung im durchscheinenden Licht. Beim Heranzoomen erscheinen feine Ringlets und der schmale, klumpige F-Ring (ein Modell mit dem richtigen Charakter – die Ringkarte selbst löst nur etwa 30 km auf).
-- **HD-Saturn:** Das HD-Paket enthält jetzt eine scharfe Saturnkarte mit dem Sechseck am Nordpol aus einer Cassini-Aufnahme. **Wer das HD-Paket schon installiert hat, lädt es bitte neu herunter** (Reiter *Darstellung* → *HD-Oberflächen* → *Herunterladen …*).
+- **HD-Saturn:** Das HD-Paket enthält jetzt eine scharfe Saturnkarte mit dem Sechseck am Nordpol aus einer Cassini-Aufnahme. **Wer das HD-Paket schon installiert hat:** Im Reiter *Darstellung* bietet die App jetzt *Aktualisieren …* an – ein Klick lädt die neue Fassung.
 - **Rundgang** mit neuer Station „Saturn und seine Ringe“ (jetzt neun Stationen, gut vier Minuten).
 - **Hilfe → Nach Updates suchen …** (auch im Fenster *Über Sonnensystem*) fragt bei GitHub nach der neuesten Version und öffnet bei Bedarf die Download-Seite.
 - **Hilfe → Jupyter-Notebooks …** erklärt, wo es die Notebooks gibt, und öffnet ihre Kurzanleitung.

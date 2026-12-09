@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import colorsys
 import math
+import os
+import sys
 import time
+import weakref
 from pathlib import Path
 
 import numpy as np
 import pyvista as pv
-from vtkmodules.vtkCommonCore import VTK_FONT_FILE
+from vtkmodules.vtkCommonCore import VTK_FONT_FILE, vtkCommand, vtkOutputWindow
 from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkRenderingCore import vtkSkybox, vtkTextActor
 from PySide6.QtCore import QEvent, Qt, Signal
@@ -406,10 +409,16 @@ RING_LIGHT = """//VTK::TCoord::Impl
     vec3 wQ = satCenterVC - vertexVC.xyz;
     vec3 inQ = -(wQ - dot(wQ, ringNormalVC) * ringNormalVC);      // von der Saturnmitte in der Ringebene
     float rKm = length(inQ) / satRadius * %(rkm).1f;
-    float fwQ = max(fwidth(rKm), 1e-3);                            // km je Bildpunkt (radial)
+    // km je Bildpunkt in radialer Richtung, aus Entfernung und Bildwinkel je Bildpunkt (pixAngle), ohne Ableitungsfunktion:
+    // Ableitungen sind nach einem discard (Transparenz-Durchgänge) undefiniert, der Pi-Treiber (V3D) lieferte 0
+    vec3 eQ = normalize(inQ + vec3(1e-20));
+    float sideQ = sqrt(max(1.0 - dot(eQ, vQ) * dot(eQ, vQ), 4e-4));
+    float fwQ = max(length(vertexVC.xyz) * pixAngle / satRadius * %(rkm).1f / sideQ, 1e-3);
     float sQ = dot(ringNormalVC, dQ), cQ = dot(ringNormalVC, vQ);
     float mu0 = max(abs(sQ), 0.002), mu = max(abs(cQ), 0.002);
-    vec3 albQ = tcolor.rgb;
+    // fast durchsichtige Stellen der Textur (Ringränder) sind dunkelblau gefärbt – durch die Deckkraft geteilt
+    // ergäbe das blaue Linien; dort nur die Helligkeit übernehmen
+    vec3 albQ = mix(vec3(dot(tcolor.rgb, vec3(0.30, 0.59, 0.11))), tcolor.rgb, smoothstep(0.05, 0.3, tcolor.a));
     float tau, briQ = 1.0, fwdQ = 1.0;
     if (rKm > %(f_in).1f) {
       float sc = max(%(f_sig).2f, fwQ), sh = max(%(sh_sig).2f, fwQ), dr = rKm - %(f_r).1f;
@@ -418,10 +427,7 @@ RING_LIGHT = """//VTK::TCoord::Impl
       vec3 yQ = cross(ringNormalVC, ringXVC);
       float aC = (atan(dot(inQ, yQ), dot(inQ, ringXVC)) / 6.28318530718 + 0.5) * %(clumps).1f;
       float iC = floor(aC), fC = fract(aC);
-      uint h0 = uint(iC) * 747796405u + 2891336453u, h1 = uint(mod(iC + 1.0, %(clumps).1f)) * 747796405u + 2891336453u;
-      h0 = ((h0 >> ((h0 >> 28u) + 4u)) ^ h0) * 277803737u; h0 = (h0 >> 22u) ^ h0;
-      h1 = ((h1 >> ((h1 >> 28u) + 4u)) ^ h1) * 277803737u; h1 = (h1 >> 22u) ^ h1;
-      briQ = 0.6 + 0.8 * mix(float(h0) / 4294967295.0, float(h1) / 4294967295.0, fC * fC * (3.0 - 2.0 * fC));
+      briQ = 0.6 + 0.8 * mix(ringHash(iC), ringHash(mod(iC + 1.0, %(clumps).1f)), fC * fC * (3.0 - 2.0 * fC));
       albQ = vec3(%(f_col)s);
       fwdQ = %(f_fwd).2f;
     } else {
@@ -432,10 +438,7 @@ RING_LIGHT = """//VTK::TCoord::Impl
         float wK = smoothstep(2.0 * fwQ, 5.0 * fwQ, per);
         float xK = rKm / per + 37.0 * float(k);
         float iK = floor(xK), fK = fract(xK);
-        uint g0 = uint(iK) * 747796405u + 2891336453u, g1 = uint(iK + 1.0) * 747796405u + 2891336453u;
-        g0 = ((g0 >> ((g0 >> 28u) + 4u)) ^ g0) * 277803737u; g0 = (g0 >> 22u) ^ g0;
-        g1 = ((g1 >> ((g1 >> 28u) + 4u)) ^ g1) * 277803737u; g1 = (g1 >> 22u) ^ g1;
-        nQ += wK * 0.5 * (mix(float(g0), float(g1), fK * fK * (3.0 - 2.0 * fK)) / 4294967295.0 - 0.5);
+        nQ += wK * 0.5 * (mix(ringHash(iK), ringHash(iK + 1.0), fK * fK * (3.0 - 2.0 * fK)) - 0.5);
       }
       tau *= max(0.0, 1.0 + %(rl_tau).3f * nQ);
       briQ = 1.0 + %(rl_bri).3f * nQ;
@@ -454,6 +457,7 @@ RING_LIGHT = """//VTK::TCoord::Impl
     vec3 cT = albQ * diffuseColorUniform * (iQ / max(aQ, 0.02) + %(floor).3f) * %(exp).3f;
     vec3 overT = max(cT - vec3(%(knee).3f), vec3(0.0));
     fragOutput0 = vec4(min(cT, vec3(%(knee).3f)) + %(room).3f * (vec3(1.0) - exp(-overT / %(room).3f)), aQ);
+//RING_DEBUG
   }
 """ % {"gain": RING_GAIN, "back": RING_BACK_GAIN, "floor": RING_FLOOR, "soft": RING_SHADOW_SOFT,
        "exp": RING_EXPOSURE, "knee": TONE_KNEE, "room": 1.0 - TONE_KNEE, "keep": RING_SHADOW_KEEP,
@@ -464,12 +468,69 @@ RING_LIGHT = """//VTK::TCoord::Impl
        "rl_tau": RINGLET_TAU, "rl_bri": RINGLET_BRIGHT}
 
 
+# Sicherung: Lässt sich ein Saturn-Shader auf einem Rechner nicht übersetzen (Grafiktreiber, z. B. Mesa V3D auf dem
+# Raspberry Pi), zeichnete VTK den Körper bzw. Ring gar nicht. SceneView._on_vtk_error erkennt den Fehler an der
+# Meldung von vtkShaderProgram (sie enthält den Quelltext) und schaltet auf die einfache Darstellung (Stand 0.13):
+# Ring mit Textur und VTK-Licht ohne Streumodell und Schatten, Saturn ohne Ringschatten.
+SAFE_SHADERS = {"ring": False, "planet": False}
+SHADER_MARKS = (("ring", "float rKm"), ("ring", "float litR"), ("planet", "ringOpacity[i"))
+
+
+# Diagnose auf fremden Grafiktreibern: SONNENSYSTEM_RING_DEBUG=1…7 zeigt einen Zwischenwert des Ring-Shaders deckend
+# als Farbe (1 Texturfarbe, 2 Texturdeckkraft, 3 berechnete Deckkraft, 4 Helligkeit iQ, 5 μ0/μ/Seite,
+# 6 Radius und Bildpunktgröße, 7 Albedo·Farbe ohne Tonkurve); SONNENSYSTEM_RING_ANISO=0 schaltet die anisotrope
+# Filterung ab.
+RING_DEBUG_OUT = {
+    1: "fragOutput0 = vec4(tcolor.rgb, 1.0);",
+    2: "fragOutput0 = vec4(vec3(tcolor.a), 1.0);",
+    3: "fragOutput0 = vec4(vec3(aQ), 1.0);",
+    4: "fragOutput0 = vec4(vec3(clamp(0.5 * iQ, 0.0, 1.0)), 1.0);",
+    5: "fragOutput0 = vec4(mu0, mu, sQ * cQ > 0.0 ? 1.0 : 0.0, 1.0);",
+    6: "fragOutput0 = vec4(rKm / 140000.0, clamp(log(fwQ) / 6.9 + 0.5, 0.0, 1.0), 0.0, 1.0);",
+    7: "fragOutput0 = vec4(clamp(albQ * diffuseColorUniform * 2.0, 0.0, 1.0), 1.0);",
+    8: "fragOutput0.a = 1.0;",
+    9: "fragOutput0.rgb = vec3(1.0, 0.5, 0.0);",
+    10: "fragOutput0 = vec4(1.0, 0.5, 0.0, 0.8);",
+}
+try:
+    RING_DEBUG = [int(os.environ.get("SONNENSYSTEM_RING_DEBUG", "0"))]   # zur Laufzeit änderbar (--ringcheck)
+except ValueError:
+    RING_DEBUG = [0]
+
+
+def use_oit(capabilities: str) -> bool:
+    """Ordnungsunabhängige Transparenz (VTK-Standard) verwenden? Nicht mit dem Broadcom-V3D-Treiber
+    (Raspberry Pi 4/5): Er mischt die Deckkraft dort umgekehrt – der Saturnring wird durchsichtig, wo er dicht
+    ist. ``capabilities``: Bericht des Grafiktreibers (vtkRenderWindow.ReportCapabilities); die Umgebungs-
+    variable SONNENSYSTEM_OIT=0/1 erzwingt aus/an."""
+    forced = os.environ.get("SONNENSYSTEM_OIT")
+    if forced in ("0", "1"):
+        return forced == "1"
+    return "V3D" not in capabilities
+
+
+def _ring_light() -> str:
+    out = RING_DEBUG_OUT.get(RING_DEBUG[0])
+    return RING_LIGHT.replace("//RING_DEBUG", "    " + out) if out else RING_LIGHT
+
+
+# Pseudozufall für Ringlets und F-Ring-Klumpen nur mit Gleitkomma („hash without sine“): Der Ganzzahl-Hash
+# (uint) rechnete auf dem Raspberry Pi falsch – der Ring wurde schwarz.
+RING_HASH = """//VTK::TCoord::Dec
+float ringHash(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+"""
+
+
 def _set_ring_shader(actor, textured: bool) -> None:
-    """Ring mit Textur: Streumodell (RING_LIGHT); ohne (Vergleichsmodus): VTK-Licht mit Schatten und Tonkurve."""
+    """Ring mit Textur: Streumodell (RING_LIGHT); ohne (Vergleichsmodus): VTK-Licht mit Schatten und Tonkurve.
+    Nach einem Übersetzungsfehler (SAFE_SHADERS) nur Tonkurve."""
     shader = actor.GetShaderProperty()
     shader.ClearAllFragmentShaderReplacements()
-    if textured:
-        shader.AddFragmentShaderReplacement("//VTK::TCoord::Impl", True, RING_LIGHT, False)
+    if SAFE_SHADERS["ring"]:
+        _set_tone(actor, RING_EXPOSURE)
+    elif textured:
+        shader.AddFragmentShaderReplacement("//VTK::TCoord::Dec", True, RING_HASH, False)
+        shader.AddFragmentShaderReplacement("//VTK::TCoord::Impl", True, _ring_light(), False)
     else:
         _set_tone(actor, RING_EXPOSURE, RING_SHADOW_ON_RING)
 
@@ -506,7 +567,8 @@ def _set_tone(actor, exposure: float, pre: str = "") -> None:
 
 
 def _body_tone(name: str, actor) -> None:
-    _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE), RING_SHADOW_ON_PLANET if name == "Saturn" else "")
+    shadow = name == "Saturn" and not SAFE_SHADERS["planet"]
+    _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE), RING_SHADOW_ON_PLANET if shadow else "")
 
 
 def _set_sun_shader(actor, granulation) -> None:
@@ -642,10 +704,21 @@ class SceneView(QtInteractor):
         self._oort: dict | None = None
         # weite Punktwolken (Oortsche Wolke) dürfen die vordere Schnittebene nicht nach außen schieben
         self.renderer.SetNearClippingPlaneTolerance(1e-5)
+        # Transparenz: VTK mischt durchscheinende Flächen ordnungsunabhängig (OIT); wo der Treiber das falsch
+        # rechnet, gewöhnliches Alpha-Blending (use_oit, beim ersten Zeichnen geprüft)
+        self.renderer.SetUseOIT(use_oit(""))
         self.renderer.AddObserver("StartEvent", self._query_max_texture)   # für HD-Karten, auch ohne Sternhimmel
         self._surfaces: tuple[np.ndarray, np.ndarray] = (np.zeros((0, 3)), np.zeros(0))   # Körper im Bild
         self.renderer.AddObserver("StartEvent", self._near_to_surface)
         self.renderer.AddObserver("StartEvent", self._update_ring_uniforms)
+        ref = weakref.ref(self)
+
+        def vtk_error(_obj, _event, text=None):
+            view = ref()
+            if view is not None:
+                view._on_vtk_error(str(text or ""))
+        vtk_error.CallDataType = "string0"
+        self._vtk_error_observer = vtkOutputWindow.GetInstance().AddObserver(vtkCommand.ErrorEvent, vtk_error)
         self.add_axes(color="#9c9c9c", line_width=1)
         self._camera_initialized = False
         self._origin_anim: dict | None = None      # Fokuswechsel: Ursprung gleitet zum neuen Körper
@@ -718,7 +791,7 @@ class SceneView(QtInteractor):
             if name == "Saturn":
                 if "ring" not in self._textures:
                     self._textures["ring"] = _load_texture("saturn_ring_alpha.png")
-                    if self._textures["ring"] is not None:
+                    if self._textures["ring"] is not None and os.environ.get("SONNENSYSTEM_RING_ANISO") != "0":
                         self._textures["ring"].SetMaximumAnisotropicFiltering(RING_ANISOTROPY)
                 ring_actor = self.add_mesh(self._ring, color=RING_COLOR, reset_camera=False, ambient=RING_AMBIENT,
                                            diffuse=RING_DIFFUSE, specular=0.0, name="ring:Saturn", render=False,
@@ -736,6 +809,7 @@ class SceneView(QtInteractor):
                                      ("ringNormalVC", [0.0, 0.0, 1.0]), ("ringXVC", [1.0, 0.0, 0.0])):
                         uni.SetUniform3f(key, val)
                     uni.SetUniformf("satRadius", 1.0)
+                ring_actor.GetShaderProperty().GetFragmentCustomUniforms().SetUniformf("pixAngle", 1e-3)
                 uni.SetUniform2f("ringRange", [SATURN_RING_KM[0] / SATURN_RADIUS_KM,
                                                SATURN_RING_KM[1] / SATURN_RADIUS_KM])
             trail = pv.PolyData(np.zeros((2, 3)), lines=np.array([2, 0, 1]))
@@ -980,6 +1054,7 @@ class SceneView(QtInteractor):
         size = vtkTextureObject.GetMaximumTextureSize(self.ren_win)
         if size > 0:
             self._max_texture = size
+            self.renderer.SetUseOIT(use_oit(self.ren_win.ReportCapabilities()))
             if self._sky_upgrade:
                 from PySide6.QtCore import QTimer
                 self._sky_base = None
@@ -1469,6 +1544,31 @@ class SceneView(QtInteractor):
             self._spin_jd = jd
         return self._spin_jd
 
+    def _on_vtk_error(self, text: str) -> None:
+        """Fehlermeldung von VTK: Ist ein Saturn-Shader nicht übersetzbar, auf die einfache Darstellung umschalten
+        (SAFE_SHADERS) – nach dem laufenden Bild, nicht mitten darin."""
+        if "vtkShaderProgram" not in text:
+            return
+        new = sorted({key for key, mark in SHADER_MARKS if mark in text and not SAFE_SHADERS[key]})
+        if not new:
+            return
+        for key in new:
+            SAFE_SHADERS[key] = True
+        print("Sonnensystem: Saturn-Shader (" + ", ".join(new) + ") mit diesem Grafiktreiber nicht übersetzbar – "
+              "einfache Darstellung", file=sys.stderr)
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self._apply_safe_shaders)
+
+    def _apply_safe_shaders(self) -> None:
+        parts = self._actors.get("Saturn")
+        if not parts:
+            return
+        ring = parts.get("ring_actor")
+        if ring is not None:
+            _set_ring_shader(ring, ring.texture is not None)
+        _body_tone("Saturn", parts["actor"])
+        self.render()
+
     def _update_ring_uniforms(self, *_args) -> None:
         """Vor jedem Bild (StartEvent): Saturn, Sonne und Ringebene in Kamerakoordinaten für die Schatten-Shader
         (RING_SHADOW_ON_RING / _ON_PLANET); die Kamera ändert sich auch ohne neuen Schnappschuss."""
@@ -1490,6 +1590,9 @@ class SceneView(QtInteractor):
             for key, val in values.items():
                 uni.SetUniform3f(key, [float(x) for x in val])
             uni.SetUniformf("satRadius", radius)
+        h = max(self.renderer.GetSize()[1], 1)                  # Bildwinkel je Bildpunkt (RING_LIGHT, statt fwidth)
+        ring.GetShaderProperty().GetFragmentCustomUniforms().SetUniformf(
+            "pixAngle", 2.0 * math.tan(math.radians(self.camera.view_angle) / 2.0) / h)
 
     def _near_to_surface(self, *_args) -> None:
         """Vor jedem Bild (StartEvent): vordere Schnittebene bis knapp vor die nächste Körperoberfläche.

@@ -47,10 +47,76 @@ def test_ring_light_runs_after_the_texture_and_falls_back_without_it():
     assert "tcolor" in scene.RING_LIGHT and "satRadius" in scene.RING_LIGHT and "ringXVC" in scene.RING_LIGHT
     assert "discard" in scene.RING_SHADOW_ON_RING                     # ohne Textur kein F-Ring als Vollband
     actor = pv.Actor(mapper=pv.DataSetMapper(scene.ring_mesh(1.24, 2.27)))
-    for textured, tag in ((True, "//VTK::TCoord::Impl"), (False, "//VTK::Light::Impl")):
+    # Raspberry Pi (Mesa V3D, 0.14.0): fwidth lieferte 0, der uint-Hash rechnete falsch – beides nicht mehr benutzen
+    assert "fwidth" not in scene.RING_LIGHT and "uint" not in scene.RING_LIGHT and "pixAngle" in scene.RING_LIGHT
+    for textured, tags in ((True, ["//VTK::TCoord::Dec", "//VTK::TCoord::Impl"]), (False, ["//VTK::Light::Impl"])):
         scene._set_ring_shader(actor, textured)
         sp = actor.GetShaderProperty()
-        assert sp.GetNumberOfShaderReplacements() == 1
-        name, first, value, every = (reference(""), reference(False), reference(""), reference(False))
-        sp.GetNthShaderReplacement(0, name, first, value, every)
-        assert sp.GetNthShaderReplacementTypeAsString(0) == "Fragment" and str(name) == tag and bool(first)
+        assert sp.GetNumberOfShaderReplacements() == len(tags)
+        for i, tag in enumerate(tags):
+            name, first, value, every = (reference(""), reference(False), reference(""), reference(False))
+            sp.GetNthShaderReplacement(i, name, first, value, every)
+            assert sp.GetNthShaderReplacementTypeAsString(i) == "Fragment" and str(name) == tag and bool(first)
+            assert str(value).startswith(tag)                       # Platzhalter bleibt erhalten
+
+
+_FALLBACK_CHECK = """
+import os, sys
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+from nbody_core import Scenario
+from sonnensystem_app import scene as sc
+from sonnensystem_app.__main__ import SonnensystemApp
+from sonnensystem_app.main_window import MainWindow
+broken = os.environ["BROKEN_SHADER"]
+key = "ring" if broken == "RING_LIGHT" else "planet"
+setattr(sc, broken, getattr(sc, broken).replace("vec3 dQ =" if key == "ring" else "vec3 dP =", "kaputt; vec3 dX ="))
+app = SonnensystemApp(sys.argv[:1])
+w = MainWindow(Scenario(epoch="2026-12-05T00:00:00Z", name="Test")); app.window = w
+w.show(); w._set_focus("Saturn")
+for _ in range(80):
+    QTest.qWait(100)
+    if sc.SAFE_SHADERS[key]:
+        break
+QTest.qWait(500)
+parts = w.scene._actors["Saturn"]
+actor = parts["ring_actor"] if key == "ring" else parts["actor"]
+print("RESULT", sc.SAFE_SHADERS["ring"], sc.SAFE_SHADERS["planet"],
+      actor.GetShaderProperty().GetNumberOfShaderReplacements(), flush=True)
+w._dirty = False; w.close()
+"""
+
+
+@pytest.mark.parametrize("broken", ["RING_LIGHT", "RING_SHADOW_ON_PLANET"])
+def test_untranslatable_saturn_shader_falls_back(broken):
+    """Lässt sich ein Saturn-Shader nicht übersetzen (Grafiktreiber), schaltet die Szene auf die einfache
+    Darstellung um, statt Ring bzw. Planet wegzulassen (Raspberry Pi, 0.14.0). Eigener Prozess: Andere Tests
+    schalten Qt auf „offscreen“ (ohne OpenGL)."""
+    pytest.importorskip("pyvistaqt")
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k != "QT_QPA_PLATFORM"}
+    env.update(BROKEN_SHADER=broken, SONNENSYSTEM_UI="expert")
+    out = subprocess.run([sys.executable, "-c", _FALLBACK_CHECK], env=env, capture_output=True, text=True,
+                         timeout=120)
+    line = next((ln for ln in out.stdout.splitlines() if ln.startswith("RESULT")), None)
+    assert line is not None, out.stderr[-2000:]
+    ring, planet, replaced = line.split()[1:]
+    assert (ring, planet) == (("True", "False") if broken == "RING_LIGHT" else ("False", "True"))
+    assert replaced == "1"                                         # nur noch die Tonkurve
+    assert "nicht übersetzbar" in out.stderr
+
+
+def test_oit_off_for_v3d(monkeypatch):
+    """Raspberry Pi (Broadcom V3D) mischt ordnungsunabhängige Transparenz falsch → gewöhnliches Blending."""
+    from sonnensystem_app.scene import use_oit
+    monkeypatch.delenv("SONNENSYSTEM_OIT", raising=False)
+    assert use_oit("OpenGL vendor string:  Apple\nOpenGL renderer string:  Apple M4 Max")
+    assert use_oit("OpenGL renderer string:  llvmpipe (LLVM 15.0.7, 256 bits)")
+    assert not use_oit("OpenGL vendor string:  Broadcom\nOpenGL renderer string:  V3D 7.1.10.2")
+    monkeypatch.setenv("SONNENSYSTEM_OIT", "1")
+    assert use_oit("OpenGL renderer string:  V3D 7.1.10.2")
+    monkeypatch.setenv("SONNENSYSTEM_OIT", "0")
+    assert not use_oit("OpenGL renderer string:  Apple M4 Max")
