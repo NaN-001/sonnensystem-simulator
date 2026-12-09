@@ -33,3 +33,5 @@ src/nbody_core/_forces.dll
 
 # optionales HD-Paket (tools/fetch_assets.py --only hd, verteilt als Release-Datei)
 data/textures/hd/
+.venv-intel/
+.venv-mac/

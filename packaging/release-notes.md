@@ -5,6 +5,10 @@
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
 **New in {VERSION}:**
+- **Macs with an Intel processor:** new disk image `Sonnensystem-{VERSION}-intel.dmg` (macOS 14 Sonoma or later). Not sure which one you need? *Apple menu → About This Mac* shows “Chip: Apple M…” (take `Sonnensystem-{VERSION}.dmg`) or “Processor: … Intel …” (take the `-intel` one).
+- **Runs on older macOS again:** 0.14 and 0.15.0 relied on a Qt version that is compiled for macOS 26 only, so they may not have started on macOS 14 or 15. The app now works from macOS 14 (Sonoma) on.
+
+**New in 0.15:**
 - **The heliosphere:** *Display → Heliosphere (schematic)* shows the bubble the solar wind blows into the interstellar gas as translucent veils that grow denser towards the rim – in orange the termination shock (≈ 90 AU), where the solar wind drops below the speed of sound, in blue the heliopause (≈ 120 AU), the boundary that Voyager 1 and 2 crossed in 2012 and 2018. The bubble is compressed towards the interstellar wind and trails off into a long tail; with a fact sheet and a glossary entry. Best viewed zoomed out, in linear mode from the side.
 
 **0.14.1–0.14.3:** the city lights on Earth's night side are clearly visible again, also from a distance; the notebooks start on Windows with a double-click (`start-windows.bat` installs uv by itself, also on Windows on ARM); the notebooks run in the browser on Binder, also on iPad and Chromebook ([open them](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks/en)); Saturn's rings look right on the Raspberry Pi 4/5.
@@ -31,7 +35,8 @@
 
 | File / Datei | For / für |
 |---|---|
-| `Sonnensystem-{VERSION}.dmg` | macOS 13 or later on Apple silicon (M1 and newer) / macOS ab 13 auf Apple Silicon |
+| `Sonnensystem-{VERSION}.dmg` | macOS 14 or later on Apple silicon (M1 and newer) / macOS ab 14 auf Apple Silicon |
+| `Sonnensystem-{VERSION}-intel.dmg` | macOS 14 or later on Macs with an Intel processor / macOS ab 14 auf Intel-Macs |
 | `Sonnensystem-{VERSION}-windows-x64-setup.exe` / `Sonnensystem-{VERSION}-windows-x64.zip` | Windows 10/11 (64-bit): installer or ZIP folder / Installer oder ZIP-Ordner |
 | `Sonnensystem-{VERSION}-linux-x86_64.tar.gz` / `Sonnensystem-{VERSION}-x86_64.AppImage` | Linux PC (Ubuntu 22.04, Debian 12 or newer / oder neuer) |
 | `Sonnensystem-{VERSION}-linux-aarch64.tar.gz` / `Sonnensystem-{VERSION}-aarch64.AppImage` | Raspberry Pi 4/5/400/500/500+ with 64-bit Raspberry Pi OS (Bookworm) / mit 64-Bit-Raspberry-Pi-OS |
@@ -51,6 +56,10 @@
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
 **Neu in {VERSION}:**
+- **Macs mit Intel-Prozessor:** neues Disk-Image `Sonnensystem-{VERSION}-intel.dmg` (ab macOS 14 Sonoma). Welches passt? *Apple-Menü → Über diesen Mac* zeigt „Chip: Apple M…“ (dann `Sonnensystem-{VERSION}.dmg`) oder „Prozessor: … Intel …“ (dann die `-intel`-Datei).
+- **Läuft wieder auf älterem macOS:** 0.14 und 0.15.0 nutzten eine Qt-Version, die nur für macOS 26 übersetzt ist, und starteten deshalb unter macOS 14 oder 15 womöglich nicht. Die App läuft jetzt ab macOS 14 (Sonoma).
+
+**Neu in 0.15:**
 - **Die Heliosphäre:** *Darstellung → Heliosphäre (schematisch)* zeigt die Blase, die der Sonnenwind ins interstellare Gas bläst, als durchscheinende Schleier, die zum Rand hin dichter werden – orange die Termination Shock (≈ 90 AE), an der der Sonnenwind unter Schallgeschwindigkeit fällt, blau die Heliopause (≈ 120 AE), die Grenze, die Voyager 1 und 2 in den Jahren 2012 und 2018 durchquert haben. Zum interstellaren Wind hin ist die Blase gestaucht, nach hinten läuft sie in einen langen Schweif aus; mit Steckbrief und Glossareintrag. Am besten herausgezoomt, im linearen Modus von der Seite.
 
 **0.14.1–0.14.3:** Die Stadtlichter auf der Nachtseite der Erde sind wieder deutlich zu sehen, auch aus der Ferne; die Notebooks starten unter Windows per Doppelklick (`start-windows.bat` installiert uv selbst, auch unter Windows auf ARM); die Notebooks laufen im Browser auf Binder, auch auf iPad und Chromebook ([öffnen](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks)); die Saturnringe sehen auf dem Raspberry Pi 4/5 richtig aus.

@@ -1,0 +1,6 @@
+# macOS-Pakete (tools/build_macos.sh): PySide6 ab 6.10 ist für macOS 15, ab 6.12 für macOS 26 gebaut
+# (obwohl die Wheels ältere Systeme angeben). 6.9.3 ist für macOS 12 gebaut und läuft mit Python 3.13.
+PySide6==6.9.3
+PySide6-Essentials==6.9.3
+PySide6-Addons==6.9.3
+shiboken6==6.9.3

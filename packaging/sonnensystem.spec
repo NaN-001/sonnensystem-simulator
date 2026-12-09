@@ -11,6 +11,8 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 ROOT = Path(SPECPATH).parent
 MACOS = sys.platform == "darwin"
 WINDOWS = sys.platform == "win32"
+import platform  # noqa: E402
+MAC_ARCH = "x86_64" if platform.machine() == "x86_64" else "arm64"   # Intel-Fassung: mit .venv-intel unter Rosetta bauen
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
 datas = [(str(ROOT / "data"), "data"), (str(ROOT / "scenarios"), "scenarios"),
@@ -86,7 +88,7 @@ a.datas = [d for d in a.datas if not d[0].replace("\\", "/").startswith("data/te
 pyz = PYZ(a.pure)
 if MACOS:
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
-              argv_emulation=False, target_arch="arm64", codesign_identity=None)
+              argv_emulation=False, target_arch=MAC_ARCH, codesign_identity=None)
 elif WINDOWS:                             # Programmordner mit Symbol; Installer: packaging/windows/sonnensystem.iss
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Sonnensystem", console=False,
               icon=str(ROOT / "packaging" / "Sonnensystem.ico"), upx=False)
@@ -106,7 +108,7 @@ if MACOS:
             "CFBundleShortVersionString": VERSION,
             "CFBundleVersion": VERSION,
             "NSHighResolutionCapable": True,
-            "LSMinimumSystemVersion": "13.0",
+            "LSMinimumSystemVersion": "12.0",              # tools/build_macos.sh setzt den gemessenen Wert
             "LSApplicationCategoryType": "public.app-category.education",
             "NSHumanReadableCopyright": "N-Körper-Simulator für die Lehre",
             # Szenarien (JSON) per „Öffnen mit“ oder aufs Dock-Symbol ziehen; nicht als Standard-App für JSON

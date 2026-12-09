@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "nbody_core" / "_forces.c"
 EXT = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
 OUT = SRC.with_suffix(EXT)
+# macOS: eine Universal-Bibliothek für Apple Silicon und Intel (beide App-Fassungen, beide .venv)
+MAC_ARCHS = ["-arch", "arm64", "-arch", "x86_64"]
 
 
 def main() -> int:
@@ -30,9 +32,9 @@ def main() -> int:
         if sys.platform == "win32":
             args = ["/O2"]
         else:
-            args = ["-O2", "-fPIC"] + (["-arch", "arm64"] if sys.platform == "darwin" else [])
+            args = ["-O2", "-fPIC"] + (MAC_ARCHS if sys.platform == "darwin" else [])
         objs = cc.compile([str(SRC)], output_dir=tmp, extra_postargs=args)
-        link_args = [] if sys.platform == "win32" else (["-arch", "arm64"] if sys.platform == "darwin" else [])
+        link_args = [] if sys.platform == "win32" else (MAC_ARCHS if sys.platform == "darwin" else [])
         cc.link_shared_object(objs, str(OUT), extra_postargs=link_args + ([] if sys.platform == "win32" else ["-lm"]))
     # nur ASCII ausgeben: die Windows-Konsole in CI (cp1252) kennt z. B. „→“ nicht
     print(f"-> {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.0f} KB)")

@@ -185,13 +185,16 @@ in [`docs/JUPYTERHUB.md`](docs/JUPYTERHUB.md).
 ## macOS-App bauen
 
 ```bash
-.venv/bin/python -m pip install -e ".[gui,bundle]"     # einmalig: PyInstaller
-tools/build_macos.sh          # → dist/Sonnensystem.app (≈ 570 MB), danach Selbsttest
-tools/build_macos.sh --dmg    # zusätzlich dist/Sonnensystem-<Version>.dmg (≈ 190 MB)
+tools/build_macos.sh          # → dist/Sonnensystem.app (≈ 620 MB), danach Selbsttest
+tools/build_macos.sh --dmg    # zusätzlich dist/Sonnensystem-<Version>.dmg (≈ 250 MB)
+tools/build_macos.sh --dmg --intel   # Intel-Fassung: dist/Sonnensystem-<Version>-intel.dmg (unter Rosetta)
 ```
 
 Die App bringt Python, Ephemeriden, Texturen und Beispielszenarien mit und läuft ohne
-Installation (Apple Silicon, ab macOS 13). Szenario-Dateien lassen sich per „Öffnen mit“
+Installation (ab macOS 14; Apple Silicon oder Intel).
+Gebaut wird in eigenen Umgebungen `.venv-mac` (arm64) und `.venv-intel` (x86_64) mit Python 3.13 und
+PySide6 6.9.3 (`packaging/macos-constraints.txt`) – neuere PySide6 sind für macOS 15 bzw. 26 übersetzt.
+Anlegen: Kommentar in `tools/build_macos.sh`; REBOUND für Intel: `tools/build_rebound_intel.sh`. Szenario-Dateien lassen sich per „Öffnen mit“
 oder durch Ziehen aufs Dock-Symbol öffnen. Selbsttest eines fertigen Bundles:
 `dist/Sonnensystem.app/Contents/MacOS/Sonnensystem --selftest bild.png`.
 
