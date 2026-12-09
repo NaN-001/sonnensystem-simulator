@@ -739,6 +739,26 @@
   ]
  },
  {
+  "id": "heliosphere",
+  "de": {
+   "term": "Heliosphäre",
+   "text": "Die Blase, die der Sonnenwind in das Gas zwischen den Sternen bläst. Bei der Termination Shock (etwa 90 AE) bremst der Sonnenwind von Überschall- auf Unterschallgeschwindigkeit ab, an der Heliopause (etwa 120 AE) trifft er auf das interstellare Gas – sie gilt als Grenze des Sonnensystems im Sinne des Sonnenwinds. Voyager 1 und 2 haben sie 2012 und 2018 durchquert. Weil sich die Sonne durch das interstellare Medium bewegt, ist die Blase vorn gestaucht und hat einen langen Schweif. Die App zeigt sie schematisch als durchscheinende Schleier (Reiter Darstellung)."
+  },
+  "en": {
+   "term": "Heliosphere",
+   "text": "The bubble the solar wind blows into the gas between the stars. At the termination shock (about 90 AU) the solar wind slows from supersonic to subsonic speed; at the heliopause (about 120 AU) it meets the interstellar gas – this is regarded as the boundary of the Solar System as far as the solar wind is concerned. Voyager 1 and 2 crossed it in 2012 and 2018. Because the Sun moves through the interstellar medium, the bubble is compressed at the front and has a long tail. The app shows it schematically as translucent veils (Display tab)."
+  },
+  "fr": {
+   "term": "Héliosphère",
+   "text": "La bulle que le vent solaire souffle dans le gaz entre les étoiles. Au choc terminal (environ 90 UA), le vent solaire passe d’une vitesse supersonique à une vitesse subsonique ; à l’héliopause (environ 120 UA), il rencontre le gaz interstellaire – c’est la frontière du Système solaire du point de vue du vent solaire. Voyager 1 et 2 l’ont franchie en 2012 et 2018. Comme le Soleil se déplace dans le milieu interstellaire, la bulle est comprimée à l’avant et possède une longue queue. L’application la montre de façon schématique sous forme de voiles translucides (onglet Affichage)."
+  },
+  "see": [
+   "oort_cloud",
+   "comet_tail",
+   "astronomical_unit"
+  ]
+ },
+ {
   "id": "hohmann_transfer",
   "de": {
    "term": "Hohmann-Transfer",

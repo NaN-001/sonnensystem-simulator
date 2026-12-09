@@ -2,6 +2,7 @@
 
 Läuft auch in der Windows-CI (.github/workflows/windows.yml). Die gespeicherte Sprache bleibt unberührt."""
 import sys
+import numpy as np
 
 import pytest
 
@@ -365,3 +366,20 @@ def test_guided_tour_steps_and_restores_the_window(win):
     win._dirty = False
     win.load(Scenario(epoch="2026-12-05T00:00:00Z", name="Test"))
     QTest.qWait(300)
+
+
+def test_heliosphere_veil(win):
+    """Heliosphäre: zwei durchscheinende Flächen um die Sonne, am Rand dichter, Steckbrief beim Einschalten."""
+    win.chk_helio.setChecked(True)
+    win.scene._place_heliosphere(np.zeros(3))
+    win.scene.camera.position = (0.0, 0.0, 5000.0)       # weit draußen: Ränder im Bild
+    win.scene._update_heliosphere_alpha()                # sonst vor jedem Bild (ohne Grafik im Test evtl. nie)
+    parts = win.scene._helio
+    assert set(parts) == {"heliopause", "termination_shock"}
+    for part in parts.values():
+        assert part["actor"].GetVisibility() and part["normals"] is not None
+        alpha = part["poly"].point_data["rgba"][:, 3]
+        assert alpha.max() > 3 * max(int(np.median(alpha)), 1)     # Rand deutlich dichter als die Mitte
+    assert "Voyager" in win.factsheet.toPlainText()
+    win.chk_helio.setChecked(False)
+    assert not any(p["actor"].GetVisibility() for p in parts.values())

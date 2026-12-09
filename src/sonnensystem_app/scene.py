@@ -25,6 +25,7 @@ from . import comets as cometmod
 from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
+from . import heliosphere as helio
 from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
@@ -718,6 +719,10 @@ class SceneView(QtInteractor):
         self.show_small = {key: False for key in GROUPS}
         self.show_oort = False
         self._oort: dict | None = None
+        # Heliosphäre (schematisch): Fläche -> {"helio", "poly", "actor", "normals", …}; Deckkraft je Blickwinkel
+        self.show_heliosphere = False
+        self._helio: dict[str, dict] = {}
+        self._helio_offset: np.ndarray | None = None      # Sonne relativ zum Fokus (für die Anzeige)
         # weite Punktwolken (Oortsche Wolke) dürfen die vordere Schnittebene nicht nach außen schieben
         self.renderer.SetNearClippingPlaneTolerance(1e-5)
         # Transparenz: VTK mischt durchscheinende Flächen ordnungsunabhängig (OIT); wo der Treiber das falsch
@@ -727,6 +732,7 @@ class SceneView(QtInteractor):
         self._surfaces: tuple[np.ndarray, np.ndarray] = (np.zeros((0, 3)), np.zeros(0))   # Körper im Bild
         self.renderer.AddObserver("StartEvent", self._near_to_surface)
         self.renderer.AddObserver("StartEvent", self._update_ring_uniforms)
+        self.renderer.AddObserver("StartEvent", self._update_heliosphere_alpha)
         ref = weakref.ref(self)
 
         def vtk_error(_obj, _event, text=None):
@@ -1119,6 +1125,50 @@ class SceneView(QtInteractor):
         if key in self._small:
             self._small[key]["actor"].SetVisibility(bool(on))
         return True
+
+    def set_heliosphere(self, on: bool) -> None:
+        """Heliosphäre (Termination Shock und Heliopause) als durchscheinende Schleier ein-/ausblenden."""
+        self.show_heliosphere = bool(on)
+        if on and not self._helio:
+            for key, (color, peak, face) in helio.SURFACES.items():
+                pts, quads, behind = helio.surface(key)
+                poly = pv.PolyData(pts.astype(np.float32), quads)
+                rgba = np.zeros((len(pts), 4), np.uint8)
+                rgba[:, :3] = np.round(np.array(color) * 255)
+                poly.point_data["rgba"] = rgba
+                actor = self.add_mesh(poly, scalars="rgba", rgba=True, lighting=False, reset_camera=False,
+                                      render=False, name=f"helio:{key}", show_scalar_bar=False)
+                actor.PickableOff()
+                fade = helio.tail_fade(behind) if key == "heliopause" else None
+                self._helio[key] = {"helio": pts, "poly": poly, "actor": actor, "normals": None,
+                                    "peak": peak, "face": face, "fade": fade}
+        for part in self._helio.values():
+            part["actor"].SetVisibility(bool(on))
+        if on and self._helio_offset is not None:
+            self._place_heliosphere(self._helio_offset)
+
+    def _place_heliosphere(self, offset: np.ndarray) -> None:
+        self._helio_offset = np.array(offset, dtype=float)
+        if not self.show_heliosphere:
+            return
+        for part in self._helio.values():
+            pts = scale_distances(part["helio"] + self._helio_offset, self.distance_mode)
+            part["poly"].points = pts.astype(np.float32)
+            part["normals"] = helio.grid_normals(pts)
+
+    def _update_heliosphere_alpha(self, *_args) -> None:
+        """Vor jedem Bild: Schleier am Rand (streifender Blick) dichter als frontal."""
+        if not self.show_heliosphere or not self._helio:
+            return
+        eye = np.array(self.camera.position, dtype=float)
+        for part in self._helio.values():
+            if part["normals"] is None:
+                continue
+            alpha = helio.veil_alpha(np.asarray(part["poly"].points, dtype=float), part["normals"], eye,
+                                     part["peak"], part["face"], part["fade"])
+            rgba = part["poly"].point_data["rgba"]
+            rgba[:, 3] = np.round(np.clip(alpha, 0.0, 1.0) * 255).astype(np.uint8)
+            part["poly"].point_data["rgba"] = rgba
 
     def _update_small_bodies(self, jd: float, sun: np.ndarray, origin: np.ndarray) -> None:
         active = [k for k, v in self.show_small.items() if v and k in self._small]
@@ -1530,6 +1580,8 @@ class SceneView(QtInteractor):
 
         if jd is not None and "Sun" in self._names:
             self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
+        if "Sun" in self._names:
+            self._place_heliosphere(pos[self._names.index("Sun")] - origin)
         self._kinds = dict(zip(self._names, snap.kinds))
         self._comets = {n for n, k in self._kinds.items() if k == "comet"}
         self._no_pick = set(getattr(snap, "not_launched", set()))

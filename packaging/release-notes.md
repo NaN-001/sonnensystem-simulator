@@ -4,14 +4,10 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:** the city lights on Earth's night side are clearly visible again, also from a distance (since 0.13 the brighter exposure of the day side also brightened the night-side ground, and the lights almost vanished against it).
+**New in {VERSION}:**
+- **The heliosphere:** *Display → Heliosphere (schematic)* shows the bubble the solar wind blows into the interstellar gas as translucent veils that grow denser towards the rim – in orange the termination shock (≈ 90 AU), where the solar wind drops below the speed of sound, in blue the heliopause (≈ 120 AU), the boundary that Voyager 1 and 2 crossed in 2012 and 2018. The bubble is compressed towards the interstellar wind and trails off into a long tail; with a fact sheet and a glossary entry. Best viewed zoomed out, in linear mode from the side.
 
-**0.14.2:**
-- **Notebooks on Windows without typing:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` now installs the helper program uv by itself – no PowerShell command needed any more (the quick start guide mixed up the Windows and macOS/Linux commands). On Windows on ARM (Snapdragon) it picks a suitable x64 Python.
-- **Notebooks in the browser, also on iPad and Chromebook:** the *Binder* button in the [README](https://github.com/NaN-001/sonnensystem-simulator#readme) starts them on mybinder.org without installing anything.
-- Handbook: new section “Tablets and Windows on ARM”.
-
-**0.14.1:** Saturn's rings now look right on the Raspberry Pi 4/5 (in 0.14.0 they appeared transparent with a few dark rings, because the Pi's graphics driver mixes transparent surfaces incorrectly in VTK's default mode – the app now detects the driver and uses ordinary alpha blending).
+**0.14.1–0.14.3:** the city lights on Earth's night side are clearly visible again, also from a distance; the notebooks start on Windows with a double-click (`start-windows.bat` installs uv by itself, also on Windows on ARM); the notebooks run in the browser on Binder, also on iPad and Chromebook ([open them](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks/en)); Saturn's rings look right on the Raspberry Pi 4/5.
 
 **New in 0.14:**
 - **Saturn's rings, computed:** Saturn casts its shadow on the rings and the rings cast a band of shadow on the planet. The brightness of the rings follows from their optical depth: from the lit side the dense rings shine, from the unlit side only thin regions such as the Cassini Division glow in the light that passes through. Zooming in reveals fine ringlets and the narrow, clumpy F ring (a model with the right character – the ring map itself only resolves about 30 km).
@@ -54,14 +50,10 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:** Die Stadtlichter auf der Nachtseite der Erde sind wieder deutlich zu sehen, auch aus der Ferne (seit 0.13 hellte die stärkere Belichtung der Tagseite auch den Boden der Nachtseite auf, die Lichter gingen dagegen fast unter).
+**Neu in {VERSION}:**
+- **Die Heliosphäre:** *Darstellung → Heliosphäre (schematisch)* zeigt die Blase, die der Sonnenwind ins interstellare Gas bläst, als durchscheinende Schleier, die zum Rand hin dichter werden – orange die Termination Shock (≈ 90 AE), an der der Sonnenwind unter Schallgeschwindigkeit fällt, blau die Heliopause (≈ 120 AE), die Grenze, die Voyager 1 und 2 in den Jahren 2012 und 2018 durchquert haben. Zum interstellaren Wind hin ist die Blase gestaucht, nach hinten läuft sie in einen langen Schweif aus; mit Steckbrief und Glossareintrag. Am besten herausgezoomt, im linearen Modus von der Seite.
 
-**0.14.2:**
-- **Notebooks unter Windows ohne Eintippen:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` installiert das Hilfsprogramm uv jetzt selbst – kein PowerShell-Befehl mehr nötig (die Kurzanleitung hatte die Befehle für Windows und macOS/Linux vermischt). Unter Windows auf ARM (Snapdragon) wählt sie ein passendes x64-Python.
-- **Notebooks im Browser, auch auf iPad und Chromebook:** Der *Binder*-Knopf im [README](https://github.com/NaN-001/sonnensystem-simulator#readme) startet sie auf mybinder.org ohne Installation.
-- Handbuch: neuer Abschnitt „Tablets und Windows auf ARM“.
-
-**0.14.1:** Die Saturnringe sehen jetzt auch auf dem Raspberry Pi 4/5 richtig aus (in 0.14.0 erschienen sie durchscheinend mit ein paar dunklen Ringen, weil der Grafiktreiber des Pi durchscheinende Flächen im Standardverfahren von VTK falsch mischt – die App erkennt den Treiber jetzt und mischt auf gewöhnliche Weise).
+**0.14.1–0.14.3:** Die Stadtlichter auf der Nachtseite der Erde sind wieder deutlich zu sehen, auch aus der Ferne; die Notebooks starten unter Windows per Doppelklick (`start-windows.bat` installiert uv selbst, auch unter Windows auf ARM); die Notebooks laufen im Browser auf Binder, auch auf iPad und Chromebook ([öffnen](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks)); die Saturnringe sehen auf dem Raspberry Pi 4/5 richtig aus.
 
 **Neu in 0.14:**
 - **Saturnringe berechnet:** Saturn wirft seinen Schatten auf die Ringe, die Ringe werfen ein Schattenband auf den Planeten. Die Helligkeit der Ringe folgt aus ihrer optischen Dicke: Von der beleuchteten Seite leuchten die dichten Ringe, von der unbeleuchteten nur dünne Bereiche wie die Cassini-Teilung im durchscheinenden Licht. Beim Heranzoomen erscheinen feine Ringlets und der schmale, klumpige F-Ring (ein Modell mit dem richtigen Charakter – die Ringkarte selbst löst nur etwa 30 km auf).

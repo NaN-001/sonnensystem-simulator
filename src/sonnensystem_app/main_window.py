@@ -501,6 +501,20 @@ class MainWindow(QMainWindow):
         lay.addLayout(row)
         row = QHBoxLayout()
         dot = QLabel("●")
+        dot.setStyleSheet("color: #8cb8ff; font-size: 14px;")
+        dot.setFixedWidth(16)
+        self.chk_helio = QCheckBox(tr("Heliosphäre (schematisch)"))
+        self.chk_helio.setToolTip(tr("Die Blase, die der Sonnenwind ins interstellare Gas bläst – zur Herkunft des "
+                                     "interstellaren Winds hin gestaucht, nach hinten ein langer Schweif.\n"
+                                     "Orange die Termination Shock (≈ 90 AE), blau die Heliopause (≈ 120 AE; "
+                                     "Voyager 1 und 2 haben sie 2012 und 2018 durchquert).\n"
+                                     "Am besten herausgezoomt im komprimierten oder logarithmischen Abstandsmodus."))
+        self.chk_helio.toggled.connect(self._heliosphere_toggled)
+        row.addWidget(dot)
+        row.addWidget(self.chk_helio, 1)
+        lay.addLayout(row)
+        row = QHBoxLayout()
+        dot = QLabel("●")
         dot.setStyleSheet("color: #c9cdd3; font-size: 14px;")
         dot.setFixedWidth(16)
         self.chk_oort = QCheckBox(tr("Oortsche Wolke (schematisch)"))
@@ -643,6 +657,13 @@ class MainWindow(QMainWindow):
             self.chk_sky.setChecked(False)
             QMessageBox.information(self, tr("Sternhimmel"), tr("Die Sternkarte fehlt. Bitte einmal\n"
                                     "  .venv/bin/python tools/fetch_assets.py --only stars\nausführen."))
+
+    def _heliosphere_toggled(self, on: bool) -> None:
+        self.scene.set_heliosphere(on)
+        self.scene.render()
+        if on:                                           # Steckbrief zeigen, bis wieder ein Körper gewählt wird
+            self.factsheet.setHtml(factsheets.to_html("group:heliosphere", None, tr("Heliosphäre (schematisch)"),
+                                                      tr("Grenze des Sonnenwinds")))
 
     def _small_toggled(self, key: str, on: bool) -> None:
         if not self.scene.set_small_bodies(key, on):
