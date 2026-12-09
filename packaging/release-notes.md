@@ -4,7 +4,9 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:**
+**New in {VERSION}:** the city lights on Earth's night side are clearly visible again, also from a distance (since 0.13 the brighter exposure of the day side also brightened the night-side ground, and the lights almost vanished against it).
+
+**0.14.2:**
 - **Notebooks on Windows without typing:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` now installs the helper program uv by itself – no PowerShell command needed any more (the quick start guide mixed up the Windows and macOS/Linux commands). On Windows on ARM (Snapdragon) it picks a suitable x64 Python.
 - **Notebooks in the browser, also on iPad and Chromebook:** the *Binder* button in the [README](https://github.com/NaN-001/sonnensystem-simulator#readme) starts them on mybinder.org without installing anything.
 - Handbook: new section “Tablets and Windows on ARM”.
@@ -52,7 +54,9 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:**
+**Neu in {VERSION}:** Die Stadtlichter auf der Nachtseite der Erde sind wieder deutlich zu sehen, auch aus der Ferne (seit 0.13 hellte die stärkere Belichtung der Tagseite auch den Boden der Nachtseite auf, die Lichter gingen dagegen fast unter).
+
+**0.14.2:**
 - **Notebooks unter Windows ohne Eintippen:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` installiert das Hilfsprogramm uv jetzt selbst – kein PowerShell-Befehl mehr nötig (die Kurzanleitung hatte die Befehle für Windows und macOS/Linux vermischt). Unter Windows auf ARM (Snapdragon) wählt sie ein passendes x64-Python.
 - **Notebooks im Browser, auch auf iPad und Chromebook:** Der *Binder*-Knopf im [README](https://github.com/NaN-001/sonnensystem-simulator#readme) startet sie auf mybinder.org ohne Installation.
 - Handbuch: neuer Abschnitt „Tablets und Windows auf ARM“.

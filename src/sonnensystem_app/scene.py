@@ -69,6 +69,9 @@ EARTH_AMBIENT = 0.06
 # Wolken), die Tagseiten werden trotzdem heller. Erde heller (ihre Karte ist dunkel), Mond und Saturn dunkler.
 TONE_KNEE = 0.62
 BODY_EXPOSURE = {"Earth": 1.6, "Moon": 0.9, "Saturn": 0.92}
+# Die Erde nur auf der Tagseite heller belichten: Auf der Nachtseite (nur Kopflicht, Licht der Lampen < 0,12)
+# bleibt Faktor 1, sonst überstrahlt der Boden die Stadtlichter (seit 0.13 so). Übergang über das Sonnenlicht.
+DAY_EXPOSURE_ONLY = {"Earth": (0.12, 0.4)}
 DEFAULT_EXPOSURE = 1.2
 RING_EXPOSURE = 0.9
 FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
@@ -127,6 +130,14 @@ COMET_ORBIT_OPACITY = 0.55
 BLACK_HOLE_COLOR = "#b197fc"          # Spur und Name eines Schwarzen Lochs (Kugel schwarz)
 NIGHT_SHELL = 1.004           # Stadtlichter-Schale knapp über der Erdoberfläche (Radius-Faktor)
 NIGHT_TWILIGHT = (0.10, -0.12)  # cos(Sonnenhöhe): Lichter blenden zwischen diesen Werten ein
+# Deckkraft der Lichter im Shader anheben (nach der Texturfilterung): Aus der Ferne mittelt die Grafikkarte jede
+# Stadt mit ihrer dunklen Umgebung, die Lichter würden blass. Exponent < 1 hebt schwache Werte stärker an.
+NIGHT_ALPHA_GAMMA = 0.55
+NIGHT_GAIN = 1.25
+NIGHT_SHADER = f"""//VTK::TCoord::Impl
+    fragOutput0.a = pow(clamp(fragOutput0.a, 0.0, 1.0), {NIGHT_ALPHA_GAMMA:.3f});
+    fragOutput0.rgb = min(fragOutput0.rgb * {NIGHT_GAIN:.3f}, vec3(1.0));
+"""
 SATURN_RING_KM = (74_658.0, 136_775.0)        # Innenrand C-Ring bis Außenrand A-Ring
 SATURN_RADIUS_KM = 60_268.0
 F_RING_KM = 140_180.0          # F-Ring: schmaler Staubring außerhalb des A-Rings (Mitte)
@@ -548,27 +559,32 @@ def ring_profile(texture, n: int = RING_PROFILE_N) -> np.ndarray:
     return np.interp(np.linspace(0.0, 1.0, n), (edges[:-1] + edges[1:]) / 2, box)
 
 
-def _tone_shader(exposure: float, pre: str = "") -> str:
+def _tone_shader(exposure: float, pre: str = "", day_only: tuple[float, float] | None = None) -> str:
+    """``day_only``: Belichtung nur, wo Licht ankommt – Faktor 1 bis zur ersten, voll ab der zweiten Schwelle
+    des Lichts aller Lampen (VTK-Variable ``diffuse``)."""
     room = 1.0 - TONE_KNEE
+    factor = (f"mix(1.0, {exposure:.3f}, smoothstep({day_only[0]:.3f}, {day_only[1]:.3f}, "
+              f"max(max(diffuse.r, diffuse.g), diffuse.b)))" if day_only else f"{exposure:.3f}")
     return f"""//VTK::Light::Impl
   {{{pre}
-    vec3 cT = fragOutput0.rgb * {exposure:.3f};
+    vec3 cT = fragOutput0.rgb * {factor};
     vec3 overT = max(cT - vec3({TONE_KNEE:.3f}), vec3(0.0));
     fragOutput0.rgb = min(cT, vec3({TONE_KNEE:.3f})) + {room:.3f} * (vec3(1.0) - exp(-overT / {room:.3f}));
   }}
 """
 
 
-def _set_tone(actor, exposure: float, pre: str = "") -> None:
+def _set_tone(actor, exposure: float, pre: str = "", day_only: tuple[float, float] | None = None) -> None:
     """Belichtung mit weicher Schulter (TONE_KNEE) für einen beleuchteten Körper oder Ring; ``pre``: Shader-Code
     davor (Ringschatten)."""
-    actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::Light::Impl", True, _tone_shader(exposure, pre),
-                                                           False)
+    actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::Light::Impl", True,
+                                                           _tone_shader(exposure, pre, day_only), False)
 
 
 def _body_tone(name: str, actor) -> None:
     shadow = name == "Saturn" and not SAFE_SHADERS["planet"]
-    _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE), RING_SHADOW_ON_PLANET if shadow else "")
+    _set_tone(actor, BODY_EXPOSURE.get(name, DEFAULT_EXPOSURE), RING_SHADOW_ON_PLANET if shadow else "",
+              DAY_EXPOSURE_ONLY.get(name))
 
 
 def _set_sun_shader(actor, granulation) -> None:
@@ -859,6 +875,7 @@ class SceneView(QtInteractor):
                               reset_camera=False, name="night:Earth", render=False, show_scalar_bar=False)
         actor.PickableOff()
         actor.GetProperty().BackfaceCullingOn()        # wie bei den Kugeln: kein Funkeln am Rand
+        actor.GetShaderProperty().AddFragmentShaderReplacement("//VTK::TCoord::Impl", True, NIGHT_SHADER, False)
         return actor
 
     def _update_night(self, actor, rot: np.ndarray | None, sun_dir: np.ndarray | None) -> bool:

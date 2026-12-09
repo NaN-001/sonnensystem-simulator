@@ -120,3 +120,11 @@ def test_oit_off_for_v3d(monkeypatch):
     assert use_oit("OpenGL renderer string:  V3D 7.1.10.2")
     monkeypatch.setenv("SONNENSYSTEM_OIT", "0")
     assert not use_oit("OpenGL renderer string:  Apple M4 Max")
+
+
+def test_earth_exposure_day_only():
+    from sonnensystem_app import scene
+    code = scene._tone_shader(1.6, "", scene.DAY_EXPOSURE_ONLY["Earth"])
+    assert "smoothstep" in code and "diffuse" in code
+    assert "smoothstep" not in scene._tone_shader(1.2)
+    assert "pow(" in scene.NIGHT_SHADER and scene.NIGHT_ALPHA_GAMMA < 1.0
