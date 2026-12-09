@@ -26,7 +26,11 @@ def test_notebook_archive_layout(tmp_path):
         assert f"/releases/download/v{version}/nbody_core-{version}-py3-none-any.whl" in req
         assert "matplotlib" in req and "jupyterlab" in req
         assert z.getinfo(top + "start-macos-linux.sh").external_attr >> 16 & 0o111
-        assert b"\r\n" in z.read(top + "start-windows.bat")
+        bat = z.read(top + "start-windows.bat").decode()
+        assert "\r\n" in bat
+        # Windows auf ARM: x64-Python (rebound hat kein Windows-ARM-Paket)
+        assert '"%PROCESSOR_ARCHITECTURE%"=="ARM64" set PY=cpython-3.13-windows-x86_64-none' in bat
+        assert "--python %PY%" in bat
         for n in names:
             data = z.read(n)
             assert b"/Users/" not in data and b"/home/" not in data, n

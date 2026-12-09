@@ -26,19 +26,29 @@ TOP = "Sonnensystem-Notebooks"
 PYTHON = "3.13"            # rebound hat Wheels für 3.11–3.14 (Windows, macOS, Linux x86_64), nicht für 3.15
 
 START_BAT = r"""@echo off
-rem Startet JupyterLab mit den Notebooks (braucht uv: https://docs.astral.sh/uv/).
+rem Startet JupyterLab mit den Notebooks. Fehlt uv (https://docs.astral.sh/uv/), wird es zuerst installiert.
 cd /d "%~dp0"
 set UV=uv
 where uv >nul 2>nul || set UV=%USERPROFILE%\.local\bin\uv.exe
 "%UV%" --version >nul 2>nul
 if errorlevel 1 (
-  echo uv fehlt - einmal in PowerShell installieren / uv is missing - install it once in PowerShell:
+  echo uv wird installiert / installing uv ...
+  powershell -NoProfile -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  set UV=%USERPROFILE%\.local\bin\uv.exe
+)
+"%UV%" --version >nul 2>nul
+if errorlevel 1 (
+  echo uv liess sich nicht installieren - Internetverbindung pruefen.
+  echo Could not install uv - check the internet connection.
+  echo Von Hand / by hand, in PowerShell:
   echo   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  echo Danach diese Datei erneut starten. / Then start this file again.
   pause
   exit /b 1
 )
-"%UV%" run --python {python} --with-requirements requirements.txt jupyter lab
+rem Windows auf ARM (Snapdragon): x64-Python in der Emulation - rebound gibt es nicht fuer Windows-ARM
+set PY={python}
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set PY=cpython-{python}-windows-x86_64-none
+"%UV%" run --python %PY% --with-requirements requirements.txt jupyter lab
 pause
 """
 
@@ -62,18 +72,19 @@ Anleitung: Sonnensystem-Notebooks-Kurzanleitung-de.pdf (auf der Download-Seite,
 {repo}/releases/latest).
 
 Schnellster Weg:
-  1. uv einmal installieren (Windows, PowerShell):
-       powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-     macOS/Linux (Terminal):
+  Windows: start-windows.bat doppelklicken (installiert beim ersten Mal selbst das Hilfsprogramm uv).
+  macOS/Linux: uv einmal im Terminal installieren
        curl -LsSf https://astral.sh/uv/install.sh | sh
-  2. Windows: start-windows.bat doppelklicken.
-     macOS/Linux: im Terminal in diesem Ordner  sh start-macos-linux.sh
-  3. JupyterLab öffnet sich im Browser; die deutschen Notebooks liegen in "deutsch".
+     dann im Terminal in diesem Ordner  sh start-macos-linux.sh
+  JupyterLab öffnet sich im Browser; die deutschen Notebooks liegen in "deutsch".
 
 Ohne uv: Python 3.11 bis 3.14 (nicht 3.15) installieren, dann in diesem Ordner
   python -m venv .venv
   Windows: .venv\\Scripts\\pip install -r requirements.txt   dann  .venv\\Scripts\\jupyter lab
   macOS/Linux: .venv/bin/pip install -r requirements.txt     dann  .venv/bin/jupyter lab
+  Windows auf ARM (Snapdragon): den x64-Installer von python.org nehmen, nicht ARM64.
+
+iPad, Chromebook oder ohne Installation: im Browser auf mybinder.org (Anleitung, Abschnitt 4).
 """
 
 README = """Sonnensystem – Jupyter notebooks (version {version})
@@ -82,18 +93,19 @@ Instructions: Sonnensystem-Notebooks-Quick-Start-en.pdf (on the download page,
 {repo}/releases/latest).
 
 Quickest way:
-  1. Install uv once (Windows, PowerShell):
-       powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-     macOS/Linux (Terminal):
+  Windows: double-click start-windows.bat (on the first run it installs the helper program uv itself).
+  macOS/Linux: install uv once in a terminal
        curl -LsSf https://astral.sh/uv/install.sh | sh
-  2. Windows: double-click start-windows.bat.
-     macOS/Linux: in a terminal in this folder run  sh start-macos-linux.sh
-  3. JupyterLab opens in the browser; the English notebooks are in "english".
+     then, in a terminal in this folder, run  sh start-macos-linux.sh
+  JupyterLab opens in the browser; the English notebooks are in "english".
 
 Without uv: install Python 3.11 to 3.14 (not 3.15), then in this folder
   python -m venv .venv
   Windows: .venv\\Scripts\\pip install -r requirements.txt   then  .venv\\Scripts\\jupyter lab
   macOS/Linux: .venv/bin/pip install -r requirements.txt     then  .venv/bin/jupyter lab
+  Windows on ARM (Snapdragon): use the x64 installer from python.org, not ARM64.
+
+iPad, Chromebook or without installing anything: in the browser on mybinder.org (guide, section 4).
 """
 
 

@@ -1,0 +1,4 @@
+#!/bin/bash
+# mybinder.org: den Physik-Kern aus diesem Repository installieren (Abhängigkeiten: requirements.txt)
+set -e
+pip install --no-deps .

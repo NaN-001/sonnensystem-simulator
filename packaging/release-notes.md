@@ -4,7 +4,12 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:** Saturn's rings now look right on the Raspberry Pi 4/5 (in 0.14.0 they appeared transparent with a few dark rings, because the Pi's graphics driver mixes transparent surfaces incorrectly in VTK's default mode – the app now detects the driver and uses ordinary alpha blending).
+**New in {VERSION}:**
+- **Notebooks on Windows without typing:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` now installs the helper program uv by itself – no PowerShell command needed any more (the quick start guide mixed up the Windows and macOS/Linux commands). On Windows on ARM (Snapdragon) it picks a suitable x64 Python.
+- **Notebooks in the browser, also on iPad and Chromebook:** the *Binder* button in the [README](https://github.com/NaN-001/sonnensystem-simulator#readme) starts them on mybinder.org without installing anything.
+- Handbook: new section “Tablets and Windows on ARM”.
+
+**0.14.1:** Saturn's rings now look right on the Raspberry Pi 4/5 (in 0.14.0 they appeared transparent with a few dark rings, because the Pi's graphics driver mixes transparent surfaces incorrectly in VTK's default mode – the app now detects the driver and uses ordinary alpha blending).
 
 **New in 0.14:**
 - **Saturn's rings, computed:** Saturn casts its shadow on the rings and the rings cast a band of shadow on the planet. The brightness of the rings follows from their optical depth: from the lit side the dense rings shine, from the unlit side only thin regions such as the Cassini Division glow in the light that passes through. Zooming in reveals fine ringlets and the narrow, clumpy F ring (a model with the right character – the ring map itself only resolves about 30 km).
@@ -22,7 +27,7 @@
 - **macOS:** the app is not notarized by Apple. On first start click “Open Anyway” under *System Settings → Privacy & Security*, or run `xattr -dr com.apple.quarantine /Applications/Sonnensystem.app` in the Terminal.
 - **Windows:** the program is not signed. If SmartScreen reports “Windows protected your PC”, click “More info” → “Run anyway”.
 - **Linux / Raspberry Pi:** make the AppImage executable (`chmod +x …`); if FUSE is missing: `sudo apt install libfuse2`. Or unpack the tar.gz and run `./install.sh`.
-- **Jupyter notebooks:** download `Sonnensystem-Notebooks.zip` and follow the *notebook quick start guide* (`Sonnensystem-Notebooks-Quick-Start-en.pdf`); the English notebooks are in the folder `english`.
+- **Jupyter notebooks:** download `Sonnensystem-Notebooks.zip` and follow the *notebook quick start guide* (`Sonnensystem-Notebooks-Quick-Start-en.pdf`); the English notebooks are in the folder `english`. Without installing anything (also on an iPad): [open them on Binder](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks/en).
 
 ## Downloads / Herunterladen
 
@@ -47,7 +52,12 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:** Die Saturnringe sehen jetzt auch auf dem Raspberry Pi 4/5 richtig aus (in 0.14.0 erschienen sie durchscheinend mit ein paar dunklen Ringen, weil der Grafiktreiber des Pi durchscheinende Flächen im Standardverfahren von VTK falsch mischt – die App erkennt den Treiber jetzt und mischt auf gewöhnliche Weise).
+**Neu in {VERSION}:**
+- **Notebooks unter Windows ohne Eintippen:** `start-windows.bat` in `Sonnensystem-Notebooks.zip` installiert das Hilfsprogramm uv jetzt selbst – kein PowerShell-Befehl mehr nötig (die Kurzanleitung hatte die Befehle für Windows und macOS/Linux vermischt). Unter Windows auf ARM (Snapdragon) wählt sie ein passendes x64-Python.
+- **Notebooks im Browser, auch auf iPad und Chromebook:** Der *Binder*-Knopf im [README](https://github.com/NaN-001/sonnensystem-simulator#readme) startet sie auf mybinder.org ohne Installation.
+- Handbuch: neuer Abschnitt „Tablets und Windows auf ARM“.
+
+**0.14.1:** Die Saturnringe sehen jetzt auch auf dem Raspberry Pi 4/5 richtig aus (in 0.14.0 erschienen sie durchscheinend mit ein paar dunklen Ringen, weil der Grafiktreiber des Pi durchscheinende Flächen im Standardverfahren von VTK falsch mischt – die App erkennt den Treiber jetzt und mischt auf gewöhnliche Weise).
 
 **Neu in 0.14:**
 - **Saturnringe berechnet:** Saturn wirft seinen Schatten auf die Ringe, die Ringe werfen ein Schattenband auf den Planeten. Die Helligkeit der Ringe folgt aus ihrer optischen Dicke: Von der beleuchteten Seite leuchten die dichten Ringe, von der unbeleuchteten nur dünne Bereiche wie die Cassini-Teilung im durchscheinenden Licht. Beim Heranzoomen erscheinen feine Ringlets und der schmale, klumpige F-Ring (ein Modell mit dem richtigen Charakter – die Ringkarte selbst löst nur etwa 30 km auf).
@@ -61,7 +71,7 @@
 - **macOS:** Die App ist nicht von Apple beglaubigt. Beim ersten Start unter *Systemeinstellungen → Datenschutz & Sicherheit* auf „Trotzdem öffnen“ klicken oder im Terminal `xattr -dr com.apple.quarantine /Applications/Sonnensystem.app` ausführen.
 - **Windows:** Das Programm ist nicht signiert. Meldet SmartScreen „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ → „Trotzdem ausführen“ klicken.
 - **Linux/Raspberry Pi:** AppImage ausführbar machen (`chmod +x …`); fehlt FUSE: `sudo apt install libfuse2`. Oder das tar.gz entpacken und `./install.sh` ausführen.
-- **Jupyter-Notebooks:** `Sonnensystem-Notebooks.zip` laden und der *Notebook-Kurzanleitung* (`Sonnensystem-Notebooks-Kurzanleitung-de.pdf`) folgen; die deutschen Notebooks liegen im Ordner `deutsch`.
+- **Jupyter-Notebooks:** `Sonnensystem-Notebooks.zip` laden und der *Notebook-Kurzanleitung* (`Sonnensystem-Notebooks-Kurzanleitung-de.pdf`) folgen; die deutschen Notebooks liegen im Ordner `deutsch`. Ohne Installation (auch auf dem iPad): [auf Binder öffnen](https://mybinder.org/v2/gh/NaN-001/sonnensystem-simulator/HEAD?urlpath=lab/tree/notebooks).
 
 <details>
 <summary><b>Frühere Versionen / Earlier versions</b> (deutsch / in German)</summary>
