@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Baut dist/Sonnensystem.app (und mit --dmg zusätzlich dist/Sonnensystem-<Version>.dmg).
-# Mit --intel die Fassung für Intel-Macs: dist/intel/Sonnensystem.app, dist/Sonnensystem-<Version>-intel.dmg,
+# Mit --intel die Fassung für Intel-Macs: dist/intel/Sonnensystem.app, dist/Sonnensystem-<Version>-macos-intel.dmg,
 # gebaut unter Rosetta.
 # Gebaut wird in eigenen Umgebungen mit Python 3.13 und PySide6 6.9.3 (packaging/macos-constraints.txt) – neuere
 # PySide6 sind für macOS 15 bzw. 26 gebaut. Anlegen (einmalig, mit uv):
@@ -23,7 +23,7 @@ for arg in "$@"; do
   esac
 done
 if (( INTEL )); then
-  RUN=(arch -x86_64) PY=.venv-intel/bin/python DIST=dist/intel WORK=build/intel SUFFIX=-intel ARCH=x86_64
+  RUN=(arch -x86_64) PY=.venv-intel/bin/python DIST=dist/intel WORK=build/intel SUFFIX=-macos-intel ARCH=x86_64
 else
   RUN=() PY=.venv-mac/bin/python DIST=dist WORK=build SUFFIX= ARCH=arm64
 fi

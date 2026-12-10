@@ -4,8 +4,10 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:**
-- **Macs with an Intel processor:** new disk image `Sonnensystem-{VERSION}-intel.dmg` (macOS 14 Sonoma or later). Not sure which one you need? *Apple menu → About This Mac* shows “Chip: Apple M…” (take `Sonnensystem-{VERSION}.dmg`) or “Processor: … Intel …” (take the `-intel` one).
+**New in {VERSION}:** Saturn (and other planets with moons) no longer “breathes” when zoomed in – its size followed the slightly eccentric orbit of its innermost moon; the Intel disk image is now called `Sonnensystem-{VERSION}-macos-intel.dmg`.
+
+**0.15.1:**
+- **Macs with an Intel processor:** new disk image `Sonnensystem-{VERSION}-macos-intel.dmg` (macOS 14 Sonoma or later). Not sure which one you need? *Apple menu → About This Mac* shows “Chip: Apple M…” (take `Sonnensystem-{VERSION}.dmg`) or “Processor: … Intel …” (take the `-macos-intel` one).
 - **Runs on older macOS again:** 0.14 and 0.15.0 relied on a Qt version that is compiled for macOS 26 only, so they may not have started on macOS 14 or 15. The app now works from macOS 14 (Sonoma) on.
 
 **New in 0.15:**
@@ -36,7 +38,7 @@
 | File / Datei | For / für |
 |---|---|
 | `Sonnensystem-{VERSION}.dmg` | macOS 14 or later on Apple silicon (M1 and newer) / macOS ab 14 auf Apple Silicon |
-| `Sonnensystem-{VERSION}-intel.dmg` | macOS 14 or later on Macs with an Intel processor / macOS ab 14 auf Intel-Macs |
+| `Sonnensystem-{VERSION}-macos-intel.dmg` | macOS 14 or later on Macs with an Intel processor / macOS ab 14 auf Intel-Macs |
 | `Sonnensystem-{VERSION}-windows-x64-setup.exe` / `Sonnensystem-{VERSION}-windows-x64.zip` | Windows 10/11 (64-bit): installer or ZIP folder / Installer oder ZIP-Ordner |
 | `Sonnensystem-{VERSION}-linux-x86_64.tar.gz` / `Sonnensystem-{VERSION}-x86_64.AppImage` | Linux PC (Ubuntu 22.04, Debian 12 or newer / oder neuer) |
 | `Sonnensystem-{VERSION}-linux-aarch64.tar.gz` / `Sonnensystem-{VERSION}-aarch64.AppImage` | Raspberry Pi 4/5/400/500/500+ with 64-bit Raspberry Pi OS (Bookworm) / mit 64-Bit-Raspberry-Pi-OS |
@@ -55,8 +57,10 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:**
-- **Macs mit Intel-Prozessor:** neues Disk-Image `Sonnensystem-{VERSION}-intel.dmg` (ab macOS 14 Sonoma). Welches passt? *Apple-Menü → Über diesen Mac* zeigt „Chip: Apple M…“ (dann `Sonnensystem-{VERSION}.dmg`) oder „Prozessor: … Intel …“ (dann die `-intel`-Datei).
+**Neu in {VERSION}:** Saturn (und andere Planeten mit Monden) „atmet“ beim Heranzoomen nicht mehr – seine Größe folgte der leicht exzentrischen Bahn seines innersten Mondes; das Intel-Disk-Image heißt jetzt `Sonnensystem-{VERSION}-macos-intel.dmg`.
+
+**0.15.1:**
+- **Macs mit Intel-Prozessor:** neues Disk-Image `Sonnensystem-{VERSION}-macos-intel.dmg` (ab macOS 14 Sonoma). Welches passt? *Apple-Menü → Über diesen Mac* zeigt „Chip: Apple M…“ (dann `Sonnensystem-{VERSION}.dmg`) oder „Prozessor: … Intel …“ (dann die `-macos-intel`-Datei).
 - **Läuft wieder auf älterem macOS:** 0.14 und 0.15.0 nutzten eine Qt-Version, die nur für macOS 26 übersetzt ist, und starteten deshalb unter macOS 14 oder 15 womöglich nicht. Die App läuft jetzt ab macOS 14 (Sonoma).
 
 **Neu in 0.15:**

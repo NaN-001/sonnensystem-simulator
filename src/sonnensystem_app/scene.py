@@ -607,6 +607,18 @@ def _make_texture(image) -> pv.Texture:
     return tex
 
 
+def _semi_major(dr: np.ndarray, dv: np.ndarray | None, mu: np.ndarray | None, r: np.ndarray) -> np.ndarray:
+    """Oskulierende große Halbachsen a = 1 / (2/r − v²/μ) der Monde um ihren Planeten; ohne Geschwindigkeit oder
+    bei ungebundener Bahn der momentane Abstand. Auf 0,5 … 2 r begrenzt (gestörte, sehr exzentrische Bahnen)."""
+    if dv is None or mu is None:
+        return r
+    mu = np.broadcast_to(np.asarray(mu, dtype=float), r.shape)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        inv = 2.0 / r - np.einsum("ij,ij->i", dv, dv) / mu
+        a = np.where((inv > 0) & (mu > 0), 1.0 / inv, r)
+    return np.clip(a, 0.5 * r, 2.0 * r)
+
+
 def _box_hits_disc(box: tuple[float, float, float, float], disc: tuple[float, float, float]) -> bool:
     """Überdeckt das Rechteck (x0, y0, x1, y1) die Kreisscheibe (x, y, r)?"""
     x, y, r = disc
@@ -1528,7 +1540,8 @@ class SceneView(QtInteractor):
         radii[snap.radius <= 0] = min_world * 1.5           # Raumschiffe ohne Radius
         parents = getattr(snap, "parents", {}) or {}
         self._parents = parents
-        self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world, rel)
+        self._moon_weight = self._fit_moons(disp, pos, snap.radius, radii, parents, world_per_px, min_world, rel,
+                                            np.asarray(snap.state)[:, 3:6], getattr(snap, "gm", None))
 
         jd = getattr(snap, "jd", None)
         spin_jd = self._spin_date(jd, bool(getattr(snap, "running", False)), float(getattr(snap, "rate", 0.0)))
@@ -1878,7 +1891,8 @@ class SceneView(QtInteractor):
     def relief_status(self) -> dict[str, str]:
         return {name: st["state"] for name, st in self._relief.items()}
 
-    def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world, rel=None) -> dict[str, float]:
+    def _fit_moons(self, disp, pos, radius_au, radii, parents, world_per_px, min_world, rel=None, vel=None,
+                   gm=None) -> dict[str, float]:
         """Planeten mit Monden so weit verkleinern, dass der innerste sichtbare Mond außerhalb
         liegt: mindestens MOON_MIN_RATIO Planetenradien, bei Phobos/Mimas der echte Abstand.
 
@@ -1891,7 +1905,11 @@ class SceneView(QtInteractor):
         stärker als quer; der Bildabstand eines Mondes schwankte dann mit seinem Umlauf (Io: viermal je Sekunde
         bei 1 Woche/s), und mit ihm die Größe des Planeten – er „pulsierte“. Darum zählt dort der wahre Abstand
         mal dem kleineren der beiden Stauchungsfaktoren (unabhängig vom Umlauf), und die Bildpunkte werden in
-        der Entfernung des Planeten von der Kamera gemessen."""
+        der Entfernung des Planeten von der Kamera gemessen.
+
+        Auch nahe am Fokus schwankte der Abstand mit der Exzentrizität der Mondbahn (Mimas: ±2 %, Saturn
+        „atmete“ mit 0,94 Tagen, ±1 % bei komprimierten Abständen). Darum zählt statt des momentanen Abstands
+        die große Halbachse (oskulierend, aus ``vel`` und ``gm``), im Bild in Richtung des Mondes."""
         cam_pos = np.array(self.camera.position, dtype=float)
         cam_dist = float(np.linalg.norm(cam_pos - np.array(self.camera.focal_point, dtype=float))) or 1.0
         idx = {n: i for i, n in enumerate(self._names)}
@@ -1904,6 +1922,14 @@ class SceneView(QtInteractor):
             p = idx[planet]
             dd = np.linalg.norm(disp[moons] - disp[p], axis=1)
             true = np.linalg.norm(pos[moons] - pos[p], axis=1)
+            moon_dd = dd                                      # für die Mindestgröße der Monde selbst
+            semi = _semi_major(pos[moons] - pos[p], vel[moons] - vel[p] if vel is not None else None,
+                               gm[p] + gm[moons] if gm is not None else None, true)
+            if rel is not None and np.all(true > 0):
+                u = (pos[moons] - pos[p]) / true[:, None]
+                ref = scale_distances(rel[p] + semi[:, None] * u, self.distance_mode)
+                dd = np.linalg.norm(ref - disp[p], axis=1)
+                true = semi
             r_p = float(np.linalg.norm(rel[p])) if rel is not None else 0.0
             if r_p > 0 and self.distance_mode != "linear" and r_p > 20.0 * float(true.max()):
                 d_p = float(np.linalg.norm(disp[p]))
@@ -1917,12 +1943,12 @@ class SceneView(QtInteractor):
             weights[planet] = w
             if w <= 0.0 or radius_au[p] <= 0:
                 continue
-            true_ratio = float(np.linalg.norm(pos[moons[j]] - pos[p])) / radius_au[p]
+            true_ratio = float(true[j]) / radius_au[p]
             cap = dd[j] / min(true_ratio, MOON_MIN_RATIO)
             new = radii[p] * (1 - w) + min(radii[p], cap) * w
             scale = new / radii[p]
             radii[p] = max(new, min_world)
-            for m, d in zip(moons, dd):
+            for m, d in zip(moons, moon_dd):
                 floor = min(radii[m], MOON_MIN_FRACTION * d) * w
                 radii[m] = max(radii[m] * scale, floor, min_world)
         return weights

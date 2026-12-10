@@ -187,7 +187,7 @@ in [`docs/JUPYTERHUB.md`](docs/JUPYTERHUB.md).
 ```bash
 tools/build_macos.sh          # → dist/Sonnensystem.app (≈ 620 MB), danach Selbsttest
 tools/build_macos.sh --dmg    # zusätzlich dist/Sonnensystem-<Version>.dmg (≈ 250 MB)
-tools/build_macos.sh --dmg --intel   # Intel-Fassung: dist/Sonnensystem-<Version>-intel.dmg (unter Rosetta)
+tools/build_macos.sh --dmg --intel   # Intel-Fassung: dist/Sonnensystem-<Version>-macos-intel.dmg (unter Rosetta)
 ```
 
 Die App bringt Python, Ephemeriden, Texturen und Beispielszenarien mit und läuft ohne
