@@ -759,6 +759,7 @@ class SceneView(QtInteractor):
         self._cam_anim: dict | None = None         # Richtung/Entfernung/Brennpunkt der Kamera
         self._want_zoom = False                    # Entfernung beim nächsten Schnappschuss an Fokus anpassen
         self.view_radius_au: float | None = None   # Szenario (view.viewRadiusAu): Bildradius bei Fokus Sonne
+        self.view_radius_body: str | None = None   # … und beim Fokuskörper des Szenarios (view.focus)
         self._want_dir: np.ndarray | None = None
         self._fly = False                            # nächste Kamerafahrt: Anflug zur Tagseite
         self._want_up: np.ndarray | None = None
@@ -1262,7 +1263,9 @@ class SceneView(QtInteractor):
         if snap.kinds[f] == "comet" and "Sun" in self._names:     # Komet: Schweif ins Bild
             helio = snap.state[f] - snap.state[self._names.index("Sun")]
             r = cometmod.focus_radius(helio, self._comet_radius_km.get(self._names[f], 2.0))
-        if r is None and self.view_radius_au:
+        if self.view_radius_au and self._names[f] == self.view_radius_body and snap.kinds[f] != "star":
+            r = self.view_radius_au                  # Szenario gibt den Ausschnitt um seinen Fokus vor
+        elif r is None and self.view_radius_au:
             r = self.view_radius_au
         if r is None:
             return SYSTEM_DISTANCE[self.distance_mode]

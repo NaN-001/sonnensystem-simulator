@@ -46,6 +46,8 @@ DOCK_MIN_HEIGHT = 120                 # Docks dürfen so weit schrumpfen (dann m
 FORECAST_DAYS = 400                   # Standarddauer der Vorhersage
 FORECAST_NEAR_AU = 1.0                # Annäherungen nur bis zu diesem Abstand auflisten
 
+DEFAULT_SIZE = 28                                   # Vergrößerungsregler: 10^(2,8) ≈ ×631
+
 KIND_LABELS = {"star": "Stern", "planet": "Planet", "moon": "Mond", "dwarf": "Zwergplanet",
                "spacecraft": "Raumschiff", "asteroid": "Asteroid", "comet": "Komet",
                "blackhole": "Schwarzes Loch"}
@@ -319,7 +321,7 @@ class MainWindow(QMainWindow):
         dform.addRow(tr("Abstände:"), self.mode_combo)
         self.size_slider = QSlider(Qt.Horizontal)
         self.size_slider.setRange(0, 40)            # 10^(v/10): 1 … 10 000
-        self.size_slider.setValue(28)               # ×631
+        self.size_slider.setValue(DEFAULT_SIZE)     # ×631
         self.size_label = QLabel()
         self.size_slider.valueChanged.connect(self._size_changed)
         self.size_slider.setToolTip(tr("Körper vergrößert zeichnen: In wahrer Größe wären Planeten und Monde\n"
@@ -1292,6 +1294,8 @@ class MainWindow(QMainWindow):
             view["orbits"] = sorted(self.scene.full_orbits)
         if self.scene.view_radius_au:
             view["viewRadiusAu"] = self.scene.view_radius_au
+        if self.size_slider.value() != DEFAULT_SIZE:   # Vergrößerung beim Laden wiederherstellen
+            view["bodyScale"] = round(self.scene.size_factor, 3)
         ghosts = (self.scenario.view or {}).get("ghosts") if isinstance(self.scenario.view, dict) else None
         if ghosts:                                     # Geisterkörper bleiben beim Bearbeiten erhalten
             view["ghosts"] = list(ghosts)
@@ -1311,6 +1315,16 @@ class MainWindow(QMainWindow):
         self.scene.follow_sun = (view or {}).get("followSun") is True
         radius = (view or {}).get("viewRadiusAu")
         self.scene.view_radius_au = float(radius) if isinstance(radius, (int, float)) and radius > 0 else None
+        focus = (view or {}).get("focus")
+        self.scene.view_radius_body = focus if isinstance(focus, str) else None
+        scale = (view or {}).get("bodyScale")
+        if isinstance(scale, (int, float)) and scale > 0:   # Szenario gibt die Vergrößerung vor
+            import math
+            self.size_slider.setValue(min(max(round(10 * math.log10(scale)), 0), 40))
+            self._scenario_scale = True
+        elif getattr(self, "_scenario_scale", False):      # voriges Szenario hatte sie verstellt
+            self.size_slider.setValue(DEFAULT_SIZE)
+            self._scenario_scale = False
         self.scene._want_zoom = True
         if not view:
             return

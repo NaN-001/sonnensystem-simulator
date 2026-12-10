@@ -383,3 +383,21 @@ def test_heliosphere_veil(win):
     assert "Voyager" in win.factsheet.toPlainText()
     win.chk_helio.setChecked(False)
     assert not any(p["actor"].GetVisibility() for p in parts.values())
+
+
+def test_scenario_body_scale_and_view_radius(win):
+    """Szenario-Ansicht: ``bodyScale`` setzt die Vergrößerung (Apophis 2029 in wahrer Größe, sonst scheint er
+    durch die Erde zu fliegen) und gilt nur für dieses Szenario; ``viewRadiusAu`` gilt für den Fokuskörper."""
+    from sonnensystem_app.main_window import DEFAULT_SIZE
+
+    win._apply_view({"focus": "Earth", "bodyScale": 1, "viewRadiusAu": 0.0004})
+    assert win.size_slider.value() == 0 and win.scene.size_factor == 1.0
+    assert win.scene.view_radius_body == "Earth" and win.scene.view_radius_au == 0.0004
+    assert win._current_view()["bodyScale"] == 1.0
+    win._apply_view({"focus": "Sun"})                   # nächstes Szenario ohne Vorgabe: Standard zurück
+    assert win.size_slider.value() == DEFAULT_SIZE and "bodyScale" not in win._current_view()
+    assert win.scene.view_radius_au is None
+    win._apply_view({"bodyScale": 2})
+    assert win.size_slider.value() == 3                 # 10^0,3 ≈ ×2
+    win._apply_view({})
+    assert win.size_slider.value() == DEFAULT_SIZE
