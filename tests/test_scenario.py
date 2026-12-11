@@ -24,8 +24,10 @@ def test_example_scenarios_load():
     for f in files:
         sc = load_scenario(f)
         # mitgelieferte Szenarien haben alle Standardkörper (sonst fehlen z. B. neu hinzugekommene
-        # Kleinplaneten in der Körperliste)
-        assert sc.standard_bodies == list(STANDARD_BODIES), f.name
+        # Kleinplaneten in der Körperliste); Ausnahme: die Keplerschen Gesetze gelten nur für Sonne + Körper,
+        # Jupiter störte K3 und K4 bei 4 AE sichtbar
+        expected = ["Sun"] if f.stem == "kepler_gesetze" else list(STANDARD_BODIES)
+        assert sc.standard_bodies == expected, f.name
 
 
 def test_roundtrip(tmp_path):

@@ -441,3 +441,47 @@ def test_spacecraft_model_on_close_zoom(win):
     frame = float(display_radius(FRAME_M["voyager"] / 149_597_870_700.0, sc.size_factor, sc.distance_mode, 0.0))
     assert sc._cam_anim["dist1"] == pytest.approx(frame / (CRAFT_FILL * math.tan(math.radians(sc.camera.view_angle) / 2)))
     assert not sc._model_zoom
+
+
+def test_scenario_area_sectors_and_camera(win):
+    """``areaSectors`` (Kepler II) und ``camera`` aus dem Szenario: gesetzt, beim Speichern erhalten, beim
+    nächsten Szenario wieder aus."""
+    win._apply_view({"focus": "Sun", "camera": "top", "areaSectors": {"body": "Earth", "days": 30, "count": 6}})
+    assert win.scene.area_sectors == {"body": "Earth", "days": 30.0, "count": 6, "center": "Sun"}
+    assert win.scene.start_view == "top"
+    view = win._current_view()
+    assert view["camera"] == "top" and view["areaSectors"]["body"] == "Earth"
+    win._apply_view({"focus": "Sun", "camera": "schief"})
+    assert win.scene.area_sectors is None and win.scene.start_view is None
+    assert "areaSectors" not in win._current_view() and "camera" not in win._current_view()
+
+
+def test_area_sectors_follow_simulation(win):
+    """Kepler-Szenario: die Segmente von K4 haben gleiche Flächen (π·a·b/16) und werden gezeichnet."""
+    import math
+    from types import SimpleNamespace
+
+    from nbody_core import example, load_scenario
+    from nbody_core.kepler import propagate
+
+    sc = win.scene
+    scenario = load_scenario(example("kepler_gesetze"))
+    win.load(scenario)
+    win._apply_view(scenario.view)                     # wie beim Öffnen einer Datei
+    QTest.qWait(500)
+    assert sc.area_sectors["body"] == "k4"
+    b, n = sc._names.index("k4"), len(sc._names)
+    mu = 0.01720209895 ** 2
+    s0 = np.array([1.2, 0, 0, 0, math.sqrt(mu * 1.7 / 1.2), 0])        # Perihel von K4
+    sc._sector_hist = None
+    for t in np.linspace(0, 1100, 300):                    # wie update_snapshot, ohne Bild
+        state = np.zeros((n, 6))
+        state[b] = propagate(s0, mu, t)
+        sc._update_sectors(state[:, :3], np.zeros(3), t, SimpleNamespace(state=state))
+    done = [a for _k, a, d in sc.sector_areas() if d]
+    assert len(done) == 6 and np.allclose(done, math.pi * 16 * math.sqrt(0.51) / 16, rtol=1e-3)
+    assert sc._sector_actor.GetVisibility() and sc._sector_mesh.n_cells > 100
+    sc.hidden.add("k4")
+    sc._update_sectors(state[:, :3], np.zeros(3), 1101.0, SimpleNamespace(state=state))
+    assert not sc._sector_actor.GetVisibility()
+    sc.hidden.discard("k4")

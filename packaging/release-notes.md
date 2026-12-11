@@ -5,6 +5,9 @@
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
 **New in {VERSION}:**
+- **Kepler's laws:** a new example scenario shows all three laws with four imaginary bodies seen from above: an elliptical orbit with the Sun at one focus; coloured segments for every half year that are all labelled with the same area (2.24 AU², computed from the simulated positions – narrow and long far out, short and wide near the Sun); and T² = a³ (1, 4 and 8 years at 1, 2.52 and 4 AU – a circle and an ellipse with the same semi-major axis take equally long). Scenario files can show such area segments for any body (`areaSectors`) and choose the viewing direction on opening (`camera`).
+
+**0.16:**
 - **3D models of the real spacecraft:** In the mission examples, Voyager 1 and 2, Galileo, Cassini (with the Huygens probe) and New Horizons appear as 3D models when you zoom in – at true size, magnified by the size slider just like the planets, with the main antenna pointing to Earth. Double-click the probe to focus it, double-click again to fly right up to it.
 
 **0.15.1–0.15.3:**
@@ -60,6 +63,9 @@
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
 **Neu in {VERSION}:**
+- **Die Keplerschen Gesetze:** Ein neues Beispielszenario zeigt alle drei Gesetze an vier gedachten Körpern in der Draufsicht: eine Ellipsenbahn mit der Sonne im Brennpunkt; farbige Segmente für jedes halbe Jahr, alle mit derselben Fläche beschriftet (2,24 AE², aus den gerechneten Orten bestimmt – schmal und lang weit draußen, kurz und breit nahe der Sonne); und T² = a³ (1, 4 und 8 Jahre bei 1; 2,52 und 4 AE – Kreis und Ellipse mit gleicher großer Halbachse brauchen gleich lange). Szenario-Dateien können solche Flächensegmente für jeden Körper zeigen (`areaSectors`) und die Blickrichtung beim Öffnen wählen (`camera`).
+
+**0.16:**
 - **3D-Modelle der echten Raumsonden:** In den Missionsbeispielen erscheinen Voyager 1 und 2, Galileo, Cassini (mit der Huygens-Sonde) und New Horizons beim Heranzoomen als 3D-Modell – in wahrer Größe, mit dem Größenregler vergrößert wie die Planeten, die Hauptantenne zur Erde gerichtet. Doppelklick auf die Sonde setzt den Fokus, ein zweiter Doppelklick fliegt bis an sie heran.
 
 **0.15.1–0.15.3:**

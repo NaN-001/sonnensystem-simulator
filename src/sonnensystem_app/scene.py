@@ -27,11 +27,12 @@ from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
 from . import heliosphere as helio
 from . import spacecraft_models as craftmod
+from . import sectors as sectormod
 from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
 from . import hd_textures as hd
-from .i18n import tr
+from .i18n import num, tr
 
 BACKGROUND = "#0b0d12"
 BODY_COLORS = {
@@ -710,6 +711,12 @@ class SceneView(QtInteractor):
         self.kepler_orbits: set[str] = set()            # siehe _update_trails
         self._trail_spans_at = -1.0
         self._generation = -1
+        self.area_sectors: dict | None = None           # Flächensegmente (Kepler II), sectors.parse
+        self.start_view: str | None = None              # Szenario: "top", "oblique" oder "side" (view.camera)
+        self._sector_hist: sectormod.SectorHistory | None = None
+        self._sector_actor = None
+        self._sector_mesh = None
+        self._sector_labels: list = []
         self._sphere = textured_sphere()
         self._ring = ring_mesh(SATURN_RING_KM[0] / SATURN_RADIUS_KM, SATURN_RING_KM[1] / SATURN_RADIUS_KM)
         self._textures: dict[str, pv.Texture | None] = {}
@@ -1209,6 +1216,7 @@ class SceneView(QtInteractor):
 
     def reset_trails(self) -> None:
         self._trail = None
+        self._sector_hist = None
         self._trail_spans_at = -1.0
         self.kepler_orbits: set[str] = set()       # Körper, deren Spur gerade eine Bahnellipse ersetzt
 
@@ -1537,7 +1545,7 @@ class SceneView(QtInteractor):
 
         if not self._camera_initialized:
             self._camera_initialized = True
-            self._want_dir, self._want_up = OBLIQUE_DIR, np.array([0.0, 0.0, 1.0])
+            getattr(self, f"view_{self.start_view or 'oblique'}")()
             self._start_camera_move(snap, f, instant=True)
         elif self._want_zoom:
             self._start_camera_move(snap, f, instant=False)
@@ -1623,6 +1631,7 @@ class SceneView(QtInteractor):
             self._trail_spans_at = now
             self._trail_spans = self._orbit_spans(snap)
         self._update_trails(pos, f, g, s_origin, snap.t, snap)
+        self._update_sectors(pos, origin, snap.t, snap)
         self._update_moon_orbits(pos, origin, jd, snap)
         self._update_comets(snap, pos, origin, jd)
         self._update_preview(pos, origin, min_world)
@@ -2199,6 +2208,105 @@ class SceneView(QtInteractor):
                 label.SetVisibility(True)
             else:
                 label.SetVisibility(False)
+
+    # ------------------------------------------------------------ Flächensegmente (Kepler II)
+    SECTOR_COLORS = (np.array([250, 190, 70], np.uint8), np.array([90, 150, 240], np.uint8))
+
+    def _sector_layer(self):
+        if self._sector_actor is None:
+            self._sector_mesh = pv.PolyData(np.zeros((3, 3)), faces=np.array([3, 0, 1, 2]))
+            self._sector_mesh.cell_data["rgb"] = np.zeros((1, 3), np.uint8)
+            self._sector_actor = self.add_mesh(self._sector_mesh, scalars="rgb", rgb=True, opacity=0.38,
+                                               lighting=False, reset_camera=False, name="area-sectors",
+                                               render=False)
+            self._sector_actor.PickableOff()
+        return self._sector_actor
+
+    def _sector_label(self, k: int):
+        while len(self._sector_labels) <= k:
+            label = vtkTextActor()
+            prop = label.GetTextProperty()
+            prop.SetFontSize(LABEL_PX - 1)
+            prop.SetColor(0.88, 0.90, 0.93)
+            prop.ShadowOn()
+            prop.SetShadowOffset(1, -1)
+            prop.SetJustificationToCentered()
+            prop.SetVerticalJustificationToCentered()
+            label.PickableOff()
+            label.SetVisibility(False)
+            self.renderer.AddViewProp(label)
+            self._sector_labels.append(label)
+        return self._sector_labels[k]
+
+    def sector_areas(self) -> list[tuple[int, float, bool]]:
+        """(Segment, Fläche in AE², abgeschlossen?) der gezeigten Flächensegmente."""
+        if self._sector_hist is None:
+            return []
+        return [(k, sectormod.fan_area(pts), done) for k, pts, done in self._sector_hist.sectors()]
+
+    def _update_sectors(self, pos: np.ndarray, origin: np.ndarray, t: float, snap) -> None:
+        """Vom Zentralkörper zum Körper überstrichene Flächen in gleichen Zeitabschnitten, abwechselnd
+        gefärbt, abgeschlossene mit ihrer Fläche beschriftet (sectors.py). Die Flächen sind nur bei
+        linearen Abständen auch im Bild gleich groß."""
+        cfg = self.area_sectors
+        labels_used = 0
+        ok = (cfg is not None and cfg["body"] in self._names and cfg["center"] in self._names
+              and cfg["body"] not in self.hidden)
+        if ok:
+            b, c = self._names.index(cfg["body"]), self._names.index(cfg["center"])
+            hist = self._sector_hist
+            if hist is None or hist.days != cfg["days"] or hist.count != cfg["count"]:
+                hist = self._sector_hist = sectormod.SectorHistory(cfg["days"], cfg["count"])
+            vel = np.asarray(snap.state)[:, 3:6]
+            hist.append(t, pos[b] - pos[c], vel[b] - vel[c])
+            secs = hist.sectors()
+            ok = bool(secs)
+        if not ok:
+            if self._sector_actor is not None:
+                self._sector_actor.SetVisibility(False)
+            for label in self._sector_labels:
+                label.SetVisibility(False)
+            return
+        apex = scale_distances((pos[c] - origin)[None], self.distance_mode)[0]
+        points, faces, colors = [apex], [], []
+        ren = self.renderer
+        boxes: list[tuple[float, float, float, float]] = []
+        dpr = self._dpr()
+        for k, rel, done in secs:
+            arc = scale_distances(pos[c] + rel - origin, self.distance_mode)
+            i0 = len(points)
+            points.extend(arc)
+            n = len(arc) - 1
+            tri = np.column_stack([np.full(n, 3), np.zeros(n, int), np.arange(i0, i0 + n), np.arange(i0 + 1, i0 + n + 1)])
+            faces.append(tri.ravel())
+            colors.append(np.repeat(self.SECTOR_COLORS[k % 2][None], n, axis=0))
+            if not (done and self.show_labels):
+                continue
+            # Beschriftung im Schwerpunkt des Fächers, nur wo sie keine andere überdeckt
+            mid = apex + (np.mean(arc, axis=0) - apex) * (2.0 / 3.0)
+            ren.SetWorldPoint(*mid, 1.0)
+            ren.WorldToDisplay()
+            x, y, z = ren.GetDisplayPoint()
+            text = num(f"{sectormod.fan_area(rel):.2f}") + " " + tr("AE²")
+            w, h = (len(text) * 7 + 6) * dpr, (LABEL_PX + 4) * dpr
+            box = (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+            if not (0.0 <= z <= 1.0) or any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3]
+                                            for q in boxes):
+                continue
+            boxes.append(box)
+            label = self._sector_label(labels_used)
+            labels_used += 1
+            label.SetInput(text)
+            label.SetDisplayPosition(int(x), int(y))
+            label.SetVisibility(True)
+        for label in self._sector_labels[labels_used:]:
+            label.SetVisibility(False)
+        actor = self._sector_layer()
+        mesh = self._sector_mesh
+        new = pv.PolyData(np.asarray(points, dtype=np.float64), faces=np.concatenate(faces))
+        new.cell_data["rgb"] = np.concatenate(colors)
+        mesh.copy_from(new)
+        actor.SetVisibility(True)
 
     # ------------------------------------------------------------ Integratorvergleich
     show_comparison = True

@@ -259,6 +259,7 @@ Handbuch, Kapitel 7.
 | `tests/` | pytest-Tests (Physik, Raumschiff, Szenarien, Lehr-Integratoren) |
 | `tools/fetch_ephemerides.py` | lädt die Ephemeriden neu von JPL Horizons |
 | `tools/make_mondflug.py`, `tools/make_swingby.py` | erzeugen die Beispiele Mondflug und Jupiter-Swing-by (Schießverfahren) |
+| `tools/make_kepler.py` | erzeugt das Beispiel zu den Keplerschen Gesetzen (Flächensegmente) |
 | `tools/make_missions.py` | erzeugt die Missionsszenarien aus Horizons-Bahnen (Texte in `tools/mission_texts.py`) |
 | `tools/build_macos.sh`, `packaging/` | macOS-App: PyInstaller-Spezifikation, Symbol (`tools/make_icon.py`) |
 | `tools/build_linux.sh`, `packaging/linux/`, `.github/workflows/linux.yml` | Linux-Paket (tar.gz, AppImage), gebaut in GitHub Actions |

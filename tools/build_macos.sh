@@ -76,5 +76,12 @@ if (( DMG )); then
   ln -s /Applications "$STAGE/Programme"
   VOL="Sonnensystem $VERSION"; (( INTEL )) && VOL="$VOL Intel"
   hdiutil create -quiet -volname "$VOL" -srcfolder "$STAGE" -ov -format UDZO "dist/Sonnensystem-$VERSION$SUFFIX.dmg"
+  OUTDMG="dist/Sonnensystem-$VERSION$SUFFIX.dmg"
+  # Prüfen, bevor jemand es hochlädt: 0.16.0-Intel war einmal nur 3 KB groß (hdiutil ohne Fehlermeldung)
+  SIZE=$(stat -f %z "$OUTDMG" 2>/dev/null || echo 0)
+  if (( SIZE < 100000000 )) || ! hdiutil verify -quiet "$OUTDMG"; then
+    echo "FEHLER: $OUTDMG unvollständig ($SIZE Bytes) oder beschädigt" >&2
+    exit 1
+  fi
   echo "DMG: dist/Sonnensystem-$VERSION$SUFFIX.dmg ($(du -h dist/Sonnensystem-$VERSION$SUFFIX.dmg | cut -f1))"
 fi

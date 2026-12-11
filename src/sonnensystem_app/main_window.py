@@ -1306,6 +1306,10 @@ class MainWindow(QMainWindow):
             view["noLabels"] = sorted(self.scene.no_labels)
         if self.scene.follow_sun:                      # Kamera dreht mit der Sonnenrichtung
             view["followSun"] = True
+        if self.scene.start_view:                      # Blickrichtung aus dem Szenario
+            view["camera"] = self.scene.start_view
+        if self.scene.area_sectors:                    # Flächensegmente (Kepler II)
+            view["areaSectors"] = dict(self.scene.area_sectors)
         return view
 
     def _apply_view(self, view: dict) -> None:
@@ -1314,6 +1318,13 @@ class MainWindow(QMainWindow):
         labels = (view or {}).get("noLabels")
         self.scene.no_labels = {str(n) for n in labels} if isinstance(labels, list) else set()
         self.scene.follow_sun = (view or {}).get("followSun") is True
+        from . import sectors as sectormod
+        self.scene.area_sectors = sectormod.parse((view or {}).get("areaSectors"))   # Kepler II
+        self.scene._sector_hist = None
+        camera = (view or {}).get("camera")
+        self.scene.start_view = camera if camera in ("top", "oblique", "side") else None
+        if self.scene.start_view:                      # Blickrichtung beim Laden
+            getattr(self.scene, f"view_{camera}")()
         radius = (view or {}).get("viewRadiusAu")
         self.scene.view_radius_au = float(radius) if isinstance(radius, (int, float)) and radius > 0 else None
         focus = (view or {}).get("focus")
