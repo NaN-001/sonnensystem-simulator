@@ -48,6 +48,7 @@ class CustomBody:
     dry_mass_kg: float | None = None
     fuel_kg: float | None = None
     isp_s: float | None = None
+    model: str | None = None       # 3D-Modell einer echten Sonde (App: spacecraft_models.MODELS)
 
     @property
     def massive(self) -> bool:
@@ -148,6 +149,8 @@ class Scenario:
                 raise ScenarioError(f"{b.id}: Zentralkörper {b.center!r} ist nicht in der Simulation")
             if t != "stateVector" and b.center == "Barycenter":
                 raise ScenarioError(f"{b.id}: Bahnelemente brauchen einen Zentralkörper")
+            if b.model is not None and not isinstance(b.model, str):
+                raise ScenarioError(f"{b.id}: model muss ein Text sein")
             if b.mass_kg < 0 or b.radius_km < 0:
                 raise ScenarioError(f"{b.id}: Masse und Radius dürfen nicht negativ sein")
             _check_init_fields(b)
@@ -198,6 +201,7 @@ class Scenario:
                     dry_mass_kg=b.get("dryMassKg"),
                     fuel_kg=b.get("fuelKg"),
                     isp_s=b.get("ispS"),
+                    model=b.get("model"),
                 )
                 for b in d.get("customBodies", [])
             ]
@@ -234,7 +238,8 @@ class Scenario:
         def body(b: CustomBody) -> dict[str, Any]:
             out: dict[str, Any] = {"id": b.id, "name": b.name, "kind": b.kind,
                                    "massKg": b.mass_kg, "radiusKm": b.radius_km, "init": b.init}
-            for key, val in (("dryMassKg", b.dry_mass_kg), ("fuelKg", b.fuel_kg), ("ispS", b.isp_s)):
+            for key, val in (("dryMassKg", b.dry_mass_kg), ("fuelKg", b.fuel_kg), ("ispS", b.isp_s),
+                             ("model", b.model)):
                 if val is not None:
                     out[key] = val
             return out

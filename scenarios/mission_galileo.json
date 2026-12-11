@@ -49,6 +49,7 @@
       "id": "probe",
       "name": "Galileo",
       "kind": "spacecraft",
+      "model": "galileo",
       "massKg": 0.0,
       "radiusKm": 0.0,
       "init": {

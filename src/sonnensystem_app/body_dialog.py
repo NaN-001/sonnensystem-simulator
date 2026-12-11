@@ -76,6 +76,7 @@ class BodyDialog(QDialog):
         self._epoch_jd = iso_to_jd(epoch)
         self.setWindowTitle(tr("Körper bearbeiten") if self.editing else tr("Körper hinzufügen"))
         self._id = body.id if body else cb.new_id(list(existing_ids))
+        self._model = body.model if body else None
         self._extra = {}                                    # Raumschiffdaten, die hier nicht editiert werden
         self._result: CustomBody | None = None
         lay = QVBoxLayout(self)
@@ -341,7 +342,9 @@ class BodyDialog(QDialog):
         extra = self._extra if kind == "spacecraft" else {"dry_mass_kg": None, "fuel_kg": None, "isp_s": None}
         if kind == "spacecraft" and extra.get("dry_mass_kg") is None:
             extra = {"dry_mass_kg": 5000.0, "fuel_kg": 15000.0, "isp_s": 450.0}
-        return CustomBody(id=self._id, name=name, kind=kind, init=init, mass_kg=mass, radius_km=radius, **extra)
+        model = self._model if kind == "spacecraft" else None     # 3D-Modell bleibt beim Bearbeiten
+        return CustomBody(id=self._id, name=name, kind=kind, init=init, mass_kg=mass, radius_km=radius,
+                          model=model, **extra)
 
     def _update(self, *_args) -> None:
         if getattr(self, "_loading", False):

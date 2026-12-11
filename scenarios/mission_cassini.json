@@ -49,6 +49,7 @@
       "id": "probe",
       "name": "Cassini",
       "kind": "spacecraft",
+      "model": "cassini",
       "massKg": 0.0,
       "radiusKm": 0.0,
       "init": {

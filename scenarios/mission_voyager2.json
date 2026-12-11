@@ -49,6 +49,7 @@
       "id": "probe",
       "name": "Voyager 2",
       "kind": "spacecraft",
+      "model": "voyager",
       "massKg": 0.0,
       "radiusKm": 0.0,
       "init": {

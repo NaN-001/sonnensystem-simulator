@@ -1153,6 +1153,7 @@ class MainWindow(QMainWindow):
         self._running, self._direction = False, 1
         self._update_run_buttons()
         self._custom_names = {b.id: b.name for b in scenario.custom_bodies}
+        self.scene.craft_models = {b.id: b.model for b in scenario.custom_bodies if b.model}
         self._sync_integrator_widgets(scenario)
         self._sync_physics_widgets(scenario)
         self._names = []                              # wird beim ersten Schnappschuss gesetzt

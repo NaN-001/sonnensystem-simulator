@@ -401,3 +401,43 @@ def test_scenario_body_scale_and_view_radius(win):
     assert win.size_slider.value() == 3                 # 10^0,3 ≈ ×2
     win._apply_view({})
     assert win.size_slider.value() == DEFAULT_SIZE
+
+
+def test_spacecraft_model_on_close_zoom(win):
+    """Voyager 1: im Überblick ein Punkt; aus der Nähe ersetzt das Modell den Punkt, vergrößert wie die
+    Planeten (Größenregler), Antenne zur Erde; der zweite Doppelklick fliegt ans Modell heran."""
+    from nbody_core import example, load_scenario
+    from sonnensystem_app.geometry import display_radius
+    from sonnensystem_app.spacecraft_models import FRAME_M
+
+    sc = win.scene
+    win.load(load_scenario(example("mission_voyager1")))
+    QTest.qWait(1500)
+    assert sc.craft_models == {"probe": "voyager"} and "probe" in sc._craft
+    snap = win.controller.latest()
+    i = snap.names.index("probe")
+    parts = sc._craft["probe"]
+    r = float(display_radius(parts["extent_m"] / 149_597_870_700.0, sc.size_factor, sc.distance_mode, 0.0))
+    disp = np.zeros((len(snap.names), 3))
+    disp[snap.names.index("Earth")] = (1.0, 0.0, 0.0)
+    for cam_dist, shown in ((5 * r, True), (1e5 * r, False)):
+        sc._actors["probe"]["actor"].SetVisibility(True)
+        radii = np.full(len(snap.names), 1e-9)
+        sc._update_craft(snap, disp, radii, np.array([0.0, 0.0, cam_dist]), 900)
+        assert bool(parts["actor"].GetVisibility()) == shown
+        assert bool(sc._actors["probe"]["actor"].GetVisibility()) != shown      # Punkt oder Modell
+        if shown:
+            assert parts["radius"] == pytest.approx(r) and radii[i] == pytest.approx(r)
+            m = parts["actor"].GetUserMatrix()
+            dish = np.array([m.GetElement(k, 2) for k in range(3)])
+            assert dish / np.linalg.norm(dish) == pytest.approx([1.0, 0.0, 0.0], abs=1e-9)   # zur Erde
+    # zweiter Doppelklick: Kamerafahrt bis CRAFT_FILL der halben Bildhöhe um den Sondenkörper
+    import math
+    from sonnensystem_app.scene import CRAFT_FILL
+    win._set_focus("probe")
+    QTest.qWait(300)
+    sc._model_zoom = True
+    sc._start_camera_move(snap, i, instant=True)
+    frame = float(display_radius(FRAME_M["voyager"] / 149_597_870_700.0, sc.size_factor, sc.distance_mode, 0.0))
+    assert sc._cam_anim["dist1"] == pytest.approx(frame / (CRAFT_FILL * math.tan(math.radians(sc.camera.view_angle) / 2)))
+    assert not sc._model_zoom

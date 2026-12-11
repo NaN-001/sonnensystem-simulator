@@ -4,13 +4,13 @@
 
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
-**New in {VERSION}:** Scenario files can set the body magnification (`bodyScale`, 1 = true size) and the view radius around their focus body (`viewRadiusAu`, now not only for the Sun) – for very close flybys such as Apophis passing Earth in 2029.
+**New in {VERSION}:**
+- **3D models of the real spacecraft:** In the mission examples, Voyager 1 and 2, Galileo, Cassini (with the Huygens probe) and New Horizons appear as 3D models when you zoom in – at true size, magnified by the size slider just like the planets, with the main antenna pointing to Earth. Double-click the probe to focus it, double-click again to fly right up to it.
 
-**0.15.2:** Saturn (and other planets with moons) no longer “breathes” when zoomed in – its size followed the slightly eccentric orbit of its innermost moon; the Intel disk image is now called `…-macos-intel.dmg`.
-
-**0.15.1:**
+**0.15.1–0.15.3:**
 - **Macs with an Intel processor:** new disk image `Sonnensystem-{VERSION}-macos-intel.dmg` (macOS 14 Sonoma or later). Not sure which one you need? *Apple menu → About This Mac* shows “Chip: Apple M…” (take `Sonnensystem-{VERSION}.dmg`) or “Processor: … Intel …” (take the `-macos-intel` one).
 - **Runs on older macOS again:** 0.14 and 0.15.0 relied on a Qt version that is compiled for macOS 26 only, so they may not have started on macOS 14 or 15. The app now works from macOS 14 (Sonoma) on.
+- Saturn (and other planets with moons) no longer “breathes” when zoomed in; scenario files can set the body magnification (`bodyScale`) and the view radius around their focus body (`viewRadiusAu`) – for very close flybys such as Apophis passing Earth in 2029.
 
 **New in 0.15:**
 - **The heliosphere:** *Display → Heliosphere (schematic)* shows the bubble the solar wind blows into the interstellar gas as translucent veils that grow denser towards the rim – in orange the termination shock (≈ 90 AU), where the solar wind drops below the speed of sound, in blue the heliopause (≈ 120 AU), the boundary that Voyager 1 and 2 crossed in 2012 and 2018. The bubble is compressed towards the interstellar wind and trails off into a long tail; with a fact sheet and a glossary entry. Best viewed zoomed out, in linear mode from the side.
@@ -59,13 +59,13 @@
 
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
-**Neu in {VERSION}:** Szenario-Dateien können die Vergrößerung der Körper (`bodyScale`, 1 = wahre Größe) und den Bildausschnitt um ihren Fokuskörper (`viewRadiusAu`, jetzt nicht nur für die Sonne) vorgeben – für sehr nahe Vorbeiflüge wie den von Apophis an der Erde 2029.
+**Neu in {VERSION}:**
+- **3D-Modelle der echten Raumsonden:** In den Missionsbeispielen erscheinen Voyager 1 und 2, Galileo, Cassini (mit der Huygens-Sonde) und New Horizons beim Heranzoomen als 3D-Modell – in wahrer Größe, mit dem Größenregler vergrößert wie die Planeten, die Hauptantenne zur Erde gerichtet. Doppelklick auf die Sonde setzt den Fokus, ein zweiter Doppelklick fliegt bis an sie heran.
 
-**0.15.2:** Saturn (und andere Planeten mit Monden) „atmet“ beim Heranzoomen nicht mehr – seine Größe folgte der leicht exzentrischen Bahn seines innersten Mondes; das Intel-Disk-Image heißt jetzt `…-macos-intel.dmg`.
-
-**0.15.1:**
+**0.15.1–0.15.3:**
 - **Macs mit Intel-Prozessor:** neues Disk-Image `Sonnensystem-{VERSION}-macos-intel.dmg` (ab macOS 14 Sonoma). Welches passt? *Apple-Menü → Über diesen Mac* zeigt „Chip: Apple M…“ (dann `Sonnensystem-{VERSION}.dmg`) oder „Prozessor: … Intel …“ (dann die `-macos-intel`-Datei).
 - **Läuft wieder auf älterem macOS:** 0.14 und 0.15.0 nutzten eine Qt-Version, die nur für macOS 26 übersetzt ist, und starteten deshalb unter macOS 14 oder 15 womöglich nicht. Die App läuft jetzt ab macOS 14 (Sonoma).
+- Saturn (und andere Planeten mit Monden) „atmet“ beim Heranzoomen nicht mehr; Szenario-Dateien können die Vergrößerung der Körper (`bodyScale`) und den Bildausschnitt um ihren Fokuskörper (`viewRadiusAu`) vorgeben – für sehr nahe Vorbeiflüge wie den von Apophis an der Erde 2029.
 
 **Neu in 0.15:**
 - **Die Heliosphäre:** *Darstellung → Heliosphäre (schematisch)* zeigt die Blase, die der Sonnenwind ins interstellare Gas bläst, als durchscheinende Schleier, die zum Rand hin dichter werden – orange die Termination Shock (≈ 90 AE), an der der Sonnenwind unter Schallgeschwindigkeit fällt, blau die Heliopause (≈ 120 AE), die Grenze, die Voyager 1 und 2 in den Jahren 2012 und 2018 durchquert haben. Zum interstellaren Wind hin ist die Blase gestaucht, nach hinten läuft sie in einen langen Schweif aus; mit Steckbrief und Glossareintrag. Am besten herausgezoomt, im linearen Modus von der Seite.

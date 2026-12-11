@@ -124,6 +124,11 @@ class Leg:
     capture: bool = False        # Einschuss in eine Umlaufbahn um ``center`` (Startwert aus der Bahnenergie)
 
 
+# 3D-Modell der Sonde in der App (sonnensystem_app.spacecraft_models)
+MODEL = {"voyager1": "voyager", "voyager2": "voyager", "galileo": "galileo", "cassini": "cassini",
+         "new_horizons": "new_horizons"}
+
+
 @dataclass
 class Mission:
     key: str
@@ -255,7 +260,8 @@ class Builder:
             id="probe", name=self.m.name, kind="spacecraft", mass_kg=0.0, radius_km=0.0,
             init={"type": "stateVector", "center": center, "positionAu": list(rel[:3]),
                   "velocityAuPerDay": list(rel[3:])},
-            dry_mass_kg=self.m.dry_kg, fuel_kg=self.m.fuel_kg, isp_s=self.m.isp_s)
+            dry_mass_kg=self.m.dry_kg, fuel_kg=self.m.fuel_kg, isp_s=self.m.isp_s,
+            model=MODEL.get(self.m.key))
 
     def detect_burn(self, day: str) -> float:
         """Zeitpunkt eines großen Manövers: Horizons-Bahn ab dem Vortag frei weiterrechnen und

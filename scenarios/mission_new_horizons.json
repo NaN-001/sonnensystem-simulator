@@ -49,6 +49,7 @@
       "id": "probe",
       "name": "New Horizons",
       "kind": "spacecraft",
+      "model": "new_horizons",
       "massKg": 0.0,
       "radiusKm": 0.0,
       "init": {

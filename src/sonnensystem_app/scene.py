@@ -26,6 +26,7 @@ from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
 from . import heliosphere as helio
+from . import spacecraft_models as craftmod
 from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
@@ -147,6 +148,9 @@ RING_SEGMENTS = 720            # Ringscheibe: Segmente je Umlauf (180 wirkten be
 RING_ANISOTROPY = 16.0         # anisotrope Filterung der Ringtextur: Lücken bleiben bei flachem Blick scharf
 KEPLER_ON, KEPLER_OFF = 32, 48   # Spurpunkte je Umlauf: darunter Bahnellipse statt Spur, darüber wieder Spur
 SPIN_FREEZE_RATE = 1.0         # Tage/s: ab diesem Zeitraffer steht die Eigendrehung still (sonst Stroboskop)
+CRAFT_MIN_PX = 6.0             # Sondenmodell erst ab diesem Bildradius (Pixel), darunter der Punkt
+CRAFT_FILL = 0.35              # Doppelklick auf die fokussierte Sonde: Modell füllt so viel der halben Bildhöhe
+AU_M = 149_597_870_700.0
 NEAR_MIN_RATIO = 1e-8          # vordere/hintere Schnittebene höchstens so weit gespreizt (scene._near_to_surface)
 
 
@@ -733,6 +737,10 @@ class SceneView(QtInteractor):
         self._oort: dict | None = None
         # Heliosphäre (schematisch): Fläche -> {"helio", "poly", "actor", "normals", …}; Deckkraft je Blickwinkel
         self.show_heliosphere = False
+        self.craft_models: dict[str, str] = {}     # Körper → Sondenmodell (Szenario: customBodies[].model)
+        self._craft: dict[str, dict] = {}
+        self._craft_renderer = None
+        self._model_zoom = False
         self._helio: dict[str, dict] = {}
         self._helio_offset: np.ndarray | None = None      # Sonne relativ zum Fokus (für die Anzeige)
         # weite Punktwolken (Oortsche Wolke) dürfen die vordere Schnittebene nicht nach außen schieben
@@ -784,6 +792,7 @@ class SceneView(QtInteractor):
                 self.remove_actor(parts[key], render=False)
             self.renderer.RemoveViewProp(parts["label"])
         self._ghosts = {}
+        self._set_craft(names, kinds)
         self._hd.clear()                               # neue Körper tragen erst die normale Karte
         self._relief.clear()
         self._set_sun_extras(False)
@@ -1352,6 +1361,11 @@ class SceneView(QtInteractor):
         up1 = self._want_up if self._want_up is not None else up0
         dist1 = self._focus_distance(snap, f)
         dur = TRANSITION_S
+        craft = self._craft.get(self._names[f]) if self._model_zoom else None
+        self._model_zoom = False
+        if craft is not None:                            # Sonde: so nah, dass das Modell das Bild füllt
+            r_m = float(display_radius(craft["frame_m"] / AU_M, self.size_factor, self.distance_mode, 0.0))
+            dist1 = r_m / (CRAFT_FILL * math.tan(math.radians(self.camera.view_angle) / 2.0))
         if self._fly and not instant:
             r_f = float(display_radius(snap.radius[f], self.size_factor, self.distance_mode, 0.0))
             if r_f > 0 and snap.kinds[f] not in ("star", "spacecraft"):
@@ -1432,6 +1446,8 @@ class SceneView(QtInteractor):
             if ev.type() == QEvent.Type.MouseButtonDblClick:
                 name = self.pick(*self._press_pos)
                 if name:
+                    if name == self.focus and name in self._craft:   # zweiter Doppelklick: bis ans Modell
+                        self._model_zoom = True
                     self.bodyDoubleClicked.emit(name)
         super().mousePressEvent(ev)
 
@@ -1594,6 +1610,7 @@ class SceneView(QtInteractor):
                 self._place_prominences(disp[k], radii[k], display_rotation("Sun", spin_jd) if spin_jd else None,
                                         cam_pos, "Sun" not in self.hidden, sun_px)
 
+        self._update_craft(snap, disp, radii, cam_pos, height_px)
         if jd is not None and "Sun" in self._names:
             self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
         if "Sun" in self._names:
@@ -1616,6 +1633,112 @@ class SceneView(QtInteractor):
         self._surfaces = (disp[visible].copy(), radii[visible].copy())
         self.renderer.ResetCameraClippingRange()
         self.render()
+
+    # ------------------------------------------------------------- Sondenmodelle
+    def _craft_layer(self):
+        """Eigene Ebene über der Szene für die Sondenmodelle. Die Hauptkamera kann ihre vordere
+        Schnittebene nicht näher als NEAR_MIN_RATIO der hinteren legen – weit draußen (Voyager bei
+        150 AE) wären das Hunderte Kilometer, eine Sonde von wenigen Kilometern (×631) fiele ganz weg.
+        Diese Ebene übernimmt die Hauptkamera und legt ihren Tiefenbereich eng um die Modelle; sie
+        zeichnet über alles andere (eine Sonde hinter einem Planeten bliebe sichtbar – selten, weil das
+        Modell nur aus der Nähe erscheint)."""
+        if self._craft_renderer is None:
+            from vtkmodules.vtkRenderingCore import vtkLight, vtkRenderer
+
+            ren = vtkRenderer()
+            ren.SetLayer(2)
+            ren.InteractiveOff()
+            ren.SetPreserveColorBuffer(True)
+            ren.AutomaticLightCreationOff()
+            self.ren_win.SetNumberOfLayers(max(3, self.ren_win.GetNumberOfLayers()))
+            self.ren_win.AddRenderer(ren)
+            sun = vtkLight()
+            sun.SetLightTypeToSceneLight()
+            sun.SetPositional(True)
+            sun.SetConeAngle(180.0)
+            head = vtkLight()
+            head.SetLightTypeToHeadlight()
+            head.SetIntensity(HEADLIGHT)
+            ren.AddLight(sun)
+            ren.AddLight(head)
+            ren.AddObserver("StartEvent", self._sync_craft_camera)
+            self._craft_renderer, self._craft_sun = ren, sun
+        return self._craft_renderer
+
+    def _set_craft(self, names: list[str], kinds: list[str] | None) -> None:
+        for parts in self._craft.values():
+            self._craft_renderer.RemoveActor(parts["actor"])
+        self._craft = {}
+        for k, name in enumerate(names):
+            key = self.craft_models.get(name)
+            mesh = craftmod.model(key) if key else None
+            if mesh is None or (kinds is not None and kinds[k] != "spacecraft"):
+                continue
+            mapper = pv.DataSetMapper(mesh)
+            mapper.SetScalarModeToUseCellFieldData()
+            mapper.SelectColorArray("rgb")
+            mapper.SetColorModeToDirectScalars()
+            mapper.ScalarVisibilityOn()
+            from vtkmodules.vtkRenderingCore import vtkActor
+            actor = vtkActor()
+            actor.SetMapper(mapper)
+            prop = actor.GetProperty()
+            prop.SetAmbient(0.2)
+            prop.SetDiffuse(0.9)
+            prop.SetSpecular(0.25)
+            prop.SetSpecularPower(20.0)
+            actor.SetVisibility(False)
+            actor.PickableOff()
+            self._craft_layer().AddActor(actor)
+            self._craft[name] = {"actor": actor, "extent_m": craftmod.extent_m(key),
+                                 "frame_m": craftmod.FRAME_M.get(key, craftmod.extent_m(key)), "center": np.zeros(3),
+                                 "radius": 0.0}
+
+    def _update_craft(self, snap, disp: np.ndarray, radii: np.ndarray, cam_pos: np.ndarray, height_px: int) -> None:
+        """Sondenmodelle: vergrößert wie die Planeten (Größenregler), Hauptantenne zur Erde gerichtet;
+        sichtbar, sobald das Modell mindestens CRAFT_MIN_PX Bildpunkte Radius hätte, sonst bleibt der Punkt."""
+        if not self._craft:
+            return
+        tan_half = math.tan(math.radians(self.camera.view_angle) / 2.0)
+        target = next((n for n in ("Earth", "Sun") if n in self._names), None)
+        for name, parts in self._craft.items():
+            i = self._names.index(name)
+            r = float(display_radius(parts["extent_m"] / AU_M, self.size_factor, self.distance_mode, 0.0))
+            dist = float(np.linalg.norm(cam_pos - disp[i]))
+            px = r / (dist * tan_half) * height_px / 2.0 if dist > 0 else float("inf")
+            show = name not in self.hidden and px >= CRAFT_MIN_PX
+            actor = parts["actor"]
+            actor.SetVisibility(show)
+            parts["center"], parts["radius"] = disp[i].copy(), r if show else 0.0
+            if not show:
+                continue
+            self._actors[name]["actor"].SetVisibility(False)        # Punkt aus, das Modell übernimmt
+            radii[i] = r                                             # Beschriftung neben das Modell
+            z = disp[self._names.index(target)] - disp[i] if target else np.array([0.0, 0.0, 1.0])
+            z = _unit(z) if np.linalg.norm(z) > 0 else np.array([0.0, 0.0, 1.0])
+            x = np.cross([0.0, 0.0, 1.0], z)
+            x = _unit(x) if np.linalg.norm(x) > 1e-6 else np.array([1.0, 0.0, 0.0])
+            rot = np.column_stack([x, np.cross(z, x), z])
+            _place(actor, disp[i], r / parts["extent_m"], rot)
+        if self._craft_renderer is not None and "Sun" in self._names:
+            self._craft_sun.SetPosition(*disp[self._names.index("Sun")])
+
+    def _sync_craft_camera(self, *_args) -> None:
+        main = self.renderer.GetActiveCamera()
+        cam = self._craft_renderer.GetActiveCamera()
+        cam.SetPosition(*main.GetPosition())
+        cam.SetFocalPoint(*main.GetFocalPoint())
+        cam.SetViewUp(*main.GetViewUp())
+        cam.SetViewAngle(main.GetViewAngle())
+        self._craft_renderer.SetViewport(*self.renderer.GetViewport())
+        pos = np.array(main.GetPosition())
+        near, far = math.inf, 0.0
+        for parts in self._craft.values():
+            if parts["radius"] > 0 and parts["actor"].GetVisibility():
+                d = float(np.linalg.norm(parts["center"] - pos))
+                near, far = min(near, d - parts["radius"]), max(far, d + parts["radius"])
+        if far > 0:
+            cam.SetClippingRange(max(near, far * 1e-4), far)
 
     def _spin_date(self, jd: float | None, running: bool, rate: float) -> float | None:
         """Datum für die Eigendrehung der Körper. Ab SPIN_FREEZE_RATE dreht sich die Erde einmal je Sekunde
