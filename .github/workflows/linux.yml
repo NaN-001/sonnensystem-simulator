@@ -53,6 +53,7 @@ jobs:
         run: python tools/build_forces.py
 
       - name: Tests
+        timeout-minutes: 20          # sonst hängt ein Hänger 45 min und mehr (ARM-Linux 0.16.0, 0.17.0)
         run: xvfb-run -a -s "-screen 0 1600x1000x24" python -m pytest -q
 
       - name: Saturn-Darstellung unter Mesa (nur bei Handstart)

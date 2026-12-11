@@ -62,4 +62,6 @@ check_untyped_defs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Hängt ein Test länger, schreibt Python die Stapel aller Threads (Diagnose für CI-Hänger)
+faulthandler_timeout = 240
 markers = ["slow: länger laufende Tests (Jahrzehnte Integrationszeit)"]

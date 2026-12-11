@@ -46,6 +46,7 @@ jobs:
         run: python tools/build_forces.py
 
       - name: Tests
+        timeout-minutes: 20          # sonst hängt ein Hänger 45 min und mehr (ARM-Linux 0.16.0, 0.17.0)
         run: python -m pytest -q
 
       - name: Bauen und Selbsttest

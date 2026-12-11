@@ -468,7 +468,10 @@ def test_area_sectors_follow_simulation(win):
     scenario = load_scenario(example("kepler_gesetze"))
     win.load(scenario)
     win._apply_view(scenario.view)                     # wie beim Öffnen einer Datei
-    QTest.qWait(500)
+    for _ in range(100):                               # langsame CI (ARM-Linux): Szene kennt K4 erst später
+        if "k4" in sc._names:
+            break
+        QTest.qWait(100)
     assert sc.area_sectors["body"] == "k4"
     b, n = sc._names.index("k4"), len(sc._names)
     mu = 0.01720209895 ** 2
