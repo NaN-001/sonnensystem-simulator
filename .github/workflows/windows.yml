@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   build:
+    # Bei Versionsmarkierungen baut nur das öffentliche Repo (dort kostenlos); im privaten nur per Handstart,
+    # sonst liefe alles doppelt und zehrte am Minutenkontingent.
+    if: github.repository == 'NaN-001/sonnensystem-simulator' || github.event_name == 'workflow_dispatch'
     runs-on: windows-2022
     timeout-minutes: 45
     defaults:

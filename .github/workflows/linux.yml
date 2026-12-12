@@ -25,6 +25,9 @@ jobs:
             arch: x86_64
           - runner: ubuntu-22.04-arm
             arch: aarch64
+    # Bei Versionsmarkierungen baut nur das öffentliche Repo (dort kostenlos); im privaten nur per Handstart,
+    # sonst liefe alles doppelt und zehrte am Minutenkontingent.
+    if: github.repository == 'NaN-001/sonnensystem-simulator' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
