@@ -241,10 +241,6 @@ def main(argv: list[str] | None = None) -> int:
 
     from nbody_core.resources import ROOT
 
-    from nbody_core import Scenario, ScenarioError, load_scenario
-
-    from .main_window import MainWindow
-
     app = QApplication.instance() or SonnensystemApp(sys.argv[:1])
     app.setApplicationName("Sonnensystem")
     from . import i18n
@@ -255,7 +251,14 @@ def main(argv: list[str] | None = None) -> int:
         icon = ROOT / "packaging" / "Sonnensystem.png"
         if icon.is_file():
             app.setWindowIcon(QIcon(str(icon)))
+    from . import splash as splashmod
+    splash = splashmod.show(app)             # Rückmeldung, solange die schweren Programmteile laden
     app.processEvents()                      # FileOpen-Ereignisse beim Start abholen
+    if splash:
+        splash.step(tr("Programmteile werden geladen …"))
+    from nbody_core import Scenario, ScenarioError, load_scenario
+
+    from .main_window import MainWindow
     path, selftest = _parse(argv)
     pending = getattr(app, "pending", [])
     if path is None and pending:
@@ -266,12 +269,18 @@ def main(argv: list[str] | None = None) -> int:
         try:
             scenario = load_scenario(path)
         except (ScenarioError, OSError, ValueError, KeyError) as e:
+            if splash:
+                splash.hide()                # die Meldung nicht hinter dem Startbildschirm verstecken
             QMessageBox.warning(None, tr("Szenario fehlerhaft"), tr('{0}: {1}\n\nEs startet das Sonnensystem heute.').format(path, e))
             path = None
+    if splash:
+        splash.step(tr("Fenster wird aufgebaut …"))
     win = MainWindow(scenario, path=path)
     if isinstance(app, SonnensystemApp):
         app.window = win
     win.show()
+    if splash:
+        splash.finish(win)
     for p in pending:
         win.open_file(p)
     if selftest:
