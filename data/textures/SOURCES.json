@@ -427,5 +427,12 @@
       512
     ],
     "note": "Graustufenmosaik, gleichmäßig eingefärbt; im Schatten gelegene Polgebiete aus der Umgebung gefüllt"
+  },
+  "nearby_stars.json": {
+    "credit": "HYG-Datenbank 4.1 (David Nash, astronexus) aus Hipparcos (ESA), Yale Bright Star Catalog und Gliese-Katalog naher Sterne",
+    "license": "CC BY-SA 4.0",
+    "info": "https://github.com/astronexus/HYG-Database",
+    "download": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+    "note": "alle Sterne bis 20 Lj mit Gliese-Nummer und alle mit V < 6.5 bis 100 Lj; Orte und Geschwindigkeiten ins Ekliptiksystem J2000 umgerechnet"
   }
 }

@@ -443,6 +443,26 @@ class MainWindow(QMainWindow):
         sky_row.addWidget(self.chk_sky)
         sky_row.addWidget(self.sky_slider, 1)
         form.addRow(sky_row)
+        self.chk_near = QCheckBox(tr("Nahe Sterne räumlich (Parallaxe)"))
+        self.chk_near.setToolTip(
+            tr("Die Sterne bis 20 Lichtjahre und die mit bloßem Auge sichtbaren bis 100 Lichtjahre stehen an\n"
+               "ihrem wahren Ort im Raum statt auf der unendlich fernen Sternkarte (HYG-Datenbank).\n"
+               "Zwischen den Planeten ändert das nichts Sichtbares: selbst Proxima Centauri verschiebt sich\n"
+               "von der Sonne bis Neptun nur um ⅓ Bildpunkt. Zoomt man aber hinaus, bis die Oortsche Wolke\n"
+               "im Bild ist, wandern die nahen Sterne beim Drehen deutlich vor dem Hintergrund.\n"
+               "Blickpunkt: die Kamera (im komprimierten Maßstab mit ihrem wahren, zurückgerechneten Abstand),\n"
+               "im logarithmischen Maßstab der Körper im Fokus."))
+        self.chk_near.setEnabled(False)
+        self.chk_near.toggled.connect(self._near_toggled)
+        self.chk_near_names = QCheckBox(tr("Namen"))
+        self.chk_near_names.setToolTip(tr("Namen der nächsten Sterne und der hellsten Sterne bis 100 Lichtjahre"))
+        self.chk_near_names.setEnabled(False)
+        self.chk_near_names.toggled.connect(self._near_toggled)
+        near_row = QHBoxLayout()
+        near_row.addWidget(self.chk_near)
+        near_row.addWidget(self.chk_near_names)
+        near_row.addStretch(1)
+        form.addRow(near_row)
         self.chk_moons = QCheckBox(tr("Große Monde der Planeten"))
         self.chk_moons.setChecked(True)
         self.chk_moons.setToolTip(
@@ -655,10 +675,23 @@ class MainWindow(QMainWindow):
 
     def _sky_toggled(self, on: bool) -> None:
         self.sky_slider.setEnabled(on)
+        self.chk_near.setEnabled(on)
+        self.chk_near_names.setEnabled(on and self.chk_near.isChecked())
         if not self.scene.set_sky(on, self.sky_slider.value() / 100):
             self.chk_sky.setChecked(False)
             QMessageBox.information(self, tr("Sternhimmel"), tr("Die Sternkarte fehlt. Bitte einmal\n"
                                     "  .venv/bin/python tools/fetch_assets.py --only stars\nausführen."))
+        self.scene.render()
+
+    def _near_toggled(self, *_args) -> None:
+        on = self.chk_near.isChecked()
+        self.chk_near_names.setEnabled(on and self.chk_sky.isChecked())
+        if not self.scene.set_near_stars(on, self.chk_near_names.isChecked()):
+            self.chk_near.setChecked(False)
+            QMessageBox.information(self, tr("Nahe Sterne"), tr("Der Katalog der nahen Sterne fehlt. Bitte einmal\n"
+                                    "  .venv/bin/python tools/fetch_assets.py --only nearstars\nausführen."))
+            return
+        self.scene.render()
 
     def _heliosphere_toggled(self, on: bool) -> None:
         self.scene.set_heliosphere(on)
@@ -690,7 +723,7 @@ class MainWindow(QMainWindow):
                  "saturn.jpg": "Saturn", "saturn_ring_alpha.png": tr("Saturnringe"), "uranus.jpg": "Uranus",
                  "neptune.jpg": tr("Neptun"), "pluto.jpg": "Pluto", "stars_8k.jpg": tr("Sternhimmel"), "stars_16k.jpg": tr("Sternhimmel"),
                  "small_bodies.npz": tr("Kleinkörper (Bahnelemente)"), "satellites.json": tr("Große Monde (Bahnen)"),
-                 "comets.npz": tr("Periodische Kometen (Bahnen)"),
+                 "comets.npz": tr("Periodische Kometen (Bahnen)"), "nearby_stars.json": tr("Nahe Sterne (Parallaxe)"),
                  "galaxy_m31": tr("Andromedagalaxie (im Sternhimmel)"), "galaxy_m33": tr("Dreiecksgalaxie (im Sternhimmel)")}
         from .scene import display_name as _dn
         names.update({k: _dn(k[6:-4].capitalize()) for k in src if k.startswith(("moons/", "minor/"))})
@@ -1302,6 +1335,8 @@ class MainWindow(QMainWindow):
             view["ghosts"] = list(ghosts)
         if self.chk_sky.isChecked():                   # Sternhimmel an: beim Laden wieder einschalten
             view["sky"] = True
+            if self.chk_near.isChecked():              # nahe Sterne räumlich (Parallaxe)
+                view["nearStars"] = "names" if self.chk_near_names.isChecked() else True
         if self.scene.no_labels:                       # einzeln ausgeblendete Namen
             view["noLabels"] = sorted(self.scene.no_labels)
         if self.scene.follow_sun:                      # Kamera dreht mit der Sonnenrichtung
@@ -1353,6 +1388,9 @@ class MainWindow(QMainWindow):
             self.fc_days.setValue(int(days))
         if view.get("sky") is True and not self.chk_sky.isChecked():
             self.chk_sky.setChecked(True)
+        if view.get("nearStars") in (True, "names") and self.chk_sky.isChecked():
+            self.chk_near_names.setChecked(view["nearStars"] == "names")
+            self.chk_near.setChecked(True)
         self._pending_view = {k: view[k] for k in ("focus", "forecastBody") if k in view}
 
     def _write(self, scenario: Scenario, path: Path) -> bool:

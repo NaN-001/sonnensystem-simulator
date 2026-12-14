@@ -283,6 +283,9 @@
  "Sternhimmel": "Starry sky",
  "NASA Deep Star Maps 2020 (Hipparcos, Tycho, Gaia), richtig orientiert:\nPlaneten stehen vor den Sternbildern, in denen man sie am Himmel sieht.": "NASA Deep Star Maps 2020 (Hipparcos, Tycho, Gaia), correctly oriented:\nplanets appear in front of the constellations in which they are seen in the sky.",
  "Helligkeit des Sternhimmels": "Brightness of the starry sky",
+ "Nahe Sterne räumlich (Parallaxe)": "Nearby stars in 3D (parallax)",
+ "Die Sterne bis 20 Lichtjahre und die mit bloßem Auge sichtbaren bis 100 Lichtjahre stehen an\nihrem wahren Ort im Raum statt auf der unendlich fernen Sternkarte (HYG-Datenbank).\nZwischen den Planeten ändert das nichts Sichtbares: selbst Proxima Centauri verschiebt sich\nvon der Sonne bis Neptun nur um ⅓ Bildpunkt. Zoomt man aber hinaus, bis die Oortsche Wolke\nim Bild ist, wandern die nahen Sterne beim Drehen deutlich vor dem Hintergrund.\nBlickpunkt: die Kamera (im komprimierten Maßstab mit ihrem wahren, zurückgerechneten Abstand),\nim logarithmischen Maßstab der Körper im Fokus.": "Stars within 20 light years and the naked-eye stars within 100 light years stand at their true\nplace in space instead of on the infinitely distant star map (HYG database).\nBetween the planets this changes nothing you can see: even Proxima Centauri shifts by only\n⅓ pixel from the Sun to Neptune. But zoom out until the Oort cloud is in view, and the nearby\nstars move clearly against the background as you turn the view.\nViewpoint: the camera (on the compressed scale at its true, back-calculated distance),\non the logarithmic scale the body in focus.",
+ "Namen der nächsten Sterne und der hellsten Sterne bis 100 Lichtjahre": "Names of the nearest stars and of the brightest stars within 100 light years",
  "Große Monde der Planeten": "Major moons of the planets",
  "20 Monde von Mars bis Pluto auf präzedierenden Keplerbahnen (JPL-Bahnelemente,\nan die JPL-Ephemeriden angepasst). Sie sind nicht Teil der N-Körper-Rechnung:\nIhre Masse steckt im Schwerpunkt des Planetensystems, ein Raumschiff spürt sie\nnicht einzeln. Mit „Physik → Große Monde als eigene Körper“ werden die 13 größten\nechte Körper. Einzelne Monde lassen sich in der Körperliste ausblenden.": "20 moons from Mars to Pluto on precessing Kepler orbits (JPL orbital elements,\nfitted to the JPL ephemerides). They are not part of the N-body computation:\ntheir mass is contained in the barycentre of the planetary system, a spacecraft does not\nfeel them individually. With “Physics → Major moons as separate bodies” the 13 largest become\nreal bodies. Individual moons can be hidden in the body list.",
  "Kleinkörper (Keplerbahnen, JPL-Daten)": "Small bodies (Kepler orbits, JPL data)",
@@ -313,6 +316,7 @@
  "Kleinkörper (Bahnelemente)": "Small bodies (orbital elements)",
  "Große Monde (Bahnen)": "Major moons (orbits)",
  "Periodische Kometen (Bahnen)": "Periodic comets (orbits)",
+ "Nahe Sterne (Parallaxe)": "Nearby stars (parallax)",
  "Andromedagalaxie (im Sternhimmel)": "Andromeda Galaxy (in the starry sky)",
  "Dreiecksgalaxie (im Sternhimmel)": "Triangulum Galaxy (in the starry sky)",
  "Bildquellen": "Image credits",
@@ -394,6 +398,8 @@
  "Aktualisieren …": "Update …",
  "Das installierte HD-Paket stammt aus einer älteren Version; die neue Fassung enthält weitere Karten": "The installed HD package comes from an older version; the new edition contains additional maps",
  "Die Sternkarte fehlt. Bitte einmal\n  .venv/bin/python tools/fetch_assets.py --only stars\nausführen.": "The star map is missing. Please run\n  .venv/bin/python tools/fetch_assets.py --only stars\nonce.",
+ "Nahe Sterne": "Nearby stars",
+ "Der Katalog der nahen Sterne fehlt. Bitte einmal\n  .venv/bin/python tools/fetch_assets.py --only nearstars\nausführen.": "The catalogue of nearby stars is missing. Please run\n  .venv/bin/python tools/fetch_assets.py --only nearstars\nonce.",
  "Kleinkörper": "Small bodies",
  "Die Bahndaten fehlen. Bitte einmal\n  .venv/bin/python tools/fetch_assets.py --only smallbodies\nausführen.": "The orbital data are missing. Please run\n  .venv/bin/python tools/fetch_assets.py --only smallbodies\nonce.",
  "Keine Quellenangaben gefunden.": "No source information found.",
@@ -676,5 +682,9 @@
  "67P/Tschurjumow-Gerassimenko": "67P/Churyumov-Gerasimenko",
  "Komprimiert": "Compressed",
  "Logarithmisch": "Logarithmic",
- "Linear": "Linear"
+ "Linear": "Linear",
+ "Barnards Pfeilstern": "Barnard's Star",
+ "Luytens Stern": "Luyten's Star",
+ "Kapteyns Stern": "Kapteyn's Star",
+ "Van Maanens Stern": "Van Maanen's Star"
 }

@@ -18,7 +18,7 @@ from PySide6.QtCore import QEvent, Qt, Signal
 from pyvistaqt import QtInteractor
 
 
-from .geometry import (TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
+from .geometry import (COMPRESS_EXPONENT, TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
                        scale_distances, smooth_polyline, smoothstep)
 from .orientation import display_rotation, synchronous_rotation
 from . import comets as cometmod
@@ -28,6 +28,7 @@ from .smallbodies import GROUPS, load_groups, oort_cloud
 from . import heliosphere as helio
 from . import spacecraft_models as craftmod
 from . import sectors as sectormod
+from . import nearstars
 from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
@@ -736,6 +737,11 @@ class SceneView(QtInteractor):
         self._prom_actor = None
         self._spin_jd: float | None = None           # Datum, bei dem die Eigendrehung angehalten wurde
         self.sky_brightness = 0.6
+        # Nahe Sterne vor der Sternkarte (Parallaxe, nearstars.py): Lichtpunkte in der Himmelsebene
+        self.show_near_stars = False
+        self.show_near_names = False
+        self._near: dict | None = None
+        self._near_ctx: tuple[np.ndarray, np.ndarray, float | None] | None = None   # Fokus, Sonne (AE), jd
         # Kleinkörper (Punktwolken): Gruppe -> {"orbits", "poly", "actor"}
         self._small: dict[str, dict] = {}
         self._small_cache: tuple[float, dict[str, np.ndarray]] | None = None
@@ -1034,6 +1040,7 @@ class SceneView(QtInteractor):
         if not on:
             if self._sky is not None:
                 self._sky.SetVisibility(False)
+            self._show_near_actors()
             return True
         if self._sky_base is None:
             img = self._load_sky_map()
@@ -1043,6 +1050,10 @@ class SceneView(QtInteractor):
         img = self._sky_base
         if self.sky_brightness < 0.999:                  # Nachschlagetabelle: keine Gleitkommakopie (16k: 1,6 GB)
             img = (np.arange(256) * self.sky_brightness).astype(np.uint8)[img]
+        if self.show_near_stars and self._near is not None:   # die nahen Sterne zeichnet die Szene selbst
+            if img is self._sky_base:
+                img = img.copy()
+            self._retouch_near(img)
         tex = pv.Texture(img)
         tex.interpolate = True
         tex.mipmap = True
@@ -1053,7 +1064,153 @@ class SceneView(QtInteractor):
             self._sky_layer().AddActor(self._sky)
         self._sky.SetTexture(tex)
         self._sky.SetVisibility(True)
+        self._show_near_actors()
         return True
+
+    # ------------------------------------------------------------- nahe Sterne (Parallaxe)
+    def set_near_stars(self, on: bool, names: bool | None = None) -> bool:
+        """Nahe Sterne räumlich zeichnen (Parallaxe, Eigenbewegung) – nur zusammen mit dem Sternhimmel.
+
+        Gibt False zurück, wenn der Katalog fehlt (tools/fetch_assets.py --only nearstars)."""
+        if names is not None:
+            self.show_near_names = bool(names)
+        if on and self._near is None:
+            stars = nearstars.load()
+            if stars is None:
+                return False
+            self._near = self._make_near_actors(stars)
+        changed = bool(on) != self.show_near_stars
+        self.show_near_stars = bool(on)
+        if changed and self._sky is not None and self._sky.GetVisibility():
+            self.set_sky(True)                           # Karte mit bzw. ohne Abdeckung neu
+        self._show_near_actors()
+        return True
+
+    def _make_near_actors(self, stars) -> dict:
+        from vtkmodules.vtkCommonCore import vtkPoints
+        from vtkmodules.vtkCommonDataModel import vtkPolyData
+        from vtkmodules.vtkRenderingCore import vtkActor, vtkPointGaussianMapper
+
+        poly = vtkPolyData()
+        poly.SetPoints(vtkPoints())
+        mapper = vtkPointGaussianMapper()
+        mapper.SetInputData(poly)
+        mapper.SetScaleArray("scale")
+        mapper.SetScaleFactor(1.0)
+        mapper.EmissiveOn()
+        mapper.SetScalarModeToUsePointFieldData()
+        mapper.SelectColorArray("rgba")
+        mapper.SetColorModeToDirectScalars()
+        actor = vtkActor()
+        actor.SetMapper(mapper)
+        actor.PickableOff()
+        actor.SetVisibility(False)
+        self._sky_layer().AddActor(actor)
+        labels = {}
+        for i in np.flatnonzero(stars.label):
+            label = vtkTextActor()
+            label.SetInput(nearstars.display_name(stars.names[i]))
+            prop = label.GetTextProperty()
+            prop.SetFontSize(LABEL_PX - 1)
+            prop.SetItalic(True)
+            prop.SetColor(0.72, 0.76, 0.84)
+            prop.ShadowOn()
+            prop.SetShadowOffset(1, -1)
+            prop.SetVerticalJustificationToCentered()
+            label.PickableOff()
+            label.SetVisibility(False)
+            self._sky_layer().AddViewProp(label)
+            labels[int(i)] = label
+        return {"stars": stars, "poly": poly, "actor": actor, "labels": labels}
+
+    def _show_near_actors(self) -> None:
+        if self._near is None:
+            return
+        on = self.show_near_stars and self._sky is not None and bool(self._sky.GetVisibility())
+        self._near["actor"].SetVisibility(on)
+        if not (on and self.show_near_names):
+            for label in self._near["labels"].values():
+                label.SetVisibility(False)
+
+    def _retouch_near(self, img: np.ndarray) -> None:
+        """Die nahen Sterne in der (Kopie der) Sternkarte abdecken – sie stehen in der Karte am Ort,
+        an dem man sie von der Sonne aus zur Epoche des Katalogs sieht."""
+        from .skymap import retouch_stars
+
+        stars = self._near["stars"]
+        sel = stars.vmag < nearstars.RETOUCH_V
+        pos = stars.pos[sel]
+        retouch_stars(img, pos / np.linalg.norm(pos, axis=1)[:, None],
+                      nearstars.retouch_radius_px(stars.vmag[sel], img.shape[1]))
+
+    def near_star_eye(self) -> np.ndarray | None:
+        """Blickpunkt für die Parallaxe, heliozentrisch in AE: im linearen Maßstab der Kameraort; im
+        komprimierten der Kameraort mit zurückgerechnetem Abstand r = s^(1/0,4) (die Oortsche Wolke bei
+        100 000 AE liegt dort bei 100 Szeneneinheiten – wer sie ganz sieht, steht auch so weit draußen);
+        im logarithmischen der Fokuskörper (zurückgerechnet ergäben sich unsinnige Abstände)."""
+        if self._near_ctx is None:
+            return None
+        origin, sun, _jd = self._near_ctx
+        eye = origin.copy()
+        cam = np.array(self.renderer.GetActiveCamera().GetPosition(), dtype=float)
+        if self.distance_mode == "linear":
+            eye = eye + cam
+        elif self.distance_mode == "komprimiert":
+            s = float(np.linalg.norm(cam))
+            if s > 0:
+                eye = eye + cam / s * s ** (1.0 / COMPRESS_EXPONENT)
+        helio = eye - sun
+        r = float(np.linalg.norm(helio))
+        if r > nearstars.EYE_MAX_AU:                 # nicht über die Oortsche Wolke hinaus
+            helio = helio * (nearstars.EYE_MAX_AU / r)
+        return helio
+
+    def _update_near_stars(self) -> None:
+        """Vor jedem Bild der Himmelsebene: Richtung, Helligkeit und Namen der nahen Sterne vom
+        Blickpunkt aus. Die Himmelskamera steht im Ursprung; die Sterne liegen auf der Einheitskugel."""
+        from vtkmodules.util.numpy_support import numpy_to_vtk
+
+        near = self._near
+        if near is None or not near["actor"].GetVisibility():
+            return
+        eye = self.near_star_eye()
+        if eye is None:
+            eye = np.zeros(3)
+        jd = self._near_ctx[2] if self._near_ctx is not None else None
+        stars = near["stars"]
+        dirs, mag = stars.view(eye, jd)
+        sky = self._sky_renderer
+        height = max(sky.GetSize()[1], 1)
+        rad_per_px = math.radians(sky.GetActiveCamera().GetViewAngle()) / height
+        sigma, peak = nearstars.splat(mag, 0.6 * rad_per_px)
+        sigma = sigma * nearstars.HIGHLIGHT_SIZE                 # etwas heller als die Kartensterne
+        rgb = nearstars.star_rgb(stars.bv, nearstars.STAR_SATURATION * nearstars.HIGHLIGHT_SATURATION)
+        rgb = rgb * (np.minimum(peak * nearstars.HIGHLIGHT_GAIN, 1.0) * self.sky_brightness)[:, None]
+        rgba = np.empty((len(stars), 4), dtype=np.uint8)
+        rgba[:, :3] = np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
+        rgba[:, 3] = 255
+        poly = near["poly"]
+        poly.GetPoints().SetData(numpy_to_vtk(dirs.astype(np.float32), deep=True))
+        scale = numpy_to_vtk(sigma.astype(np.float32), deep=True)
+        scale.SetName("scale")
+        colors = numpy_to_vtk(rgba, deep=True)
+        colors.SetName("rgba")
+        pd = poly.GetPointData()
+        pd.AddArray(scale)
+        pd.AddArray(colors)
+        poly.Modified()
+        if not self.show_near_names:
+            return
+        dpr = self._dpr()
+        w, h = sky.GetSize()
+        for i, label in near["labels"].items():
+            sky.SetWorldPoint(*dirs[i], 1.0)
+            sky.WorldToDisplay()
+            x, y, z = sky.GetDisplayPoint()
+            inside = 0.0 <= z <= 1.0 and 0 <= x <= w and 0 <= y <= h
+            label.SetVisibility(inside)
+            if inside:
+                label.SetDisplayPosition(int(x + 7 * dpr), int(y - 7 * dpr))
 
     def _load_sky_map(self) -> np.ndarray | None:
         """Größte Sternkarte, die die Grafik als Textur annimmt (``SKY_MAPS``); bei kleinerer Grenze
@@ -1126,6 +1283,7 @@ class SceneView(QtInteractor):
         cam.SetViewAngle(main.GetViewAngle())
         cam.SetClippingRange(0.1, 10.0)
         self._sky_renderer.SetViewport(*self.renderer.GetViewport())
+        self._update_near_stars()
 
     def set_small_bodies(self, key: str, on: bool) -> bool:
         """Punktwolke einer Kleinkörpergruppe (GROUPS) bzw. ``"oort"`` ein-/ausblenden."""
@@ -1623,6 +1781,7 @@ class SceneView(QtInteractor):
             self._update_small_bodies(jd, pos[self._names.index("Sun")], origin)
         if "Sun" in self._names:
             self._place_heliosphere(pos[self._names.index("Sun")] - origin)
+            self._near_ctx = (np.array(origin, dtype=float), np.array(pos[self._names.index("Sun")], dtype=float), jd)
         self._kinds = dict(zip(self._names, snap.kinds))
         self._comets = {n for n, k in self._kinds.items() if k == "comet"}
         self._no_pick = set(getattr(snap, "not_launched", set()))

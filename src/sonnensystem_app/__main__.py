@@ -11,11 +11,21 @@ import os
 import sys
 import time
 import traceback
+from pathlib import Path
 from datetime import datetime, timezone
 
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication
 from .i18n import tr
+
+
+def _on_command_line(path: str) -> bool:
+    """Steht die Datei schon auf der Befehlszeile des Prozesses?"""
+    try:
+        target = Path(path).resolve()
+        return any(Path(a).resolve() == target for a in sys.argv[1:] if not a.startswith("-"))
+    except (OSError, ValueError):
+        return False
 
 
 class SonnensystemApp(QApplication):
@@ -26,6 +36,8 @@ class SonnensystemApp(QApplication):
 
     def event(self, ev) -> bool:
         if ev.type() == QEvent.FileOpen and ev.file():
+            if _on_command_line(ev.file()):     # macOS meldet auch Dateien der Befehlszeile so (die öffnet
+                return True                     # schon _parse; unter pytest wären es die Testdateien)
             if self.window is None:
                 self.pending.append(ev.file())
             else:
@@ -138,6 +150,7 @@ def _selftest(app: SonnensystemApp, win, png: str) -> None:
         from .smallbodies import GROUPS
 
         win.scene.set_sky(True)
+        win.scene.set_near_stars(True, names=True)   # nahe Sterne (vtkPointGaussianMapper)
         for key in GROUPS:
             win.scene.set_small_bodies(key, True)
         win.compare_panel._toggle()                  # Integratorvergleich (pyqtgraph, Geister)
@@ -178,6 +191,8 @@ def _selftest(app: SonnensystemApp, win, png: str) -> None:
         win.grab().save(png)
         sky_map = getattr(win.scene, "_sky_map", None)
         sky = f"{sky_map[1]} px (Grenze {win.scene._max_texture})" if sky_map else "aus"
+        near = getattr(win.scene, "_near", None)
+        sky += f", {len(near['stars'])} nahe Sterne" if near else ", nahe Sterne fehlen"
         print(f"selftest: {'ok' if ok else 'FEHLER'} · {snap.date if snap else '–'} · "
               f"{len(snap.names) if snap else 0} Körper · {textures} Texturen · "
               f"ΔE/E {snap.energy_error if snap else float('nan'):.1e} · Vergleich {'ja' if cv else 'nein'} · "

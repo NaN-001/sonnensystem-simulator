@@ -13,6 +13,8 @@ wahren Richtung am Himmel der Simulation steht.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .orientation import _EQ_TO_ECL
@@ -93,3 +95,56 @@ def enhance_colors(img: np.ndarray, saturation: float = 2.5, core_sigma: float =
     if scale == 255.0:
         return (out * 255.0 + 0.5).astype(np.uint8)
     return out
+
+
+def retouch_stars(img: np.ndarray, dirs: np.ndarray, radius_px: np.ndarray) -> int:
+    """Sterne in der Skybox-Textur ``img`` (uint8, Zeile 0 oben) abdecken – an Ort und Stelle.
+
+    ``dirs``: Richtungen der Sterne (Ekliptik, wie ``skybox_uv``), ``radius_px``: Radius des Lichthofs in
+    Bildpunkten der Karte. Zur Abdeckung dient ein Stück Himmel aus der Nachbarschaft (von acht
+    Kandidaten das mit der Helligkeit der Umgebung und ohne hellen Stern), weich eingeblendet – so
+    bleibt das Rauschen der Karte erhalten und es entsteht kein glatter Fleck. In Polnähe ist die Karte waagrecht gedehnt, der Fleck dort entsprechend breiter.
+    Gibt die Zahl der abgedeckten Sterne zurück."""
+    h, w = img.shape[:2]
+    u, row = skybox_uv(dirs)
+    el = np.arcsin(np.clip(np.asarray(dirs, dtype=float)[:, 1] / np.linalg.norm(dirs, axis=1), -1, 1))
+    lum = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    count = 0
+    for x0, y0, r, e in zip(u * w, row * h, np.asarray(radius_px, dtype=float), el):
+        ry = r
+        rx = min(r / max(math.cos(e), 1e-3), 8.0 * r, w / 8.0)
+        ny, nx = int(math.ceil(ry)) + 1, int(math.ceil(rx)) + 1
+        ys = np.arange(int(y0) - ny, int(y0) + ny + 1)
+        xs = np.arange(int(x0) - nx, int(x0) + nx + 1)
+        ys = ys[(ys >= 0) & (ys < h)]
+        if len(ys) == 0:
+            continue
+        yy, xx = np.meshgrid(ys, xs, indexing="ij")
+        q = np.hypot((xx + 0.5 - x0) / rx, (yy + 0.5 - y0) / ry)
+        weight = np.clip((1.0 - q) / 0.3, 0.0, 1.0)[..., None]          # innen ganz, am Rand weich
+        if not weight.any():
+            continue
+        target = img[ys[:, None], xs[None, :] % w].astype(np.float32)
+        inner, ring = weight[..., 0] > 0, (q > 1.15) & (q < 1.6)
+        ring_lum = target[ring] @ lum if ring.any() else target[~inner] @ lum
+        level = float(np.median(ring_lum)) if ring_lum.size else 0.0
+        top = float(np.percentile(ring_lum, 95)) if ring_lum.size else 255.0
+        best, best_score = None, np.inf
+        for k in range(8):                              # Ersatzstück aus acht Richtungen
+            ang = k * math.pi / 4.0
+            dx, dy = math.cos(ang) * (2.2 * rx + 3), math.sin(ang) * (2.2 * ry + 3)
+            dys = ys + int(round(dy))
+            if dys.min() < 0 or dys.max() >= h:
+                continue
+            donor = img[dys[:, None], (xs[None, :] + int(round(dx))) % w].astype(np.float32)
+            dl = donor[inner] @ lum
+            # passend zur Umgebung: gleiche mittlere Helligkeit, kein heller Stern darin
+            score = abs(float(np.median(dl)) - level) + 0.5 * max(0.0, float(dl.max()) - top)
+            if score < best_score:
+                best, best_score = donor, score
+        if best is None:
+            continue
+        out = target * (1.0 - weight) + best * weight
+        img[ys[:, None], xs[None, :] % w] = np.clip(out + 0.5, 0, 255).astype(np.uint8)
+        count += 1
+    return count

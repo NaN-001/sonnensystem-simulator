@@ -314,6 +314,60 @@ def test_scenario_view_switches_on_starry_sky(win, monkeypatch):
         QTest.qWait(300)
 
 
+def test_near_stars_switch_view_key_and_viewpoint(win, monkeypatch):
+    """Nahe Sterne (P6.23): nur mit Sternhimmel schaltbar, Szenarioschlüssel „nearStars“, Blickpunkt im linearen
+    Maßstab = Kamera, sonst Fokuskörper; je Bild Richtung und Größe der Lichtpunkte."""
+    import numpy as np
+    from vtkmodules.util.numpy_support import vtk_to_numpy
+
+    sc = win.scene
+    monkeypatch.setattr(sc, "set_sky", lambda on, brightness=None: True)   # ohne 16k-Karte
+    try:
+        assert not win.chk_near.isEnabled()
+        win.chk_sky.setChecked(True)
+        assert win.chk_near.isEnabled() and not win.chk_near_names.isEnabled()
+        win.chk_near.setChecked(True)
+        assert sc.show_near_stars and sc._near is not None and win.chk_near_names.isEnabled()
+        assert win._current_view().get("nearStars") is True
+        win.chk_near_names.setChecked(True)
+        assert sc.show_near_names and win._current_view().get("nearStars") == "names"
+        QTest.qWait(300)
+        assert sc._near_ctx is not None
+        origin, sun, _jd = sc._near_ctx
+        cam = np.array(sc.renderer.GetActiveCamera().GetPosition())
+        sc.distance_mode = "logarithmisch"
+        assert np.allclose(sc.near_star_eye(), origin - sun)
+        sc.distance_mode = "komprimiert"              # Kameraabstand s ↦ s^2,5 AE
+        s = np.linalg.norm(cam)
+        assert np.allclose(sc.near_star_eye(), origin + cam / s * s ** 2.5 - sun)
+        sc.distance_mode = "linear"
+        assert np.allclose(sc.near_star_eye(), origin + cam - sun)
+        c = sc.renderer.GetActiveCamera()                # weit hinaus: am Rand der Oortschen Wolke begrenzt
+        old = c.GetPosition()
+        c.SetPosition(*(np.array(old) * 1e7))
+        assert np.linalg.norm(sc.near_star_eye()) == pytest.approx(1e5)
+        c.SetPosition(*old)
+        sc._near["actor"].SetVisibility(True)          # ohne Sternkarte sonst ausgeblendet
+        sc._sync_sky_camera()
+        poly = sc._near["poly"]
+        n = len(sc._near["stars"])
+        assert poly.GetNumberOfPoints() == n
+        pts = vtk_to_numpy(poly.GetPoints().GetData())
+        assert np.allclose(np.linalg.norm(pts, axis=1), 1.0, atol=1e-5)
+        assert vtk_to_numpy(poly.GetPointData().GetArray("scale")).min() > 0
+        # Szenario-Ansicht schaltet beides wieder ein
+        win.chk_near.setChecked(False)
+        win.chk_near_names.setChecked(False)
+        win._apply_view({"sky": True, "nearStars": "names"})
+        assert win.chk_near.isChecked() and win.chk_near_names.isChecked()
+    finally:
+        sc.distance_mode = "komprimiert"
+        win.chk_near.setChecked(False)
+        win.chk_near_names.setChecked(False)
+        win.chk_sky.setChecked(False)
+        QTest.qWait(100)
+
+
 def test_guided_tour_steps_and_restores_the_window(win):
     """Rundgang: lädt die Beispiele der Stationen, führt die Befehle aus (auch Sprung und Integratorvergleich)
     und stellt beim Beenden Docks und Sternhimmel wieder her."""

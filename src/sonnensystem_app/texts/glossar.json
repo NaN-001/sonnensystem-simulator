@@ -1299,6 +1299,26 @@
   ]
  },
  {
+  "id": "parallax",
+  "de": {
+   "term": "Parallaxe (Lichtjahr, Parsec)",
+   "text": "Ein naher Gegenstand scheint vor einem fernen Hintergrund zu springen, wenn man den Blickpunkt verschiebt – so wie ein Finger vor dem Auge beim Wechsel zwischen linkem und rechtem Auge. Von der Erde aus verschieben sich die nächsten Sterne im Lauf eines Jahres um höchstens 0,77″ (Proxima Centauri); daraus misst man ihre Entfernung. Ein Parsec (3,26 Lichtjahre, 206 265 AE) ist die Entfernung, bei der der Erdbahnradius unter 1″ erscheint; ein Lichtjahr sind rund 63 000 AE. Die Raumsonde New Horizons hat 2020 aus 47 AE Entfernung Proxima Centauri und Wolf 359 sichtbar verschoben fotografiert. In der App zeigt „Nahe Sterne räumlich“ die Parallaxe: zwischen den Planeten unter einem Bildpunkt, weit draußen bei der Oortschen Wolke deutlich."
+  },
+  "en": {
+   "term": "Parallax (light year, parsec)",
+   "text": "A nearby object appears to jump against a distant background when the viewpoint moves – like a finger in front of your face when you switch between your left and right eye. Seen from Earth, the nearest stars shift by at most 0.77″ over a year (Proxima Centauri); this is how their distance is measured. A parsec (3.26 light years, 206,265 AU) is the distance at which the radius of Earth’s orbit appears under 1″; a light year is about 63,000 AU. In 2020 the New Horizons probe, 47 AU away, photographed Proxima Centauri and Wolf 359 visibly shifted. In the app, “Nearby stars in 3D” shows the parallax: less than a pixel between the planets, clearly visible far out at the Oort cloud."
+  },
+  "fr": {
+   "term": "Parallaxe (année-lumière, parsec)",
+   "text": "Un objet proche semble sauter devant un fond lointain quand le point de vue se déplace – comme un doigt devant le visage quand on passe de l’œil gauche à l’œil droit. Vues de la Terre, les étoiles les plus proches se déplacent au plus de 0,77″ en un an (Proxima du Centaure) ; c’est ainsi qu’on mesure leur distance. Un parsec (3,26 années-lumière, 206 265 ua) est la distance à laquelle le rayon de l’orbite terrestre apparaît sous 1″ ; une année-lumière vaut environ 63 000 ua. En 2020, la sonde New Horizons, à 47 ua, a photographié Proxima du Centaure et Wolf 359 visiblement déplacées. Dans l’application, « Étoiles proches en 3D » montre la parallaxe : moins d’un pixel entre les planètes, nettement visible loin, près du nuage d’Oort."
+  },
+  "see": [
+   "astronomical_unit",
+   "oort_cloud",
+   "heliosphere"
+  ]
+ },
+ {
   "id": "parking_orbit",
   "de": {
    "term": "Parkbahn",

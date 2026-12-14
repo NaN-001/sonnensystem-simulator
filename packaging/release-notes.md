@@ -5,6 +5,9 @@
 **Sonnensystem** (German for “solar system”) is an interactive N-body simulator of the Solar System for teaching: the Sun, planets, moons, Pluto, the ten largest minor planets and periodic comets with initial data from JPL DE440, your own bodies, spacecraft with a launch assistant and manoeuvres, and a comparison of integrators (Euler, RK4, Adams–Bashforth, leapfrog, WHFast, Bulirsch–Stoer, IAS15 and your own methods). The app starts in the language of your operating system (English, German or French); you can switch it in the *Language* menu.
 
 **New in {VERSION}:**
+- **Nearby stars in 3D (parallax):** *Display → Nearby stars in 3D (parallax)* places the 679 stars within 20 light years and the naked-eye stars within 100 light years at their true position in space instead of on the infinitely distant star map (HYG database). Between the planets nothing changes – even Proxima Centauri shifts by only a third of a pixel from the Sun to Neptune. But zoom out until the Oort cloud is in view and turn the view: Alpha Centauri, Sirius and their neighbours move against the background (up to 7° for Alpha Centauri). The stars shine a little brighter than the map, move with their proper motion and can be labelled (*Names*); with a glossary entry “Parallax”.
+
+**0.17.1:**
 - **Start screen:** right after launch the app shows a small window with its name, version and what it is loading. The first start on a new computer can take several seconds; until now nothing seemed to happen.
 
 **0.17:**
@@ -66,6 +69,9 @@
 **Sonnensystem** ist ein interaktiver N-Körper-Simulator des Sonnensystems für die Lehre: Sonne, Planeten, Monde, Pluto, die zehn größten Kleinplaneten und periodische Kometen mit Anfangsdaten aus JPL DE440, eigene Körper, Raumschiffe mit Startassistent und Manövern, Integratorvergleich (Euler, RK4, Adams-Bashforth, Leapfrog, WHFast, Bulirsch-Stoer, IAS15 und eigene Verfahren). Die App startet in der Sprache des Betriebssystems (Deutsch, Englisch oder Französisch); umschalten im Menü *Sprache*.
 
 **Neu in {VERSION}:**
+- **Nahe Sterne räumlich (Parallaxe):** *Darstellung → Nahe Sterne räumlich (Parallaxe)* setzt die 679 Sterne bis 20 Lichtjahre und die mit bloßem Auge sichtbaren bis 100 Lichtjahre an ihren wahren Ort im Raum statt auf die unendlich ferne Sternkarte (HYG-Datenbank). Zwischen den Planeten ändert sich nichts – selbst Proxima Centauri verschiebt sich von der Sonne bis Neptun nur um ein Drittel Bildpunkt. Zoomt man aber hinaus, bis die Oortsche Wolke im Bild ist, und dreht die Ansicht, wandern Alpha Centauri, Sirius und ihre Nachbarn vor dem Hintergrund (Alpha Centauri um bis zu 7°). Die Sterne leuchten etwas heller als die Karte, bewegen sich mit ihrer Eigenbewegung und lassen sich beschriften (*Namen*); dazu ein Glossareintrag „Parallaxe“.
+
+**0.17.1:**
 - **Startbildschirm:** Gleich nach dem Start zeigt die App ein kleines Fenster mit Name, Version und dem, was gerade geladen wird. Der erste Start auf einem neuen Rechner kann einige Sekunden dauern; bisher schien in dieser Zeit nichts zu passieren.
 
 **0.17:**

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nbody-core"
-version = "0.17.1"
+version = "0.18.0"
 description = "Physik-Kern eines interaktiven N-Körper-Simulators für das Sonnensystem"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
@@ -31,7 +31,7 @@ packages = ["nbody_core", "nbody_core.data", "nbody_core.data.integrators", "nbo
             "nbody_core.scenarios", "sonnensystem_app"]
 
 [tool.setuptools.package-data]
-"nbody_core.data" = ["ephemerides.npz", "satellites.json", "small_bodies.npz", "comets.npz", "grs_longitude.csv"]
+"nbody_core.data" = ["ephemerides.npz", "satellites.json", "small_bodies.npz", "comets.npz", "grs_longitude.csv", "nearby_stars.json"]
 "nbody_core.data.integrators" = ["*.py"]
 "nbody_core.data.textures" = ["*.jpg", "*.png", "*.json"]
 "nbody_core.data.textures.moons" = ["*.jpg"]

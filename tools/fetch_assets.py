@@ -5,8 +5,9 @@ Ergebnis (im Projekt, damit die App offline läuft):
   data/textures/SOURCES.json   Herkunft, Urheber, Lizenz je Datei (für das Fenster „Bildquellen“)
   data/small_bodies.npz        Bahnelemente: Asteroiden mit H < 14 und alle Transneptunier
   data/satellites.json         mittlere Bahnelemente, GM und Radius der großen Monde
+  data/nearby_stars.json       nahe Sterne (HYG) für die Parallaxe vor der Sternkarte
 
-Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|minortextures|stars|smallbodies|satellites|comets|hd|relief|sun|saturn]
+Aufruf:  .venv/bin/python tools/fetch_assets.py [--only textures|moontextures|minortextures|stars|nearstars|smallbodies|satellites|comets|hd|relief|sun|saturn]
          (hd, relief, sun, saturn: optionales HD-Paket nach data/textures/hd/ – Karten bzw. Reliefkarten, nicht im Standardlauf)
 Benötigt die Extras ``assets`` (Pillow, OpenEXR, NumPy).
 """
@@ -1174,6 +1175,109 @@ def fetch_comets(start: str = "1949-07-01", stop: str = "2100-07-01") -> None:
     _write_sources(src)
 
 
+HYG_URL = "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv"
+HYG_INFO = "https://github.com/astronexus/HYG-Database"
+NEAR_LY = 20.0                 # alle Sterne bis hierhin (mit Gliese-Nummer) …
+BRIGHT_LY, BRIGHT_V = 100.0, 6.5   # … und die mit bloßem Auge sichtbaren bis hierhin
+LABEL_V = 1.5                  # weiter entfernte Sterne bekommen nur so hell einen Namen
+LY_PER_PC = 3.261564
+AU_PER_PC = 206264.806
+GREEK = {"Alp": "α", "Bet": "β", "Gam": "γ", "Del": "δ", "Eps": "ε", "Zet": "ζ", "Eta": "η", "The": "θ",
+         "Iot": "ι", "Kap": "κ", "Lam": "λ", "Mu": "μ", "Nu": "ν", "Xi": "ξ", "Omi": "ο", "Pi": "π",
+         "Rho": "ρ", "Sig": "σ", "Tau": "τ", "Ups": "υ", "Phi": "φ", "Chi": "χ", "Psi": "ψ", "Ome": "ω"}
+STAR_NAME_OVERRIDES = {"Rigil Kentaurus": "Alpha Centauri A", "Toliman": "Alpha Centauri B"}
+
+
+def _star_name(r: dict) -> str:
+    """Anzeigename: bekannte Eigennamen der hellen Sterne, sonst Bayer/Flamsteed (ε Eri, 61 Cyg),
+    sonst Eigenname (Barnard's Star, Wolf 359), sonst Gliese- bzw. Hipparcos-Nummer."""
+    proper = STAR_NAME_OVERRIDES.get(r["proper"], r["proper"])
+    if proper and float(r["mag"]) < 2.0:
+        return proper
+    bayer, flam, con, comp = r["bayer"], r["flam"], r["con"], r["gl"][-1:] if r["gl"][-1:] in "ABC" else ""
+    if bayer:
+        letter = GREEK.get(bayer.rstrip("0123456789").split("-")[0], bayer)
+        sup = bayer[len(bayer.rstrip("0123456789")):].translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
+        return f"{letter}{sup} {con}" + (f" {comp}" if comp else "")
+    if flam:
+        return f"{flam} {con}" + (f" {comp}" if comp else "")
+    if proper:
+        return proper
+    if r["gl"]:
+        return r["gl"].replace("Gl ", "Gl ").strip()
+    return f"HIP {r['hip']}"
+
+
+def fetch_nearby_stars() -> None:
+    """Nahe Sterne für die Parallaxe (P6.23) aus der HYG-Datenbank 4.1 (Hipparcos, Yale BSC, Gliese):
+    alle Sterne bis NEAR_LY mit Gliese-Nummer (ohne sie stehen in HYG einige Sterne mit falscher
+    Hipparcos-Parallaxe, z. B. ein Überriese „in 18 Lj“) und alle Sterne mit V < BRIGHT_V bis BRIGHT_LY.
+    Gespeichert in Ekliptik J2000: Ort (AE) zur Epoche 2000.0 und Geschwindigkeit (AE/Jahr), damit die
+    App die Sterne mit ihrer Eigenbewegung zum Datum der Simulation versetzen kann."""
+    import csv
+    sys.path.insert(0, str(ROOT / "src"))
+    from sonnensystem_app.orientation import _EQ_TO_ECL
+
+    print("HYG-Datenbank 4.1 …")
+    text = _get(HYG_URL, timeout=600).decode("utf-8")
+    stars = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if r["id"] == "0":                                   # die Sonne
+            continue
+        dist_ly = float(r["dist"]) * LY_PER_PC
+        mag = float(r["mag"])
+        near = dist_ly <= NEAR_LY and r["gl"]
+        bright = dist_ly <= BRIGHT_LY and mag < BRIGHT_V
+        if not (near or bright):
+            continue
+        pos = _EQ_TO_ECL @ np.array([float(r[k]) for k in "xyz"]) * AU_PER_PC
+        vel = _EQ_TO_ECL @ np.array([float(r[k]) for k in ("vx", "vy", "vz")]) * AU_PER_PC
+        name = _star_name(r)
+        stars.append({
+            "name": name,
+            "label": bool(near and (r["proper"] or r["bayer"] or r["flam"])) or mag < LABEL_V,
+            "pos": [round(float(c), 1) for c in pos],
+            "vel": [round(float(c), 4) for c in vel],
+            "v": round(mag, 2),
+            "bv": round(float(r["ci"]), 3) if r["ci"] else None,
+            "ly": round(dist_ly, 2),
+            "spect": r["spect"].strip(),
+            "hip": int(r["hip"]) if r["hip"] else None,
+            "gl": r["gl"].strip() or None,
+        })
+    # Begleiter (Gl 244B) heißen nach ihrem Hauptstern (Sirius B) und tragen keinen eigenen Namen am
+    # Himmel, wenn der Hauptstern einen hat – sonst stünden zwei Namen übereinander
+    primary = {s["gl"][:-1]: s for s in stars if s["gl"] and s["gl"].endswith("A")}
+    for s in stars:
+        gl = s["gl"] or ""
+        if gl[-1:] in ("B", "C") and gl[:-1] in primary:
+            a = primary[gl[:-1]]
+            base = a["name"][:-2] if a["name"].endswith(" A") else a["name"]
+            if s["name"].startswith(("Gl ", "GJ ", "HIP ")) and not base.startswith(("Gl ", "GJ ", "HIP ")):
+                s["name"] = f"{base} {gl[-1]}"
+            if a["label"]:
+                s["label"] = False
+    stars.sort(key=lambda s: s["ly"])
+    out = ROOT / "data" / "nearby_stars.json"
+    out.write_text(json.dumps({
+        "source": "HYG-Datenbank 4.1 (D. Nash, astronexus), CC BY-SA 4.0",
+        "frame": "Ekliptik und Äquinoktium J2000, heliozentrisch; pos in AE zur Epoche 2000.0, vel in AE/Jahr",
+        "epoch_jd": 2451545.0,
+        "retrieved": time.strftime("%Y-%m-%d"),
+        "stars": stars}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    n_near = sum(s["ly"] <= NEAR_LY for s in stars)
+    print(f"→ {out}: {len(stars)} Sterne ({n_near} bis {NEAR_LY:.0f} Lj, {out.stat().st_size / 1e3:.0f} kB)")
+    src = _sources()
+    src["nearby_stars.json"] = {
+        "credit": "HYG-Datenbank 4.1 (David Nash, astronexus) aus Hipparcos (ESA), Yale Bright Star Catalog "
+                  "und Gliese-Katalog naher Sterne",
+        "license": "CC BY-SA 4.0", "info": HYG_INFO, "download": HYG_URL,
+        "note": f"alle Sterne bis {NEAR_LY:.0f} Lj mit Gliese-Nummer und alle mit V < {BRIGHT_V} bis "
+                f"{BRIGHT_LY:.0f} Lj; Orte und Geschwindigkeiten ins Ekliptiksystem J2000 umgerechnet"}
+    TEX.mkdir(parents=True, exist_ok=True)
+    _write_sources(src)
+
+
 def _html_rows(url: str) -> list[list[str]]:
     import html
     import re
@@ -1390,7 +1494,8 @@ def fetch_minor_textures() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", choices=["textures", "moontextures", "stars", "smallbodies", "satellites", "comets", "hd",
-                                       "hdsurvey", "relief", "galaxies", "sun", "minortextures", "saturn"])
+                                       "hdsurvey", "relief", "galaxies", "sun", "minortextures", "saturn",
+                                       "nearstars"])
     ap.add_argument("--files", nargs="*", help="mit --only hdsurvey/relief: nur diese Dateien, z. B. mars.jpg")
     args = ap.parse_args()
     if args.only in (None, "textures"):
@@ -1405,6 +1510,8 @@ def main() -> int:
         fetch_satellites()
     if args.only in (None, "comets"):
         fetch_comets()
+    if args.only in (None, "nearstars"):
+        fetch_nearby_stars()
     if args.only in (None, "stars"):
         fetch_stars("8k")
         fetch_stars("16k")
