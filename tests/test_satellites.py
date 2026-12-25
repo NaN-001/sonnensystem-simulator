@@ -27,7 +27,7 @@ HORIZONS_2030 = {
 
 
 def test_data_complete():
-    assert len(SATS) == 20
+    assert len(SATS) == 22
     assert satellites.GERMAN_NAMES["Ganymede"] == "Ganymed"
     assert satellites.GERMAN_NAMES["Callisto"] == "Kallisto"
     assert {s.planet for s in SATS.values()} == {"Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"}
@@ -88,7 +88,7 @@ def test_snapshot_gets_moons():
     snap = c._make_snapshot(sim, sim.energy(), False, 1, 1.0, 0.0, 0, "")
     n0, gm0 = len(snap.names), snap.gm.sum()
     add_satellites(snap, list(SATS.values()))
-    assert len(snap.names) == n0 + 20 == len(snap.kinds) == len(snap.state) == len(snap.gm) == len(snap.radius)
+    assert len(snap.names) == n0 + 22 == len(snap.kinds) == len(snap.state) == len(snap.gm) == len(snap.radius)
     assert snap.parents["Titan"] == "Saturn" and snap.kinds[snap.names.index("Titan")] == "moon"
     assert snap.gm.sum() == pytest.approx(gm0, rel=1e-14)      # Gesamtmasse unverändert
     from sonnensystem_app.geometry import natural_center
@@ -113,7 +113,7 @@ def test_synchronous_rotation_faces_planet():
 
 
 def test_snapshot_with_real_moons():
-    """Physik „moons“: 13 Monde sind echte Körper; die übrigen 7 bleiben kinematisch, nichts doppelt."""
+    """Physik „moons“: 13 Monde sind echte Körper; die übrigen 9 bleiben kinematisch, nichts doppelt."""
     c = SimulationController(satellites=list(SATS.values()))
     sim = SolarSystemSimulation(Scenario(epoch="2026-12-03", name="t", physics={"moons": True}), c.ephemeris)
     snap = c._make_snapshot(sim, sim.energy(), False, 1, 1.0, 0.0, 0, "")

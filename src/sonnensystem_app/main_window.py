@@ -466,7 +466,7 @@ class MainWindow(QMainWindow):
         self.chk_moons = QCheckBox(tr("Große Monde der Planeten"))
         self.chk_moons.setChecked(True)
         self.chk_moons.setToolTip(
-            tr("20 Monde von Mars bis Pluto auf präzedierenden Keplerbahnen (JPL-Bahnelemente,\n"
+            tr("22 Monde von Mars bis Pluto auf präzedierenden Keplerbahnen (JPL-Bahnelemente,\n"
             "an die JPL-Ephemeriden angepasst). Sie sind nicht Teil der N-Körper-Rechnung:\n"
             "Ihre Masse steckt im Schwerpunkt des Planetensystems, ein Raumschiff spürt sie\n"
             "nicht einzeln. Mit „Physik → Große Monde als eigene Körper“ werden die 13 größten\n"
@@ -1309,6 +1309,12 @@ class MainWindow(QMainWindow):
         self.scene.full_orbits = set()
         self.scene.no_labels = set()
         self.scene.follow_sun = False
+        if self.scene.horseshoe is not None:           # Maßstab des Bahntauschs (linear, ×63) zurücknehmen
+            self.mode_combo.setCurrentIndex(DISTANCE_MODES.index("komprimiert"))
+            self.size_slider.setValue(DEFAULT_SIZE)
+            self._scenario_scale = False
+        self._set_horseshoe(None)
+        self.scene.start_view = None
         self.scene.view_radius_au = None
         self.load(Scenario(epoch=today, name=tr("Sonnensystem heute")))
 
@@ -1343,6 +1349,8 @@ class MainWindow(QMainWindow):
             view["followSun"] = True
         if self.scene.start_view:                      # Blickrichtung aus dem Szenario
             view["camera"] = self.scene.start_view
+        if self.scene.horseshoe:                       # Bahntausch im mitdrehenden System
+            view["horseshoe"] = dict(self.scene.horseshoe)
         if self.scene.area_sectors:                    # Flächensegmente (Kepler II)
             view["areaSectors"] = dict(self.scene.area_sectors)
         return view
@@ -1356,14 +1364,15 @@ class MainWindow(QMainWindow):
         from . import sectors as sectormod
         self.scene.area_sectors = sectormod.parse((view or {}).get("areaSectors"))   # Kepler II
         self.scene._sector_hist = None
-        camera = (view or {}).get("camera")
-        self.scene.start_view = camera if camera in ("top", "oblique", "side") else None
-        if self.scene.start_view:                      # Blickrichtung beim Laden
-            getattr(self.scene, f"view_{camera}")()
+        self._set_horseshoe((view or {}).get("horseshoe"))
         radius = (view or {}).get("viewRadiusAu")
         self.scene.view_radius_au = float(radius) if isinstance(radius, (int, float)) and radius > 0 else None
         focus = (view or {}).get("focus")
         self.scene.view_radius_body = focus if isinstance(focus, str) else None
+        camera = (view or {}).get("camera")
+        self.scene.start_view = camera if camera in ("top", "oblique", "side", "pole") else None
+        if self.scene.start_view:                      # Blickrichtung beim Laden („pole“ braucht den Fokus)
+            getattr(self.scene, f"view_{camera}")()
         scale = (view or {}).get("bodyScale")
         if isinstance(scale, (int, float)) and scale > 0:   # Szenario gibt die Vergrößerung vor
             import math
@@ -1392,6 +1401,35 @@ class MainWindow(QMainWindow):
             self.chk_near_names.setChecked(view["nearStars"] == "names")
             self.chk_near.setChecked(True)
         self._pending_view = {k: view[k] for k in ("focus", "forecastBody") if k in view}
+
+    def _set_horseshoe(self, value) -> None:
+        """Ansicht „horseshoe“ (Bahntausch von Janus und Epimetheus). Die übrigen Monde des Planeten kreisen im
+        Zeitraffer so schnell, dass sie nur flackern: Sie sind solange ausgeblendet (Häkchen in der Körperliste),
+        das nächste Szenario zeigt sie wieder."""
+        from . import coorbital
+
+        cfg = coorbital.parse(value)
+        sats = {s.name: s for s in self.controller.satellites}
+        self.scene.horseshoe = cfg = cfg if coorbital.usable(cfg, sats) else None
+        for name in getattr(self, "_horseshoe_hidden", ()):
+            self._show_body(name, True)
+        self._horseshoe_hidden = []
+        if cfg is None:
+            return
+        self.chk_moons.setChecked(True)
+        for name in cfg["moons"]:
+            self._show_body(name, True)
+        planet = sats[cfg["moons"][0]].planet
+        self._horseshoe_hidden = [n for n, s in sats.items() if s.planet == planet and n not in cfg["moons"]
+                                  and n not in self.scene.hidden]
+        for name in self._horseshoe_hidden:
+            self._show_body(name, False)
+
+    def _show_body(self, name: str, on: bool) -> None:
+        (self.scene.hidden.discard if on else self.scene.hidden.add)(name)
+        item = getattr(self, "_items", {}).get(name)
+        if item is not None:
+            item.setCheckState(0, Qt.Checked if on else Qt.Unchecked)
 
     def _write(self, scenario: Scenario, path: Path) -> bool:
         try:
@@ -1546,6 +1584,9 @@ class MainWindow(QMainWindow):
             self.fc_body.setCurrentIndex(self.fc_body.findData(view["forecastBody"]))
         if view.get("focus") in names:
             self._set_focus(view["focus"])
+            if self.scene.start_view:                  # Szenario gibt die Blickrichtung vor: kein Anflug zur Tagseite
+                self.scene._fly = False
+                getattr(self.scene, f"view_{self.scene.start_view}")()
 
     # ======================================================== Bedienelemente
     # ================================================================ Vollbild
@@ -2147,7 +2188,9 @@ class MainWindow(QMainWindow):
         names = ", ".join(display_name(n, self._custom_names) for n in self._names if n in new)
         self.statusBar().showMessage(tr("Zeitraffer zu hoch für saubere Spuren – Bahnellipsen statt Spuren: {0}")
                                      .format(names), 10000)
-        if not getattr(self, "_kepler_warned", False) and not getattr(self, "_fullscreen", False):
+        # Beim Bahntausch stört die Meldung: Es geht um Körper, die nicht im Bild sind (Merkur …)
+        if (not getattr(self, "_kepler_warned", False) and not getattr(self, "_fullscreen", False)
+                and self.scene.horseshoe is None):
             self._kepler_warned = True
             QTimer.singleShot(0, lambda: QMessageBox.information(self, tr("Hinweis"), tr(
                 "Der Zeitraffer ist für saubere Spuren zu hoch: Zwischen zwei Bildern legen\n"

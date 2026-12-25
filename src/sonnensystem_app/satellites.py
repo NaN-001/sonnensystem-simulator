@@ -17,6 +17,10 @@ laufen daher auf präzedierenden Keplerbahnen nach den mittleren Bahnelementen v
   (Iapetus, Triton) sind auch Knoten und Neigung angepasst. Mimas pendelt in der
   4:2-Resonanz mit Tethys um ≈ ±43° (Periode ≈ 70 Jahre); dafür gibt es einen Zusatzterm.
 
+* Janus und Epimetheus teilen sich eine Bahn und tauschen alle vier Jahre die Plätze (Hufeisenbahn, siehe
+  ``coorbital.py``); Bahnlänge und große Halbachse schwanken entsprechend. Angepasst an 1950–2050 (weiter
+  reicht ihre JPL-Ephemeride nicht), danach fortgeschrieben.
+
 Abweichung von den JPL-Ephemeriden 1950–2100: meist unter 1°, höchstens 8° (Phobos) in
 der Bahnlänge (Feld "fit" in satellites.json) – für die Anschauung reichlich, für
 Raumfahrtplanung nicht.
@@ -36,6 +40,7 @@ import numpy as np
 
 from nbody_core.constants import AU_KM, gm_km3_s2_to_internal
 
+from .coorbital import CoOrbital
 from .orientation import _EQ_TO_ECL, pole_and_meridian
 from nbody_core.resources import DATA_DIR
 
@@ -65,6 +70,7 @@ class Satellite:
     lib_amp: float = 0.0          # [rad] Libration in einer Bahnresonanz (Mimas–Tethys 4:2)
     lib_freq: float = 0.0         # [rad/Tag]
     lib_phase: float = 0.0        # [rad]
+    coorbital: CoOrbital | None = None    # Bahntausch (Janus, Epimetheus)
 
     @classmethod
     def from_json(cls, name: str, d: dict) -> "Satellite":
@@ -73,6 +79,7 @@ class Satellite:
 
         pole = (d["pole_ra_deg"], d["pole_dec_deg"]) if d.get("pole_ra_deg") is not None else None
         lib = d.get("libration") or {}
+        co = d.get("coorbital")
         return cls(name=name, name_de=d.get("name_de", name), planet=d["planet"], frame=d["frame"],
                    epoch_jd=d["epoch_jd"], a=d["a_km"] / AU_KM, e=d["e"],
                    omega0=math.radians(d["omega_deg"]), M0=math.radians(d["M_deg"]),
@@ -82,7 +89,9 @@ class Satellite:
                    gm=gm_km3_s2_to_internal(d["gm_km3_s2"]), radius=d["radius_km"] / AU_KM,
                    lib_amp=math.radians(lib.get("amp_deg", 0.0)),
                    lib_freq=2 * math.pi / (lib["period_yr"] * YEAR) if lib else 0.0,
-                   lib_phase=math.radians(lib.get("phase_deg", 0.0)))
+                   lib_phase=math.radians(lib.get("phase_deg", 0.0)),
+                   coorbital=CoOrbital(partner=co["partner"], share=co["share"], period=co["period_yr"] * YEAR,
+                                       phi_min=math.radians(co["phi_min_deg"]), t_min=co["t_min_jd"]) if co else None)
 
     # ------------------------------------------------------------------ Bahn
     def reference_frame(self, jd: float) -> np.ndarray:
@@ -98,18 +107,28 @@ class Satellite:
         node = np.array([-math.sin(a0), math.cos(a0), 0.0])
         return _EQ_TO_ECL @ np.column_stack([node, np.cross(pole, node), pole])
 
+    def semi_major(self, jd):
+        """Große Halbachse [AE]; nur beim Bahntausch veränderlich (3. Keplersches Gesetz: Δa/a = −2/3 Δn/n)."""
+        if self.coorbital is None:
+            return self.a
+        return self.a * (1.0 - 2.0 / 3.0 * self.coorbital.shift_rate(jd) / self.n)
+
     def elements(self, jd: float) -> tuple[float, float, float]:
         """(Ω, ω, M) in rad zum Zeitpunkt jd."""
         dt = jd - self.epoch_jd
         M = self.M0 + self.n * dt
         if self.lib_amp:
             M += self.lib_amp * math.sin(self.lib_freq * dt + self.lib_phase)
+        if self.coorbital is not None:
+            M += float(self.coorbital.shift(jd))
         return self.node0 + self.node_rate * dt, self.omega0 + self.apsis_rate * dt, M
 
     def state(self, jd: float) -> np.ndarray:
         """(x, y, z, vx, vy, vz) relativ zum Planeten, AE und AE/Tag, Ekliptik J2000."""
         node, omega, M = self.elements(jd)
-        e = self.e
+        e, a, rate = self.e, float(self.semi_major(jd)), self.n
+        if self.coorbital is not None:                  # so nah am Planeten dreht sich die Ellipse merklich mit
+            rate += self.apsis_rate + self.node_rate + float(self.coorbital.shift_rate(jd))
         E = M
         for _ in range(20):
             dE = (E - e * math.sin(E) - M) / (1 - e * math.cos(E))
@@ -117,9 +136,9 @@ class Satellite:
             if abs(dE) < 1e-13:
                 break
         cE, sE, b = math.cos(E), math.sin(E), math.sqrt(1 - e * e)
-        x, y = self.a * (cE - e), self.a * b * sE
-        edot = self.n / (1 - e * cE)
-        vx, vy = -self.a * sE * edot, self.a * b * cE * edot
+        x, y = a * (cE - e), a * b * sE
+        edot = rate / (1 - e * cE)
+        vx, vy = -a * sE * edot, a * b * cE * edot
         cO, sO, ci, si, cw, sw = (math.cos(node), math.sin(node), math.cos(self.inc), math.sin(self.inc),
                                   math.cos(omega), math.sin(omega))
         P = np.array([cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si])
@@ -132,8 +151,9 @@ class Satellite:
         """(n, 3) Punkte der momentanen Bahnellipse relativ zum Planeten, AE, Ekliptik."""
         node, omega, _M = self.elements(jd)
         E = np.linspace(0.0, 2 * np.pi, n, endpoint=False)
-        x = self.a * (np.cos(E) - self.e)
-        y = self.a * math.sqrt(1 - self.e ** 2) * np.sin(E)
+        a = float(self.semi_major(jd))
+        x = a * (np.cos(E) - self.e)
+        y = a * math.sqrt(1 - self.e ** 2) * np.sin(E)
         cO, sO, ci, si, cw, sw = (math.cos(node), math.sin(node), math.cos(self.inc), math.sin(self.inc),
                                   math.cos(omega), math.sin(omega))
         P = np.array([cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si])

@@ -20,8 +20,9 @@ from pyvistaqt import QtInteractor
 
 from .geometry import (COMPRESS_EXPONENT, TrailHistory, dash_polyline, display_radius, hill_radii, natural_center, neighbourhood_radius, orbital_period,
                        scale_distances, smooth_polyline, smoothstep)
-from .orientation import display_rotation, synchronous_rotation
+from .orientation import display_rotation, spin_axis, synchronous_rotation
 from . import comets as cometmod
+from . import coorbital as comod
 from . import satellites as satmod
 from .custom_bodies import conic_points
 from .smallbodies import GROUPS, load_groups, oort_cloud
@@ -29,11 +30,12 @@ from . import heliosphere as helio
 from . import spacecraft_models as craftmod
 from . import sectors as sectormod
 from . import nearstars
+from nbody_core.constants import jd_to_iso
 from nbody_core.ephemeris import TRANS_NEPTUNIAN
 from nbody_core.resources import DATA_DIR
 
 from . import hd_textures as hd
-from .i18n import num, tr
+from .i18n import num, thousands, tr
 
 BACKGROUND = "#0b0d12"
 BODY_COLORS = {
@@ -48,11 +50,13 @@ BODY_COLORS = {
 BODY_COLORS.update({
     "Phobos": "#8c8178", "Deimos": "#a39585",
     "Io": "#e3cf63", "Europa": "#d8cbb2", "Ganymede": "#a1978a", "Callisto": "#6f665c",
+    "Janus": "#bab6af", "Epimetheus": "#a8a49d",
     "Mimas": "#c9c6c1", "Enceladus": "#f1f5f9", "Tethys": "#dedbd5", "Dione": "#cfccc6",
     "Rhea": "#bdb8b0", "Titan": "#d9a441", "Iapetus": "#8f8578",
     "Miranda": "#bfbcb8", "Ariel": "#c7c4be", "Umbriel": "#7c7873", "Titania": "#b5ada3", "Oberon": "#9c9085",
     "Triton": "#d8c7c0", "Charon": "#9c948c",
 })
+HORSESHOE_COLORS = ("#f0b35a", "#6fb7e8")   # Ansicht „horseshoe“: zwei graue Monde und ihre Bahnen unterscheiden
 CUSTOM_COLORS = ["#ee7fac", "#00b894", "#f2a600", "#9887ef", "#eb6263"]
 GERMAN = {"Sun": "Sonne", "Mercury": "Merkur", "Venus": "Venus", "Earth": "Erde", "Moon": "Mond",
           "Mars": "Mars", "Jupiter": "Jupiter", "Saturn": "Saturn", "Uranus": "Uranus",
@@ -78,6 +82,7 @@ BODY_EXPOSURE = {"Earth": 1.6, "Moon": 0.9, "Saturn": 0.92}
 DAY_EXPOSURE_ONLY = {"Earth": (0.12, 0.4)}
 DEFAULT_EXPOSURE = 1.2
 RING_EXPOSURE = 0.9
+POLE_VIEW_JD = 2461000.5       # Datum für die Polrichtung der Ansicht „pole“ (ändert sich kaum)
 FILL = 0.7                    # Anteil der halben Bildhöhe, den die Fokus-Umgebung füllt
 PICK_PX = 18                  # Fangradius für Mausklicks (logische Pixel)
 PICK_PENALTY_PX = {"moon": 6, "spacecraft": 10}   # bei Überlappung gewinnen Sonne/Planeten
@@ -701,6 +706,8 @@ class SceneView(QtInteractor):
         self.show_city_lights = True
         self.show_labels = True
         self.no_labels: set[str] = set()           # einzelne Körper ohne Namen (Körperliste, Rechtsklick)
+        self.horseshoe: dict | None = None         # Bahntausch im mitdrehenden System (Ansicht „horseshoe“)
+        self._horseshoe_text = None
         self.follow_sun = False                    # Kamera dreht mit der Sonnenrichtung (Ansicht „followSun“)
         self._follow_az: float | None = None
         self.hidden: set[str] = set()
@@ -1409,6 +1416,16 @@ class SceneView(QtInteractor):
         self._want_dir, self._want_up = SIDE_DIR, np.array([0.0, 0.0, 1.0])
         self._want_zoom = True
 
+    def view_pole(self) -> None:
+        """Blick von Norden auf die Äquatorebene des Fokuskörpers (bei Saturn auf die Ringe)."""
+        axis = spin_axis(self.view_radius_body or self.focus or "", POLE_VIEW_JD)
+        d = _unit(axis) if axis is not None else np.array([0.0, 0.0, 1.0])
+        if d[2] < 0:
+            d = -d
+        up = np.array([0.0, 1.0, 0.0])
+        self._want_dir, self._want_up = d, _unit(up - float(up @ d) * d)
+        self._want_zoom = True
+
     def view_tilt(self, elevation_deg: float, radii: float | None = None) -> None:
         """Kamera um den Fokus kippen: ``elevation_deg`` über (+) bzw. unter (−) der Äquatorebene des Fokuskörpers
         (bei Saturn die Ringebene); die Blickrichtung um die Achse bleibt. Entfernung: ``radii`` Körperradien
@@ -1687,7 +1704,7 @@ class SceneView(QtInteractor):
             self._generation = snap.generation
             self.reset_trails()
         now = time.perf_counter()
-        pos = self._comparison_positions(snap)
+        pos = self._horseshoe_positions(snap, self._comparison_positions(snap))
         f = self._names.index(self.focus) if self.focus in self._names else 0
         g, s_origin = f, 1.0
         if self._origin_anim is not None:
@@ -1792,6 +1809,7 @@ class SceneView(QtInteractor):
         self._update_trails(pos, f, g, s_origin, snap.t, snap)
         self._update_sectors(pos, origin, snap.t, snap)
         self._update_moon_orbits(pos, origin, jd, snap)
+        self._update_horseshoe_text(jd)
         self._update_comets(snap, pos, origin, jd)
         self._update_preview(pos, origin, min_world)
         self._update_forecast(pos, f, origin, world_per_px, snap.t)
@@ -2736,7 +2754,15 @@ class SceneView(QtInteractor):
             w = self._moon_weight.get(planet, 0.0)
             visible = (self.show_trails and jd is not None and w > 0.0
                        and moon not in self.hidden and planet not in self.hidden)
-            if visible and moon in real:
+            swap = visible and sat is not None and self._horseshoe_on() and moon in self.horseshoe["moons"]
+            if sat is not None and sat.coorbital is not None:
+                on = self._horseshoe_on() and moon in self.horseshoe["moons"]
+                color = HORSESHOE_COLORS[self.horseshoe["moons"].index(moon)] if on else BODY_COLORS.get(moon, "#cccccc")
+                for key in ("actor", "trail_actor"):
+                    parts[key].GetProperty().SetColor(pv.Color(color).float_rgb)
+            if swap:
+                rel_pts = comod.path(sat, self.horseshoe["exaggeration"])
+            elif visible and moon in real:
                 i, j = idx[moon], idx[planet]
                 rel = snap.state[i] - snap.state[j]
                 rel_pts = conic_points(rel, float(snap.gm[i] + snap.gm[j]), n=120)
@@ -2750,7 +2776,66 @@ class SceneView(QtInteractor):
             trail = parts["trail"]
             trail.points = scale_distances(pts, self.distance_mode).astype(np.float32)
             trail.lines = np.concatenate([[len(pts) + 1], np.arange(len(pts)), [0]])
-            parts["trail_actor"].GetProperty().SetOpacity(0.45 * w)
+            parts["trail_actor"].GetProperty().SetOpacity((0.9 if swap else 0.45) * w)
+
+    # ------------------------------------------------------------ Bahntausch (Janus und Epimetheus)
+    def _horseshoe_on(self) -> bool:
+        return comod.usable(self.horseshoe, self._satellites) and all(m in self._names for m in self.horseshoe["moons"])
+
+    def _horseshoe_positions(self, snap, pos: np.ndarray) -> np.ndarray:
+        """Ansicht „horseshoe“: die beiden Monde im mitdrehenden System, Bahnabweichung überhöht (coorbital.py)."""
+        jd = getattr(snap, "jd", None)
+        if jd is None or not self._horseshoe_on():
+            return pos
+        out = pos.copy()
+        for m in self.horseshoe["moons"]:
+            sat = self._satellites[m]
+            if sat.planet in self._names:
+                out[self._names.index(m)] = (pos[self._names.index(sat.planet)]
+                                             + comod.rotating_positions(sat, jd, self.horseshoe["exaggeration"]))
+        return out
+
+    def _update_horseshoe_text(self, jd: float | None) -> None:
+        """Unten rechts (links steht das Achsenkreuz): dass die Ansicht mitdreht und überhöht ist, dazu die wahren Werte."""
+        label = self._horseshoe_text
+        if jd is None or not self._horseshoe_on():
+            if label is not None:
+                label.SetVisibility(False)
+            return
+        if label is None:
+            label = self._horseshoe_text = vtkTextActor()
+            prop = label.GetTextProperty()
+            prop.SetColor(0.88, 0.90, 0.93)
+            prop.ShadowOn()
+            prop.SetLineSpacing(1.25)
+            prop.SetJustificationToRight()
+            prop.SetVerticalJustificationToBottom()
+            label.PickableOff()
+            self.renderer.AddViewProp(label)
+        dpr = self._dpr()
+        label.GetTextProperty().SetFontSize(LABEL_PX)
+        label.SetPosition(self.renderer.GetSize()[0] - 20 * dpr, 20 * dpr)
+        label.SetInput("\n".join(self.horseshoe_lines(jd)))
+        label.SetVisibility(True)
+
+    def horseshoe_lines(self, jd: float) -> list[str]:
+        a, b = (self._satellites[m] for m in self.horseshoe["moons"])
+        inner, outer = sorted((a, b), key=lambda s: comod.offset_km(s, jd))
+
+        def km(s) -> str:
+            v = comod.offset_km(s, jd)
+            return ("+" if v >= 0 else "−") + num(f"{abs(v):.1f}") + " km"
+
+        phi = float(a.coorbital.phi(jd))
+        phi = min(phi, 2.0 * math.pi - phi)
+        gap = 2.0 * a.a * math.sin(phi / 2.0) * AU_M / 1000.0
+        return [tr("Mitdrehende Ansicht, Bahnabweichung {0}-fach überhöht").format(
+                    thousands(self.horseshoe["exaggeration"])),
+                tr("Innen (schneller): {0} {1}").format(display_name(inner.name), km(inner)),
+                tr("Außen (langsamer): {0} {1}").format(display_name(outer.name), km(outer)),
+                tr("Winkel {0}°, Entfernung {1} km").format(num(f"{math.degrees(phi):.1f}"),
+                                                             thousands(round(gap, -2))),
+                tr("Nächster Bahntausch: {0}").format(jd_to_iso(a.coorbital.next_exchange(jd))[:7])]
 
     # ------------------------------------------------------------ Kometen
     def toggle_full_orbit(self, name: str) -> bool:

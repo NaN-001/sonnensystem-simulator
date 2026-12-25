@@ -662,6 +662,54 @@
   "en": "Callisto is the outermost of the four Galilean moons and, at 4,821 km across, almost as large as Mercury. Its dark surface is saturated with craters and is regarded as one of the oldest in the Solar System – apparently hardly any geological activity has renewed it for about four billion years. Its most striking structure is the Valhalla impact basin, with concentric rings about 3,800 km across. Unlike Io, Europa and Ganymede, Callisto is not part of the Laplace resonance and therefore experiences little tidal heating. Nevertheless, magnetic measurements by the Galileo probe suggest a conductive, possibly salty water layer at depth. Because radiation is lower there, Callisto is seen as a possible base for future Jupiter missions.",
   "fr": "Callisto est la plus éloignée des quatre lunes galiléennes et, avec 4 821 km de diamètre, presque aussi grande que Mercure. Sa surface sombre est saturée de cratères et passe pour l’une des plus anciennes du Système solaire – presque aucune activité géologique ne semble l’avoir renouvelée depuis quatre milliards d’années. Sa structure la plus frappante est le bassin d’impact Valhalla, entouré d’anneaux concentriques d’environ 3 800 km de diamètre. Contrairement à Io, Europe et Ganymède, Callisto ne fait pas partie de la résonance de Laplace et subit donc peu de chauffage par effet de marée. Pourtant, les mesures magnétiques de Galileo suggèrent une couche d’eau conductrice, peut-être salée, en profondeur. Moins irradiée, elle pourrait servir de base à de futures missions."
  },
+ "Janus": {
+  "facts": {
+   "diameter_km": 178.4,
+   "mass_kg": 1.897e+18,
+   "gravity_ms2": 0.016,
+   "synchronous": true,
+   "orbit_days": 0.6946,
+   "distance_km": 151450,
+   "eccentricity": 0.0068,
+   "inclination_deg": 0.17,
+   "discovery": {
+    "year": 1966,
+    "by": "Audouin Dollfus"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Janus ist ein unregelmäßig geformter Eismond von knapp 180 km Durchmesser gleich außerhalb der hellen Saturnringe. Das Besondere ist seine Bahn: Er teilt sie sich mit dem kleineren Epimetheus. Der jeweils innere Mond ist etwas schneller und holt den anderen in vier Jahren ein; kurz vor der Begegnung ziehen sich beide so aneinander vorbei auf die Bahn des anderen, dass sie die Plätze tauschen, statt zusammenzustoßen. Weil Janus 3,6-mal so viel Masse hat, wechselt er nur um etwa 20 km nach innen oder außen, Epimetheus um fast 80 km. Zuletzt geschah das im Januar 2026. Audouin Dollfus sah Janus 1966, als die Ringe fast von der Kante zu sehen waren; dass es zwei Monde sind, klärte sich erst später. Seine geringe Dichte von 0,64 g/cm³ spricht für poröses Eis.",
+  "en": "Janus is an irregularly shaped icy moon just under 180 km across, right outside Saturn's bright rings. What makes it special is its orbit, which it shares with the smaller Epimetheus. Whichever moon is on the inside moves slightly faster and catches up with the other within four years; shortly before they meet, their mutual gravity makes them swap places instead of colliding. Because Janus has 3.6 times the mass, it shifts inwards or outwards by only about 20 km, Epimetheus by almost 80 km. The latest swap took place in January 2026. Audouin Dollfus saw Janus in 1966, when the rings were nearly edge-on; that there are two moons became clear only later. Its low density of 0.64 g/cm³ points to porous ice.",
+  "fr": "Janus est une lune glacée de forme irrégulière, de près de 180 km de diamètre, juste à l’extérieur des anneaux brillants de Saturne. Sa particularité est son orbite, qu’il partage avec Épiméthée, plus petite. La lune intérieure, un peu plus rapide, rattrape l’autre en quatre ans ; juste avant la rencontre, leur attraction mutuelle leur fait échanger leurs places au lieu de se heurter. Comme Janus a une masse 3,6 fois plus grande, il ne se décale que d’environ 20 km, Épiméthée de près de 80 km. Le dernier échange a eu lieu en janvier 2026. Audouin Dollfus vit Janus en 1966, quand les anneaux se présentaient presque par la tranche ; on ne comprit que plus tard qu’il y avait deux lunes. Sa faible densité, 0,64 g/cm³, indique une glace poreuse."
+ },
+ "Epimetheus": {
+  "facts": {
+   "diameter_km": 116.4,
+   "mass_kg": 5.265e+17,
+   "gravity_ms2": 0.01,
+   "synchronous": true,
+   "orbit_days": 0.6946,
+   "distance_km": 151450,
+   "eccentricity": 0.0099,
+   "inclination_deg": 0.35,
+   "discovery": {
+    "year": 1966,
+    "by": "Richard Walker"
+   },
+   "missions": [
+    "Voyager 1 (1980)",
+    "Voyager 2 (1981)",
+    "Cassini (2004–2017)"
+   ]
+  },
+  "de": "Epimetheus ist mit rund 116 km Durchmesser der kleinere Partner von Janus. Beide umrunden Saturn in 16 Stunden und 40 Minuten auf fast derselben Bahn; der Unterschied von etwa 50 km ist kleiner als die Monde selbst. Alle vier Jahre tauschen sie die Plätze. Von Janus aus gesehen beschreibt Epimetheus dabei ein Hufeisen: Er läuft fast ganz um Saturn herum, kehrt rund 15.000 km vor Janus um und läuft zurück. Richard Walker sah ihn 1966 wenige Tage nach der Entdeckung von Janus, doch die Beobachtungen passten nicht zu einem einzigen Mond. Erst 1978 erkannten Stephen Larson und John Fountain, dass sich zwei Monde eine Bahn teilen; Voyager 1 bestätigte es 1980.",
+  "en": "Epimetheus, about 116 km across, is the smaller partner of Janus. Both circle Saturn in 16 hours and 40 minutes on almost the same orbit; the difference of about 50 km is smaller than the moons themselves. Every four years they swap places. Seen from Janus, Epimetheus traces a horseshoe: it travels almost all the way around Saturn, turns back about 15,000 km before reaching Janus and returns. Richard Walker saw it in 1966, a few days after the discovery of Janus, but the observations did not fit a single moon. Only in 1978 did Stephen Larson and John Fountain realise that two moons share one orbit; Voyager 1 confirmed it in 1980.",
+  "fr": "Épiméthée, d’environ 116 km de diamètre, est la petite partenaire de Janus. Toutes deux font le tour de Saturne en 16 heures et 40 minutes sur presque la même orbite ; l’écart d’une cinquantaine de kilomètres est plus petit que les lunes elles-mêmes. Tous les quatre ans, elles échangent leurs places. Vue de Janus, Épiméthée décrit un fer à cheval : elle parcourt presque tout le tour de Saturne, fait demi-tour à environ 15 000 km de Janus et revient. Richard Walker l’aperçut en 1966, quelques jours après la découverte de Janus, mais les observations ne correspondaient pas à une seule lune. Ce n’est qu’en 1978 que Stephen Larson et John Fountain comprirent que deux lunes partagent une orbite ; Voyager 1 le confirma en 1980."
+ },
  "Mimas": {
   "facts": {
    "diameter_km": 396.4,

@@ -780,6 +780,25 @@
   ]
  },
  {
+  "id": "horseshoe_orbit",
+  "de": {
+   "term": "Hufeisenbahn",
+   "text": "Bahn eines Körpers, der sich mit einem anderen eine Umlaufbahn teilt, von ihm aus gesehen aber nie an ihm vorbeizieht: Er nähert sich von der einen Seite, kehrt um, läuft fast ganz um den Zentralkörper herum und kehrt auf der anderen Seite wieder um. Bei jeder Annäherung tauschen innere und äußere Bahn. So verhalten sich die Saturnmonde Janus und Epimetheus, die alle vier Jahre die Plätze wechseln (Beispiel „Janus und Epimetheus“). Bei kleinerem Ausschlag pendelt ein Körper nur um L4 oder L5 wie die Trojaner."
+  },
+  "en": {
+   "term": "Horseshoe orbit",
+   "text": "The path of a body that shares an orbit with another one but, seen from it, never passes it: it approaches from one side, turns back, travels almost all the way around the central body and turns back again on the other side. At each approach the inner and outer orbits are swapped. Saturn’s moons Janus and Epimetheus behave like this, changing places every four years (example “Janus and Epimetheus”). With a smaller amplitude a body only librates around L4 or L5, like the trojans."
+  },
+  "fr": {
+   "term": "Orbite en fer à cheval",
+   "text": "Trajectoire d’un corps qui partage une orbite avec un autre sans jamais le dépasser, vu depuis celui-ci : il s’approche d’un côté, fait demi-tour, parcourt presque tout le tour du corps central et fait de nouveau demi-tour de l’autre côté. À chaque approche, l’orbite intérieure et l’orbite extérieure sont échangées. C’est le cas de Janus et Épiméthée, lunes de Saturne, qui changent de place tous les quatre ans (exemple « Janus et Épiméthée »). Si l’amplitude est plus faible, le corps oscille seulement autour de L4 ou L5, comme les troyens."
+  },
+  "see": [
+   "lagrange_points",
+   "major_moons"
+  ]
+ },
+ {
   "id": "ias15",
   "de": {
    "term": "IAS15",
@@ -1149,7 +1168,8 @@
   },
   "see": [
    "trojans",
-   "orbital_resonance"
+   "orbital_resonance",
+   "horseshoe_orbit"
   ]
  },
  {

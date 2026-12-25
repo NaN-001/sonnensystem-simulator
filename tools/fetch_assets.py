@@ -183,6 +183,7 @@ SAT_PHYS = "https://ssd.jpl.nasa.gov/sats/phys_par/"
 SATELLITES = {
     "Phobos": "Phobos", "Deimos": "Deimos",
     "Io": "Io", "Europa": "Europa", "Ganymede": "Ganymed", "Callisto": "Kallisto",
+    "Janus": "Janus", "Epimetheus": "Epimetheus",          # koorbital, siehe _fit_coorbital
     "Mimas": "Mimas", "Enceladus": "Enceladus", "Tethys": "Tethys", "Dione": "Dione",
     "Rhea": "Rhea", "Titan": "Titan", "Iapetus": "Iapetus",
     "Miranda": "Miranda", "Ariel": "Ariel", "Umbriel": "Umbriel", "Titania": "Titania", "Oberon": "Oberon",
@@ -1395,6 +1396,99 @@ def _fit_to_ephemeris(name: str, el: dict) -> None:
           f"  (P {el['P_days_table']} → {el['P_days']:.6f} d)")
 
 
+COORBITAL = ("Janus", "Epimetheus")          # teilen sich eine Bahn, tauschen alle vier Jahre die Plätze
+
+
+def _fit_coorbital(elem: dict, hz: dict | None = None) -> None:
+    """Bahntausch von Janus und Epimetheus an die JPL-Ephemeride anpassen (Modell: ``sonnensystem_app.coorbital``).
+
+    Reihenfolge: relativer Winkel φ (Periode, kleinster Winkel, Zeitpunkt), gemeinsamer gleichmäßiger Umlauf,
+    dann je Mond Exzentrizität mit Periapsisdrehung, Neigung mit Knotendrehung und mittlere Halbachse. Die
+    Ephemeride SAT415 reicht nur bis 2050-01-09. ``hz``: schon geladene Vektoren je Mond (JD, r, v)."""
+    from scipy.optimize import least_squares
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from nbody_core.constants import AU_KM
+    from sonnensystem_app.coorbital import CoOrbital
+    from sonnensystem_app.satellites import YEAR, Satellite
+
+    tau = 2 * np.pi
+    if hz is None:
+        hz = {n: np.vstack([_horizons_vectors(elem[n]["code"], PLANET_CODES["Saturn"], a, b, "1d") for a, b in
+                            (("1950-01-02", "1980-01-01"), ("1980-01-02", "2010-01-01"), ("2010-01-02", "2050-01-08"))])
+              for n in COORBITAL}
+    jd = hz[COORBITAL[0]][:, 0]
+    epoch = elem[COORBITAL[0]]["epoch_jd"]
+    t = jd - epoch
+    lon, rad, normal = {}, {}, {}
+    for n in COORBITAL:
+        frame = Satellite.from_json(n, elem[n]).reference_frame(epoch)
+        r = hz[n][:, 1:4] @ frame
+        h = np.cross(hz[n][:, 1:4], hz[n][:, 4:7]) @ frame
+        lon[n], rad[n] = np.arctan2(r[:, 1], r[:, 0]), np.linalg.norm(r, axis=1)
+        normal[n] = h / np.linalg.norm(h, axis=1, keepdims=True)
+
+    def wrap(x):
+        return (x + np.pi) % tau - np.pi
+
+    def co(q):
+        return CoOrbital("", 1.0, q[0] * YEAR, q[1], q[2])
+
+    first, second = COORBITAL
+    q = least_squares(lambda q: wrap(lon[first] - lon[second] - co(q).phi(jd)), [8.0, 0.1, 2453752.0],
+                      x_scale=[0.003, 1e-3, 1.0], loss="soft_l1", f_scale=0.02).x
+    gm = np.array([elem[n]["gm_km3_s2"] for n in COORBITAL])
+    share = {first: gm[1] / gm.sum(), second: -gm[0] / gm.sum()}
+    phi = co(q).phi(jd)
+    # gemeinsamer mittlerer Umlauf: nach Abzug der Hufeisenbewegung laufen beide gleich schnell, 180° versetzt
+    n_mean, l0 = tau / 0.69459, 0.0
+    smooth = {n: lon[n] - share[n] * (phi - np.pi) - (0.0 if n == first else np.pi) for n in COORBITAL}
+    for _ in range(4):
+        both = [np.polyfit(t, np.unwrap(wrap(smooth[n] - n_mean * t)), 1) for n in COORBITAL]
+        n_mean += float(np.average([c[0] for c in both], weights=gm))
+    l0 = float(np.angle(np.average([np.exp(1j * c[1]) for c in both], weights=gm)))
+
+    def turning(signal, sign, guess_yr):
+        """Drehung (Rate, Startwinkel, Amplitude) eines Vektors mit fester Länge: Maximum von |Σ z e^(−iwt)|."""
+        def amp(w):
+            return np.mean(signal * np.exp(-1j * w * t))
+        w0 = sign * tau / (guess_yr * YEAR)
+        for width in (2e-3, 2e-5, 2e-7):
+            ws = w0 + np.linspace(-width, width, 401)
+            w0 = ws[int(np.argmax([abs(amp(w)) for w in ws]))]
+        z = amp(w0)
+        return float(w0), float(np.angle(z)), float(abs(z))
+
+    for n in COORBITAL:
+        el = elem[n]
+        lam = n_mean * t + l0 + share[n] * (phi - np.pi) + (0.0 if n == first else np.pi)
+        # Mittelpunktsgleichung: d = wahre − mittlere Länge ≈ 2e sin(λ − ϖ); −i d e^(iλ) enthält langsam e·e^(iϖ)
+        w_peri, peri, ecc = turning(-1j * wrap(lon[n] - lam) * np.exp(1j * lam), 1, elem[n]["P_node_yr"])
+        w_node, node, sini = turning(-normal[n][:, 1] + 1j * normal[n][:, 0], -1, elem[n]["P_node_yr"])
+        a_km = float(rad[n].mean() / (1 + ecc ** 2 / 2))
+        el.update({"a_km_table": el["a_km"], "e_table": el["e"], "M_deg_table": el["M_deg"], "P_days_table": el["P_days"],
+                   "a_km": round(a_km, 1), "e": round(ecc, 6),
+                   "omega_deg": round(np.degrees(peri - node) % 360, 4), "node_deg": round(np.degrees(node) % 360, 4),
+                   "i_deg": round(float(np.degrees(np.arcsin(sini))), 4),
+                   "M_deg": round(np.degrees(l0 + (0.0 if n == first else np.pi) - peri) % 360, 6),
+                   "P_days": tau / (n_mean - w_peri),
+                   "P_apsis_yr": tau / (w_peri - w_node) / YEAR, "P_node_yr": -tau / w_node / YEAR})
+        el["coorbital"] = {"partner": second if n == first else first, "share": round(float(share[n]), 6),
+                           "period_yr": round(float(q[0]), 5), "phi_min_deg": round(float(np.degrees(q[1])), 3),
+                           "t_min_jd": round(float(q[2]), 2)}
+        sat = Satellite.from_json(n, el)
+        k = np.arange(0, len(jd), 4)
+        m = np.array([sat.state(x)[:3] for x in jd[k]]) * AU_KM
+        ref = hz[n][k, 1:4]
+        ang = np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", m, ref) / np.linalg.norm(m, axis=1)
+                                           / np.linalg.norm(ref, axis=1), -1, 1)))
+        el["fit"] = {"range": [float(jd[0]), float(jd[-1])], "samples": len(jd),
+                     "fitted": ["a", "e", "omega", "M", "i", "node", "P", "coorbital"],
+                     "rms_deg": round(float(np.sqrt(np.mean(ang ** 2))), 3), "max_deg": round(float(ang.max()), 3)}
+        print(f"  {n:10s} Abweichung zur Ephemeride: rms {el['fit']['rms_deg']:6.2f}°, max {el['fit']['max_deg']:6.2f}°"
+              f"  (Tausch alle {q[0] / 2:.3f} Jahre, kleinster Winkel {np.degrees(q[1]):.2f}°)")
+
+
 def fetch_satellites() -> None:
     """Mittlere Bahnelemente (Laplace- bzw. Äquatorebene) und physikalische Daten von JPL SSD."""
     from datetime import datetime
@@ -1421,7 +1515,9 @@ def fetch_satellites() -> None:
     if missing:
         raise RuntimeError(f"Keine Daten für {missing} – hat sich das Tabellenformat geändert?")
     for name in SATELLITES:
-        _fit_to_ephemeris(name, elem[name])
+        if name not in COORBITAL:
+            _fit_to_ephemeris(name, elem[name])
+    _fit_coorbital(elem)
     out = ROOT / "data" / "satellites.json"
     data = {"meta": {"source": "JPL Solar System Dynamics: Planetary Satellite Mean Elements / Physical Parameters",
                      "elements": SAT_ELEM, "physical": SAT_PHYS, "retrieved": time.strftime("%Y-%m-%d")},

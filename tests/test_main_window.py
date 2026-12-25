@@ -510,6 +510,40 @@ def test_scenario_area_sectors_and_camera(win):
     assert "areaSectors" not in win._current_view() and "camera" not in win._current_view()
 
 
+def test_horseshoe_view(win):
+    """Bahntausch: mitdrehende Ansicht, übrige Saturnmonde solange aus, danach alles wie vorher."""
+    from nbody_core import example, load_scenario
+
+    sc = win.scene
+    before = set(sc.hidden)
+    scenario = load_scenario(example("janus_epimetheus"))
+    win.load(scenario)
+    win._apply_view(scenario.view)
+    for _ in range(100):
+        if sc.focus == "Saturn" and win.controller.latest().date.startswith("2013"):
+            break
+        QTest.qWait(100)
+    assert sc._horseshoe_on() and sc.focus == "Saturn"
+    assert {"Titan", "Mimas"} <= sc.hidden and not {"Janus", "Epimetheus"} & sc.hidden
+    assert win._current_view()["horseshoe"] == {"moons": ["Janus", "Epimetheus"], "exaggeration": 300.0}
+    assert win._current_view()["camera"] == "pole"
+    snap = win.controller.latest()
+    pos = sc._horseshoe_positions(snap, snap.state[:, :3])
+    i, k = snap.names.index("Epimetheus"), snap.names.index("Titan")
+    assert not np.allclose(pos[i], snap.state[i, :3], rtol=0, atol=1e-6) and np.array_equal(pos[k], snap.state[k, :3])
+    lines = sc.horseshoe_lines(snap.jd)
+    assert "Epimetheus" in lines[1] and "2014-01" in lines[4]
+    win._load_today()
+    assert sc.horseshoe is None and sc.hidden == before
+    assert sc.distance_mode == "komprimiert" and win._current_view().get("bodyScale") is None
+    for _ in range(100):
+        if not win.controller.latest().date.startswith("2013"):
+            break
+        QTest.qWait(100)
+    assert "horseshoe" not in win._current_view()
+    win._set_focus("Sun")
+
+
 def test_area_sectors_follow_simulation(win):
     """Kepler-Szenario: die Segmente von K4 haben gleiche Flächen (π·a·b/16) und werden gezeichnet."""
     import math

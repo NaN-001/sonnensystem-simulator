@@ -3,7 +3,8 @@
   "source": "JPL Solar System Dynamics: Planetary Satellite Mean Elements / Physical Parameters",
   "elements": "https://ssd.jpl.nasa.gov/sats/elem/",
   "physical": "https://ssd.jpl.nasa.gov/sats/phys_par/",
-  "retrieved": "2026-12-03"
+  "retrieved": "2026-12-03",
+  "coorbital_retrieved": "2026-12-25"
  },
  "satellites": {
   "Phobos": {
@@ -220,6 +221,108 @@
     ],
     "rms_deg": 0.067,
     "max_deg": 0.11
+   }
+  },
+  "Janus": {
+   "name_de": "Janus",
+   "planet": "Saturn",
+   "code": 610,
+   "ephemeris": "SAT415",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 151451.1,
+   "e": 0.006751,
+   "omega_deg": 15.1256,
+   "M_deg": 116.666624,
+   "i_deg": 0.1654,
+   "node_deg": 153.9753,
+   "P_days": 0.6973523714106683,
+   "P_apsis_yr": 0.24046037076749893,
+   "P_node_yr": 0.4818831534136662,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 0.12662,
+   "radius_km": 89.2,
+   "a_km_table": 151500.0,
+   "e_table": 0.007,
+   "M_deg_table": 111.7,
+   "P_days_table": 0.697353,
+   "coorbital": {
+    "partner": "Epimetheus",
+    "share": 0.217235,
+    "period_yr": 8.00218,
+    "phi_min_deg": 5.711,
+    "t_min_jd": 2453752.95
+   },
+   "fit": {
+    "range": [
+     2433283.5,
+     2469814.5
+    ],
+    "samples": 36532,
+    "fitted": [
+     "a",
+     "e",
+     "omega",
+     "M",
+     "i",
+     "node",
+     "P",
+     "coorbital"
+    ],
+    "rms_deg": 0.684,
+    "max_deg": 2.028
+   }
+  },
+  "Epimetheus": {
+   "name_de": "Epimetheus",
+   "planet": "Saturn",
+   "code": 611,
+   "ephemeris": "SAT415",
+   "frame": "Laplace",
+   "epoch_jd": 2451545.0,
+   "a_km": 151452.9,
+   "e": 0.009851,
+   "omega_deg": 84.9058,
+   "M_deg": 187.947865,
+   "i_deg": 0.353,
+   "node_deg": 192.9138,
+   "P_days": 0.6973527981785462,
+   "P_apsis_yr": 0.24042935403787566,
+   "P_node_yr": 0.48183301074216917,
+   "pole_ra_deg": 40.6,
+   "pole_dec_deg": 83.5,
+   "gm_km3_s2": 0.03514,
+   "radius_km": 58.2,
+   "a_km_table": 151400.0,
+   "e_table": 0.02,
+   "M_deg_table": 197.2,
+   "P_days_table": 0.697012,
+   "coorbital": {
+    "partner": "Janus",
+    "share": -0.782765,
+    "period_yr": 8.00218,
+    "phi_min_deg": 5.711,
+    "t_min_jd": 2453752.95
+   },
+   "fit": {
+    "range": [
+     2433283.5,
+     2469814.5
+    ],
+    "samples": 36532,
+    "fitted": [
+     "a",
+     "e",
+     "omega",
+     "M",
+     "i",
+     "node",
+     "P",
+     "coorbital"
+    ],
+    "rms_deg": 1.047,
+    "max_deg": 3.217
    }
   },
   "Mimas": {
